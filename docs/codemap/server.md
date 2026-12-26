@@ -508,6 +508,8 @@ src/server/templates/update-partial.ts — saves a partial (with no wording sent
 src/server/templates/update-template.ts — saves a template and keeps the new version; refuses when the page is out of date; saves at the same moment wait their turn
 src/server/templates/library/load-section-wordings.ts — The wording of sections that are about to go into a template; refuses one that is gone or is still a Word file
 src/server/templates/template-as-sections.ts — A template as its page and preview show it: old resolutions and loose text as sections; writes nothing
+src/server/templates/require-template-words.ts — Refuses a text that would take words away, and sections that are on without their words, by name
+src/server/templates/automations-losing-resolutions.ts — The automations that are on and would stop when a template has no place for resolutions any more
 src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
 src/server/vault/assert-vault-company.ts — The company must exist and be live in the workspace (the caller's scope applies)
@@ -3643,6 +3645,8 @@ src/server/generation/setup/check-setup-answers.ts — One company's answers, ch
 src/server/generation/setup/check-setup-picks.ts — One company's picked people, by list, checked (checkPicks). With tell each person is checked by themselves: one who left the company is told and left out, and the others stay
 src/server/generation/setup/fill-setup-defaults.ts — The answers of a batch with a default for everything nobody has touched yet: the only person who fits a question, the single fee of its service, and everyone in a list that starts with everyone
 src/server/generation/resolutions/document-template.ts — The template of one document, with the resolutions it has
+src/server/generation/resolutions/refuse-lost-resolutions.ts — Stops, or tells of, the documents of a company whose template has no place for the resolutions given
+src/server/generation/missing-notice-problem.ts — Why a made document whose text says a section is missing may not go out
 src/server/generation/resolutions/compose-batch-template.ts — Puts a list of resolutions into a template and says which of them cannot be printed
 src/server/generation/resolutions/load-resolution-clauses.ts — The standard clauses of a list of resolutions, or what is wrong with each
 src/server/generation/resolutions/read-word-clause.ts — A standard clause that is a Word file from Oakcloud, as text of a template

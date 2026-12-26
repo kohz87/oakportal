@@ -145,6 +145,8 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
 tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
 tests/integration/setup-resolutions.test.ts — Test: the resolutions of a document before it is made, and a template's old ones as sections of its list
+tests/integration/given-resolutions.test.ts — Resolutions given for a template without a place for them are refused by name on every road
+tests/integration/template-publish-guards.test.ts — Publishing never loses words, never lets a section without words through, and names automations that would stop
 tests/integration/setup-agreement.test.ts — Tests: which agreement a document is for, and the true reason when a template gives no document
 tests/integration/generate-resolutions-browser.test.ts — Tests: the Resolutions card in Chrome
 tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
@@ -348,6 +350,7 @@ tests/global-setup.ts — Vitest global setup: after the run, deletes test works
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
 tests/template-editor-browser.test.ts — The template editor in Chrome: how fields look, the same line breaks as the made page, the toolbar's rows, and the Details card
 tests/template-sections-browser.test.ts — Test in Chrome: the list of a template's sections: switch, drag, arrow keys, menu, add, undo, publish, no sideways scrolling
+tests/template-page-truth-browser.test.ts — Test in Chrome: the template page says only what it did, undoes each step, reads the library again and keeps rows in sight
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
 tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
 tests/intake-asked-browser.test.ts — An intake link shows its item at once at every width, above the list where the two do not fit beside each other, in Chrome

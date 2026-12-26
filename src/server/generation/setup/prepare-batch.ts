@@ -17,6 +17,7 @@ import { keepAskedAnswers } from "../sections/keep-asked-answers";
 import { pickAgreement, type AgreementPick } from "../agreement/pick-agreement";
 import { withChosenAgreement } from "../agreement/with-chosen-agreement";
 import { documentTemplate, type DocumentTemplate } from "../resolutions/document-template";
+import { refuseLostResolutions } from "../resolutions/refuse-lost-resolutions";
 import type { BatchTemplate } from "../sections/load-batch-templates";
 import { loadPickedTemplates } from "../sections/load-picked-templates";
 import { loadRuleValues, type RuleValues } from "../sections/load-rule-values";
@@ -78,6 +79,7 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
     const mine = ownOf(id, template.id);
     sources.set(id + "|" + template.id, await documentTemplate(ctx, { template, own: mine?.resolutions, master: { ...args.masterValues, ...mine?.masterValues }, preset: template.resolutionPreset, partials: clauses, ticks: { ...args.sections.batch[template.id], ...args.sections.companies[id]?.[template.id] } }, tell));
   }
+  for (const { id } of companies) refuseLostResolutions(picked.map((template) => ({ template, made: sources.get(id + "|" + template.id)!, mine: ownOf(id, template.id) })), args.masterValues, tell);
   const templatesRaw = new Map(picked.map((template) => [template.id, template.contentJson]));
   const templatesOf = (companyId: string) => picked.flatMap((template) => sources.get(companyId + "|" + template.id)?.template ?? []);
   // Those of one template that read alike count once.

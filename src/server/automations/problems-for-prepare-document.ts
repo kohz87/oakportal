@@ -5,6 +5,7 @@ import type { AutomationTriggerName } from "./automation-kinds";
 import { parsePlaceholderSource } from "./actions/documents/parse-placeholder-source";
 import { prepareDocumentConfigSchema } from "./actions/documents/document-step-schemas";
 import { findUnmappedPlaceholders } from "./actions/documents/find-unmapped-placeholders";
+import { lostResolutionsProblem } from "./actions/documents/lost-resolutions-problem";
 import { readTemplateNeeds } from "./actions/documents/read-template-needs";
 
 // Why a "Prepare a document" step cannot be turned on yet, in plain words (none when it can). Refused: a template that asks about each person,
@@ -21,6 +22,8 @@ export async function problemsForPrepareDocument(ctx: Ctx, trigger: AutomationTr
       problems.push("The template " + template.name + " asks for answers about each person, which an automation cannot give. Use Generate documents to make it.");
     }
   }
+  const lost = lostResolutionsProblem(needs, parsed.data.values);
+  if (lost) problems.push(lost);
   const neededKeys = needs.flatMap((template) => template.keys);
   const unmapped = findUnmappedPlaceholders(neededKeys, Object.keys(parsed.data.values));
   if (unmapped.length > 0) problems.push("Map these placeholders in the document step: " + unmapped.join(", ") + ".");

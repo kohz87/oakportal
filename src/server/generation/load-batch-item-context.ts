@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import { noResolutionPlaceText } from "@/lib/templates/resolutions/no-resolution-place-text";
 import { readItemResolutions } from "@/lib/templates/resolutions/read-item-resolutions";
 import { readItemAgreement } from "./agreement/read-item-agreement";
 import { withChosenAgreement } from "./agreement/with-chosen-agreement";
@@ -38,6 +39,8 @@ export async function loadBatchItemContext(ctx: Ctx, batchId: string, itemId: st
     return [documentTemplate(ctx, { template, own, master: { ...shared, ...readOwnValues(row.configuration) }, preset: null, partials }, tell).then((made) => ({ id: row.generatedDocumentId, ...made }))];
   }));
   const mine = sources.find((one) => one.id === document.id)!;
+  // The text of its template may not be the one it was started with (load-batch-templates.ts).
+  if (mine.list === null && readItemResolutions(item.configuration)) throw new ValidationError(noResolutionPlaceText(mine.template.name));
   // master: the shared values, with those a person typed for this document only and those of the agreement chosen for it.
   return { master: await withChosenAgreement(ctx, mine.master, readItemAgreement(item.configuration)), item, template: mine.template, templates: sources.map((one) => one.template), partials: new Map(sources.flatMap((one) => [...one.partials])), document: { ...document, companyId: document.companyId } };
 }

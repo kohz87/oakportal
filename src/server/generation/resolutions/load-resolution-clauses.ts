@@ -20,7 +20,8 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[]): P
       const name = row.displayName ?? row.name;
       const isWord = isOakDocTemplate(row.contentJson);
       const reference = isWord ? {} : { reference: row.name };
-      const broken = (problem: string): ResolutionClause => ({ id, name, ...reference, doc: null, placeholders: [], problem });
+      // By its name it is told which one is missing, a Word file too.
+      const broken = (problem: string): ResolutionClause => ({ id, name, reference: row.name, doc: null, placeholders: [], problem });
       if (row.deletedAt) return broken("Its standard clause “" + name + "” was deleted.");
       if (isWord) {
         const word = await readWordClause(row.contentJson, row.placeholders);

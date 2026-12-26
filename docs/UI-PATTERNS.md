@@ -209,7 +209,10 @@ A repeating section is the questions between a start and an end marker. On the p
 - Wording of the library is shown as it prints and can't be typed in; trying says so in a message.
 - Add section (`AddSectionDialog`) has two ways: From the library, with a search and several ticks, added in the order they were ticked, or Write your own.
 - The chosen section is the one the cursor is in, so list and text always agree. Pressing a row again lets it go.
-- Everything done in the list is part of the text: Undo and Redo cover it one step at a time and Publish keeps it. A message says what happened, with Undo where it takes something away or adds it.
+- Everything done in the list is part of the text: Undo and Redo cover it one step at a time and Publish keeps it. A message says what happened, with Undo where it takes something away or adds it. It says so only when the text changed (`useSectionSteps`), its Undo takes back that change and no later one, and it says what an Undo leaves as it is ("the section stays in the library").
+- An older template has one calm notice above its list until it is published (`TurnedNote`): what became sections, what is off, missing or prints differently. Nothing to say, no notice.
+- "Write your own" has the kind Signatures with "For each: Director, Shareholder, Officer, Nobody (one block)": the section, its repeat and the block in one step.
+- Sections to pick say how their wording begins, in one line where there is room, and always when two have one name.
 - Preview PDF of a template with sections opens a dialog with a tick for each. The ticks start as the rules and defaults decide for the sample company, one click changes one, and the preview prints exactly what is ticked. A note names each question the sample company has no answer for.
 - Publish sits in a bar that stays at the foot (`.tpl-save-row.stuck`), beside what it will do: "Not published yet. Publishing makes version 5.", or "Version 4 is published. Documents already made never change." A refusal says why in the same bar.
 - A rule on a field with a fixed list of answers (yes or no, a choice, the entity type, the status) picks from that list; other fields get a test and a text box. A stored code always shows as its words.

@@ -4,7 +4,8 @@ import { replaceWordFileAction } from "./replace-word-file-action";
 import { saveFieldTypesAction } from "./save-field-types-action";
 import { saveTemplateAction } from "./save-template-action";
 
-const mocks = vi.hoisted(() => ({ update: vi.fn(), types: vi.fn(), word: vi.fn(), restore: vi.fn(), redirect: vi.fn() }));
+const mocks = vi.hoisted(() => ({ update: vi.fn(), types: vi.fn(), word: vi.fn(), restore: vi.fn(), redirect: vi.fn(), losing: vi.fn(async (): Promise<string[]> => []) }));
+vi.mock("@/server/templates/automations-losing-resolutions", () => ({ automationsLosingResolutions: mocks.losing }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, unstable_rethrow: () => undefined }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person" }) }));
@@ -40,6 +41,15 @@ describe("every save on a template's page carries the version the page showed", 
     await restoreTemplateVersionAction({}, form({ version: "2", seenVersion: "4" }));
     expect(mocks.restore.mock.calls[0]?.[1]).toEqual({ templateId: "t1", version: 2, seenVersion: 4 });
     expect(mocks.redirect).toHaveBeenCalledWith("/setup/templates/t1/history");
+  });
+
+  it("publishes nothing while automations would stop by it, until somebody says so", async () => {
+    mocks.losing.mockResolvedValue(["ZZ New company papers"]);
+    const text = { id: "t1", name: "ZZ", description: "", category: "OTHER", pageSize: "A4", contentJson: JSON.stringify({ type: "doc", content: [] }), seenVersion: 4 };
+    expect(await saveTemplateAction(text)).toMatchObject({ ok: false, losing: ["ZZ New company papers"] });
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect((await saveTemplateAction({ ...text, sure: true })).seen?.version).toBe(5);
+    mocks.losing.mockResolvedValue([]);
   });
 
   it.each(["", "x", "0", "-1"])("refuses a save with the version %j before it reaches the service", async (seenVersion) => {

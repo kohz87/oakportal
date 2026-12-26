@@ -1629,6 +1629,10 @@ src/lib/templates/sections/printed-template-text.ts — The template text one do
 src/lib/templates/sections/batch-section-ticks-schema.ts — The section ticks of a batch: for all, and per company
 src/lib/templates/sections/split-by-headings.ts — "Turn headings into sections": the proposed sections, or null
 src/lib/templates/sections/trim-title.ts — A section name of one line and at most 200 characters
+src/lib/templates/sections/title-of-text.ts — A name for text that has none: "Date line", "Signatures", or its first whole words
+src/lib/templates/sections/title-of-text.test.ts — Tests for the names given to loose text
+src/lib/templates/sections/unwritten-sections.ts — The switched-on sections that would print without their words, however deep the gap is
+src/lib/templates/has-words.ts — Whether a text has anything in it that prints
 src/lib/templates/sections/new-section-attrs.ts — The settings a section starts with
 src/lib/templates/sections/new-section-id.ts — A new section id, in the browser or on the server
 src/lib/templates/sections/is-oak-inline.ts — True for a live field or a reference, the pieces inside a line
@@ -2246,6 +2250,9 @@ src/lib/templates/resolutions/clause-choice.ts — Type: a standard clause as "A
 src/lib/templates/resolutions/read-resolution-preset.ts — The resolutions a template starts with, from how they are stored (Oakcloud's form too)
 src/lib/templates/resolutions/resolutions-from-text.ts — The resolutions of an older "## HEADING" text, as items in own words
 src/lib/templates/resolutions/resolutions-text-key.ts — The key under which the text of the resolutions is given
+src/lib/templates/resolutions/lost-resolutions.ts — The documents that were given resolutions and have no place for them
+src/lib/templates/resolutions/lost-resolutions.test.ts — Tests for which documents lose the resolutions given
+src/lib/templates/resolutions/no-resolution-place-text.ts — Why resolutions given for a template without a place stop it, and what to do
 src/lib/templates/resolutions/literal-text.ts — Typed text in which nothing is read as a field
 src/lib/templates/resolutions/resolutions-to-text.ts — The resolutions as the "## HEADING" text a Word template takes them in
 src/lib/templates/resolutions/start-resolutions.ts — The resolutions a document starts with: its own, else the older text, else its template's
@@ -2377,6 +2384,7 @@ src/lib/templates/signatures/signature-lines.test.ts — Property test: the edit
 src/lib/templates/signatures/sign-mark.ts — What one line of a printed signature block is for
 src/lib/templates/signatures/sign-place.ts — Where a signature block stands: its section ("-" outside one), its person ("-" without one) and which block of theirs it is, counted from 1. A resolution is not a person, so a block in one is for nobody in particular
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
+src/lib/templates/signatures/signs-as.ts — What a new signature block says somebody signs as, by the list of its section
 src/lib/templates/signatures/count-typed-lines.ts — How many lines of a printed document are typed to sign on ("____")
 src/lib/templates/signatures/count-typed-lines.test.ts — Tests the count, with the old and the new seeded resolution
 src/lib/templates/signatures/new-signature-id.ts — An id for a signature block added later, never used before
@@ -2393,10 +2401,14 @@ src/lib/score/score-work-text.ts — The words for where a job is up to; without
 
 ## Section library
 src/lib/templates/clear/section-links.ts — Tells which of these sections a text prints, by id
+src/lib/templates/clear/names-in-short.ts — Up to three names, then "and N more"
+src/lib/templates/gone/find-missing-notices.ts — The sections a made document's text says are missing
 src/lib/templates/library/__snapshots__/library-output.test.ts.snap — what the sample library printed before sections had settings; never updated
 src/lib/templates/library/find-library-doc-problem.ts — Why the wording of a library section cannot be saved, or null
 src/lib/templates/library/holds-section-node.ts — True when the JSON holds a block that belongs to one template or document, so the library cannot keep it
 src/lib/templates/library/kind-of-category.ts — The kind of a section from its stored category; one Oakportal does not know is an ordinary section
+src/lib/templates/library/first-words.ts — How a wording begins, in a line, with fields by their names
+src/lib/templates/library/first-words.test.ts — Tests for how a wording begins
 src/lib/templates/library/library-link.ts — The reference name of the library section whose wording a section of a template follows, or null when it has words of its own
 src/lib/templates/library/expand-wording.ts — Blocks with the library's wording in the place of its lines
 src/lib/templates/library/own-copy-of.ts — A section's blocks with that wording as words of its own, for Make its own copy
@@ -2417,5 +2429,10 @@ src/lib/templates/library/section-start-label.ts — How a section starts in a t
 src/lib/templates/own-sections/turn-into-sections.ts — A template with everything it prints as sections: its old resolutions, then its loose text
 src/lib/templates/own-sections/preset-as-sections.ts — The resolutions a template was set to start with, as numbered sections in the place it had for them
 src/lib/templates/own-sections/wrap-loose-text.ts — Text outside the sections as sections that are always on
+src/lib/templates/own-sections/html-as-section.ts — Text stored only as HTML as one section, or null when a word or picture would be lost
+src/lib/templates/own-sections/html-to-block-nodes.ts — Stored HTML as blocks of the template editor
+src/lib/templates/own-sections/html-as-section.test.ts — Tests with random HTML that every word is kept or the text is refused
+src/lib/templates/own-sections/turn-notes.ts — What the page says about an older template: what became sections, is off, is missing or prints differently
+src/lib/templates/own-sections/turn-notes.test.ts — Tests for what is said about an older template, and that there is silence when nothing is to say
 src/lib/templates/own-sections/question-settings.ts — The types and labels of the questions that came with those resolutions
 src/lib/templates/own-sections/turn-into-sections.invariants.test.ts — Property test: any old resolutions and any text turned into sections print the same paper

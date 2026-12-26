@@ -21,17 +21,13 @@ export async function makeSigningTemplate(page, { name, text, signed }) {
   await page.waitForURL(/\/setup\/templates\/c[a-z0-9]+$/, { timeout: 20000 });
   await add("Text", text);
   if (signed) {
-    await add("Signatures", "Signed by");
-    await clickUntil(page.getByRole("button", { name: "More for Signatures" }), page.getByRole("button", { name: "Settings", exact: true }));
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await dialog.getByRole("button", { name: "More", exact: true }).click();
-    await dialog.getByLabel("Print it").selectOption({ label: "For each director" });
-    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    await clickUntil(page.getByRole("button", { name: "Add section", exact: true }).last(), dialog);
+    await dialog.getByRole("tab", { name: "Write your own" }).click();
+    await dialog.getByLabel("Kind").selectOption({ label: "Signatures" });
+    await dialog.getByLabel("For each").selectOption({ label: "Director" });
+    await dialog.getByRole("button", { name: "Add section", exact: true }).click();
+    await dialog.waitFor({ state: "detached" });
     const paper = page.locator('.ProseMirror[contenteditable="true"]').first();
-    await paper.getByText("Signed by").click();
-    await page.getByRole("toolbar", { name: "Formatting" }).getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("button", { name: "Insert", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Signature block" }).click();
     check((await paper.innerText()).includes("Director"), "a signature block for each director");
   }
   await page.getByRole("button", { name: "Publish", exact: true }).click();

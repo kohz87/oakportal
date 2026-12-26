@@ -14,6 +14,8 @@ export interface PlaceholderMappingTableProps {
   keys: readonly string[];
   // The template starts with resolutions, and a text may take their place.
   takesOwnText?: boolean;
+  // The step still gives the text of its resolutions, and the template has no place for them any more.
+  losesText?: boolean;
   // The saved source text for each placeholder ("answer:<key>", "const:<text>" or "today").
   values: Readonly<Record<string, string>>;
   answerChoices: readonly AnswerChoice[];
@@ -22,8 +24,8 @@ export interface PlaceholderMappingTableProps {
 }
 
 // One row per placeholder: where its value comes from. Company fields fill themselves. A row with no source is flagged, and Enable lists it.
-export function PlaceholderMappingTable({ keys, takesOwnText = false, values, answerChoices, readOnly, onChange }: PlaceholderMappingTableProps) {
-  const isOptional = (key: string) => takesOwnText && key === RESOLUTIONS_TEXT_KEY;
+export function PlaceholderMappingTable({ keys, takesOwnText = false, losesText = false, values, answerChoices, readOnly, onChange }: PlaceholderMappingTableProps) {
+  const isOptional = (key: string) => (takesOwnText || losesText) && key === RESOLUTIONS_TEXT_KEY;
   const setValue = (key: string, text: string) => {
     const { [key]: _was, ...rest } = values;
     void _was;
@@ -32,14 +34,14 @@ export function PlaceholderMappingTable({ keys, takesOwnText = false, values, an
   };
   return (
     <div className="stack">
-      {[...new Set([...keys, ...(takesOwnText ? [RESOLUTIONS_TEXT_KEY] : [])])].map((key) => {
+      {[...new Set([...keys, ...(takesOwnText || losesText ? [RESOLUTIONS_TEXT_KEY] : [])])].map((key) => {
         const source = values[key] ?? "";
         const parsed = source === "" ? null : parsePlaceholderSource(source);
         // A fixed text is told by its prefix: it stays chosen while its text is still empty or being typed.
         const fixed = source.startsWith(CONST_SOURCE_PREFIX);
         const selected = fixed ? "const" : parsed === null ? "" : parsed.kind === "answer" ? ANSWER_SOURCE_PREFIX + parsed.key : TODAY_SOURCE;
         const options = [
-          { value: "", label: isOptional(key) ? "The template's own resolutions" : "Choose where this comes from" },
+          { value: "", label: isOptional(key) ? (losesText ? "None" : "The template's own resolutions") : "Choose where this comes from" },
           { value: TODAY_SOURCE, label: "Today's date" },
           { value: "const", label: "A fixed text" },
           ...answerChoices.map((choice) => ({ value: ANSWER_SOURCE_PREFIX + choice.key, label: "From the question: " + choice.label })),
@@ -64,6 +66,7 @@ export function PlaceholderMappingTable({ keys, takesOwnText = false, values, an
                 onChange={(event) => setValue(key, placeholderSourceText({ kind: "const", text: event.target.value }))}
               />
             ) : null}
+            {losesText && key === RESOLUTIONS_TEXT_KEY ? <FieldWarning>The template has no place for resolutions any more, so this step can&apos;t run. Choose None, or change the template.</FieldWarning> : null}
             {parsed === null && !(source === "" && isOptional(key)) ? <FieldWarning>Choose where this comes from before you turn the automation on.</FieldWarning> : null}
           </Field>
         );

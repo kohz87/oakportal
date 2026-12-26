@@ -56,11 +56,12 @@ describe("the template editor's sections", () => {
   });
 
   // One change made from the list or in the paper. Which section it is about, and where it goes, is counted over those that are there.
-  const step = fc.record({ do: fc.constantFrom("add", "link", "move", "switch", "lock", "number", "remove", "write", "split", "type", "copy", "cross"), at: fc.nat(9), to: fc.nat(9) });
+  const step = fc.record({ do: fc.constantFrom("add", "link", "move", "switch", "lock", "number", "remove", "write", "own", "save", "split", "type", "copy", "cross"), at: fc.nat(9), to: fc.nat(9) });
   const numbered = (node: SectionNode, use: SectionNode["attrs"]["use"], isNumbered: boolean): SectionNode => ({ ...node, attrs: { ...node.attrs, use, numbered: isNumbered, ...(isNumbered ? { numberStop: true } : {}) } });
-  const start = fc.array(fc.record({ use: fc.constantFrom("required", "on", "off"), isNumbered: fc.boolean(), isLink: fc.boolean() }), { maxLength: 6 }).map((all) =>
-    all.length === 0 ? doc({ type: "paragraph", attrs: { textAlign: null } }) : doc(...all.map(({ use, isNumbered, isLink }, i) => numbered(section("s" + i, para("HEAD s" + i), isLink ? para("{{> zz_lib}}") : para("ZZ words " + i)), use, isNumbered))),
+  const starts = (onlyLinks: boolean) => fc.array(fc.record({ use: fc.constantFrom("required", "on", "off"), isNumbered: fc.boolean(), isLink: fc.boolean(), isOnlyLink: fc.constantFrom(false, onlyLinks) }), { maxLength: 6 }).map((all) =>
+    all.length === 0 ? doc({ type: "paragraph", attrs: { textAlign: null } }) : doc(...all.map(({ use, isNumbered, isLink, isOnlyLink }, i) => numbered(section("s" + i, ...(isLink && isOnlyLink ? [] : [para("HEAD s" + i)]), isLink ? para("{{> zz_lib}}") : para("ZZ words " + i)), use, isNumbered))),
   );
+  const start = starts(true);
   let made = 0;
   const change = (editor: Editor, one: { do: string; at: number; to: number }) => {
     const { state } = editor;
@@ -77,6 +78,12 @@ describe("the template editor's sections", () => {
     if (one.do === "number") run(editor, changeSection(state, own, { numbered: !piece.attrs.numbered, numberStop: true }));
     if (one.do === "remove") run(editor, removeSection(state, own));
     if (one.do === "write") run(editor, writeSection(state, own, [para("HEAD " + own), para("ZZ own copy")]));
+    // What "Make its own copy" and "Save to library" do: a line of the library makes room for words, and words for a line. Each must have changed something.
+    if (one.do === "own" || one.do === "save") {
+      const was = editor.state.doc;
+      run(editor, writeSection(state, own, one.do === "own" ? [para("HEAD " + own), para("ZZ copy " + id)] : [para("{{> zz_lib}}")]));
+      if (one.do === "own" || state.doc.nodeAt(piece.from)!.textContent !== "{{> zz_lib}}") expect(editor.state.doc.eq(was), one.do).toBe(false);
+    }
     if (one.do === "split") run(editor, replaceSection(state, own, [section(own, para("HEAD " + own)), section(id, para("HEAD " + id))]));
     if (one.do === "type") run(editor, state.tr.insertText("x", piece.from + 2));
     if (one.do === "copy") run(editor, state.tr.insert(piece.from, state.doc.slice(piece.from, piece.to).content));
@@ -106,7 +113,9 @@ describe("the template editor's sections", () => {
       for (const one of steps) change(editor, one);
       const after = json(editor);
       let undone = 0;
-      while (editor.commands.undo()) undone++;
+      // An undo that is refused would answer yes for ever.
+      while (undone <= 40 && editor.commands.undo()) undone++;
+      expect(undone).toBeLessThanOrEqual(40);
       expect(json(editor)).toEqual(before);
       for (; undone > 0; undone--) editor.commands.redo();
       expect(json(editor)).toEqual(after);
@@ -127,9 +136,10 @@ describe("the template editor's sections", () => {
   });
 
   it("in any order and with any switches the numbers run from 1 to n over what prints, on the paper as in print, and what is always on always prints", () => {
-    fc.assert(fc.property(start, fc.array(step, { maxLength: 8 }), (stored, steps) => {
+    // Each section has its head here: by it, it is found in print.
+    fc.assert(fc.property(starts(false), fc.array(step, { maxLength: 8 }), (stored, steps) => {
       const editor = open(stored);
-      for (const one of steps.filter(({ do: what }) => !["type", "cross", "copy", "write"].includes(what))) change(editor, one);
+      for (const one of steps.filter(({ do: what }) => !["type", "cross", "copy", "write", "own", "save"].includes(what))) change(editor, one);
       const wording = new Map([["zz_lib", doc(para("ZZ library"))]]);
       const attrs = pieceRanges(editor.state.doc).flatMap((piece) => (piece.attrs ? [piece.attrs] : []));
       const { sections } = templateNumbers(editor.state.doc, wording);
@@ -159,6 +169,19 @@ describe("the template editor's sections", () => {
     run(editor, editor.state.tr.delete(from, to));
     expect(words(json(editor))).toEqual(["ZZ 1", "ZZ 2"]);
     expect(told).toBe(4);
+  });
+
+  it("a line that follows the library makes room for words of its own, and undo and redo give each back", () => {
+    const editor = open(doc(section("a", para("{{> zz_lib}}")), section("b", para("ZZ 2"))));
+    run(editor, writeSection(editor.state, "a", [para("ZZ copied"), para("ZZ more")]));
+    expect(words(json(editor))).toEqual(["ZZ copied", "ZZ more", "ZZ 2"]);
+    editor.commands.undo();
+    expect(words(json(editor))).toEqual(["{{> zz_lib}}", "ZZ 2"]);
+    editor.commands.redo();
+    expect(words(json(editor))).toEqual(["ZZ copied", "ZZ more", "ZZ 2"]);
+    run(editor, writeSection(editor.state, "a", [para("{{> zz_lib}}")]));
+    editor.commands.undo();
+    expect(words(json(editor))).toEqual(["ZZ copied", "ZZ more", "ZZ 2"]);
   });
 
   it("a section moves to the very place of the list it is given", () => {

@@ -4,17 +4,15 @@ import { useCallback, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { useDismiss } from "@/components/shell/useDismiss";
 import { Icon } from "@/components/ui";
-import { OAK_REF, type SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
+import { OAK_REF } from "@/lib/templates/sections/oak-node-schemas";
 import { AGREEMENT_PART_LABELS } from "@/lib/templates/agreement/agreement-part-labels";
 import { AGREEMENT_PARTS } from "@/lib/templates/sections/agreement-attrs-schema";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
+import { SIGNS_AS } from "@/lib/templates/signatures/signs-as";
 import { insertAgreement } from "./insert-agreement";
 import { insertSignature } from "./insert-signature";
 import { pieceRanges } from "./piece-ranges";
 import { selectedPiece } from "./selected-piece";
-
-// What a new signature block says, by the list of the section it is put in.
-const SIGNS_AS: Partial<Record<SectionRepeat, string>> = { directors: "Director", shareholders: "Shareholder" };
 
 // Insert menu of the template editor: a signature block, what an agreement fills in an engagement letter, or a reference to one of the sections.
 export function SectionMenu({ editor }: { editor: Editor }) {

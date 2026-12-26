@@ -7,6 +7,7 @@ import { formatBytes } from "@/lib/backup/format-bytes";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
+import { sanitizeTemplateHtml } from "@/lib/templates/sanitize-template-html";
 import { WORD_TEMPLATE_EDIT_REFUSAL, WORD_TEMPLATE_LABEL, WORD_TEMPLATE_OFF } from "@/lib/templates/word-template-notes";
 import { hasResolutionSlot } from "@/lib/templates/resolutions/has-resolution-slot";
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
@@ -32,6 +33,7 @@ import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
 import { TemplateSwitchButton } from "../_components/TemplateSwitchButton";
 import { CloseOlderConversion } from "./_components/CloseOlderConversion";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
+import { KeptTemplateText } from "./_components/KeptTemplateText";
 import { OlderConversionNote } from "./_components/OlderConversionNote";
 import { PreviewWithSections } from "./_components/PreviewWithSections";
 import { TemplateEditor } from "./_components/TemplateEditor";
@@ -93,7 +95,36 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       </TemplateVersionProvider>
     );
   }
-  const { doc } = await templateAsSections(ctx, template);
+  const { doc, notes, kept } = await templateAsSections(ctx, template);
+  const previewHref = "/setup/templates/" + template.id + "/preview";
+  // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
+  const preview = (
+    <a href={previewHref} target="_blank" rel="noopener" className={buttonClasses({})}>
+      <Icon name="eye" size={16} />
+      Preview PDF
+    </a>
+  );
+  if (kept !== null) {
+    return (
+      <TemplateVersionProvider version={template.version}>
+        <PageHead
+          back="/setup/templates"
+          breadcrumb={<Link href="/setup/templates">Document templates</Link>}
+          title={template.name}
+          subtitle={template.isActive ? undefined : "Turned off, so it can't be picked for new documents."}
+          actions={
+            <>
+              {history}
+              {preview}
+              {canCreate || switchKind ? <TemplateMoreMenu templateId={template.id} name={template.name} canDuplicate={canCreate} switchKind={useThis ? undefined : switchKind} /> : null}
+            </>
+          }
+        />
+        <KeptTemplateText html={sanitizeTemplateHtml(kept)} />
+        {fieldTypes(false, fieldSpecs)}
+      </TemplateVersionProvider>
+    );
+  }
   const sections = listSections(doc).map((section) => section.attrs);
   const mayReadLibrary = await hasPermission(ctx, "partials", "read");
   const [library, words, margins, decisions, asksYear, older] = await Promise.all([
@@ -104,13 +135,13 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     printsDirectorsFees(ctx, template),
     conversion ? readOlderConversion(ctx, template.id, conversion) : null,
   ]);
-  const previewHref = "/setup/templates/" + template.id + "/preview";
   return (
     <TemplateVersionProvider version={template.version}>
       <TemplateEditor
         template={{ id: template.id, name: template.name, description: template.description, category: template.category, pageSize: template.pageSize, isActive: template.isActive }}
         doc={doc}
         turned={canUpdate && doc !== template.contentJson && sections.length > 0}
+        notes={notes}
         library={library}
         words={Object.fromEntries(words)}
         specs={fieldSpecs}
@@ -127,11 +158,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             {sections.length > 0 ? (
               <PreviewWithSections href={previewHref} sections={sections} decisions={decisions} />
             ) : (
-              // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
-              <a href={previewHref} target="_blank" rel="noopener" className={buttonClasses({})}>
-                <Icon name="eye" size={16} />
-                Preview PDF
-              </a>
+              preview
             )}
             {useThis}
           </>

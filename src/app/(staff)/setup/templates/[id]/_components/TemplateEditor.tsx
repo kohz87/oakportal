@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { paragraphNode } from "@/components/editor/paragraph-node";
 import { RichEditor } from "@/components/editor/RichEditor";
-import { SECTION_VIEW } from "@/components/editor/section-view";
 import { Button, Dialog, PageHead, UnsavedChangesGuard, useToast } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
@@ -19,10 +18,12 @@ import type { LibrarySection } from "@/server/templates/library/list-library-sec
 import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_LABELS } from "../../../_lib/template-options";
 import { TemplateMoreMenu } from "../../_components/TemplateMoreMenu";
 import { saveStatusText } from "../_lib/save-status-text";
+import { useLibraryWords } from "../_lib/use-library-words";
 import { useTemplatePage } from "../_lib/use-template-page";
-import { loadSectionWordingsAction } from "../actions/load-section-wordings-action";
+import { PublishQuestions, type PublishQuestion } from "./PublishQuestions";
 import { TemplateDetailsDialog } from "./TemplateDetailsDialog";
 import { TemplateSections } from "./TemplateSections";
+import { TurnedNote } from "./TurnedNote";
 
 export interface TemplateEditorProps {
   template: { id: string; name: string; description: string | null; category: string; pageSize: string; isActive: boolean };
@@ -30,6 +31,8 @@ export interface TemplateEditorProps {
   doc: TiptapNode;
   /** That text is not stored this way yet. */
   turned: boolean;
+  /** What there is to know about how it was turned. */
+  notes?: readonly string[];
   library: readonly LibrarySection[];
   /** The wording of the library's sections that are in it, by reference name. */
   words: Readonly<Record<string, TiptapNode>>;
@@ -48,34 +51,38 @@ export interface TemplateEditorProps {
 }
 
 // The page of a template: the list of its sections, the paper beside it, and Publish at the foot. What it is called and how its page looks is under Details in its menu.
-export function TemplateEditor({ template, doc, turned, library, words: loaded, specs, workspaceMargins, can, switchKind, actions, note, fieldTypes }: TemplateEditorProps) {
+export function TemplateEditor({ template, doc, turned, notes = [], library, words: loaded, specs, workspaceMargins, can, switchKind, actions, note, fieldTypes }: TemplateEditorProps) {
   const { toast } = useToast();
   const [editor, setEditor] = useState<Editor | null>(null);
-  const [words, setWords] = useState<ReadonlyMap<string, TiptapNode>>(() => new Map(Object.entries(loaded)));
+  const [question, setQuestion] = useState<PublishQuestion | null>(null);
+  const [checking, setChecking] = useState(false);
   const [showing, setShowing] = useState<"details" | "types" | null>(null);
   const page = useTemplatePage({ id: template.id, loaded: { name: template.name, description: template.description ?? "", category: template.category, pageSize: template.pageSize }, doc, turned });
   const { values, state } = page;
-  useEffect(() => {
-    editor?.view.dispatch(editor.state.tr.setMeta(SECTION_VIEW, { words }).setMeta("addToHistory", false));
-  }, [editor, words]);
+  const { words, learn, need, fresh, changed, agree } = useLibraryWords({ templateId: template.id, editor, loaded, labelOf: (name) => library.find((one) => one.name === name)?.label ?? name });
   const say = (message: string) => toast(message, { key: "template-sections" });
-  const learn = (more: Record<string, TiptapNode>) => setWords((now) => new Map([...now, ...Object.entries(more)]));
-  const need = async (names: string[]) => {
-    const result = await loadSectionWordingsAction(names).catch(() => ({ ok: false as const, error: "Couldn't reach the server. Check your connection and try again." }));
-    if (!result.ok) return result.error;
-    learn(result.words);
-    return null;
-  };
   const putLibrary = async (name: string) => {
     const problem = await need([name]);
     if (problem) say(problem);
     else editor?.chain().focus().insertContent(paragraphNode("{{> " + name + "}}")).run();
   };
-  const publish = () =>
+  const publish = async (sure = false) => {
+    if (checking || page.pending) return;
+    setQuestion(null);
+    setChecking(true);
+    await fresh();
+    setChecking(false);
+    const news = changed();
+    if (news.length > 0) return setQuestion({ about: "library", changed: news });
     page.publish(
-      (version) => toast("Version " + version + " is published."),
-      (refused) => refused.fieldErrors && setShowing("details"),
+      sure,
+      (version) => toast("Version " + version + " is published. History keeps the one before."),
+      (refused) => {
+        if (refused.losing) setQuestion({ about: "automations", names: refused.losing });
+        else if (refused.fieldErrors && Object.keys(refused.fieldErrors).length > 0) setShowing("details");
+      },
     );
+  };
   const letter = pageLetterOf(editor?.state.doc.toJSON() ?? doc) ?? DEFAULT_LETTER;
   const about = [TEMPLATE_CATEGORY_LABELS[values.category] ?? values.category, PAGE_SIZE_OPTIONS.find((one) => one.value === values.pageSize)?.label, DOCUMENT_FONTS[letter.font].label + " " + letter.sizePt].join(", ");
   const entry = (label: string, what: "details" | "types", close: () => void) => (
@@ -116,6 +123,7 @@ export function TemplateEditor({ template, doc, turned, library, words: loaded, 
         }
       />
       {note}
+      {page.isTurned ? <TurnedNote notes={notes} /> : null}
       <RichEditor
         initialJson={doc}
         onChange={page.setText}
@@ -125,18 +133,28 @@ export function TemplateEditor({ template, doc, turned, library, words: loaded, 
         sections={library}
         onLibrary={(name) => void putLibrary(name)}
         say={say}
-        side={(ready) => <TemplateSections editor={ready} templateId={template.id} library={library} words={words} onNeed={need} onWords={learn} specs={specs} canEdit={can.update} canShare={can.share} />}
+        side={(ready) => <TemplateSections editor={ready} templateId={template.id} library={library} words={words} onNeed={need} onFresh={fresh} onWords={learn} specs={specs} canEdit={can.update} canShare={can.share} />}
       />
       {can.update ? (
         <div className="tpl-save-row tpl-lib-save stuck">
           {state.ok === false && !page.pending ? (
             <FormError state={state} />
           ) : (
-            <p className="tpl-status" role="status">{saveStatusText({ pending: page.pending, unpublished: page.canPublish, version: page.version, note: state.note })}</p>
+            <p className="tpl-status" role="status">{saveStatusText({ pending: page.pending || checking, unpublished: page.canPublish, version: page.version, note: state.note })}</p>
           )}
-          <Button variant="primary" disabled={page.pending || !page.canPublish} onClick={publish}>Publish</Button>
+          <Button variant="primary" disabled={page.pending || checking || !page.canPublish} onClick={() => void publish()}>Publish</Button>
         </div>
       ) : null}
+      <PublishQuestions
+        question={question}
+        pending={page.pending || checking}
+        onYes={() => {
+          // Those words were just shown. Anything newer is asked about again.
+          if (question?.about === "library") agree();
+          void publish(question?.about === "automations");
+        }}
+        onNo={() => setQuestion(null)}
+      />
       {showing === "details" && editor ? <TemplateDetailsDialog editor={editor} values={values} workspaceMargins={workspaceMargins} errors={state.fieldErrors ?? {}} onChange={page.set} onClose={() => setShowing(null)} /> : null}
       <Dialog open={showing === "types"} onClose={() => setShowing(null)} label="Field types">
         {fieldTypes}

@@ -12,6 +12,8 @@ export type TemplateScreenProps = {
   sections?: readonly LibrarySection[];
   words?: Record<string, TiptapNode>;
   turned?: boolean;
+  /** What the page says about an older template. */
+  notes?: string[];
   canEdit?: boolean;
   /** Shows the editor of a section of the library in its place. */
   library?: { numbered: boolean; numberStop?: boolean; heading?: string };
@@ -28,14 +30,14 @@ const PAGE_CODE = `
   import { TemplateVersionProvider } from "@/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider";
   let root;
   window.sent = [];
-  window.openScreen = ({ contentJson, pageSize = "A4", sections = [], words = {}, turned = false, canEdit = true, library, margins = { top: 25, right: 20, bottom: 25, left: 20 } }) => {
+  window.openScreen = ({ contentJson, pageSize = "A4", sections = [], words = {}, turned = false, notes = [], canEdit = true, library, margins = { top: 25, right: 20, bottom: 25, left: 20 } }) => {
     root?.unmount();
     root = createRoot(document.getElementById("app"));
     const template = { id: "zz", name: "ZZ UX TEST letter", description: null, category: "LETTER", pageSize, isActive: true };
     root.render(<AppRouterContext.Provider value={{ push() {}, refresh() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}>
       {library
         ? <LibraryEditor initial={JSON.stringify(contentJson)} onChange={(json) => void (window.typed = json)} sections={[]} heading="" {...library} side={() => <section className="card">ZZ UX TEST settings</section>} />
-        : <TemplateVersionProvider version={3}><TemplateEditor template={template} doc={contentJson} turned={turned} library={sections} words={words} specs={[]} workspaceMargins={margins} can={{ update: canEdit, duplicate: canEdit, share: canEdit }} actions={<button className="btn">Preview PDF</button>} fieldTypes={<section className="card">ZZ UX TEST types</section>} /></TemplateVersionProvider>}
+        : <TemplateVersionProvider version={3}><TemplateEditor template={template} doc={contentJson} turned={turned} notes={notes} library={sections} words={words} specs={[]} workspaceMargins={margins} can={{ update: canEdit, duplicate: canEdit, share: canEdit }} actions={<button className="btn">Preview PDF</button>} fieldTypes={<section className="card">ZZ UX TEST types</section>} /></TemplateVersionProvider>}
     </DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
   };
 `;
@@ -45,8 +47,10 @@ const SAVE = `export const saveTemplateAction = async (data) => { window.sent.pu
 // The wording of every section of the library is one line with its name; what is put in the library gets the name zz_shared, and is refused as the server does when it is not plain data.
 const ACTIONS: Record<string, string> = {
   "save-template-action": SAVE,
+  // What the library says now: the wording a test put in window.fresh, else what the page was opened with.
+  "refresh-section-wordings-action": `export const refreshSectionWordingsAction = async (id, names) => { window.asked = names; return window.fresh ? { ok: true, words: window.fresh } : { ok: false }; };`,
   "load-section-wordings-action": `export const loadSectionWordingsAction = async (names) => ({ ok: true, words: Object.fromEntries(names.map((name) => [name, { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ wording of " + name + "." }] }] }])) });`,
-  "share-section-action": `const isPlain = (one) => typeof one !== "object" || one === null || ((Array.isArray(one) || Object.getPrototypeOf(one) === Object.prototype) && Object.values(one).every(isPlain)); export const shareSectionAction = async (id, section) => !isPlain(section) ? { ok: false, error: "The document holds something that is not plain data." } : ({ ok: true, name: "zz_shared", content: [{ type: "paragraph", content: [{ type: "text", text: "{{> zz_shared}}" }] }] });`,
+  "share-section-action": `const isPlain = (one) => typeof one !== "object" || one === null || ((Array.isArray(one) || Object.getPrototypeOf(one) === Object.prototype) && Object.values(one).every(isPlain)); export const shareSectionAction = async (id, section) => (window.shares = (window.shares ?? 0) + 1, await new Promise((done) => setTimeout(done, window.shareWait ?? 0)), window.shareRefuses) ? { ok: false, error: window.shareRefuses } : !isPlain(section) ? { ok: false, error: "The document holds something that is not plain data." } : ({ ok: true, name: "zz_shared", content: [{ type: "paragraph", content: [{ type: "text", text: "{{> zz_shared}}" }] }] });`,
 };
 
 // Puts the template editor, or (with library) the editor of a section of the library, with the app's own styles on a page made from a string: no server and no network. Returns a way to open a text on it.

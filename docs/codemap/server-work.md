@@ -621,6 +621,7 @@ src/server/firm-calendar/to-desired-event.ts — An entry with its payload, key 
 ## src/server/templates/library
 src/server/templates/library/create-library-section.ts — Adds a section to the library from the "Add section" dialog
 src/server/templates/library/list-library-sections.ts — The live sections of the library by name, with their kind and what a template starts with
+src/server/templates/library/refresh-section-wordings.ts — The wording of now of the sections a template on screen follows; one that is gone is left out
 src/server/templates/library/list-section-users.ts — where each section is used: templates by name and count, and services with it as scope of work
 src/server/templates/library/save-section-to-library.ts — Puts a section of a template, as it is in the editor now, in the library
 src/server/templates/library/stored-settings-json.ts — The settings column of a section, from settings given or read back

@@ -84,7 +84,7 @@ describe("versions of a template (integration)", () => {
   it("the newest version is always the template itself, whatever the order of saves and restores", async () => {
     const user = await person("tv-property");
     const step = fc.oneof(
-      fc.record({ do: fc.constant("save" as const), name: fc.constantFrom("ZZ A", "ZZ B"), line: fc.constantFrom("", "One {{a.b}}", "Two {{c.d}}", "董事 <b>") }),
+      fc.record({ do: fc.constant("save" as const), name: fc.constantFrom("ZZ A", "ZZ B"), line: fc.constantFrom("Plain", "One {{a.b}}", "Two {{c.d}}", "董事 <b>") }),
       fc.record({ do: fc.constant("types" as const), type: fc.constantFrom("date" as const, "text" as const) }),
       fc.record({ do: fc.constant("restore" as const), pick: fc.nat(20) }),
     );

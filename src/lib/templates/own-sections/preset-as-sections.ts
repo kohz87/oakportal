@@ -8,6 +8,7 @@ import { composeResolutions } from "@/lib/templates/resolutions/compose-resoluti
 import type { ResolutionClause } from "@/lib/templates/resolutions/resolution-clause";
 import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
 import { isSectionNode } from "@/lib/templates/sections/is-section-node";
+import { trimTitle } from "@/lib/templates/sections/trim-title";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 // A template with the resolutions it used to start with (DocumentTemplate.resolutionPreset) as sections of its own, in the place it had for them, and what is known about their questions.
@@ -45,7 +46,7 @@ export function presetAsSections(stored: TiptapNode, list: ResolutionList, claus
     // One that is gone says so where it stands, as every link that leads nowhere does.
     const gone = item?.kind === "PARTIAL" && !clause?.doc ? [clauseLine(clause?.reference ?? "missing-section")] : [];
     const title = item && item.heading === "" ? (clause?.name ?? node.attrs.title) : node.attrs.title || "Empty line";
-    return { ...node, attrs: { ...node.attrs, id, title: title.slice(0, 200), ...(off.has(node.attrs.id) ? { use: "off", rule: null } : {}) }, content: [...blocks, ...gone] };
+    return { ...node, attrs: { ...node.attrs, id, title: trimTitle(title), ...(off.has(node.attrs.id) ? { use: "off", rule: null } : {}) }, content: [...blocks, ...gone] };
   });
   return { doc: stampLetter({ ...made.doc, content }, letterRule(doc)), placeholders: made.placeholders };
 }

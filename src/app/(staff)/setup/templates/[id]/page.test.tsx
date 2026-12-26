@@ -6,7 +6,7 @@ import type { TemplateEditorProps } from "./_components/TemplateEditor";
 import Page from "./page";
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person", userId: "zz-user" }) }));
-const stored = vi.hoisted((): { version: number; contentJson: unknown; keys: string[] } => ({ version: 1, contentJson: { type: "doc", content: [] }, keys: [] }));
+const stored = vi.hoisted((): { version: number; contentJson: unknown; content?: string; keys: string[] } => ({ version: 1, contentJson: { type: "doc", content: [] }, keys: [] }));
 vi.mock("@/server/templates/get-template", () => ({
   getTemplate: async () => ({
     id: "t1",
@@ -128,6 +128,22 @@ describe("template edit page", () => {
     // A new one starts with an empty list.
     expect(await show({ type: "doc", content: [{ type: "paragraph" }] })).toMatchObject({ titles: [undefined], turned: false });
     stored.contentJson = { type: "doc", content: [] };
+  });
+
+  it("shows a text the editor can't keep as it is, cleaned, with why, and no list of sections to save over it", async () => {
+    Object.assign(stored, { contentJson: null, content: '<p onclick="zz()">ZZ words</p><img src="data:image/png;base64,iVBORw0KGgo=">' });
+    shown.props = null;
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(html).toContain("This text can only be read here");
+    expect(html).toContain("ZZ words");
+    expect(html).not.toContain("onclick");
+    expect(shown.props).toBeNull();
+    // One it can keep opens as a section.
+    stored.content = "<p>ZZ words</p>";
+    renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(shown.props!.doc.content!.map((node) => node.attrs?.title)).toEqual(["Main text"]);
+    expect(shown.props!.notes).toHaveLength(1);
+    Object.assign(stored, { contentJson: { type: "doc", content: [] }, content: undefined });
   });
 
   it("lets people change, duplicate and turn off a template only when they may", async () => {

@@ -4,10 +4,20 @@ import { useState, type FormEvent } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { SECTION_KIND_OPTIONS } from "@/lib/templates/library/section-kind-options";
 import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
-import type { NewSectionValues } from "./new-section-values";
+import type { NewSectionValues, SignedBy } from "./new-section-values";
 import { StartChoice } from "./StartChoice";
 
+const SIGNATURES = "SIGNATURES";
+const SIGNED_BY: { value: SignedBy; label: string }[] = [
+  { value: "directors", label: "Director" },
+  { value: "shareholders", label: "Shareholder" },
+  { value: "officers", label: "Officer" },
+  { value: "nobody", label: "Nobody (one block)" },
+];
+
 export interface WriteSectionFormProps {
+  /** Offers the kind "Signatures", which makes the blocks and for whom they are in one go. */
+  signatures?: boolean;
   /** Leave out the kinds that say nothing here, by category. */
   without?: readonly string[];
   busy?: boolean;
@@ -17,28 +27,42 @@ export interface WriteSectionFormProps {
   onCancel: () => void;
 }
 
-// A new section to write: its name, kind, wording and how it starts. The library, a template and a document ask the same.
-export function WriteSectionForm({ without = [], busy = false, error = null, onAdd, onCancel }: WriteSectionFormProps) {
+// A new section to write: its name, kind, wording and how it starts. The library, a template and a document ask the same; only a template has signature blocks here.
+export function WriteSectionForm({ signatures = false, without = [], busy = false, error = null, onAdd, onCancel }: WriteSectionFormProps) {
   const [values, setValues] = useState<NewSectionValues>({ name: "", category: SECTION_KINDS.resolution.category, wording: "", use: "on" });
   const [asked, setAsked] = useState(false);
   const set = (changes: Partial<NewSectionValues>) => setValues({ ...values, ...changes });
-  const isNameless = asked && values.name.trim() === "";
+  const { signs } = values;
+  // Signature blocks are called that until somebody gives them another name.
+  const name = values.name.trim() || (signs ? "Signatures" : "");
+  const isNameless = asked && name === "";
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setAsked(true);
-    if (values.name.trim() !== "" && !busy) onAdd(values);
+    if (name !== "" && !busy) onAdd({ ...values, name });
   };
   const problem = isNameless ? "Give the section a name." : error;
   return (
     <form onSubmit={submit} className="stack form-gap" noValidate>
       <Field label="Name">
-        <TextInput name="name" maxLength={200} autoComplete="off" value={values.name} aria-invalid={isNameless} onChange={(event) => set({ name: event.target.value })} />
+        <TextInput name="name" maxLength={200} placeholder={signs ? "Signatures" : undefined} autoComplete="off" value={values.name} aria-invalid={isNameless} onChange={(event) => set({ name: event.target.value })} />
       </Field>
       <Field label="Kind">
-        <SelectInput name="kind" value={values.category} options={SECTION_KIND_OPTIONS.filter((one) => !without.includes(one.value))} onChange={(event) => set({ category: event.target.value })} />
+        <SelectInput
+          name="kind"
+          value={signs ? SIGNATURES : values.category}
+          options={[...SECTION_KIND_OPTIONS.filter((one) => !without.includes(one.value)), ...(signatures ? [{ value: SIGNATURES, label: "Signatures" }] : [])]}
+          // Whoever signs always does, so it starts as always on.
+          onChange={(event) => set(event.target.value === SIGNATURES ? { category: SECTION_KINDS.ordinary.category, signs: "directors", use: "required" } : { category: event.target.value, signs: undefined, ...(signs ? { use: "on" as const } : {}) })}
+        />
       </Field>
-      <Field label="Wording">
-        <TextArea name="wording" rows={4} placeholder={values.category === SECTION_KINDS.resolution.category ? "that …" : undefined} value={values.wording} onChange={(event) => set({ wording: event.target.value })} />
+      {signs ? (
+        <Field label="For each">
+          <SelectInput name="signs" value={signs} options={SIGNED_BY} onChange={(event) => set({ signs: event.target.value as SignedBy })} />
+        </Field>
+      ) : null}
+      <Field label={signs ? "Words above the signature (optional)" : "Wording"}>
+        <TextArea name="wording" rows={signs ? 2 : 4} placeholder={values.category === SECTION_KINDS.resolution.category ? "that …" : undefined} value={values.wording} onChange={(event) => set({ wording: event.target.value })} />
       </Field>
       <StartChoice value={values.use} onChange={(use) => set({ use })} />
       {problem ? <p role="alert" className="form-error">{problem}</p> : null}

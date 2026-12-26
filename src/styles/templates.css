@@ -50,7 +50,7 @@
 .tpl-sec-pick:hover{background:var(--soft)}.tpl-sec-pick.on{background:var(--chosenBg)}
 .tpl-sec-use{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
 .tpl-sec-names{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
-.tpl-paper .tpl-sec{border-radius:8px;scroll-margin:calc(var(--top-h,0px) + 80px) 0 24px}
+.tpl-paper .tpl-sec{border-radius:8px;scroll-margin:calc(var(--top-h,0px) + 80px) 0 calc(var(--dock-h) + 96px)}
 .tpl-paper .tpl-sec+.tpl-sec{margin-top:22px}
 /* What is chosen or under the mouse, in the list and on the paper. One that is off is not on the paper, unless it is chosen; wording of the library stands in the place of its line, to read only. */
 .tpl-paper .tpl-sec-hot{background:#F4F4F6;box-shadow:0 0 0 10px #F4F4F6}.tpl-paper .tpl-sec-on{background:#F1F5FE;box-shadow:0 0 0 10px #F1F5FE}.tpl-paper .tpl-sec-out,.tpl-paper .tpl-link-line{display:none}
@@ -137,3 +137,6 @@
 .tpl-form-grid>.field:last-child,.tpl-margins{grid-column:1/-1}.tpl-margins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:700px){.tpl-margins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tpl-preview{padding:28px 32px;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}
 @media (max-width:600px){.tpl-paper{padding:28px 18px;min-height:0}.tpl-paper .ProseMirror{min-height:520px}.tpl-page-text{min-height:520px}}
+/* What an older template turned into, and wording of the library that changed, before a publish. */
+.tpl-turned ul{margin:4px 0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:13.5px;overflow-wrap:anywhere}
+.tpl-changed{margin:12px 0 0;display:flex;flex-direction:column;gap:12px}.tpl-changed dt{font-weight:600;font-size:14px}.tpl-changed dd{margin:2px 0 0;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}

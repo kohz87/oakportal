@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Icon } from "@/components/ui";
 import type { SectionRowData } from "./section-row-data";
 import { SectionRow } from "./SectionRow";
@@ -38,6 +38,26 @@ export function SectionRows({ rows, chosen, hot, canEdit, switchWords, onChoose,
     onMove(row.id, index);
     setNews({ words: row.name + " is now " + (index + 1) + " of " + rows.length + ".", said });
   };
+  // A row that moves by a key or its menu stays in sight.
+  const [stepped, setStepped] = useState<{ id: string } | null>(null);
+  useEffect(() => {
+    const at = stepped === null ? -1 : rows.findIndex((row) => row.id === stepped.id);
+    list.current?.children[at]?.firstElementChild?.scrollIntoView({ block: "nearest" });
+    // Only after a step, not whenever the rows are drawn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepped]);
+  // The row that had the keyboard is gone: the one that took its place gets it, else the one above.
+  const ids = rows.map((row) => row.id).join(" ");
+  const before = useRef(ids);
+  useEffect(() => {
+    const was = before.current.split(" ");
+    before.current = ids;
+    const now = ids.split(" ");
+    const gone = was.findIndex((id) => id !== "" && !now.includes(id));
+    if (gone < 0 || now.length >= was.length || document.activeElement !== document.body) return;
+    const all = [...(list.current?.querySelectorAll<HTMLElement>(".secs-pick") ?? [])];
+    (all[Math.min(gone, all.length - 1)] ?? list.current)?.focus({ preventScroll: true });
+  }, [ids]);
   const { drag, handle } = useSectionDrag(list, move);
   return (
     <>
@@ -62,7 +82,10 @@ export function SectionRows({ rows, chosen, hot, canEdit, switchWords, onChoose,
                   onSwitch(row.id, on);
                   setNews({ words: row.name + " is " + (on ? "on." : "off."), said });
                 }}
-                onStep={(by) => move(at, at + by)}
+                onStep={(by) => {
+                  move(at, at + by);
+                  setStepped({ id: row.id });
+                }}
                 menuBefore={menuBefore && ((close) => menuBefore(row, close))}
                 menuAfter={menuAfter && ((close) => menuAfter(row, close))}
                 under={under?.(row)}

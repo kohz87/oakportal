@@ -2189,6 +2189,7 @@ src/app/(staff)/documents/generate/_lib/set-own-answer.ts — Gives one document
 src/app/(staff)/documents/generate/_lib/set-own-people.ts — "Only here" and "Same as the others" of a list of people: this document gets a list of its own, starting from the one it has, or follows the others again
 src/app/(staff)/documents/generate/_lib/set-own-document.ts — The batch's answers with all of one document's own answers changed at once
 src/app/(staff)/documents/generate/_lib/set-resolutions.ts — The batch's answers with another list of resolutions for one document
+src/app/(staff)/documents/generate/_lib/leave-out-resolutions.ts — The batch's answers with no resolutions given for one document, not even the shared text
 src/app/(staff)/documents/generate/_lib/set-own.ts — "Only here" and "Same as the others" of one question: gives the document an answer of its own, starting from the one it has, or takes it away again. shown: the value as the document has it, for a record value nobody changed yet
 src/app/(staff)/documents/generate/_lib/setup-blockers.ts — All that keeps the batch from being made, in words and each once, over the companies whose documents were read. With several companies a line about one of them names it. The server checks everything again
 src/app/(staff)/documents/generate/_lib/setup-input.ts — The company and the templates, at the versions the page shows them
@@ -3123,6 +3124,9 @@ src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: everything that pri
 ## src/app/(staff)/setup/templates/[id]/_components
 src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — The page of a template: its head with the menu, the list and the paper, and Publish at the foot
 src/app/(staff)/setup/templates/[id]/_components/TemplateSections.tsx — The left side of the page: the list of its sections, with everything that can be done with one; each is a change of the text in the editor
+src/app/(staff)/setup/templates/[id]/_components/KeptTemplateText.tsx — A text from before the editor that the editor can't keep, to read only, with why
+src/app/(staff)/setup/templates/[id]/_components/PublishQuestions.tsx — Asked before a publish: words of the library that changed, or automations that would stop
+src/app/(staff)/setup/templates/[id]/_components/TurnedNote.tsx — The notice above the list of an older template: what became sections, what is off, missing or prints differently
 src/app/(staff)/setup/templates/[id]/_components/SectionSettingsDialog.tsx — The settings of one section: name, kind, how it starts, a new page, and under More its rule and who it prints for
 src/app/(staff)/setup/templates/[id]/_components/TemplateDetailsDialog.tsx — Name, category, page size, font, margins and description of a template, from the page's menu
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.tsx — holds the version the page is showing for all its forms and lets their saves wait for each other; moves on with the page's own saves only, never with a refresh
@@ -3160,6 +3164,10 @@ src/app/(staff)/setup/templates/[id]/_lib/rule-answer-options.ts — The rules a
 src/app/(staff)/setup/templates/[id]/_lib/rule-answer-options.test.ts — Tests for it, over every stored code
 src/app/(staff)/setup/templates/[id]/_lib/save-queue.ts — Lets the saves of one page wait for each other, each carrying the version the last one made
 src/app/(staff)/setup/templates/[id]/_lib/use-template-page.ts — What was changed on the page, details and text, and its one save: Publish
+src/app/(staff)/setup/templates/[id]/_lib/changed-wordings.ts — The sections of the library whose words are other than the page has shown, with how each begins now
+src/app/(staff)/setup/templates/[id]/_lib/use-library-words.ts — The library's wording on the paper, read again when somebody comes back to the page and before a publish
+src/app/(staff)/setup/templates/[id]/_lib/use-section-steps.ts — Runs a change of the list, says it is done only when the text changed, with an Undo of that change alone
+src/app/(staff)/setup/templates/[id]/actions/refresh-section-wordings-action.ts — The wording of now of the sections on screen; quiet when it fails
 src/app/(staff)/setup/templates/[id]/_lib/template-rows.ts — The rows of the list, read from the text in the editor
 src/app/(staff)/setup/templates/[id]/_lib/template-rows.test.ts — Tests what a row says, and which sections follow the library
 src/app/(staff)/setup/templates/[id]/_lib/template-values.ts — The details of a template as its page holds them

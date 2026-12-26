@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Transaction } from "@tiptap/pm/state";
 import { isHistoryTransaction } from "@tiptap/pm/history";
@@ -14,9 +14,10 @@ import { SECTION_VIEW } from "@/components/editor/section-view";
 import { selectedAgreement } from "@/components/editor/selected-agreement";
 import { selectedSignature } from "@/components/editor/selected-signature";
 import { writeSection } from "@/components/editor/write-section";
+import { pieceRanges } from "@/components/editor/piece-ranges";
 import { AddSectionDialog } from "@/components/sections/AddSectionDialog";
 import { SectionRows } from "@/components/sections/SectionRows";
-import { Card, useToast } from "@/components/ui";
+import { Card } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { countNoun } from "@/lib/labels/count-noun";
 import { librarySectionNode } from "@/lib/templates/library/library-section-node";
@@ -29,6 +30,7 @@ import type { LibrarySection } from "@/server/templates/library/list-library-sec
 import { newTemplateSection } from "../_lib/new-template-section";
 import { splitSection } from "../_lib/split-section";
 import { templateRows, type TemplateRow } from "../_lib/template-rows";
+import { useSectionSteps } from "../_lib/use-section-steps";
 import { shareSectionAction } from "../actions/share-section-action";
 import { AgreementSettings } from "./AgreementSettings";
 import { SectionSettingsDialog } from "./SectionSettingsDialog";
@@ -42,6 +44,8 @@ export interface TemplateSectionsProps {
   words: ReadonlyMap<string, TiptapNode>;
   /** Gets the wording of these before they go in; answers why it could not. */
   onNeed: (names: string[]) => Promise<string | null>;
+  /** Reads again the wording the library has now. */
+  onFresh: () => Promise<ReadonlyMap<string, TiptapNode>>;
   /** Wording the page has got to know by itself. */
   onWords: (words: Record<string, TiptapNode>) => void;
   specs: readonly FieldSpec[];
@@ -51,11 +55,19 @@ export interface TemplateSectionsProps {
 }
 
 // The left side of a template's page: its sections, with everything that can be done with one. All of it is a change of the text in the editor, so Undo takes it back and Publish keeps it.
-export function TemplateSections({ editor, templateId, library, words, onNeed, onWords, specs, canEdit, canShare }: TemplateSectionsProps) {
-  const { toast } = useToast();
+export function TemplateSections({ editor, templateId, library, words, onNeed, onFresh, onWords, specs, canEdit, canShare }: TemplateSectionsProps) {
+  const { run, say, done } = useSectionSteps(editor);
+  // The section that is on its way to the library or gets its own words: one at a time.
+  const working = useRef(false);
+  const [sharing, setSharing] = useState<string | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
   const [settings, setSettings] = useState<string | null>(null);
   const [said, setSaid] = useState("");
+  // The section somebody just chose in the list. It is brought into sight once the list is drawn again: on a phone that stands above the paper, and moves it.
+  const [sought, setSought] = useState<{ id: string } | null>(null);
+  useEffect(() => {
+    if (sought) editor.view.dom.querySelector(".tpl-sec-on")?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [editor, sought]);
   const { chosen = null, hot = null } = SECTION_VIEW.getState(editor.state) ?? {};
   const rows = templateRows(editor.state, library);
   const signature = selectedSignature(editor.state);
@@ -69,46 +81,60 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
     editor.on("transaction", hear);
     return () => void editor.off("transaction", hear);
   }, [editor]);
-  const run = (tr: Transaction | null) => tr && editor.view.dispatch(tr);
-  const undo = { label: "Undo", onClick: () => void editor.commands.undo() };
-  const tell = (message: string, isUndoable = true) => toast(message, isUndoable ? { key: "template-sections", action: undo } : { key: "template-sections" });
+  // Whether a section still holds what it did when it was pressed.
+  const textOf = (id: string) => {
+    const piece = pieceRanges(editor.state.doc).find((one) => one.attrs?.id === id);
+    return piece ? editor.state.doc.nodeAt(piece.from)!.content : null;
+  };
+  const alone = async (work: () => Promise<void>) => {
+    if (working.current) return;
+    working.current = true;
+    await work().finally(() => void (working.current = false));
+  };
   const choose = (id: string | null) => {
     run(chooseSection(editor.state, id));
-    const shown = id === null ? null : editor.view.dom.querySelector(".tpl-sec-on");
-    shown?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    setSought(id === null ? null : { id });
   };
-  const own = (row: TemplateRow) => {
-    run(writeSection(editor.state, row.id, ownCopyOf(row.node.content ?? [], words)));
-    tell("This template has its own copy now.");
-  };
-  const share = async (row: TemplateRow) => {
+  const own = (row: TemplateRow) => alone(async () => {
+    const before = textOf(row.id);
+    const now = await onFresh();
+    if (!before || !textOf(row.id)?.eq(before)) return say(row.name + " was changed meanwhile, so it was left as it is.");
+    if (run(writeSection(editor.state, row.id, ownCopyOf(row.node.content ?? [], now)))) done("This template has its own copy now.");
+    else say("The words of " + row.name + " are not in the library any more, so there is nothing to copy.");
+  });
+  const share = (row: TemplateRow) => alone(async () => {
     const problem = sectionShareProblem(row.node.content ?? []);
-    if (problem) return tell(problem + ".", false);
+    if (problem) return say(problem + ".");
+    const before = textOf(row.id);
     const { use, numberStop, posts, ...attrs } = row.attrs;
     const section = { type: row.node.type, attrs: { ...attrs, use, ...(numberStop ? { numberStop } : {}), ...(posts ? { posts } : {}) }, content: row.node.content };
     // The editor's attributes are objects without a prototype, which the server refuses: as text and back they are plain.
+    setSharing(row.id);
     const result = await shareSectionAction(templateId, JSON.parse(JSON.stringify(section))).catch(() => ({ ok: false as const, error: "Couldn't reach the server. Check your connection and try again." }));
-    if (!result.ok) return tell(result.error, false);
+    setSharing(null);
+    if (!result.ok) return say(result.error);
     onWords({ [result.name]: { type: "doc", content: row.node.content } });
-    // Not one step with the words before it, so that Undo gives them back.
-    run(writeSection(editor.state, row.id, result.content));
-    tell(row.name + " is in the library.", false);
-  };
+    if (!before || !textOf(row.id)?.eq(before)) return say(row.name + " is in the library as it was when you pressed. You changed it since, so this template keeps its own words.");
+    if (run(writeSection(editor.state, row.id, result.content))) done(row.name + " is in the library. Undo gives this template its own copy back; the section stays in the library.");
+  });
   const remove = (row: TemplateRow) => {
     const pointing = listRefs(editor.getJSON() as TiptapNode).filter((id) => id === row.id).length;
-    run(removeSection(editor.state, row.id));
-    tell(row.name + " removed." + (pointing > 0 ? " " + countNoun(pointing, "reference") + " to it " + (pointing === 1 ? "is" : "are") + " marked in the text." : ""));
+    if (!run(removeSection(editor.state, row.id))) return;
+    done(row.name + " removed." + (pointing > 0 ? " " + countNoun(pointing, "reference") + " to it " + (pointing === 1 ? "is" : "are") + " marked in the text." : ""));
   };
   const pick = async (names: string[]) => {
     const problem = await onNeed(names);
     if (problem) return problem;
     const picked = names.flatMap((name) => library.find((one) => one.name === name) ?? []);
-    run(insertSections(editor.state, picked.map((one) => librarySectionNode(one, newSectionId())), adding ?? rows.length));
+    const isIn = run(insertSections(editor.state, picked.map((one) => librarySectionNode(one, newSectionId())), adding ?? rows.length));
+    if (!isIn) return "Nothing was added. Open this again to see what the library has.";
     setAdding(null);
-    tell(countNoun(picked.length, "section") + " added.");
+    done(countNoun(picked.length, "section") + " added.");
     return null;
   };
   const isFollowing = (row: TemplateRow) => row.links.length > 0;
+  // Told by the wording, which is there for everybody; the library itself is only for who may read it.
+  const isGone = (row: TemplateRow) => row.links.some((name) => !words.has(name));
   const entry = (words: string, onClick: () => void, close: () => void, className?: string) => (
     <button
       type="button"
@@ -145,7 +171,7 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
             const row = rowOf(id);
             return (
               <>
-                {isFollowing(row) ? entry("Make its own copy", () => own(row), close) : canShare ? entry("Save to library", () => void share(row), close) : null}
+                {isFollowing(row) ? (isGone(row) ? null : entry("Make its own copy", () => void own(row), close)) : canShare ? entry("Save to library", () => void share(row), close) : null}
                 {entry("Remove", () => remove(row), close, "pop-out")}
               </>
             );
@@ -158,16 +184,16 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
               return (
                 <>
                   <p>Only in this template. Change its words in the paper.</p>
-                  {canEdit && canShare ? <button type="button" className="secs-link" onClick={() => void share(row)}>Save to library</button> : null}
+                  {canEdit && canShare ? <button type="button" className="secs-link" disabled={sharing !== null} onClick={() => void share(row)}>{sharing === id ? "Saving to the library…" : "Save to library"}</button> : null}
                   {canEdit && parts ? <SplitByHeadings editor={editor} id={id} parts={parts} /> : null}
                 </>
               );
             }
             return (
               <>
-                <p>{from ? (row.link ? "Its words follow the library." : "Part of its words follow the library.") : "What it follows is no longer in the library."}</p>
+                <p>{isGone(row) ? "What it follows is no longer in the library." : row.link ? "Its words follow the library." : "Part of its words follow the library."}</p>
                 {from ? <Link className="secs-link" href={"/setup/sections/" + from.id}>Open in library</Link> : null}
-                {canEdit && from ? <button type="button" className="secs-link" onClick={() => own(row)}>Make its own copy</button> : null}
+                {canEdit && !isGone(row) ? <button type="button" className="secs-link" onClick={() => void own(row)}>Make its own copy</button> : null}
               </>
             );
           }}
@@ -180,9 +206,9 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
           used={new Set(rows.flatMap((row) => row.links))}
           onPick={pick}
           onWrite={(values) => {
-            run(insertSections(editor.state, [newTemplateSection(values)], adding));
+            const isIn = run(insertSections(editor.state, [newTemplateSection(values)], adding));
             setAdding(null);
-            tell("Section added.");
+            if (isIn) done("Section added.");
           }}
           onClose={() => setAdding(null)}
         />

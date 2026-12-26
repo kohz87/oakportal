@@ -422,3 +422,11 @@ Each test was seen to fail with its fix taken out.
 | Bug | Pinned by |
 |---|---|
 | A clause used only as a standard resolution of a template counted as not used: it could be archived, and Publish did not name the template | tests/integration/section-where-used.invariants.test.ts |
+| Resolutions given in a batch, a draft or an automation were dropped when the template had no place for them, and its own printed | tests/integration/given-resolutions.test.ts |
+| Saving the details of a template that was stored only as HTML deleted its text, and its page said "Nothing here yet" | tests/integration/template-publish-guards.test.ts |
+| A section whose wording is gone could be published, printed "[missing partial: …]" and finalised | tests/integration/template-publish-guards.test.ts |
+| "Make its own copy" did nothing to a section that is only a link and said it did; Undo stuck after "Save to library" | section-editing.invariants.test.ts, tests/template-page-truth-browser.test.ts |
+| Words typed while "Save to library" ran were lost, and a double press made two sections | tests/template-page-truth-browser.test.ts |
+| The paper of a template kept the library's old words after they changed, also through Publish | tests/template-page-truth-browser.test.ts |
+| On a phone the section chosen in the list stayed behind the bars; a row moved by the arrow keys left the screen; Remove lost the keyboard | tests/template-page-truth-browser.test.ts |
+| Text outside sections was named with a word cut in two, or half an emoji that made Publish refuse | title-of-text.test.ts |
