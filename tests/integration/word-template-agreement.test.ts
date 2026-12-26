@@ -24,6 +24,7 @@ import { makeUser } from "./helpers/make-user";
 import { makeWorkspace } from "./helpers/make-workspace";
 import { personCtx } from "./helpers/person-ctx";
 import { uniqueSuffix } from "./helpers/unique-suffix";
+import { wordSample } from "../helpers/word-sample";
 
 // LibreOffice is "not installed" here: a Word letter stays Word-only.
 vi.mock("@/lib/pdf/convert-docx-to-pdf", () => ({ convertDocxToPdf: async () => ({ kind: "unavailable" }) }));
@@ -139,7 +140,7 @@ describe("a Word template in agreements, MCP and agent generation", () => {
     expect(xml).not.toContain("Slot agreement");
   });
 
-  it("refuses a service whose scope of work is a Word partial, rather than print its placeholder", async () => {
+  it("refuses a service whose scope of work is a Word file that is not here, rather than print its notice", async () => {
     const t = await setup("wa-wordsow", ["company.name", "agreement.serviceSections"]);
     const variant = await db.serviceVariant.findUniqueOrThrow({ where: { id: t.catalog.variant.id } });
     await db.templatePartial.update({ where: { id: variant.sowPartialId! }, data: { contentJson: { oakDoc: { storageKey: "x", sha256: "a".repeat(64) } } } });
@@ -154,7 +155,46 @@ describe("a Word template in agreements, MCP and agent generation", () => {
       signerOfficerIds: [t.officer.id],
       items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [t.primary.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
     });
-    await expect(generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).rejects.toThrow("is a Word partial, which Oakportal can't fill in yet.");
+    await expect(generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).rejects.toThrow("The scope of work for Annual compliance can't be printed. Its Word file has not been brought over from Oakcloud.");
+  });
+
+  it("does not stop a Word letter that prints only the fees for a scope of work that cannot be printed", async () => {
+    const t = await setup("wa-feesonly", ["company.name", "agreement.feeTable"]);
+    const variant = await db.serviceVariant.findUniqueOrThrow({ where: { id: t.catalog.variant.id } });
+    await db.templatePartial.update({ where: { id: variant.sowPartialId! }, data: { contentJson: { oakDoc: { storageKey: "x", sha256: "a".repeat(64) } } } });
+    const draft = await createAgreementDraft(t.ctx, {
+      primaryCompanyId: t.primary.id, relatedCompanyIds: [], templateId: t.template.id, agreementDate: "2026-11-25", effectiveDate: null, termMonths: 12, representativeOfficerIds: [t.officer.id], signerOfficerIds: [t.officer.id],
+      items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [t.primary.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
+    });
+    expect((await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).status).toBe("GENERATED");
+  });
+
+  it("does not stop a Word letter whose services stand behind a condition that is not met, and stops one where it is", async () => {
+    const t = await setup("wa-condition", ["company.name"]);
+    const variant = await db.serviceVariant.findUniqueOrThrow({ where: { id: t.catalog.variant.id } });
+    await db.templatePartial.update({ where: { id: variant.sowPartialId! }, data: { contentJson: { oakDoc: { storageKey: "x", sha256: "a".repeat(64) } } } });
+    const W = wordSample();
+    const letter = async (body: string) => {
+      const bytes = await W.file(W.text("ZZ Letter") + body, { on: { field: "company.uen", operator: "truthy" }, off: { field: "company.uen", operator: "equals", value: "ZZ none" } });
+      const key = t.ws.id + "/templates/oakdoc/letter-" + uniqueSuffix() + ".docx";
+      await getStorageProvider().put(key, bytes);
+      const oakDoc = { sha256: createHash("sha256").update(bytes).digest("hex"), fileName: "Letter.docx", fileSize: bytes.byteLength, mimeType: MIME, fieldTags: [], storageKey: key, schemaVersion: 1 };
+      await db.documentTemplate.update({ where: { id: t.template.id }, data: { contentJson: { oakDoc, oakDocPartials: [] } } });
+      const draft = await createAgreementDraft(t.ctx, {
+        primaryCompanyId: t.primary.id, relatedCompanyIds: [], templateId: t.template.id, agreementDate: "2026-11-25", effectiveDate: null, termMonths: 12, representativeOfficerIds: [t.officer.id], signerOfficerIds: [t.officer.id],
+        items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [t.primary.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
+      });
+      await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId });
+      const { docxFileId } = await db.generatedDocument.findFirstOrThrow({ where: { id: draft.generatedDocumentId } });
+      return (await JSZip.loadAsync((await readStoredFile(t.ctx, docxFileId!)).bytes)).file("word/document.xml")!.async("string");
+    };
+    const slot = () => W.control("agreement.serviceSections", W.text("ZZ Slot"));
+    for (const body of [W.when("off", slot()), W.when("on", W.when("off", slot())), W.when("off", W.when("on", slot()))]) {
+      const xml = await letter(body);
+      expect(xml).toContain("ZZ Letter");
+      expect(xml).not.toMatch(/Scope of work|ZZ Slot|partial/i);
+    }
+    for (const body of [W.when("on", slot()), slot(), W.when("off", slot()) + slot()]) await expect(letter(body)).rejects.toThrow("The scope of work for Annual compliance can't be printed.");
   });
 
   it("will not make such a letter without an agreement (the generation wizard sends people to New agreement)", async () => {

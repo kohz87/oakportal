@@ -13,6 +13,7 @@ const CODE = `
   import { ToastProvider } from "@/components/ui/Toast";
   import { DocumentFontsProvider } from "@/components/editor/DocumentFontsProvider";
   import { SectionEditor } from "@/app/(staff)/setup/sections/[id]/_components/SectionEditor";
+  import { WordSectionView } from "@/app/(staff)/setup/sections/[id]/_components/WordSectionView";
   import { SectionsTable } from "@/app/(staff)/setup/sections/_components/SectionsTable";
   let root;
   window.sent = [];
@@ -23,10 +24,14 @@ const CODE = `
   };
   const settings = { use: "on", numbered: false, numberStop: false, pageBreakBefore: false, repeat: null, posts: null };
   const wording = JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ UX TEST wording" }] }] });
-  window.showSection = ({ label, links = 0, oldText = null }) =>
-    show(<SectionEditor id="zz" title={label} loaded={{ name: "zz", label, category: "OTHER", description: "", header: null, settings, contentJson: oldText === null ? wording : "" }} oldText={oldText} hasDraft={false} version={1} draftSavedAt={null}
-      users={{ count: links, templates: Array.from({ length: links }, (_, n) => ({ id: "t" + n, name: "ZZ UX TEST template " + n })), serviceCount: 0, services: [] }} sections={[]} canUpdate preview={null} />);
-  window.showList = (label) => show(<section className="card tpl-lib-list"><SectionsTable canCreate rows={[{ id: "s1", label, kind: "resolution", use: "on", users: null }]} /></section>);
+  const users = (links) => ({ count: links, templates: Array.from({ length: links }, (_, n) => ({ id: "t" + n, name: "ZZ UX TEST template " + n })), serviceCount: 0, services: [] });
+  window.showWord = ({ label, links = 0 }) =>
+    show(<WordSectionView id="zz" title={label} version={2} loaded={{ name: "zz", label, category: "RESOLUTION", description: "", header: label, settings: { ...settings, numbered: true, numberStop: true }, contentJson: "" }} html={"<p>ZZ word wording</p><table><tbody><tr><td>ZZ work</td><td>ZZ when</td></tr></tbody></table>"}
+      users={users(links)} convert={<button type="button" className="btn primary">Convert</button>} />);
+  window.showSection = ({ label, links = 0, oldText = null, word = null }) =>
+    show(<SectionEditor id="zz" title={label} loaded={{ name: "zz", label, category: "OTHER", description: "", header: null, settings, contentJson: oldText === null ? wording : "" }} oldText={oldText} word={word && { problem: word, convert: null }} hasDraft={false} version={1} draftSavedAt={null}
+      users={users(links)} sections={[]} canUpdate preview={null} />);
+  window.showList = (label) => show(<section className="card tpl-lib-list"><SectionsTable canCreate rows={[{ id: "s1", label, kind: "resolution", use: "on", users: null, isWord: true }]} /></section>);
 `;
 const ACTION = `export const saveSectionAction = async (input) => { window.sent.push(input); return { ok: true, seen: { version: 2, draftSavedAt: null } }; }; export const createSectionAction = async () => ({}); export const discardSectionDraftAction = async () => ({}); export const getClauseWordingAction = async () => ({});`;
 
@@ -42,7 +47,7 @@ describe.skipIf(!existsSync(chromePath()))("the section library in Chrome", () =
   }, 60_000);
   afterAll(() => browser?.close());
 
-  const show = async (name: "showSection" | "showList", value: unknown, wait: string) => {
+  const show = async (name: "showSection" | "showWord" | "showList", value: unknown, wait: string) => {
     await page.evaluate((to, json) => (window as unknown as Record<string, (value: unknown) => void>)[to]!(JSON.parse(json)), name, JSON.stringify(value));
     await page.waitForSelector(wait, { timeout: 5000 });
     await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
@@ -88,6 +93,26 @@ describe.skipIf(!existsSync(chromePath()))("the section library in Chrome", () =
     const [, paper, used] = await tops();
     expect(used! - paper!).toBeLessThan(844);
     expect(await page.evaluate(() => document.querySelector(".tpl-lib-links")!.getBoundingClientRect().right <= document.querySelector(".tpl-paper")!.getBoundingClientRect().left)).toBe(true);
+  });
+
+  it("a Word section shows its heading, its words and Convert at the foot, and one that can't be converted says what to do over the editor", async () => {
+    for (const width of [390, 1440]) {
+      await page.setViewport({ width, height: 844 });
+      await show("showWord", { label: LONG, links: 12 }, ".tpl-lib .tpl-paper");
+      expect(await isCut(".head h1"), "title at " + width).toBe(false);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "at " + width).toBeLessThanOrEqual(1);
+      expect(await page.$eval(".tpl-paper", (one) => [one.querySelector(".tpl-num")!.getAttribute("data-number"), one.textContent])).toEqual(["1.", LONG + "ZZ word wordingZZ workZZ when"]);
+      const foot = await page.$eval(".tpl-lib-save button", (one) => one.getBoundingClientRect().toJSON() as DOMRect);
+      expect(foot.top).toBeGreaterThan(600);
+      expect(foot.bottom).toBeLessThanOrEqual(844);
+      expect(await page.$$(".tpl-lib :is(input, select, textarea, [contenteditable=true])")).toHaveLength(0);
+
+      await show("showSection", { label: "ZZ UX TEST", word: "Its Word file cannot be read." }, ".tpl-lib .ProseMirror");
+      const [note, sheet] = await page.evaluate(() => [".tpl-word-note", ".tpl-lib"].map((one) => document.querySelector(one)!.getBoundingClientRect()).map(({ top, bottom }) => ({ top, bottom })));
+      expect(await page.$eval(".tpl-word-note", (one) => one.textContent)).toMatch(/Its Word file cannot be read\..*Write the wording again below, then publish it/);
+      expect(sheet!.top - note!.bottom, "room under the card at " + width).toBeGreaterThanOrEqual(12);
+      expect(await page.$eval(".tpl-status", (one) => one.textContent)).toContain("Still a Word file");
+    }
   });
 
   it("a section kept only as HTML opens with its words, unchanged, and can be published as it is", async () => {

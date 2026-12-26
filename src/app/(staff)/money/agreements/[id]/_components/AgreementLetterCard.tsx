@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { generatedDocumentHref } from "@/lib/links/generated-document-href";
 import { Card, Pill } from "@/components/ui";
-import type { AgreementView } from "@/server/agreements/to-agreement-view";
+import type { LoadedAgreementView } from "@/server/agreements/load-agreement";
 import { GenerateLetterButton } from "./GenerateLetterButton";
 
 // The engagement letter: the generated document behind the agreement. A draft letter can be rendered again. It names the scopes of work with a line to sign that nobody would be given.
-export function AgreementLetterCard({ view }: { view: AgreementView }) {
+export function AgreementLetterCard({ view }: { view: LoadedAgreementView }) {
   const isDraft = view.status === "DRAFT";
   // Said before it goes for signing; signed or cancelled, there is nothing left to do.
   const lined = isDraft ? [...new Set(view.items.filter((item) => item.hasSignLine).map((item) => item.variantName))] : [];

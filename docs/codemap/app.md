@@ -3071,7 +3071,7 @@ src/app/(staff)/setup/sections/page.tsx — The section library
 
 ## src/app/(staff)/setup/sections/[id]
 src/app/(staff)/setup/sections/[id]/page.test.tsx — Test: opens on the draft with the published heading and settings behind it; the section is not offered to itself; an agent only reads
-src/app/(staff)/setup/sections/[id]/page.tsx — One section of the library
+src/app/(staff)/setup/sections/[id]/page.tsx — One section of the library; one that is still a Word file shows its wording with Convert, or why it cannot be converted over the editor
 
 ## src/app/(staff)/setup/sections/[id]/_components
 src/app/(staff)/setup/sections/[id]/_components/PublishDialog.tsx — Asked before a section that is in use is published
@@ -3079,8 +3079,12 @@ src/app/(staff)/setup/sections/[id]/_components/SectionEditor.tsx — The page o
 src/app/(staff)/setup/sections/[id]/_components/SectionPageMenu.tsx — The "…" menu of a section's page
 src/app/(staff)/setup/sections/[id]/_components/SectionSettingsCard.tsx — The name and kind of a section, and how it starts in a template
 src/app/(staff)/setup/sections/[id]/_components/SectionUsedInCard.tsx — The templates and services a section is used in, each a link
+src/app/(staff)/setup/sections/[id]/_components/WordFileNotice.tsx — Over the editor of a Word section: why it cannot be converted and what to do, or Convert beside an open draft
+src/app/(staff)/setup/sections/[id]/_components/WordSectionView.tsx — The page of a section that is still a Word file: its settings, the wording of the file and Convert
 
 ## src/app/(staff)/setup/sections/[id]/_lib
+src/app/(staff)/setup/sections/[id]/_lib/section-reach-text.test.ts — Test: that sentence, and no service named to somebody who may not see it
+src/app/(staff)/setup/sections/[id]/_lib/section-reach-text.ts — Which templates and services a change to a section reaches, in a sentence
 src/app/(staff)/setup/sections/[id]/_lib/section-values-of.ts — The values the page of a section opens with
 src/app/(staff)/setup/sections/[id]/_lib/section-values.ts — the type of what a person can change on a section's page
 src/app/(staff)/setup/sections/[id]/_lib/use-section-form.ts — what the person changed on a section's page, with Save draft and Publish
@@ -3099,6 +3103,7 @@ src/app/(staff)/setup/sections/[id]/history/actions/restore-section-version-acti
 ## src/app/(staff)/setup/sections/_components
 src/app/(staff)/setup/sections/_components/AddSectionButton.tsx — The Add section button and its dialog
 src/app/(staff)/setup/sections/_components/AddSectionForm.tsx — What a new section of the library starts with
+src/app/(staff)/setup/sections/_components/ConvertAllSections.tsx — "Convert all Word sections" in the "…" menu of the list: confirmation, then how each went
 src/app/(staff)/setup/sections/_components/SectionUserNames.tsx — The templates that print a section and the services it is the scope of work of, by name
 src/app/(staff)/setup/sections/_components/SectionsTable.test.tsx — Test: 50 a page, search and kind together, the empty library, where each section is used
 src/app/(staff)/setup/sections/_components/SectionsTable.tsx — The section library
@@ -3955,3 +3960,15 @@ src/app/(staff)/documents/intake/_components/IntakeList.test.tsx — Tests for a
 src/app/(staff)/score/questions/_components/QuestionHistoryList.tsx — One page of the person's questions with their states
 src/app/(staff)/score/questions/_components/QuestionHistoryAsked.tsx — Asks Score how the unanswered questions of the page stand, then shows the list
 src/app/(staff)/score/questions/_components/QuestionHistorySlot.tsx — The list at once, then with states; starts anew for each search and page
+src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.tsx — Card: the services whose scope of work cannot be printed, each with the reason and what to do, and those whose agreed wording is here again; not there when there are none
+src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.test.tsx — Tests for the card of scopes that cannot be printed
+src/app/(staff)/money/agreements/[id]/_components/TakeCurrentScopeButton.tsx — Shows the wording Setup has now and how much later it is, and puts it on the agreement when the person says so; on one in effect it says that its own wording is lost
+src/app/(staff)/money/agreements/[id]/_components/ReturnToAgreedScopeButton.tsx — Puts the agreed scope of work back on a service with one press
+src/app/(staff)/money/agreements/[id]/actions/take-current-scope-action.ts — Server action: use the current wording for one service of an agreement
+src/app/(staff)/money/agreements/[id]/actions/return-to-agreed-scope-action.ts — Server action: go back to the agreed wording of one service
+src/app/(staff)/setup/_components/ConvertSectionButton.tsx — Convert, with its confirmation, for one section that is still a Word file (section page and service catalogue)
+src/app/(staff)/setup/_components/WordChangesList.tsx — What prints otherwise than in Word after a conversion
+src/app/(staff)/setup/_lib/revalidate-sections.ts — Refreshes the screens that show sections
+src/app/(staff)/setup/actions/convert-word-section-action.ts — Server action: convert one Word section
+src/app/(staff)/setup/actions/convert-all-word-sections-action.ts — Server action: convert every Word section, with a result for each
+src/app/(staff)/setup/catalog/_lib/load-word-scopes.ts — Cached once-per-request read of the scopes of work that are still Word files, and whether the person may convert them

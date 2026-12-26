@@ -1,6 +1,6 @@
 "use client";
 
-import { DataTable, SearchBox, SegmentedControl, useTableSort, type DataColumn } from "@/components/ui";
+import { DataTable, Pill, SearchBox, SegmentedControl, useTableSort, type DataColumn } from "@/components/ui";
 import { usePagedRows } from "@/components/ui/use-paged-rows";
 import { useTabKey } from "@/components/ui/use-tab-key";
 import { useTabMemory } from "@/components/ui/use-tab-memory";
@@ -11,7 +11,7 @@ import { AddSectionButton } from "./AddSectionButton";
 import { UsedInButton } from "./UsedInButton";
 
 const COLUMNS: DataColumn<SectionRow>[] = [
-  { key: "label", label: "Section", render: (row) => <b>{row.label}</b> },
+  { key: "label", label: "Section", render: (row) => (row.isWord ? <><b>{row.label}</b> <Pill tone="amber">Word file</Pill></> : <b>{row.label}</b>) },
   { key: "kind", label: "Kind", render: (row) => SECTION_KINDS[row.kind].label },
   { key: "use", label: "Starts as", render: (row) => sectionStartLabel(row.use) },
   { key: "users", label: "Used in", render: (row) => <UsedInButton name={row.label} users={row.users} /> },

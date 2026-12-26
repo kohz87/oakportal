@@ -655,7 +655,7 @@ src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose c
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
 src/server/esigning/find-send-problems.test.ts — tests the send problems, including the signature rules and a lapsed expiry date
 src/server/esigning/find-send-problems.ts — The blocking rules a draft must pass before sending (each document needs a signature, each signer needs one somewhere, an access code needs an email, the expiry has not lapsed), and the snapshot they and the warnings read
-src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands, a vault file in the recycle bin included
+src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands, a vault file in the recycle bin and a letter with the wrong scope of work included
 src/server/esigning/find-file-by-hash.ts — The stored PDF with a given fingerprint
 src/server/esigning/hold-draft-envelope.ts — Locks an envelope that must still be a draft, before its documents change
 src/server/esigning/lock-envelope-sources.ts — Locks an envelope's generated documents in id order, before the envelope
@@ -2916,13 +2916,15 @@ src/server/agreements/term-months.test.ts — Agreement term must be a positive 
 src/server/migration-import/template-files/template-file-types.ts — Types for a template file reference, its outcome and run counts.
 src/server/migration-import/template-files/collect-pin-assets.ts — Files behind pinned partial references, nested pins included.
 src/server/migration-import/template-files/collect-template-assets.ts — Every Word file a template or partial record points at.
+src/server/migration-import/template-files/collect-agreement-assets.ts — The Word files an agreement's copy of a scope of work names
+src/server/migration-import/template-files/collect-replaced-copy-assets.ts — The Word files of a copy other wording replaced, which only its audit entry names
 src/server/migration-import/template-files/is-template-asset-key.ts — True for a key inside the workspace template folders.
 src/server/migration-import/template-files/copy-template-asset.ts — Copies one template file to its recorded key if missing and matching.
 src/server/migration-import/template-files/copy-template-assets.ts — Copies a set of template files once each and counts the outcomes.
 src/server/migration-import/template-files/backup-workspaces-note.ts — The note line that keeps the backup's workspace ids (no names)
 src/server/migration-import/template-files/describe-template-file-counts.ts — One plain-English sentence for template file counts.
 src/server/migration-import/template-files/template-files-restore-result.ts — Result type of a template files restore.
-src/server/migration-import/template-files/restore-workspace-template-files.ts — Restores missing template files of one imported workspace, also those only an older version names.
+src/server/migration-import/template-files/restore-workspace-template-files.ts — Restores missing template files of one imported workspace, also those only an older version or an agreement names.
 src/server/migration-import/template-files/restore-template-files.ts — Opens the backup and restores template files for workspaces the person administers.
 src/server/migration-import/template-files/template-files-note.ts — Prefix of the template files line on the import card.
 src/server/migration-import/template-files/record-template-files-note.ts — Shows the restore outcome on the import card.
@@ -2996,7 +2998,6 @@ src/server/generation/read-imported-word-file.ts — The Word file an Oakcloud g
 src/server/migration-import/template-files/collect-generated-assets.ts — The Word file a generated document's record points at (metadata.oakDocGenerated, as Oakcloud wrote it), tied to the document so the file can only be restored into that document's own folder.
 src/server/migration-import/template-files/is-generated-asset-key.ts — A generated document's Word file may only live in that document's own folder in its own workspace ("<workspace>/generated-documents/<document id>/oakdoc/<name>.docx"), so a crafted record cannot write anywhere else.
 src/server/migration-import/template-files/is-plain-asset-key.ts — True when a storage key is a plain relative path: no absolute path, "..", backslash, NUL, percent-encoded character, empty or "." part.
-src/server/generation/agreement/word-partial-scope-error.ts — The one refusal for a service whose scope of work is a Word partial.
 src/server/generation/is-imported-word-document.ts — True for a document imported from Oakcloud as a Word file that has not been edited since.
 src/server/generation/asked-field-keys.ts — The keys a template asks a person for
 src/server/generation/load-oak-doc-items.ts — The people a Word template's sections and single pickers print, with picks applied
@@ -3561,7 +3562,7 @@ src/server/templates/versions/is-version-number.ts — True for a number a versi
 src/server/templates/versions/find-changed-clauses.ts — Which clauses changed or went since a template version was kept
 src/server/templates/versions/restore-template-version.ts — Writes an old version of a template as a new one; changes no clause; a Word file must still be there and match
 src/server/templates/versions/restore-partial-version.ts — Publishes an old version of a clause as a new one, keeping its reference name and any draft
-src/server/templates/versions/partial-restore-problem.ts — Why a clause version cannot be restored (blank, or a Word clause)
+src/server/templates/versions/partial-restore-problem.ts — Why a section version cannot be restored (blank, or a Word file that is not here)
 
 ## src/server/generation/versions
 src/server/generation/versions/start-document-change.ts — First step of every write that changes a document's text: locks it, refuses one out for signing, keeps the text from before history began
@@ -3749,3 +3750,19 @@ src/server/intake/agent-proposal/describe-proposal.test.ts — Tests for tasks, 
 src/server/intake/agent-proposal/describe-proposal.invariants.test.ts — Property tests: nothing in a proposal is hidden
 src/server/intake/agent-proposal/proposal-tools-known.test.ts — Every proposal tool is in the written list
 src/server/intake/format-new-company-value.test.ts — Tests for the year end and paid-up capital as text
+src/server/generation/agreement/load-scope-wordings.ts — The one loader of scope wording: the pinned text, else the pinned Word version read in memory, else the reason and what Setup has now
+src/server/generation/agreement/load-printed-scopes.ts — The words each service of an agreement prints as its scope of work, also when they come from a Word file
+src/server/generation/agreement/read-library-scope.ts — The wording of a scope of work in the library, also when it is a Word file, or why it cannot be read
+src/server/generation/agreement/scope-wording-error.ts — The stop for scopes that cannot be printed: names each service, the reason and what to do
+src/server/generation/agreement/scope-stand-in-html.ts — The marked blank for a scope that cannot print, in a letter that does not print it
+src/server/generation/agreement/letter-scope-problem.ts — Why a letter may not be finalised or sent: a notice, code or a blank for a scope of work, or other wording than its draft agreement has
+src/server/templates/word-section/read-converted-word.ts — Converts the Word file of a section and keeps the result by checksum
+src/server/templates/word-section/read-word-section.ts — A Word section as Oakportal would keep it, or why it cannot be converted; stores nothing
+src/server/templates/word-section/read-word-section-state.ts — The same for the page of one section; null when it is no Word file
+src/server/templates/word-section/read-version-wording.ts — The wording of a kept version, read from its file when it is a Word one, to compare it
+src/server/templates/word-section/word-section-placeholders.ts — The fields of a converted section, with what its record said about them
+src/server/templates/word-section/find-scope-section-ids.ts — Which sections are the scope of work of a service or an agreement
+src/server/templates/word-section/list-word-sections.ts — The live sections that are still Word files, by name
+src/server/templates/word-section/convert-word-section.ts — Convert: a new version in Oakportal's format, the Word one kept in history
+src/server/templates/word-section/convert-all-word-sections.ts — Converts every Word section, each by itself, and says how each went
+src/server/catalog/list-word-scopes.ts — The scopes of work the catalogue uses that are still Word files, with why one cannot be converted

@@ -4,7 +4,9 @@ import { dataEntryName } from "@/lib/backup/data-entry-name";
 import { encodeNdjson } from "@/lib/backup/encode-ndjson";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { collectAgreementAssets } from "@/server/migration-import/template-files/collect-agreement-assets";
 import { collectGeneratedAssets } from "@/server/migration-import/template-files/collect-generated-assets";
+import { collectReplacedCopyAssets } from "@/server/migration-import/template-files/collect-replaced-copy-assets";
 import { collectTemplateAssets } from "@/server/migration-import/template-files/collect-template-assets";
 import type { TemplateAssetRef } from "@/server/migration-import/template-files/template-file-types";
 import { backupRowFilter } from "./backup-row-filter";
@@ -46,6 +48,9 @@ export async function writeModelRows(ctx: Ctx, archive: ArchiveWriter) {
           after = String(rows.at(-1)!.id);
           pages.push(encodeNdjson(redactBackupRows(model, rows)));
           if (WORD_FILE_MODELS.includes(model)) wordFiles.push(...rows.flatMap((row) => collectTemplateAssets(row.contentJson)));
+          // An agreement can be the only one that still names the Word file of its scope of work, and the audit the only one once that copy was replaced.
+          if (model === "ServiceAgreementItem") wordFiles.push(...rows.flatMap((row) => collectAgreementAssets(row.partialContentSnapshot)));
+          if (model === "AuditLog") wordFiles.push(...rows.flatMap(collectReplacedCopyAssets));
           if (model === "GeneratedDocument") wordFiles.push(...rows.flatMap((row) => collectGeneratedAssets(String(row.id), row.metadata)));
         }
         const size = pages.reduce((sum, page) => sum + page.byteLength, 0);

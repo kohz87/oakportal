@@ -1,9 +1,14 @@
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { readWordTemplateFileState } from "../read-word-template-file-state";
 
-// Why an old version of a standard clause cannot be published again, or null when it can. The same rule as publishing: live wording is
-// never replaced by nothing, and a clause that came from Oakcloud as a Word file cannot be filled in.
-export function partialRestoreProblem(version: { content: string; contentJson: unknown }): string | null {
-  if (!isTiptapNode(version.contentJson)) return "This version is a Word file from Oakcloud, so it can't be restored.";
+// Why an old version of a section cannot be published again, or null when it can. The same rule as publishing: live wording is never replaced by nothing. A version that is a Word file from
+// Oakcloud can come back while its file is here, which undoes Convert.
+export async function partialRestoreProblem(version: { content: string; contentJson: unknown }): Promise<string | null> {
+  if (isOakDocTemplate(version.contentJson)) {
+    return (await readWordTemplateFileState(version.contentJson)).state === "ready" ? null : "This version is a Word file from Oakcloud that is not on this server, so it can't be restored.";
+  }
+  if (!isTiptapNode(version.contentJson)) return "This version holds only older text from Oakcloud, so it can't be restored.";
   return isBlankHtml(version.content) ? "This version is empty, so it can't be restored." : null;
 }

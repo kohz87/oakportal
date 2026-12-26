@@ -11,7 +11,7 @@ vi.mock("@/components/ui/use-tab-key", () => ({ useTabKey: (name: string) => nam
 vi.mock("@/components/ui/use-tab-memory", () => ({ useTabMemory: (key: string, start: unknown) => [key === "sections-search" ? memory.search : key === "sections-kind" ? memory.kind : start, vi.fn()] }));
 
 describe("SectionsTable", () => {
-  const row = (n: number, changes: Partial<SectionRow> = {}): SectionRow => ({ id: "s" + n, label: "ZZ UX TEST Section " + String(n).padStart(3, "0"), kind: "ordinary", use: "on", users: null, ...changes });
+  const row = (n: number, changes: Partial<SectionRow> = {}): SectionRow => ({ id: "s" + n, label: "ZZ UX TEST Section " + String(n).padStart(3, "0"), kind: "ordinary", use: "on", users: null, isWord: false, ...changes });
   const draw = (rows: SectionRow[], { search = "", kind = "", canCreate = true } = {}) => {
     Object.assign(memory, { search, kind });
     return renderToStaticMarkup(<SectionsTable rows={rows} canCreate={canCreate} />);
@@ -30,6 +30,11 @@ describe("SectionsTable", () => {
     for (const words of ["Numbered resolution", "Always on", "4 templates and 1 service", "Scope of work", "Not used"]) expect(html).toContain(words);
     expect(html).toContain('href="/setup/sections/s1"');
     expect(html).not.toMatch(/partial|clause/i);
+  });
+
+  it("marks the one that is still a Word file", () => {
+    expect(draw([row(1), row(2, { isWord: true })]).split("Word file</span>")).toHaveLength(2);
+    expect(draw([row(1)])).not.toContain("Word file");
   });
 
   it("narrows by name and by kind together, and says so when nothing is left", () => {

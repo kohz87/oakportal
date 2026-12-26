@@ -417,6 +417,23 @@ Each test was seen to fail with its fix taken out.
 | A draft envelope from before Generate documents had three steps placed no boxes once its signers were added | place-waiting-fields.test.ts |
 | A question was labelled "Agreement agreement date" | field-label.test.ts |
 
+## Scopes of work kept as Word files, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| An engagement letter whose scope of work came from Oakcloud as a Word file could not be made at all | scope-wording.test.ts |
+| After such a scope was written again in Setup, older agreements printed "Word-native partial. Open the Word document…" in the client's letter | scope-wording.test.ts, scope-wording.invariants.test.ts |
+| A new agreement with a Word scope of work stored that notice as its wording | scope-wording.test.ts |
+| A section published over its Word file could not be put back | convert-word-sections.test.ts |
+| After "Use this wording", or an update from a version that printed the notice, a letter that was already final went out for signing with the old text | final-letter-scope.test.ts |
+| A scope of work that names another section printed `{{> name}}` in the letter, because saved text writes it as `{{&gt; name}}` | scope-wording.test.ts, scope-wording.invariants.test.ts |
+| A letter that prints only fees or companies was stopped for a scope of work it does not print | scope-wording.test.ts, word-template-agreement.test.ts |
+| "Use this wording" lost which Word file was agreed | final-letter-scope.test.ts, agreement-word-files.test.ts |
+| Backups, Restore Word files and the import left out Word files that only an agreement names | agreement-word-files.test.ts |
+| Two people pressing Convert all were told that converted sections were still Word files | convert-word-sections.test.ts |
+| An agreement in effect whose Word scope of work is lost for good could never print that service again | effective-scope.test.ts, take-scope.invariants.test.ts |
+| A Word letter whose services stand behind a condition that is not met was stopped for a scope of work it does not print | word-template-agreement.test.ts |
+
 ## Section library, 26 Dec 2026
 
 | Bug | Pinned by |
@@ -430,3 +447,9 @@ Each test was seen to fail with its fix taken out.
 | A section kept only as HTML opened empty, and publishing only its settings said "This section is empty" | tests/section-library-browser.test.ts, section-library-review.test.ts, page.test.tsx of the section |
 | A section that is only a signature block was refused as "older text" as a standard resolution | tests/integration/section-library-review.test.ts |
 | Refusals said "partials" | tests/integration/section-library-review.test.ts |
+
+## Joins of 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A line to sign in a scope of work was not named when the agreement's copy is a notice and its words come from the Word file | tests/integration/word-section-library.test.ts |

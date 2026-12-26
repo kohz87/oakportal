@@ -618,6 +618,14 @@ src/server/firm-calendar/run-firm-calendar-sync.ts — One sync under the lock: 
 src/server/firm-calendar/sync-firm-calendar.ts — Service for "Sync calendar now" and the job: checks permission, one run at a time per workspace, button only for the connector the job uses, plain errors
 src/server/firm-calendar/to-desired-event.ts — An entry with its payload, key and hash
 
+## Scopes of work of agreements
+src/server/agreements/list-scope-problems.ts — The services of an agreement whose scope of work cannot print, with the reason, the wording Setup has now and whether it may be taken
+src/server/agreements/list-returned-scopes.ts — The services with wording from Setup whose agreed wording can be printed again
+src/server/agreements/find-taken-scopes.ts — The services that still have the wording they took, with the agreed copy the audit keeps
+src/server/agreements/return-to-agreed-scope.ts — Puts the agreed copy back on a service once it can be printed again
+src/server/agreements/put-scope-copy.ts — Puts another copy of the scope of work on a service, with its audit entry; opens the final letter of a draft, touches none of an agreement in effect
+src/server/agreements/take-current-scope.ts — Puts the current wording on one service of an agreement because a person said so, when the agreed one cannot print: on a draft, or in effect when nothing of the agreed one is kept
+
 ## src/server/templates/library
 src/server/templates/library/create-library-section.ts — Adds a section to the library from the "Add section" dialog
 src/server/templates/library/assert-may-be-scope.ts — Refuses a section with a signature block as a service's scope of work, and holds it until the save ends

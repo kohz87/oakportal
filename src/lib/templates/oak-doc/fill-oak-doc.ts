@@ -1,3 +1,5 @@
+import { ValidationError } from "@/lib/errors";
+import { SCOPE_STAND_IN_START } from "@/lib/templates/agreement/scope-stand-in-start";
 import { cleanWordTables } from "./clean-word-tables";
 import { composeResolutions } from "./compose-resolutions";
 import { fillAgreementSlots } from "./fill-agreement-slots";
@@ -22,7 +24,7 @@ import { UndecidedConditionError } from "./undecided-condition-error";
 // conditions, then the plain fields. Conditions, sections and fields work in the document, headers and footers alike. A last pass keeps
 // the tables valid for Word. Returns the filled file, the field tags that had no value (their controls keep their placeholder text), and
 // the section fields Oakportal holds no record of (printed blank). Throws a plain-English error when a condition tests a field
-// Oakportal has no data for.
+// Oakportal has no data for, or when a scope of work that cannot print is still there once the conditions are decided.
 export async function fillOakDoc(bytes: Uint8Array, fill: OakDocFill): Promise<OakDocFillResult> {
   const zip = await openDocxZip(bytes);
   const definitions = readConditionDefinitions(await readZipPart(zip, "docProps/custom.xml"));
@@ -40,7 +42,9 @@ export async function fillOakDoc(bytes: Uint8Array, fill: OakDocFill): Promise<O
     resolveConditions(part.doc, definitions, {}, { blank: isItemFieldTag });
     for (const tag of resolveScalarFields(part.doc, fill.values, fill.dates)) unresolved.add(tag);
     cleanWordTables(part.doc);
-    zip.file(name, serialiseWordXml(part));
+    const xml = serialiseWordXml(part);
+    if (fill.agreement?.scopeRefusal && xml.includes(SCOPE_STAND_IN_START)) throw new ValidationError(fill.agreement.scopeRefusal);
+    zip.file(name, xml);
   }
   const out = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
   return { bytes: out, unresolvedTags: [...unresolved].sort(), blankedTags: [...blanked].sort() };

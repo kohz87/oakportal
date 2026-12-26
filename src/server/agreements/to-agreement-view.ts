@@ -1,7 +1,6 @@
 import type { AuthorizedRepresentativeSnapshot } from "./representative-types";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import type { PlaceholderRef } from "./variant-snapshot-types";
-import { holdsOpenSignLine } from "@/lib/templates/signatures/holds-open-sign-line";
 import { parseTieredPricing } from "@/server/billing/tiered/parse-tiered-pricing";
 import type { TieredPricing } from "@/server/billing/tiered/tiered-pricing-types";
 import type { AgreementRow } from "./load-agreement-row";
@@ -33,8 +32,6 @@ export type AgreementItemView = {
   endDate: string | null;
   fieldValues: Record<string, string>;
   requiredFields: PlaceholderRef[];
-  /** Its scope of work has a line to sign or fill in that gets no signature field (holds-open-sign-line.ts). */
-  hasSignLine: boolean;
   entityCompanyIds: string[];
   feeLines: AgreementFeeView[];
 };
@@ -99,7 +96,6 @@ export function toAgreementView(row: AgreementRow): AgreementView {
       endDate: item.endDate ? storedDayKey(item.endDate) : null,
       fieldValues: (item.fieldValues ?? {}) as Record<string, string>,
       requiredFields: requiredOf(item.partialPlaceholdersSnapshot),
-      hasSignLine: holdsOpenSignLine(item.partialContentSnapshot),
       entityCompanyIds: item.entityLinks.map((link) => link.agreementEntity.companyId),
       feeLines: item.feeLines.map((fee) => ({
         id: fee.id,

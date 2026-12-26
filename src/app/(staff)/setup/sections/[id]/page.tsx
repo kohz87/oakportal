@@ -13,12 +13,17 @@ import { getPartialDraft } from "@/server/templates/get-partial-draft";
 import { listLibrarySections } from "@/server/templates/library/list-library-sections";
 import { listSectionUsers } from "@/server/templates/library/list-section-users";
 import { partialPreviewHtml } from "@/server/templates/partial-preview-html";
+import { readWordSectionState } from "@/server/templates/word-section/read-word-section-state";
+import { ConvertSectionButton } from "../../_components/ConvertSectionButton";
 import { SectionEditor } from "./_components/SectionEditor";
+import { WordSectionView } from "./_components/WordSectionView";
+import { sectionReachText } from "./_lib/section-reach-text";
 import { sectionValuesOf } from "./_lib/section-values-of";
 
 export const metadata: Metadata = { title: "Edit section · Oakportal" };
 
 // One section of the library. It opens on the unpublished draft when there is one; the preview, and documents, have the published wording.
+// One that is still a Word file shows the wording of the file with Convert, or why it can't be converted above an editor to write it again.
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const ctx = await requireCtx();
@@ -26,25 +31,38 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     if (err instanceof NotFoundError) notFound();
     throw err;
   });
-  const [draft, users, sections, mayUpdate, previewHtml] = await Promise.all([
+  const word = await readWordSectionState(ctx, section);
+  const readable = word && !("problem" in word) ? word : null;
+  const published: unknown = readable ? readable.contentJson : section.contentJson;
+  const [draft, allUsers, sections, mayUpdate, previewHtml] = await Promise.all([
     getPartialDraft(ctx, id),
     listSectionUsers(ctx),
     listLibrarySections(ctx),
     hasPermission(ctx, "partials", "update"),
-    partialPreviewHtml(ctx, isTiptapNode(section.contentJson) ? section.contentJson : EMPTY_TEMPLATE_DOC),
+    partialPreviewHtml(ctx, isTiptapNode(published) ? published : EMPTY_TEMPLATE_DOC),
   ]);
+  const title = section.displayName ?? section.name;
+  const users = allUsers.get(id) ?? { count: 0, templates: [], serviceCount: 0, services: [] };
+  const canUpdate = mayUpdate && ctx.actor !== "agent";
+  const convert = readable && canUpdate ? <ConvertSectionButton section={{ id, name: title, version: section.version }} changes={readable.changes} reach={sectionReachText(users)} /> : null;
+  if (readable && !draft) {
+    return <WordSectionView id={id} title={title} version={section.version} loaded={sectionValuesOf(section, null)} html={previewHtml ?? readable.content} users={users} convert={convert} />;
+  }
   return (
     <SectionEditor
+      // Converted while a draft is open: the page starts anew, so that the draft carries the version it now stands beside.
+      key={readable ? "word" : "own"}
       id={id}
-      title={section.displayName ?? section.name}
+      title={title}
       loaded={sectionValuesOf(section, draft)}
       oldText={holdsWording(draft?.contentJson) ? null : oldSectionText(section)}
+      word={word && { problem: "problem" in word ? word.problem : null, convert }}
       hasDraft={draft !== null}
       version={section.version}
       draftSavedAt={draft ? draft.updatedAt.toISOString() : null}
-      users={users.get(id) ?? { count: 0, templates: [], serviceCount: 0, services: [] }}
+      users={users}
       sections={sections.filter((one) => one.id !== id).map(({ name, label, heading }) => ({ name, label, heading }))}
-      canUpdate={mayUpdate && ctx.actor !== "agent"}
+      canUpdate={canUpdate}
       preview={
         previewHtml === null ? (
           <EmptyState title="No company yet" description="Add a company to see the wording filled in." />

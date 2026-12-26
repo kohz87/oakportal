@@ -13,6 +13,7 @@ import { partialChanges } from "@/lib/templates/versions/partial-changes";
 import { getPartial } from "@/server/templates/get-partial";
 import { listSectionUsers } from "@/server/templates/library/list-section-users";
 import { findChangedClauses } from "@/server/templates/versions/find-changed-clauses";
+import { readVersionWording } from "@/server/templates/word-section/read-version-wording";
 import { getPartialVersion } from "@/server/templates/versions/get-partial-version";
 import { listPartialVersions } from "@/server/templates/versions/list-partial-versions";
 import { partialRestoreProblem } from "@/server/templates/versions/partial-restore-problem";
@@ -60,8 +61,9 @@ export default async function Page(props: PageProps) {
     listSectionUsers(ctx),
   ]);
   const [older, newer] = selected.version <= compared.version ? [selected, compared] : [compared, selected];
+  const [olderText, newerText] = await Promise.all([readVersionWording(older), readVersionWording(newer)]);
   const isCurrent = selected.version === partial.version;
-  const problem = isCurrent ? "This is the current version." : partialRestoreProblem(selected);
+  const problem = isCurrent ? "This is the current version." : await partialRestoreProblem(selected);
   const users = usage.get(id);
   const reach = users ? "It is used in " + sectionUsersText(users) + ", which will have those words. Documents already made never change." : "No template uses this section yet.";
   return (
@@ -73,7 +75,7 @@ export default async function Page(props: PageProps) {
         current={partial.version}
         view={view}
         changes={partialChanges(older, newer)}
-        rows={diffHtml(older.content, newer.content)}
+        rows={diffHtml(olderText, newerText)}
         notes={clauseNotes(await findChangedClauses(ctx, selected.clauseVersions), selected.version)}
         restore={
           canRestore ? (

@@ -1212,6 +1212,7 @@ tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, 
 ## template files restore
 scripts/migration/migrate/modules/docs/read-template-content-json.ts — Reads the editor JSON of templates and partials from the source.
 scripts/migration/migrate/modules/docs/copy-template-files.ts — Copies Word template files to their recorded keys during an import.
+scripts/migration/migrate/modules/docs/read-agreement-copies.ts — Each service's copy of its scope of work in the source workspace, for the Word files they name
 tests/migration/template-files/template-files.test.ts — Template file collection, copy rules and import step tests.
 tests/integration/oakcloud-template-files-restore.test.ts — Restore template files from a small real backup: only missing, matching files.
 
@@ -1449,9 +1450,20 @@ tests/integration/helpers/make-record-fixture.ts — A workspace with a person w
 tests/integration/helpers/printed-record-values.ts — What a document made from those templates says for each field, null for a marked blank
 tests/integration/intake-agent-plain-words.test.ts — integration tests: an agent's task in plain words, by the viewer's rights, for a foreign company too
 
+## Word sections and scopes of work
+tests/integration/scope-wording.test.ts — A Word scope in the library and both Oakcloud notices in an agreement print their wording; a missing file is offered the current one
+tests/integration/scope-wording.invariants.test.ts — Property test: no letter ever prints a notice of a Word file, over all states of the copy, the file and Setup
+tests/integration/final-letter-scope.test.ts — A letter that is final but not signed never goes out with the wording from before; what a client agreed to never changes
+tests/integration/effective-scope.test.ts — An agreement in effect whose scope of work is lost takes the current wording for new documents, and goes back when its file returns
+tests/integration/take-scope.invariants.test.ts — Property test: when other wording may be taken, over all states of the agreement, its copy, its file and its envelope
+tests/integration/agreement-word-files.test.ts — Backup, restore and import carry the Word files only an agreement names
+tests/integration/convert-word-sections.test.ts — Convert, Convert all, undo by restoring, refusals
+tests/integration/helpers/make-scope-fixture.ts — A workspace with a service, its scope of work as text or Word, a letter and agreements with any copy
+
 ## Section library
 tests/helpers/library-print-sample.ts — The wording of six library sections
 tests/integration/section-library.test.ts — Integration: add, publish, save a template's section to the library, and made documents that never change
 tests/integration/section-library-review.test.ts — Integration: no signature block in a scope of work, who sees names, HTML and Word templates counted, and words that are kept
+tests/integration/word-section-library.test.ts — Integration: a Word section in the library: what Convert keeps, no signature in a scope, who sees names, where it is used, its history, lines to sign, and backup and older backup
 tests/integration/section-where-used.invariants.test.ts — Property test: where a section is used, for any set of templates, sections inside sections and standard resolutions
 tests/old-section-addresses.test.ts — Test: /setup/partials leads to the same page under /setup/sections

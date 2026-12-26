@@ -6,6 +6,11 @@
 .svc-check{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;color:var(--ink)}
 .svc-check input{width:18px;height:18px;accent-color:var(--ink)}
 .li.svc-row{flex-wrap:nowrap;row-gap:8px}
+/* Why a service's scope of work needs a look: darker than the line above it. */
+.li .a>.svc-word{color:var(--ink)}
+/* A row that explains something: its reason is never cut, and on a phone its buttons go under the text, which keeps the full width. */
+.li.wide-text>.a>span:not(:has(*)){display:block;overflow:visible}
+@media(max-width:560px){.li.wide-text{flex-wrap:wrap}.li.wide-text>.a{flex:1 1 100%}}
 /* The row's buttons stay on the line beside the text at every width (mockup .li with .acts on the right). */
 .li.svc-row>.svc-inline{flex:0 0 auto;flex-wrap:nowrap}
 /* Filter row: one .tools row with chips, inline search, the Filters pill and active filter chips. */

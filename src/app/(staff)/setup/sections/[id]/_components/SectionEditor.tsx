@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, ButtonLink, PageHead, UnsavedChangesGuard, useToast } from "@/components/ui";
+import { Button, ButtonLink, PageHead, Pill, UnsavedChangesGuard, useToast } from "@/components/ui";
 import { LibraryEditor } from "@/components/editor/LibraryEditor";
 import type { PartialOption } from "@/components/editor/PartialMenu";
 import { selectedSignature } from "@/components/editor/selected-signature";
@@ -14,6 +14,7 @@ import { PublishDialog } from "./PublishDialog";
 import { SectionPageMenu } from "./SectionPageMenu";
 import { SectionSettingsCard } from "./SectionSettingsCard";
 import { SectionUsedInCard } from "./SectionUsedInCard";
+import { WordFileNotice } from "./WordFileNotice";
 
 export interface SectionEditorProps {
   id: string;
@@ -22,6 +23,8 @@ export interface SectionEditorProps {
   loaded: SectionValues;
   /** Its words when they are kept only as HTML (old-section-text.ts). */
   oldText: string | null;
+  /** Set while the published section is a Word file: why it can't be converted, or null with the Convert button. */
+  word: { problem: string | null; convert: ReactNode } | null;
   hasDraft: boolean;
   version: number;
   draftSavedAt: string | null;
@@ -33,11 +36,12 @@ export interface SectionEditorProps {
 }
 
 // The page of one section of the library: its settings and where it is used at the left, its wording at the right, and Publish at the foot.
-export function SectionEditor({ id, title, loaded, oldText, hasDraft, version, draftSavedAt, users, sections, canUpdate, preview }: SectionEditorProps) {
+export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, version, draftSavedAt, users, sections, canUpdate, preview }: SectionEditorProps) {
   const { toast } = useToast();
   const { values, open, set, dirty, error, pending, resets, save } = useSectionForm({ id, loaded, hasDraft, version, draftSavedAt });
   const [asking, setAsking] = useState(false);
   const used = sectionUsersText(users);
+  const settled = word ? "Still a Word file. Write its wording here, then publish it." : "Published. Documents already made never change.";
   const isOld = oldText !== null && !hasDraft;
   const publish = () => {
     setAsking(false);
@@ -57,11 +61,13 @@ export function SectionEditor({ id, title, loaded, oldText, hasDraft, version, d
         subtitle={used === "" ? "Not used in a template yet" : "Used in " + used}
         actions={
           <>
+            {word ? <Pill tone="amber">Word file</Pill> : null}
             {version > 1 ? <ButtonLink href={"/setup/sections/" + id + "/history"}>History</ButtonLink> : null}
             <SectionPageMenu id={id} values={values} onChange={set} hasDraft={hasDraft} canUpdate={canUpdate} preview={preview} />
           </>
         }
       />
+      {word ? <WordFileNotice problem={word.problem} convert={word.convert} canUpdate={canUpdate} /> : null}
       <LibraryEditor
         key={resets}
         initial={values.contentJson}
@@ -88,7 +94,7 @@ export function SectionEditor({ id, title, loaded, oldText, hasDraft, version, d
           {error ? (
             <p className="form-error tpl-status" role="alert">{error}</p>
           ) : (
-            <p className="tpl-status" role="status">{isOld ? "Older text. Check it, then publish it, so that templates can print it." : dirty || hasDraft ? "Not published yet." : "Published. Documents already made never change."}</p>
+            <p className="tpl-status" role="status">{isOld ? "Older text. Check it, then publish it, so that templates can print it." : dirty || hasDraft ? "Not published yet." : settled}</p>
           )}
           {dirty ? <Button disabled={pending} onClick={() => save("draft", () => toast("Draft saved."))}>Save draft</Button> : null}
           <Button variant="primary" disabled={pending || !(dirty || hasDraft || isOld)} onClick={askToPublish}>Publish</Button>

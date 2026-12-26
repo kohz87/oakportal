@@ -20,7 +20,7 @@ export async function restorePartialVersion(ctx: Ctx, input: { partialId: string
   requirePersonWriter(ctx);
   await requirePermission(ctx, "partials", "update");
   const old = await getPartialVersion(ctx, input.partialId, input.version);
-  const problem = partialRestoreProblem(old);
+  const problem = await partialRestoreProblem(old);
   if (problem) throw new ValidationError(problem);
   return getScopedDb(ctx).$transaction(async (tx) => {
     await lockPartial(tx, ctx.workspaceId, input.partialId);

@@ -227,6 +227,7 @@ A repeating section is the questions between a start and an end marker. On the p
 - "Number this section" and "Start on a new page" are switches in the section's settings. A numbered section's heading (else its first paragraph) gets the number and its numbered lists count 1.1, 1.2, then (a), (i), (A). The stylesheet draws them (`.tpl-num`, `data-number`), so nobody can type in them; every section counts, on or off. A section that starts a new page has a dashed line with "New page" above it.
 - A printed reference to a section the document does not have is amber, and finalising is refused until its words are changed.
 - The section library is the second tab of Setup › Templates. Its list has a search at the left and the kind at the right; "Used in 4 templates" is a link in the row that names them. The page of a section (`LibraryEditor`) has its settings and where it is used at the left, a short sheet at the right, and Publish at the foot; rare things are in "…", older versions behind a History button. The left column follows the page and never scrolls by itself; on a small screen "Used in" stands under the wording. A section's name is never cut, in the list, over its page or in its box. Publish asks first only when something uses the section.
+- A section that is still a Word file has an amber "Word file" beside its name, in the list and on its page. Its page has the same two columns: the wording of the file on the sheet, and Convert at the foot in the place of Publish. When it can't be converted, or a draft is open, a card over the editor says why and what to do. "Convert all Word sections" is in the "…" of the list, only while there are any.
 - People read "section"; "partial" is a stored name only.
 - A section that is a standard clause says so in its settings, with *Make my own copy*: the clause's wording goes into the section as an edit, saved with the template.
 - Publishing a standard clause that templates use asks first and names every template it changes, also those that print it through another clause.
@@ -272,6 +273,7 @@ A repeating section is the questions between a start and an end marker. On the p
 - The state is in the address (`readHistoryView`, `historyHref`), so Back and a shared link work.
 - A compare always reads from the older version to the newer, whichever was picked first: `diffHtml(older, newer)`. Removed and added words are `del` and `ins`, marked by line as well as colour. Settings are listed above the wording in plain words, never codes.
 - Restore never removes anything: it saves the old version as a new one, and says so beside the button. A refused restore says why in the bar.
+- A section that was a Word file is compared by the wording read from it (`readVersionWording`), and restores while its file is here.
 - A Word document is compared by its words (`wordToBlocks`), and a line above the compare says that its layout is not compared.
 
 ## People and signature blocks

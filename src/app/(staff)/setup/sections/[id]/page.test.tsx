@@ -2,18 +2,25 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SectionEditorProps } from "./_components/SectionEditor";
+import type { WordSectionViewProps } from "./_components/WordSectionView";
 import Page from "./page";
 
-const mocks = vi.hoisted(() => ({ getPartialDraft: vi.fn(), partial: {} as Record<string, unknown>, actor: "person" }));
+const mocks = vi.hoisted(() => ({ getPartialDraft: vi.fn(), partial: {} as Record<string, unknown>, actor: "person", can: true, word: null as unknown, users: new Map<string, unknown>() }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: mocks.actor }) }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => mocks.can }));
 vi.mock("@/server/templates/get-partial", () => ({ getPartial: async () => mocks.partial }));
 vi.mock("@/server/templates/get-partial-draft", () => ({ getPartialDraft: mocks.getPartialDraft }));
 vi.mock("@/server/templates/library/list-library-sections", () => ({ listLibrarySections: async () => [{ id: "p1", name: "confidentiality", label: "Confidentiality" }, { id: "p2", name: "other", label: "Other" }] }));
-vi.mock("@/server/templates/library/list-section-users", () => ({ listSectionUsers: async () => new Map() }));
+vi.mock("@/server/templates/library/list-section-users", () => ({ listSectionUsers: async () => mocks.users }));
 vi.mock("@/server/templates/partial-preview-html", () => ({ partialPreviewHtml: async () => "<p>Preview</p>" }));
+vi.mock("@/server/templates/word-section/read-word-section-state", () => ({ readWordSectionState: async () => mocks.word }));
+vi.mock("../../_components/ConvertSectionButton", async () => {
+  const { createElement } = await import("react");
+  return { ConvertSectionButton: ({ reach }: { reach: string }) => createElement("button", { title: reach }, "Convert") };
+});
 vi.mock("./_components/SectionEditor", () => ({ SectionEditor: () => null }));
+vi.mock("./_components/WordSectionView", () => ({ WordSectionView: () => null }));
 
 describe("the page of a section", () => {
   const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Kopi Lane confidentiality wording." }] }] };
@@ -21,7 +28,7 @@ describe("the page of a section", () => {
   const props = async () => ((await Page({ params: Promise.resolve({ id: "p1" }) })) as ReactElement<SectionEditorProps>).props;
 
   beforeEach(() => {
-    mocks.actor = "person";
+    Object.assign(mocks, { actor: "person", can: true, word: null, users: new Map() });
     mocks.getPartialDraft.mockReset().mockResolvedValue(null);
     mocks.partial = { id: "p1", name: "confidentiality", displayName: "Confidentiality", description: null, category: "OTHER", header: "CONFIDENTIALITY", settings: { use: "off" }, version: 3, content: "<p>ZZ</p>", contentJson: doc };
   });
@@ -51,6 +58,42 @@ describe("the page of a section", () => {
     mocks.getPartialDraft.mockResolvedValue(null);
     mocks.partial = { ...mocks.partial, contentJson: { oakDoc: { sha256: "a", storageKey: "x", fileName: "a.docx" } }, content: '<p data-oakdoc-partial="true">Word-native partial.</p>' };
     expect((await props()).oldText).toBeNull();
+  });
+
+  describe("that is still a Word file", () => {
+    const readable = { contentJson: doc, content: "<p>ZZ from the file.</p>", placeholders: [], changes: [] };
+    const problem = "Its Word file has not been brought over from Oakcloud.";
+    const html = (node: React.ReactNode) => renderToStaticMarkup(<>{node}</>);
+    const view = async () => (await props()) as unknown as WordSectionViewProps;
+
+    it("shows its wording with Convert and what is set about it, and names only the services the person may see", async () => {
+      mocks.word = readable;
+      mocks.users = new Map([["p1", { count: 1, templates: [], serviceCount: 1, services: ["ZZ service"] }]]);
+      const seen = await view();
+      expect(seen).toMatchObject({ html: "<p>Preview</p>", loaded: { header: "CONFIDENTIALITY", settings: { use: "off" } } });
+      expect(html(seen.convert)).toContain('title="Used by 1 template and 1 service (ZZ service)."');
+      mocks.users = new Map([["p1", { count: 1, templates: [], serviceCount: 1, services: [] }]]);
+      expect(html((await view()).convert)).toContain('title="Used by 1 template and 1 service."');
+    });
+
+    it("has no Convert for a person who may only look, nor for an agent", async () => {
+      mocks.word = readable;
+      mocks.can = false;
+      expect((await view()).convert).toBeNull();
+      Object.assign(mocks, { can: true, actor: "agent" });
+      expect((await view()).convert).toBeNull();
+    });
+
+    it("says why it can't be converted over the editor, and keeps an open draft beside Convert", async () => {
+      mocks.word = { problem };
+      expect((await props()).word).toEqual({ problem, convert: null });
+      mocks.word = readable;
+      mocks.getPartialDraft.mockResolvedValue(draft);
+      const { word, loaded } = await props();
+      expect(word!.problem).toBeNull();
+      expect(html(word!.convert)).toContain("Convert");
+      expect(loaded.label).toBe("Confidentiality 2");
+    });
   });
 
   it("an agent only reads it", async () => {
