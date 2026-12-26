@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveFieldSpecs } from "@/lib/live-doc/live-field-specs";
@@ -18,8 +17,6 @@ export interface LiveQuestionsProps {
   /** The document as it was made, and what the records say, to offer a changed record value back. */
   made: LiveDocument | null;
   record: Readonly<Record<string, string>>;
-  /** What else stands under a box. */
-  under?: (key: string) => ReactNode;
   /** The questions the page shows a blank for. */
   open: ReadonlySet<string>;
   onChange: (values: LiveValues) => void;
@@ -27,7 +24,7 @@ export interface LiveQuestionsProps {
 
 // The boxes of these questions, each with where its answer came from and where it is used. The other details of a person
 // (an address, an ID number) belong to that person's question, so they have no box of their own here.
-export function LiveQuestions({ asks, live, questions, made, record, under, open, onChange }: LiveQuestionsProps) {
+export function LiveQuestions({ asks, live, questions, made, record, open, onChange }: LiveQuestionsProps) {
   const { state } = live;
   const specs = liveFieldSpecs(state);
   const { questions: picked } = splitCompanyQuestions(specs);
@@ -60,7 +57,6 @@ export function LiveQuestions({ asks, live, questions, made, record, under, open
               </button>
             </p>
           ) : null}
-          {under?.(key)}
         </div>
       );
     });

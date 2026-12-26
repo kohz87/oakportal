@@ -18,7 +18,7 @@ import { EnvelopeStop } from "@/server/generation/signing/envelope-stop";
 import { makeBatchEnvelope } from "@/server/generation/signing/make-batch-envelope";
 import { readSetupSeal } from "@/server/generation/signing/read-setup-seal";
 import { remakeBatchDraft } from "@/server/generation/signing/remake-batch-draft";
-import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
+import { startPageBatch } from "@/server/generation/start-page-batch";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
 import { updatePartial } from "@/server/templates/update-partial";
@@ -109,7 +109,7 @@ describe.skipIf(!existsSync(chromePath()))("whatever happens in whatever order, 
     const send = async (from: Tab, lost: boolean): Promise<{ tab: Tab; envelopeId: string | null; first?: boolean }> => {
       let now = from;
       if (!now.batch) {
-        const started = await startSigningBatch(ctx, { templateIds, companyIds: [company.id], masterValues: {}, templateVersions: now.versions, fillDefaults: true }, now.sendKey).catch(() => null);
+        const started = await startPageBatch(ctx, { templateIds, companyIds: [company.id], masterValues: {}, templateVersions: now.versions, fillDefaults: true }, now.sendKey).catch(() => null);
         if (!started) return { tab: await show(now), envelopeId: null };
         now = { ...now, batch: started };
       }

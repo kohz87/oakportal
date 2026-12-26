@@ -21,6 +21,6 @@ export async function listScopeProblems(ctx: Ctx, agreementId: string): Promise<
     if (!wording || !("problem" in wording)) return [];
     const { problem, isLost, sectionId, inBin, offer } = wording;
     const companies = item.entityLinks.flatMap(({ agreementEntity }) => names.get(agreementEntity.companyId) ?? []);
-    return [{ itemId: item.id, service: item.variantNameSnapshot, problem, sectionId, inBin, mayTake: mayTakeScope(row.status, isLost), offer: offer && { version: offer.version, age: scopeAgeText(offer), html: agreementServiceHtml(offer.content, item, companies) } }];
+    return [{ itemId: item.id, service: item.variantNameSnapshot, problem, sectionId, inBin, mayTake: mayTakeScope(row.status, isLost), offer: offer && { version: offer.version, age: scopeAgeText(offer), html: agreementServiceHtml(offer, item, companies) } }];
   });
 }

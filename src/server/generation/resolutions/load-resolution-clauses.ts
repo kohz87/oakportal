@@ -7,6 +7,7 @@ import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { holdsNodeType } from "@/lib/templates/sections/holds-node-type";
 import { OAK_SIGNATURE } from "@/lib/templates/sections/oak-node-schemas";
 import type { ResolutionClause } from "@/lib/templates/resolutions/resolution-clause";
+import { repairSections } from "@/server/templates/convert-word/repair-sections";
 import { readWordClause } from "./read-word-clause";
 
 // The standard clauses the resolutions of a document are made from, by id, as they are now. One that is gone, has no text or cannot be read is here too, with what is wrong: it
@@ -14,7 +15,8 @@ import { readWordClause } from "./read-word-clause";
 export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[], evenBinned = false): Promise<Map<string, ResolutionClause>> {
   const wanted = [...new Set(ids)];
   if (wanted.length === 0) return new Map();
-  const rows = await getScopedDb(ctx).templatePartial.findMany({ where: { id: { in: wanted } }, select: { id: true, name: true, displayName: true, content: true, contentJson: true, placeholders: true, deletedAt: true } });
+  const db = getScopedDb(ctx);
+  const rows = await repairSections(db, await db.templatePartial.findMany({ where: { id: { in: wanted } }, select: { id: true, name: true, displayName: true, content: true, contentJson: true, placeholders: true, deletedAt: true } }));
   const clauses = await Promise.all(
     wanted.map(async (id): Promise<ResolutionClause> => {
       const row = rows.find((one) => one.id === id);

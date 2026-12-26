@@ -1,4 +1,5 @@
 import { Button, ButtonLink, ClipText, Pill } from "@/components/ui";
+import { draftWorkflowHref } from "@/lib/links/draft-workflow-href";
 import { documentAtKey } from "../_lib/document-at-key";
 import { itemStatusView } from "../_lib/item-status-view";
 import type { RunRow } from "../_lib/wizard-types";
@@ -31,7 +32,7 @@ export function WizardBatchProgress({ rows, unopened = [], onRetry }: WizardBatc
               </Button>
             ) : null}
             {row.status === "GENERATED" && row.missing.length > 0 ? (
-              <ButtonLink size="sm" href={"/documents/generated/" + row.documentId + "/edit"} target="_blank" rel="noreferrer" aria-label={"Fill in " + row.title + " (opens in a new tab)"}>
+              <ButtonLink size="sm" href={draftWorkflowHref(row.documentId)} target="_blank" rel="noreferrer" aria-label={"Fill in " + row.title + " (opens in a new tab)"}>
                 Fill in
               </ButtonLink>
             ) : null}

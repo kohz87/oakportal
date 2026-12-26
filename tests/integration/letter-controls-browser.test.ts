@@ -103,7 +103,7 @@ describe.skipIf(!existsSync(chromePath()))("the font and size controls in Chrome
     });
     await settle();
     expect(await lookOf("ZZ odd")).toEqual(["Liberation Serif", 11.5]);
-    await page.locator('::-p-aria([name="Save document"][role="button"])').click();
+    await page.locator('::-p-aria([name="Save"][role="button"])').click();
     await page.waitForFunction(() => (window as unknown as Win).saves.length > 0);
     const { doc, state } = JSON.parse(await page.evaluate(() => (window as unknown as Win).saves.at(-1)!.json));
     const saved = JSON.stringify(checkLiveJson({ contentJson: doc, liveState: state }, LIVE).doc);

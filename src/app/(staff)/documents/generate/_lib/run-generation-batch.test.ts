@@ -7,7 +7,7 @@ vi.mock("../actions/generate-batch-item-action", () => ({ generateBatchItemActio
 
 const { runGenerationBatch } = await import("./run-generation-batch");
 
-const input = { templateIds: ["t"], companyIds: ["c"], masterValues: {} };
+const input = { templateIds: ["t"], companyIds: ["c"], masterValues: {}, sendKey: "zz-send-key" };
 const PAGE = { shownOf: () => undefined, labelOf: (_at: unknown, key: string) => ({ bank: "The bank" })[key] ?? key };
 const started = { ok: true, batchId: "b1", items: [{ itemId: "i1", documentId: "d1", title: "T", templateId: "t", companyId: "c", companyName: "Co", templateName: "Tpl" }] };
 
@@ -34,14 +34,14 @@ describe("runGenerationBatch when the server cannot be reached", () => {
   });
   it("says only that a contact detail is missing to somebody who may not read contacts", async () => {
     start.mockResolvedValue(started);
-    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["hidden.contactDetail", "bank"], blank: ["shareholder.address"], message: "" });
+    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["hidden.contactDetail", "bank"], blank: ["shareholder.address"], needs: [], message: "" });
     let last: { message: string }[] = [];
     await runGenerationBatch(input, PAGE, (rows) => (last = rows));
     expect(last[0]!.message).toBe("Missing: a contact detail, The bank. Left blank: Shareholder address");
   });
   it("shows a made document's missing values and its dead references together", async () => {
     start.mockResolvedValue(started);
-    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["bank"], blank: [], message: "1 reference points to a section this document does not have." });
+    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["bank"], blank: [], needs: [], message: "1 reference points to a section this document does not have." });
     let last: { status: string; message: string }[] = [];
     await runGenerationBatch(input, PAGE, (rows) => (last = rows));
     expect(last[0]).toMatchObject({ status: "GENERATED", message: "Missing: The bank. 1 reference points to a section this document does not have." });
@@ -52,7 +52,7 @@ describe("runGenerationBatch when the server cannot be reached", () => {
   });
   it("sends the page of a document somebody opened, and nothing for one nobody did", async () => {
     start.mockResolvedValue({ ...started, items: [started.items[0], { ...started.items[0], itemId: "i2", templateId: "t2" }] });
-    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: [], blank: [], message: "" });
+    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: [], blank: [], needs: [], message: "" });
     await runGenerationBatch(input, { ...PAGE, shownOf: ({ companyId, templateId }) => (companyId === "c" && templateId === "t2" ? "{}" : undefined) }, () => undefined);
     expect(item.mock.calls).toEqual([[{ batchId: "b1", itemId: "i1" }], [{ batchId: "b1", itemId: "i2", shown: "{}" }]]);
   });

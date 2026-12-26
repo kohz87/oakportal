@@ -16,7 +16,7 @@ import { renameGeneratedDocument } from "@/server/generation/rename-generated-do
 import { SEND_RIGHTS } from "@/server/generation/signing/send-rights";
 import { maySendForSigning } from "@/server/generation/signing/may-send-for-signing";
 import { makeBatchEnvelope } from "@/server/generation/signing/make-batch-envelope";
-import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
+import { startPageBatch } from "@/server/generation/start-page-batch";
 import { unlockGeneratedDocument } from "@/server/generation/unlock-generated-document";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
@@ -92,7 +92,7 @@ describe.skipIf(!existsSync(chromePath()))("the envelope of a batch holds what w
     const args = { templateIds: [t.papers.id], companyIds: [t.companies[0]!.id], masterValues: {}, fillDefaults: true };
     for (const lost of [true, false]) {
       const sendKey = key();
-      const id = lost ? (await startSigningBatch(ctx, args, sendKey)).items[0]!.documentId : (await make([t.papers], [t.companies[0]!], sendKey)).drafts[0]!.id;
+      const id = lost ? (await startPageBatch(ctx, args, sendKey)).items[0]!.documentId : (await make([t.papers], [t.companies[0]!], sendKey)).drafts[0]!.id;
       await renameGeneratedDocument(t.full, { documentId: id, title: "ZZ Sale of the whole company" });
       const made = await make([t.papers], [t.companies[0]!], sendKey);
       expect(await makeBatchEnvelope(ctx, input(made, 0, t.companies))).toMatchObject({ status: "changed", changed: [{ id, title: "ZZ Sale of the whole company" }] });

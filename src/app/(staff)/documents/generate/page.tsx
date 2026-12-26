@@ -1,20 +1,25 @@
+import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
+import { draftWorkflowHref } from "@/lib/links/draft-workflow-href";
 import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
 import { maySendForSigning } from "@/server/generation/signing/may-send-for-signing";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
-import { listWizardDrafts } from "@/server/generation/drafts/list-wizard-drafts";
+import { findMadeFromDraft } from "@/server/generation/drafts/find-made-from-draft";
 import { findGenerationCompany } from "@/server/generation/find-generation-company";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
 import { readCompanyScope } from "../../_shared/read-company-scope";
+import { MADE_NOTHING_HREF } from "./_lib/made-nothing-href";
 import { resolveInitialCompany } from "./_lib/resolve-initial-company";
-import { GenerateWizard } from "./_components/GenerateWizard";
+import { DraftWorkflow } from "./_components/DraftWorkflow";
+import { GeneratePage } from "./_components/GeneratePage";
 
 export const metadata: Metadata = { title: "Generate documents · Oakportal" };
 
 // Choose the documents and companies, fill in and edit every document before it is made, and go on to e-signing with them.
-// Save & Exit keeps the wizard's choices; ?draft=<id> resumes one of the person's own drafts.
+// A batch keeps itself as a draft; ?draft=<id> goes on with one of the person's own, and
+// ?document=<id> with a document that is made and those made with it.
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
@@ -25,9 +30,9 @@ export default async function Page({ searchParams }: PageProps) {
   const draftParam = query.draft;
   const companyParam = typeof query.companyId === "string" && query.companyId !== "" ? query.companyId : null;
   const ctx = await requireCtx();
-  const [sources, saved, canSend, ai, barCompany, resume] = await Promise.all([
+  if (typeof query.document === "string") return <DraftWorkflow ctx={ctx} documentId={query.document} />;
+  const [sources, canSend, ai, barCompany, resume] = await Promise.all([
     listGenerationSources(ctx),
-    listWizardDrafts(ctx),
     maySendForSigning(ctx),
     findConnectorInUse(ctx, "AI").catch(() => null),
     companyParam === null ? readCompanyScope(ctx) : undefined,
@@ -42,21 +47,22 @@ export default async function Page({ searchParams }: PageProps) {
   const { companies, initialCompanyId } = resume
     ? { companies: sources.companies, initialCompanyId: undefined }
     : await resolveInitialCompany(companyParam ?? barCompany ?? null, sources.companies, (companyId) => findGenerationCompany(ctx, companyId));
+  // A draft that is not there any more was made into documents, or deleted.
+  const madeId = typeof draftParam === "string" && !resume ? await findMadeFromDraft(ctx, draftParam) : null;
+  const goneHref = typeof draftParam !== "string" || resume ? undefined : madeId ? draftWorkflowHref(madeId) : MADE_NOTHING_HREF;
   return (
-    <GenerateWizard
-      // By the address, not by the draft that was found: starting the batch deletes its draft, and the page has to go on showing how it goes.
-      key={typeof draftParam === "string" ? draftParam : "new"}
+    <GeneratePage
+      asked={randomUUID()}
+      draft={typeof draftParam === "string" ? draftParam : null}
+      goneHref={goneHref}
       templates={sources.templates}
       presets={sources.presets}
       companies={companies}
       {...(companyParam === null ? { barCompanyId: initialCompanyId } : { initialCompanyId })}
-      sessionScope={ctx.userId + ":" + ctx.workspaceId}
       userId={ctx.userId}
       canSend={canSend}
       aiOn={ai?.connector != null}
       initialTemplateId={typeof preselected === "string" ? preselected : undefined}
-      savedDrafts={saved.drafts.map((draft) => ({ ...draft, updatedAt: draft.updatedAt.toISOString() }))}
-      hasOlderDrafts={saved.older}
       resume={resume}
     />
   );

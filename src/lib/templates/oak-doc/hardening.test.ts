@@ -140,6 +140,12 @@ describe("weekday date patterns", () => {
     expect(formatPatternDate("2026-12-01", "free text")).toBe("1 Dec 2026");
     expect(formatPatternDate("2026-02-30")).toBeUndefined();
   });
+  it("reads a day and a year in capitals, as Word does, and a year alone in a field title", () => {
+    expect(formatPatternDate("2026-12-03", "DD MMMM YYYY")).toBe("03 December 2026");
+    expect(formatPatternDate("2026-12-03", "YYYY")).toBe("2026");
+    expect(readTitleOptions("Resolution year · yyyy").dateFormat).toBe("yyyy");
+    expect(readTitleOptions("Resolution year · YYYY").dateFormat).toBe("yyyy");
+  });
   it("reads a weekday pattern from a field title", () => {
     expect(readTitleOptions("Today · dddd, MMMM d, yyyy").dateFormat).toBe("dddd, MMMM d, yyyy");
   });

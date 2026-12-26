@@ -15,7 +15,9 @@ import { repeatedSections } from "@/lib/live-doc/people/repeated-sections";
 import { sameListedPerson } from "@/lib/live-doc/people/same-listed-person";
 import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
 import { updatePerson } from "@/lib/live-doc/people/update-person";
+import { sameAddedPerson } from "@/lib/live-doc/people/same-added-person";
 import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
+import { addedPick } from "@/lib/templates/party/added-pick";
 import { partyRule } from "@/lib/templates/party/party-rule";
 import { assertPersonRulesDecided } from "@/lib/templates/repeats/assert-person-rules-decided";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
@@ -57,6 +59,9 @@ export async function refreshLivePeople(
       if (!rule) continue;
       const read = async (keys: string[]) => toRepeatRows((await readPickedPeople(ctx, { companyId, keys, rule })).items).map((person) => toLivePerson(person));
       now = await read([...new Set(people.map((one) => personRecordKey(one.key)))]);
+      // Somebody added by hand never had the post the list is for, so they are looked for wherever the company or the contacts have them.
+      const others = people.filter((one) => !now.some((known) => known.key === one.key));
+      if (others.length > 0) now = [...now, ...(await read(others.map((one) => addedPick(personRecordKey(one.key))))).filter((one) => others.some((known) => sameAddedPerson(known, one)))];
       const joined = shown ? await read(await listNewPeople(ctx, { companyId, rule, known })) : [];
       for (const person of joined) join(person, () => {
         if (live.state.emptyDetails) assertPersonRulesDecided(patterns.map(({ attrs }) => attrs), () => [livePersonRow(person, list)]);

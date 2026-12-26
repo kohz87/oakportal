@@ -4,7 +4,7 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { pickedAnswer, pickedAnswerShape, type PickedValue } from "../live/picked-answer";
 import { batchQuestions } from "../sources/batch-questions";
-import { loadSetupTemplates, setupRefSchema } from "./load-setup-templates";
+import { loadSetupTemplate, setupRefSchema } from "./load-setup-template";
 
 const inputSchema = setupRefSchema.extend(pickedAnswerShape);
 
@@ -12,8 +12,8 @@ const inputSchema = setupRefSchema.extend(pickedAnswerShape);
 // somebody who may not read contacts, as in the rest of the page.
 export async function pickSetupAnswer(ctx: Ctx, input: unknown): Promise<Record<string, PickedValue>> {
   const { key, answer, ...ref } = parseOrThrow(inputSchema, input);
-  const { templates } = await loadSetupTemplates(ctx, ref);
-  const { questions } = batchQuestions(templates);
+  const { template } = await loadSetupTemplate(ctx, ref);
+  const { questions } = batchQuestions([template]);
   const values = await pickedAnswer(ctx, { companyId: ref.companyId, questions, key, answer });
   if (!("person" in answer) || (await hasPermission(ctx, "contacts", "read"))) return values;
   // Every detail but the name, as in openSetupDocuments.

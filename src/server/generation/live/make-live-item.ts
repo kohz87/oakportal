@@ -1,4 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
 import { findLiveDocProblem } from "@/lib/live-doc/find-live-doc-problem";
 import { newId } from "@/lib/ids/new-id";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
@@ -24,6 +25,7 @@ import type { BatchTemplate } from "../sections/load-batch-templates";
 import type { ItemParts } from "../sections/load-item-parts";
 import { readItemDeciders } from "../sections/read-item-deciders";
 import { withMasterValues } from "../with-master-values";
+import { repairDraft } from "./repair-draft";
 
 // whole: the same document with the ID numbers typed for it as they were typed, for the page of the person who typed them. record: what the records
 // gave, without the values changed for this batch.
@@ -47,7 +49,7 @@ export async function makeLiveItem(
   const record = withRecordChanges(loaded.data, input.wordValues ?? {});
   const data = withMasterValues(parts.typed, withRecordChanges(record, parts.answers.record.values));
   const deciders = readItemDeciders(input.configuration);
-  const whole = makeLiveDocument({
+  const made = makeLiveDocument({
     template: template.contentJson,
     partials: input.partials,
     decisions: parts.decisions.map(({ id, on, by }) => ({ id, on, by: deciders[id] ?? by })),
@@ -65,6 +67,7 @@ export async function makeLiveItem(
     at: new Date().toISOString(),
     byId: ctx.userId,
   });
+  const whole = await repairDraft(getScopedDb(ctx), template.id, made);
   const { live, typedIds } = maskTypedIds(whole, {}, newId);
   if (live.state.sectionOrder.length === 0 && isBlankHtml(renderLiveHtml(live)) && !isBlankHtml(template.content)) return { refused: OLDER };
   if (!live.doc.content?.length) return { refused: "has every section switched off for this company, so its document would be blank. Look at the answers that decide its sections, or switch one on in Setup › Templates." };

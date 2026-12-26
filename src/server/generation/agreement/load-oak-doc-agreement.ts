@@ -4,6 +4,7 @@ import { loadAgreementRow, type AgreementRowItem } from "@/server/agreements/loa
 import { findAgreementId, type AgreementOf } from "./find-agreement-id";
 import { agreementFeeText } from "./agreement-fee-text";
 import { agreementServiceHtml } from "./agreement-service-html";
+import { loadScopeDocs } from "./load-scope-docs";
 import { loadScopeWordings } from "./load-scope-wordings";
 import { scopeStandInHtml } from "./scope-stand-in-html";
 import { scopeWordingError } from "./scope-wording-error";
@@ -17,13 +18,14 @@ export async function loadOakDocAgreement(ctx: Ctx, of: AgreementOf, needsScopes
   const row = id ? await loadAgreementRow(ctx, id) : null;
   if (!row) return undefined;
   const wordings = await loadScopeWordings(ctx, row.items);
+  const docs = await loadScopeDocs(ctx, row.items);
   const refusal = needsScopes ? scopeWordingError(row.items.map((item) => ({ name: item.variantNameSnapshot, wording: wordings.get(item.id) })), row.status) : null;
   if (refusal && needsScopes === true) throw refusal;
   const nameOf = new Map(row.entities.map((entity) => [entity.companyId, entity.nameSnapshot]));
   const scopeHtml = (item: AgreementRowItem) => {
     const wording = wordings.get(item.id);
     if (!wording || "problem" in wording) return scopeStandInHtml(item.variantNameSnapshot);
-    return agreementServiceHtml(wording.content, item, item.entityLinks.map((entityLink) => nameOf.get(entityLink.agreementEntity.companyId) ?? "").filter((name) => name !== ""));
+    return agreementServiceHtml({ content: wording.content, contentJson: wording.contentJson ?? docs.get(item.id) }, item, item.entityLinks.map((entityLink) => nameOf.get(entityLink.agreementEntity.companyId) ?? "").filter((name) => name !== ""));
   };
   return {
     ...(refusal ? { scopeRefusal: refusal.message } : {}),

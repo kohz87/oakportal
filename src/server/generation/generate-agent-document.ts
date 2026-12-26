@@ -51,6 +51,8 @@ export async function generateAgentDocument(
     rendered: rendered.status,
     missing: rendered.missing,
     leftBlank: rendered.blank,
+    // What a person still has to see to beside the missing fields: a list with nobody in it, a resolution without words.
+    stillNeeded: rendered.needs,
     message: rendered.message,
   };
 }

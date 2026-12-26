@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { personSectionLabel } from "@/lib/templates/oak-doc/person-section-label";
 import { SINGLE_PICKER_LABELS } from "@/lib/templates/party/single-picker-labels";
 import { mergeParties } from "@/lib/templates/party/merge-parties";
+import { pickRecordKey } from "@/lib/templates/party/pick-record-key";
 import { partyRule } from "@/lib/templates/party/party-rule";
 import type { Party, PartyPicks } from "@/lib/templates/party/party-types";
 import { loadPartyRows } from "./load-party-rows";
@@ -12,7 +13,8 @@ import { stalePickError } from "./stale-pick-error";
 
 // Refuses picks the server cannot stand behind: every company is in the batch, every tag names a rule, a single picker holds one person,
 // and each person is listed for that company (in a source the rule allows, with an allowed role). A contact the company does not list
-// needs contacts:read. Throws ValidationError or PermissionError; returns nothing.
+// needs contacts:read. A pick somebody added by hand (addedPick) may be anybody of the company or the contacts, whatever posts the list is for, but for a list of
+// one. Throws ValidationError or PermissionError; returns nothing.
 export async function checkPicks(ctx: Ctx, input: { picks: PartyPicks; companyIds: string[] }): Promise<void> {
   const batch = new Set(input.companyIds);
   for (const [companyId, tags] of Object.entries(input.picks)) {
@@ -30,13 +32,15 @@ export async function checkPicks(ctx: Ctx, input: { picks: PartyPicks; companyId
         if (!party.sources.some((source) => rule.sources.includes(source))) return false;
         return rule.officerRoles.length === 0 || party.roles.some((role) => rule.officerRoles.includes(role));
       };
-      for (const key of keys) {
+      for (const pick of keys) {
+        const key = pickRecordKey(pick);
+        const anybody = key !== pick && !rule.single;
         const party = parties.find((item) => item.key === key);
         if (party) {
-          if (!allowedHere(party)) throw await stalePickError(ctx, { companyId, key });
+          if (!anybody && !allowedHere(party)) throw await stalePickError(ctx, { companyId, key });
           continue;
         }
-        if (!key.startsWith("contact:") || !rule.sources.includes("contacts")) throw await stalePickError(ctx, { companyId, key });
+        if (!key.startsWith("contact:") || !(anybody || rule.sources.includes("contacts"))) throw await stalePickError(ctx, { companyId, key });
         await requirePermission(ctx, "contacts", "read");
         const live = await getScopedDb(ctx).contact.findFirst({ where: { id: key.slice("contact:".length), deletedAt: null }, select: { id: true } });
         if (!live) throw await stalePickError(ctx, { companyId, key });

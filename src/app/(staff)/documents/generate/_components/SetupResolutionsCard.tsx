@@ -25,19 +25,16 @@ export interface SetupResolutionsCardProps {
   documents: SetupDocuments;
 }
 
-// The resolutions of one document before it is made. They start as its template has them, and a change is for this document of this company, or for all the companies of
-// the batch when somebody says so.
+// The resolutions of one document before it is made. They start as its template has them, and a change is for this document alone.
 export function SetupResolutionsCard({ at, one, latest, change, documents }: SetupResolutionsCardProps) {
   const { toast } = useToast();
   if (!one.resolutions) return null;
   const { problems, takesSubject, leftOut, ...start } = one.resolutions;
-  const { own: all, companyIds } = latest();
-  const own = ownAnswers(all, at).resolutions;
+  const own = ownAnswers(latest().own, at).resolutions;
   // While there is no resolution a blank one stands in the text. Once somebody wrote in it, it is one of the list.
   const listed = own ?? start;
   const blank = listed.items.length === 0 && !one.word ? blankResolution(one.live) : null;
   const list = blank ? { ...listed, items: [blank] } : listed;
-  const others = companyIds.filter((id) => id !== at.companyId);
   const read = () => void documents.read(at.companyId);
   const put = (next: ResolutionList, said: string) => {
     const before = own;
@@ -59,14 +56,6 @@ export function SetupResolutionsCard({ at, one, latest, change, documents }: Set
       },
     });
   };
-  const forAll = () => {
-    const before = latest().own;
-    change((now) => ({ ...now, own: others.reduce((next, companyId) => setResolutions(next, { ...at, companyId }, own), now.own) }));
-    toast("The other companies have these resolutions too.", {
-      key: "resolutions",
-      action: { label: "Undo", onClick: () => void change((now) => ({ ...now, own: others.reduce((next, companyId) => setResolutions(next, { ...at, companyId }, ownAnswers(before, { ...at, companyId }).resolutions), now.own) })) },
-    });
-  };
   const card = (
     <Card title="Resolutions" subtitle="Numbered in this order. Change their words in the text.">
       {leftOut.length > 0 ? (
@@ -75,13 +64,6 @@ export function SetupResolutionsCard({ at, one, latest, change, documents }: Set
         </FieldWarning>
       ) : null}
       <ResolutionItems list={list} problems={problems} takesSubject={takesSubject} loadClauses={listClauseChoicesAction} onChange={put} />
-      {own && others.length > 0 ? (
-        <div className="live-links">
-          <button type="button" className="live-link" onClick={forAll}>
-            Use these for all the companies
-          </button>
-        </div>
-      ) : null}
     </Card>
   );
   // A Word file has no text here: Next blank leads to this card while there are none.

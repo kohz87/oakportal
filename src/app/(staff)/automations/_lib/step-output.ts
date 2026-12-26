@@ -13,7 +13,7 @@ const SCORE_PLACES: Record<string, { words: string; href: (id: string) => string
 
 // The line under a finished step: what it made, with a link when the viewer may follow it.
 export function stepOutput(
-  step: { status: string; outputKind: string | null; outputRef: string | null; scoreJob?: { resource: string; resourceId: string | null; queued: boolean } | null },
+  step: { status: string; outputKind: string | null; outputRef: string | null; outputOpen?: string; scoreJob?: { resource: string; resourceId: string | null; queued: boolean } | null },
   links: { responseHref: string | null; canSeeIntake: boolean; canSeeDocuments?: boolean; canSeeTasks?: boolean },
 ): { text: string; href: string | null } | null {
   if (step.status !== "SUCCEEDED") return null;
@@ -25,7 +25,7 @@ export function stepOutput(
   }
   if (step.outputKind === "generatedDocument") {
     const href = links.canSeeDocuments && step.outputRef ? "/documents/generated/" + encodeURIComponent(step.outputRef) : null;
-    return { text: "A draft document was prepared for a person to check", href };
+    return { text: "A draft document was prepared for a person to check" + (step.outputOpen ? ". " + step.outputOpen.replace(/\.$/, "") : ""), href };
   }
   if (step.outputKind === "task") {
     const href = links.canSeeTasks && step.outputRef ? "/tasks/" + encodeURIComponent(step.outputRef) : null;

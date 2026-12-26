@@ -93,7 +93,7 @@ describe("DocumentEditor", () => {
       return { ok: true, revision: 2 };
     });
     expect(await leave()).toBe(false);
-    expect(mocks.toast).toHaveBeenCalledWith("You typed more while the text was saving. Open History again to save that too.");
+    expect(mocks.toast).toHaveBeenCalledWith("You typed more while the text was saving. Try again to save that too.");
     expect(guard().props.dirty).toBe(true);
   });
 });

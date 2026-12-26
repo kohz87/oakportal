@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { changedTemplates } from "../_lib/changed-templates";
 import type { DocumentAt } from "../_lib/document-at";
+import { documentStops } from "../_lib/document-stops";
 import { lostWith } from "../_lib/lost-with";
 import { readTemplateAgain } from "../_lib/read-template-again";
 import type { OpenedCompany } from "../_lib/setup-types";
@@ -34,7 +35,7 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
     });
   };
   const lost = company.documents.find((one) => one.templateId === at.templateId)?.lost ?? false;
-  const other = company.problems.filter(({ key, gone, templateId }) => !key && !gone && (templateId ?? at.templateId) === at.templateId);
+  const other = documentStops(company, at.templateId);
   return (
     <>
       {company.problems.filter((problem) => problem.gone).map(({ message }) => (
@@ -52,7 +53,7 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
           What you wrote in this document was for another text of its template, so the two could not be joined. You see your own version. Copy what you need, then start from the text as it is now.
         </SetupNotice>
       ) : null}
-      {other.map(({ message }) => (
+      {other.map((message) => (
         <p key={message} className="form-error full" role="alert">
           {message}
         </p>

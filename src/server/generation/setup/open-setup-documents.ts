@@ -10,6 +10,7 @@ import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
+import type { Party } from "@/lib/templates/party/party-types";
 import { hidesEmptyDetails } from "@/lib/templates/empty-details/hides-empty-details";
 import type { DocumentSeal } from "@/lib/seal/document-seal";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
@@ -35,6 +36,7 @@ import { mayPrintFullIds } from "../id-numbers/may-print-full-ids";
 import { loadWordFill } from "../load-word-fill";
 import { makeLiveItem } from "../live/make-live-item";
 import type { PersonQuestionSection } from "../person-answers/person-question-types";
+import { loadCompanyPeople } from "../people/load-company-people";
 import { startGenerationBatchSchema } from "../schemas";
 import { loadItemParts } from "../sections/load-item-parts";
 import { idNumberMarks } from "../signing/seal/id-number-marks";
@@ -75,6 +77,8 @@ export type OpenedSetup = {
   specs: FieldSpec[];
   source: CompanySource | null;
   lists: PersonQuestionSection[];
+  // Everybody on the company's record, for Add person.
+  everyone: Party[];
   // This company's answers with the defaults filled in and without whoever is gone, to be kept with the batch.
   settled: SettledAnswers;
   // The version each template has now.
@@ -92,7 +96,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
   await requirePermission(ctx, "templates", "read");
   await requirePermission(ctx, "companies", "read");
   const problems: SetupProblem[] = [];
-  const tell = (problem: SetupProblem) => void (problems.some(({ message }) => message === problem.message) || problems.push(problem));
+  const tell = (problem: SetupProblem) => void (problems.some(({ message, templateId }) => message === problem.message && templateId === problem.templateId) || problems.push(problem));
   const batch = await prepareBatch(ctx, { ...args, companyIds: [companyId], fillDefaults: true }, tell);
   const { templates, partials, questions } = batch;
   const margins = await workspaceMargins(ctx);
@@ -154,6 +158,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
     specs: batch.specs,
     source: needed.size > 0 ? (filled.sources[0] ?? null) : null,
     lists: filled.lists,
+    everyone: await loadCompanyPeople(ctx, companyId),
     settled: settleAnswers({ companyAnswers: filled.companyAnswers[companyId] ?? {}, people: filled.people[companyId] ?? {}, personAnswers: filled.personAnswers[companyId] ?? {}, own: chosenAgreements(args.own[companyId] ?? {}, agreements) }, problems),
     versions: batch.versions,
     problems,

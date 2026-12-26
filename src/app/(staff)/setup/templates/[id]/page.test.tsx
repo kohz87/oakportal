@@ -97,7 +97,7 @@ describe("template edit page", () => {
     older.is = { way, edited: false };
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
     const note = /<div class="li boxed" role="status">.*?<\/div>/.exec(html)![0];
-    expect(note).toContain("Dates print whole");
+    expect(note).toContain("did not come along");
     expect(note).toContain(words);
     expect([...note.matchAll(/href="([^"]*)"/g)].map((one) => one[1])).toEqual(href ? [href] : []);
     Object.assign(conversion, { made: false });

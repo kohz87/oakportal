@@ -3,7 +3,8 @@ import { NotFoundError } from "@/lib/errors";
 import Page from "./page";
 
 const world = vi.hoisted(() => ({ drafts: ["d1", "d2"], bar: null as string | null, companies: [{ id: "c1", name: "ZZ Co", uen: "1" }, { id: "c2", name: "ZZ Two", uen: "2" }] }));
-vi.mock("./_components/GenerateWizard", () => ({ GenerateWizard: () => null }));
+vi.mock("./_components/GeneratePage", () => ({ GeneratePage: () => null }));
+vi.mock("./_components/DraftWorkflow", () => ({ DraftWorkflow: () => null }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ userId: "u", workspaceId: "w" }) }));
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("@/server/connectors/find-connector-in-use", () => ({ findConnectorInUse: async () => ({ connector: null }) }));
@@ -11,7 +12,7 @@ vi.mock("../../_shared/read-company-scope", () => ({ readCompanyScope: async () 
 vi.mock("@/server/generation/signing/may-send-for-signing", () => ({ maySendForSigning: async () => true }));
 vi.mock("@/server/generation/find-generation-company", () => ({ findGenerationCompany: async () => null }));
 vi.mock("@/server/generation/list-generation-sources", () => ({ listGenerationSources: async () => ({ templates: [], companies: world.companies, presets: [] }) }));
-vi.mock("@/server/generation/drafts/list-wizard-drafts", () => ({ listWizardDrafts: async () => ({ drafts: [], older: false }) }));
+vi.mock("@/server/generation/drafts/find-made-from-draft", () => ({ findMadeFromDraft: async (_ctx: unknown, id: string) => (id === "made" ? "g1" : null) }));
 vi.mock("@/server/generation/drafts/get-wizard-draft", () => ({
   getWizardDraft: async (_ctx: unknown, id: string) => {
     if (!world.drafts.includes(id)) throw new NotFoundError("gone");
@@ -19,18 +20,24 @@ vi.mock("@/server/generation/drafts/get-wizard-draft", () => ({
   },
 }));
 
-describe("Generate documents, opened from a saved draft", () => {
-  const key = async (query: Record<string, string>) => (await Page({ searchParams: Promise.resolve(query) })).key;
+describe("Generate documents, opened from the list or anew", () => {
+  const props = async (query: Record<string, string>) => (await Page({ searchParams: Promise.resolve(query) })).props as { asked: string; draft: string | null; resume?: { id: string }; goneHref?: string; documentId?: string };
 
-  // Regression: starting the batch deletes its draft and has the page read again; the wizard then began anew, and how the sending went was gone with every way on.
-  it("stays the same wizard when the batch has started and its draft is gone", async () => {
-    const before = await key({ draft: "d1" });
-    world.drafts = ["d2"];
-    expect(await key({ draft: "d1" })).toBe(before);
+  it("begins a new batch each time it is asked for, with nothing of a draft", async () => {
+    const [one, two] = [await props({}), await props({})];
+    expect(one.asked).not.toBe(two.asked);
+    expect(one).toMatchObject({ draft: null });
+    expect(one.resume).toBeUndefined();
   });
 
-  it("is another one for another draft, and for none", async () => {
-    expect(new Set([await key({ draft: "d1" }), await key({ draft: "d2" }), await key({})]).size).toBe(3);
+  it("goes on with a draft; one that was made into documents leads to them, and one that is gone to the list", async () => {
+    expect(await props({ draft: "d1" })).toMatchObject({ draft: "d1", resume: { id: "d1" }, goneHref: undefined });
+    expect((await props({ draft: "made" })).goneHref).toBe("/documents/generate?document=g1");
+    expect((await props({ draft: "gone" })).goneHref).toBe("/documents/generated");
+  });
+
+  it("opens a made document at the last step", async () => {
+    expect(await props({ document: "g1" })).toMatchObject({ documentId: "g1" });
   });
 });
 

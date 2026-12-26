@@ -104,7 +104,7 @@ describe.skipIf(!existsSync(chromePath()))("each way on, pressed in Chrome", () 
     open: async () => {
       const [draft] = await db.generatedDocument.findMany({ where: { workspaceId: t.ws.id, companyId: t.companies[0]!.id } });
       await link(KOPI, "Open the draft");
-      const tab = await browser.waitForTarget((one) => one.url().endsWith("/documents/generated/" + draft!.id + "/edit"), { timeout: 10_000 });
+      const tab = await browser.waitForTarget((one) => one.url().endsWith("/documents/generate?document=" + draft!.id), { timeout: 10_000 });
       await (await tab.page())!.close();
       await page.bringToFront();
     },

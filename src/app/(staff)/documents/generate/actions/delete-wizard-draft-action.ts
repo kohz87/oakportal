@@ -11,6 +11,7 @@ export async function deleteWizardDraftAction(id: string): Promise<ActionResult>
   try {
     await deleteWizardDraft(await requireCtx(), id);
     revalidatePath("/documents/generate");
+    revalidatePath("/documents/generated");
     return { ok: true };
   } catch (err) {
     return mapActionError(err);

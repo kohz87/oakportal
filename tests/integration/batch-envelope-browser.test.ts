@@ -103,7 +103,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate, then Create envelope in Ch
     await has("still has 2 blanks. Fill it in first.");
     expect(await envelopes()).toEqual([]);
     const doc = (await drafts()).find(({ templateId }) => templateId === t.letterAsking.id)!;
-    expect(await page.$$eval("a", (all) => all.map((one) => one.getAttribute("href")))).toContain("/documents/generated/" + doc.id + "/edit");
+    expect(await page.$$eval("a", (all) => all.map((one) => one.getAttribute("href")))).toContain("/documents/generate?document=" + doc.id);
     const state = doc.liveState as unknown as LiveDocument["state"];
     const fields = Object.fromEntries(Object.entries(state.fields).map(([key, field]) => [key, field.value ? field : { ...field, value: "2027-01-15", source: "person", sourceNote: null }]));
     await saveLiveDocument(t.full, { documentId: doc.id, revision: doc.revision, contentJson: doc.contentJson, liveState: { ...state, fields } });
@@ -124,7 +124,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate, then Create envelope in Ch
     await button(CREATE);
     await gone();
     // The copy was opened before the first one was made.
-    await screen.open({ canSend: true, resume: { id: kept.id, state: kept.state as never } });
+    await screen.open({ canSend: true, resume: { id: kept.id, savedAt: kept.updatedAt.toISOString(), state: kept.state as never } });
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();
     await button("Generate");

@@ -14,7 +14,7 @@ export function alignLive(made: LiveDocument, shown: LiveDocument, typedIds: Typ
   const changed: string[] = [];
   const settle = <T extends Value>(was: T, now: T | undefined, name: string): T => {
     const typedId = was.idKey ? typedIds[was.idKey] : undefined;
-    if (!now || now.value === HIDDEN_CONTACT_VALUE || now.value.trim() === was.value || (typedId !== undefined && now.value.trim() === typedId)) return was;
+    if (!now || now.value === HIDDEN_CONTACT_VALUE || now.value.trim() === was.value.trim() || (typedId !== undefined && now.value.trim() === typedId)) return was;
     if (now.source !== "person") changed.push(name);
     return { ...was, value: now.value, source: now.source, idKey: now.idKey, ...("sourceNote" in was ? { sourceNote: null } : {}) };
   };

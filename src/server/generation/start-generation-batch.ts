@@ -8,6 +8,7 @@ import { newId } from "@/lib/ids/new-id";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
+import { claimWizardDraft, type SeenDraft } from "./drafts/claim-wizard-draft";
 import { createdByFor } from "./created-by-for";
 import { listBatchIdNumbers } from "./id-numbers/list-batch-id-numbers";
 import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
@@ -28,8 +29,8 @@ export interface StartedBatchItem {
 }
 
 // Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet.
-// An automation step passes its own batch id (so a repeat makes nothing) and its claim (so a step no longer held writes nothing).
-export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { batchId?: string; claim?: StepClaim } = {}) {
+// An automation step passes its own batch id (so a repeat makes nothing) and its claim (so a step no longer held writes nothing). draft: the saved draft it is started from, which goes in the same transaction.
+export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { batchId?: string; claim?: StepClaim; draft?: SeenDraft } = {}) {
   const args = parseOrThrow(startGenerationBatchSchema, input);
   await requirePermission(ctx, "generation", "create");
   assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
@@ -59,6 +60,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
         status: "DRAFT",
       },
     });
+    if (options.draft) await claimWizardDraft(tx, ctx, options.draft, batch.id);
     const items: StartedBatchItem[] = [];
     for (const planned of documents) {
       const document = await tx.generatedDocument.create({

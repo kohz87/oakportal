@@ -13,7 +13,8 @@ export type ScopeItem = { id: string; sowPartialId: string; partialVersion: numb
 // published, or null when that is not known; the service was put on the agreement at takenAt.
 export type ScopeOffer = { version: number; at: Date; agreedVersion: number; agreedAt: Date | null; takenAt: Date };
 // inBin: the section is in the recycle bin, so Setup offers nothing until it is restored. isLost: nothing of the agreed wording is kept here, neither as text nor as a Word file that can be read now.
-export type ScopeWording = { content: string } | { problem: string; isLost: boolean; sectionId: string; inBin: boolean; offer: (ScopeOffer & ScopeText) | null };
+// contentJson: the text a Word file or an earlier version was read as; loadScopeDocs finds it for a copy that is text.
+export type ScopeWording = { content: string; contentJson?: unknown } | { problem: string; isLost: boolean; sectionId: string; inBin: boolean; offer: (ScopeOffer & ScopeText) | null };
 
 // The one reader of what the scopes of work of an agreement print, by item. The agreement's own copy when it is text. When it is one of the notices Oakcloud left for a Word file, the
 // Word version it points to, read as text. Else why not, with what Setup has now. The agreement is only read.
@@ -52,7 +53,7 @@ export async function loadScopeWordings(ctx: Ctx, items: readonly ScopeItem[]): 
     };
     const agreed = await read();
     if (!("problem" in agreed)) {
-      found.set(item.id, { content: agreed.content });
+      found.set(item.id, { content: agreed.content, contentJson: agreed.contentJson });
       continue;
     }
     const now = section && !section.deletedAt ? await readLibraryScope(section) : null;

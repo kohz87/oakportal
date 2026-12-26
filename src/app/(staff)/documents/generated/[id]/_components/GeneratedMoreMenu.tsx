@@ -16,6 +16,8 @@ export interface GeneratedMoreMenuProps {
   finalizedNote: string | null;
   /** Where a signed document is sent for signing again; null for one that is not signed (its page has the button). */
   sendAgainHref: string | null;
+  /** Where its details and envelopes are; null when they are on this page. */
+  detailsHref?: string | null;
   vaultDocumentId: string | null;
   canDelete: boolean;
   /** Why it cannot be deleted yet; the dialog says so. */
@@ -24,7 +26,7 @@ export interface GeneratedMoreMenuProps {
 
 // The "…" menu in the header: rename and delete (each opens a dialog), sending a signed document again, archive or unarchive, the finalised note and the vault copy.
 // Opening the menu changes nothing; the name is only saved from the dialog's Save button.
-export function GeneratedMoreMenu({ documentId, title, archived, finalizedNote, sendAgainHref, vaultDocumentId, canDelete, deleteBlocker }: GeneratedMoreMenuProps) {
+export function GeneratedMoreMenu({ documentId, title, archived, finalizedNote, sendAgainHref, detailsHref = null, vaultDocumentId, canDelete, deleteBlocker }: GeneratedMoreMenuProps) {
   const [renaming, setRenaming] = useState(false);
   const closeRename = useCallback(() => setRenaming(false), []);
   const [deleting, setDeleting] = useState(false);
@@ -43,6 +45,7 @@ export function GeneratedMoreMenu({ documentId, title, archived, finalizedNote, 
             >
               Rename
             </Button>
+            {detailsHref ? <ButtonLink href={detailsHref}>Details and envelopes</ButtonLink> : null}
             {sendAgainHref ? <ButtonLink href={sendAgainHref} icon="pen">Send again for signing</ButtonLink> : null}
             {/* An archived document has Unarchive as its main button, outside the menu. */}
             {archived ? null : <ArchiveToggleForm documentId={documentId} archived={false} />}

@@ -456,6 +456,14 @@ Each test was seen to fail with its fix taken out.
 | Emptying the recycle bin removed a section that only an agreement's Word copy names, or the copy it may go back to | tests/integration/clearing-joins.test.ts |
 | The agreement's page led to a section in the recycle bin, which was "not found", to write it again | tests/integration/clearing-joins.test.ts, ScopeProblemsCard.test.tsx |
 | A section that is still a Word file was called missing in a template that prints it | tests/integration/clearing-joins.test.ts, missing-sections.test.ts |
+| A draft whose text says that a section was missing, or whose scope of work did not print, was "Complete" on its page and in an automation's run, and Finalise then refused it | tests/integration/finalise-stops.test.ts |
+| A gap in a scope of work was counted as a blank to fill in, which nobody can | tests/integration/finalise-stops.test.ts |
+| A new document of an old Word conversion that prints a library section with a date in parts was made with the date whole three times, and Finalise refused it at once | tests/integration/repaired-sections.test.ts |
+| So did such a section print in a template written here, on its own page and in a copy of its words | tests/integration/repaired-sections.test.ts |
+| A date in parts in a scope of work printed whole in each part of the letter | tests/integration/repaired-sections.test.ts, print-scope-looks.test.ts |
+| Why a document cannot be made was said twice on one page: above it, and again as "Still needed" | BlankStepper.test.tsx, DraftBody.test.tsx |
+| Two notices told of the templates a draft goes on without, one with their names and one with their number | draft-left-out.test.ts, GenerateWizard.test.tsx |
+| On a phone the row of a draft that has made nothing yet said "Select" with nothing to select | src/styles/tablet-layout.test.ts |
 
 ## Recycle bin and "Remove all but…", 26 Dec 2026
 
@@ -469,3 +477,31 @@ Each test was seen to fail with its fix taken out.
 | The clearing script took a copy of two tables for a copy of the database | clear-templates-script.test.ts |
 | A clearing left the list of the recycle bin after 200 later moves, and with it Restore all | clear-templates.test.ts |
 | Moving a scope of an old service or agreement to the recycle bin said nothing of it | cleared-template-pointers.test.ts |
+
+## Document generation, feedback of 26 December 2026
+
+| Bug | Test that pins it |
+|---|---|
+| Only people with the post of a list could be switched on, so "Choose who to list under Secretary" could not be answered for a company whose secretary was not known as one, nor for a list inside a standard clause | setup-people.test.ts, generate-browser.test.ts |
+| Somebody put on a list of a company with nobody for it was gone at Generate: such a list was left out of what the page keeps | generate-browser.test.ts |
+| The empty details of a person from the contacts counted as the company's, so their role and ID number were not asked | with-pattern-fields.test.ts, generate-browser.test.ts |
+| The questions had a scroll of their own beside the page, and on a phone the document had one above them | live-editor-browser.test.ts, generate-browser.test.ts |
+| An answer, a person or a date changed in one document changed the others | keep-change.invariants.test.ts, generate-browser.test.ts |
+| "Dated this 23 Dec 2026 day of 23 Dec 2026, 23 Dec 2026" in templates converted before a field could print a part of its date | repair-old-conversion.invariants.test.ts, resolution-word-print.test.ts |
+| A year alone ("yyyy") in the title of a Word field, and day or year in capitals (DD/MM/YYYY), were not read as a date's print | oak-doc/hardening.test.ts |
+| Resolutions of an old conversion printed in Oakportal's font and larger than the page | repair-old-conversion.invariants.test.ts, resolution-word-print.test.ts |
+| "Complete" and "No blanks" were said with nobody listed, somebody not chosen or a resolution without words | document-to-do.test.ts, open-points.test.ts, BlankStepper.test.tsx |
+| Generate documents opened with the choices of the last batch, from the browser tab | wizard-instance.test.ts, generate-browser.test.ts |
+| What was left unfinished stood in no list, and a second window saved over the first without a word | generation-list-and-drafts.test.ts, save-drafts.test.ts |
+| A box that was clicked moved away under the mouse while the page went to its place, so a double click missed it | live-editor-browser.test.ts |
+| A document that lists a contact with an e-mail and a phone was refused at Generate, "Something changed after this page was opened", because the value " / +65 …" was compared without its first space | align-live.test.ts |
+| A draft of an old conversion opened and could not be saved: its parked sections and removed people were not repaired with its text | old-drafts.invariants.test.ts, repair-old-live.test.ts |
+| Finalise and the envelope printed an old draft as it was stored, not as its page showed it | old-drafts.invariants.test.ts |
+| A date a person had written in a template of Oakportal's own, or two of three parts of a date, was changed by the repair for old conversions | repair-old-conversion.invariants.test.ts, old-drafts.invariants.test.ts |
+| A document with an empty list of people or a resolution without words was finalised, or handed on by an automation, without a word | open-points.test.ts |
+| A window that was behind said only "Not saved", and its Generate took the newer draft away; two windows made the documents twice | save-drafts.test.ts, generation-list-and-drafts.test.ts, generate-drafts-browser.test.ts |
+| What could not be saved was tried again only at the next key and was gone after a reload | use-batch-draft.test.ts, generate-drafts-browser.test.ts |
+| Somebody added by hand to a document without a signature block was no signer of its envelope | batch-envelope-added-person.test.ts |
+| After "Add person", Cancel or Escape the keyboard stood nowhere | generate-browser.test.ts |
+| A made draft had no way to its details and envelopes | GeneratedMoreMenu.test.tsx |
+| A draft opened without its deleted templates and companies and said nothing | draft-left-out.test.ts |

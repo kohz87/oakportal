@@ -9,7 +9,8 @@
 // 8: a place to sign stands on its own line of the Word file, as long as there; the fee table has its place and width, and a scope of work the letters of its slot; plain colours of text; the rows of a table as high as in Word, a too long word goes on
 // in the next line, a struck tab has its line, and a detail of a person Oakportal has not is left out.
 // 9: a detail Oakportal has not of a signer, a representative or a resolution stays and is missing; a line to sign on a template cannot hold is the usual block, and its room ends at a page break; what a scope of work leaves out is told.
-export const CONVERTER_VERSION = 9;
+// 10: a day or a year in capitals in a date pattern (DD, YYYY) prints as in Word.
+export const CONVERTER_VERSION = 10;
 
 // The first converter that carries the look of a date and the capitals of a name. What one before it made prints dates whole, so somebody has to know (OlderConversionNote).
 export const FIRST_EXACT_CONVERTER = 3;
