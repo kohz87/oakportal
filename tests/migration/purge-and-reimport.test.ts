@@ -32,9 +32,9 @@ let backup = "";
 let other: TestWorkspace | null = null;
 const extraUserIds: string[] = [];
 
-// The purge has failed now and then on an audit row written for the workspace while it ran (AuditLog_workspaceId_fkey). The writer is
-// not known, so a failure names the rows written during the purge.
-async function purge(input: Parameters<typeof purgeWorkspaceRun>[1]) {
+// A test file that sets the backup password at that moment writes an audit row in every workspace, also in this one
+// (AuditLog_workspaceId_fkey). The purge is one transaction, so nothing was removed and it is run again. Rows of any other kind fail it.
+async function purge(input: Parameters<typeof purgeWorkspaceRun>[1], tries = 3): Promise<Awaited<ReturnType<typeof purgeWorkspaceRun>>> {
   const since = new Date();
   try {
     return await purgeWorkspaceRun(db, input);
@@ -43,6 +43,8 @@ async function purge(input: Parameters<typeof purgeWorkspaceRun>[1]) {
       where: { workspace: { slug: input.workspaceSlug }, at: { gte: since } },
       select: { at: true, action: true, actorName: true, summary: true },
     });
+    const byBackupLock = rows.length > 0 && rows.every((row) => row.action.startsWith("BACKUP_"));
+    if (tries > 1 && byBackupLock && String(err).includes("AuditLog_workspaceId_fkey")) return purge(input, tries - 1);
     throw new Error("Purge failed. Audit rows written during it: " + JSON.stringify(rows) + ". " + String(err), { cause: err });
   }
 }
