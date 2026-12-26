@@ -63,7 +63,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       version={section.version}
       draftSavedAt={draft ? draft.updatedAt.toISOString() : null}
       users={users}
-      sections={sections.filter((one) => one.id !== id).map(({ name, label, heading }) => ({ name, label, heading }))}
+      sections={sections.filter((one) => one.id !== id && !one.stop).map(({ name, label, heading }) => ({ name, label, heading }))}
       canUpdate={canUpdate}
       canDelete={canDelete}
       preview={

@@ -2,10 +2,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { OlderConversion } from "@/server/templates/convert-word/read-older-conversion";
+import type { TemplateEditorProps } from "./_components/TemplateEditor";
 import Page from "./page";
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person", userId: "zz-user" }) }));
-const stored = vi.hoisted((): { version: number; contentJson: unknown; keys: string[] } => ({ version: 1, contentJson: { type: "doc", content: [] }, keys: [] }));
+const stored = vi.hoisted((): { version: number; contentJson: unknown; content?: string; keys: string[] } => ({ version: 1, contentJson: { type: "doc", content: [] }, keys: [] }));
 vi.mock("@/server/templates/get-template", () => ({
   getTemplate: async () => ({
     id: "t1",
@@ -22,14 +23,17 @@ const older = vi.hoisted((): { is: OlderConversion | null } => ({ is: null }));
 vi.mock("@/server/templates/convert-word/read-older-conversion", () => ({ readOlderConversion: async () => older.is }));
 vi.mock("./_components/CloseOlderConversion", () => ({ CloseOlderConversion: () => <i>It is corrected</i> }));
 vi.mock("@/server/templates/convert-word/get-conversion", () => ({ getConversion: async () => (conversion.made ? { converter: conversion.converter, sourceTemplateId: "zz-word" } : null) }));
-vi.mock("@/server/templates/list-partials", () => ({ listPartials: async () => [] }));
+vi.mock("@/lib/db/client", () => ({ db: {} }));
+vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({}) }));
+vi.mock("@/server/templates/convert-word/repair-converted", () => ({ repairConverted: async (_db: unknown, _id: string, text: unknown) => text }));
+vi.mock("@/server/templates/library/list-library-sections", () => ({ listLibrarySections: async () => [{ name: "zz_bank" }] }));
+vi.mock("@/server/templates/load-partial-map", () => ({ loadPartialMap: async (_ctx: unknown, names: string[]) => new Map(names.map((name) => [name, { type: "doc" }])) }));
 vi.mock("@/server/templates/decide-preview-sections", () => ({ decidePreviewSections: async () => [] }));
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map() }));
 vi.mock("@/server/templates/load-template-field-specs", () => ({ loadTemplateFieldSpecs: async () => stored.keys.map((key) => ({ key })) }));
 vi.mock("@/server/templates/prints-directors-fees", () => ({ printsDirectorsFees: async () => false }));
 vi.mock("@/server/templates/workspace-margins", () => ({ workspaceMargins: async () => ({ top: 25, right: 20, bottom: 25, left: 20 }) }));
 vi.mock("./_components/FieldTypesCard", () => ({ FieldTypesCard: (props: { specs: { key: string }[] }) => <i>{"types:" + props.specs.map((one) => one.key).join(",")}</i> }));
-vi.mock("./_components/TemplateResolutionsCard", () => ({ TemplateResolutionsCard: () => null }));
 vi.mock("@/server/templates/check-word-template-needs", () => ({ checkWordTemplateNeeds: async () => [] }));
 vi.mock("./_components/WordTemplateCard", () => ({ WordTemplateCard: () => null }));
 const change = vi.hoisted(() => ({ kind: "off" }));
@@ -38,12 +42,14 @@ vi.mock("../_components/TemplateSwitchButton", () => ({ TemplateSwitchButton: (p
 const grants = vi.hoisted(() => ({ create: true, update: true, delete: false }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action === "create" ? grants.create : action === "delete" ? grants.delete : action !== "update" || grants.update }));
 vi.mock("../_components/TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { templateId: string; canDuplicate: boolean; switchKind?: string; canDelete?: boolean; afterBin?: string }) => <i>{["menu", props.templateId, props.canDuplicate, props.switchKind, ...(props.canDelete ? ["bin", props.afterBin] : [])].join(":")}</i> }));
-vi.mock("@/components/editor/RichEditor", async () => {
-  const { createElement } = await import("react");
-  return { RichEditor: () => createElement("div") };
-});
-vi.mock("./actions/get-clause-wording-action", () => ({ getClauseWordingAction: vi.fn() }));
-vi.mock("./actions/save-template-action", () => ({ saveTemplateAction: async () => ({ ok: true }) }));
+// The page puts its parts together; what they do is tested in the browser (tests/template-editor-browser.test.ts).
+const shown = vi.hoisted((): { props: TemplateEditorProps | null } => ({ props: null }));
+vi.mock("./_components/TemplateEditor", () => ({
+  TemplateEditor: (props: TemplateEditorProps) => {
+    shown.props = props;
+    return <>{props.actions}{props.note}{props.fieldTypes}</>;
+  },
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("notFound");
@@ -53,27 +59,8 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const fold = vi.hoisted(() => ({ key: "" }));
-vi.mock("./_lib/use-remembered-fold", () => ({ useRememberedFold: (key: string, starts: string) => [((fold.key = key), starts === "open"), () => undefined] }));
-
 describe("template edit page", () => {
-  // Every <button> element in the markup: its opening tag and its text.
-  function buttons(html: string) {
-    return [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({
-      index: m.index,
-      tag: m[1],
-      text: m[2].replace(/<[^>]+>/g, "").trim(),
-    }));
-  }
-
-  it("puts Save template in the bar after the text, where it submits the form", async () => {
-    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    const save = buttons(html).filter((b) => /type="submit"/.test(b.tag) && /form="template-form"/.test(b.tag));
-    expect(save.map((b) => b.text)).toEqual(["Save template"]);
-    expect(save[0]!.index!).toBeGreaterThan(html.indexOf("</form>"));
-    // Why a save was refused shows in the same bar, not at the top of a long page.
-    expect(html).toMatch(/tpl-save-row stuck"><div class="form-error full" role="alert">/);
-  });
+  const line = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
 
   it("links to the conversion report only for a template made from a Word template", async () => {
     const show = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
@@ -118,7 +105,7 @@ describe("template edit page", () => {
     older.is = null;
   });
 
-  it("has no type to set for the place of the resolutions, which have a card of their own", async () => {
+  it("has no type to set for the place of resolutions typed when a document is made, which is no question", async () => {
     const show = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
     stored.keys = ["resolution.items", "custom.bank"];
     expect(await show()).toContain("types:resolution.items,custom.bank<");
@@ -127,35 +114,52 @@ describe("template edit page", () => {
     Object.assign(stored, { contentJson: { type: "doc", content: [] }, keys: [] });
   });
 
-  it("opens with Details open only for a template just made and still empty", async () => {
-    const isOpen = async () => /class="tpl-fold-btn" aria-expanded="(true|false)"/.exec(renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) })))![1];
-    expect(await isOpen()).toBe("true");
-    Object.assign(stored, { version: 2 });
-    expect(await isOpen()).toBe("false");
-    Object.assign(stored, { version: 1, contentJson: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ" }] }] } });
-    expect(await isOpen()).toBe("false");
-    Object.assign(stored, { contentJson: { type: "doc", content: [] } });
-  });
-
-  it("remembers the fold of Details for the person who is signed in", async () => {
-    renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    expect(fold.key).toBe("oakportal.template-details.zz-user");
-  });
-
-  it("gives the form the id the button submits", async () => {
-    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    expect(html).toContain('id="template-form"');
-  });
-
-  it("has the menu with Duplicate for people who may create, and turning on or off for people who may change", async () => {
-    const draw = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    expect(await draw()).toContain("menu:t1:true:off");
-    grants.create = false;
-    expect(await draw()).toContain("menu:t1:false:off");
+  it("gives everything the template prints as sections, says when they are not stored so yet, and has the wording they take from the library", async () => {
+    const show = async (contentJson: object) => {
+      stored.contentJson = contentJson;
+      renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+      const { doc, turned, words, library } = shown.props!;
+      return { titles: (doc.content ?? []).map((node) => node.attrs?.title), turned, words: Object.keys(words), library: library.length };
+    };
+    const section = { type: "oakSection", attrs: newSectionAttrs("a", "ZZ first", "on"), content: [line("{{> zz_bank}}")] };
+    expect(await show({ type: "doc", content: [section] })).toEqual({ titles: ["ZZ first"], turned: false, words: ["zz_bank"], library: 1 });
+    expect(await show({ type: "doc", content: [section, line("ZZ loose words")] })).toMatchObject({ titles: ["ZZ first", "ZZ loose words"], turned: true });
     grants.update = false;
-    expect(await draw()).not.toContain("menu:");
+    expect(await show({ type: "doc", content: [line("ZZ loose words")] })).toMatchObject({ turned: false });
+    grants.update = true;
+    // A new one starts with an empty list.
+    expect(await show({ type: "doc", content: [{ type: "paragraph" }] })).toMatchObject({ titles: [undefined], turned: false });
+    stored.contentJson = { type: "doc", content: [] };
+  });
+
+  it("shows a text the editor can't keep as it is, cleaned, with why, and no list of sections to save over it", async () => {
+    Object.assign(stored, { contentJson: null, content: '<p onclick="zz()">ZZ words</p><img src="data:image/png;base64,iVBORw0KGgo=">' });
+    shown.props = null;
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(html).toContain("This text can only be read here");
+    expect(html).toContain("ZZ words");
+    expect(html).not.toContain("onclick");
+    expect(shown.props).toBeNull();
+    // One it can keep opens as a section.
+    stored.content = "<p>ZZ words</p>";
+    renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(shown.props!.doc.content!.map((node) => node.attrs?.title)).toEqual(["Main text"]);
+    expect(shown.props!.notes).toHaveLength(1);
+    Object.assign(stored, { contentJson: { type: "doc", content: [] }, content: undefined });
+  });
+
+  it("lets people change, duplicate and turn off a template only when they may", async () => {
+    const draw = async () => (renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) })), [shown.props!.can, shown.props!.switchKind]);
+    expect(await draw()).toEqual([{ update: true, duplicate: true, delete: false, share: true }, "off"]);
+    grants.create = false;
+    expect(await draw()).toEqual([{ update: true, duplicate: false, delete: false, share: false }, "off"]);
+    grants.update = false;
     grants.delete = true;
-    expect(await draw()).toContain("menu:t1:false::bin:/setup/templates<");
+    expect(await draw()).toEqual([{ update: false, duplicate: false, delete: true, share: false }, undefined]);
+    // A page without a list of sections has the menu itself, and goes to the list once the template is in the recycle bin.
+    Object.assign(stored, { contentJson: null, content: '<p>ZZ</p><img src="data:image/png;base64,iVBORw0KGgo=">' });
+    expect(renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }))).toContain("menu:t1:false::bin:/setup/templates<");
+    Object.assign(stored, { contentJson: { type: "doc", content: [] }, content: undefined });
     Object.assign(grants, { create: true, update: true, delete: false });
   });
 
@@ -163,12 +167,7 @@ describe("template edit page", () => {
     change.kind = "use";
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
     expect(html).toContain("button:use");
-    expect(html).toContain("menu:t1:true:<");
+    expect(shown.props!.switchKind).toBeUndefined();
     change.kind = "off";
-  });
-
-  it("says beside Save that nothing is unsaved, in a line that is announced when it changes", async () => {
-    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    expect(html).toMatch(/class="tpl-status" role="status">All saved\. Documents already made never change\.</);
   });
 });

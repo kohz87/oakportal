@@ -3,6 +3,7 @@ import { TextSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { buildEditorExtensions } from "./editor-extensions";
 import { letterDecorations } from "./letter-decorations";
@@ -17,13 +18,16 @@ const heading = (text: string): TiptapNode => ({ type: "heading", attrs: { level
 const PAGE = { font: "arial", sizePt: 10, lineHeight: 1.15, afterPt: 0 } as const;
 
 // There is no page here: an editor without one gets its plugins by hand.
-function open(...content: TiptapNode[]): Editor {
+// All of it in one section, as a template has it.
+function open(...blocks: TiptapNode[]): Editor {
+  const content = [{ type: "oakSection", attrs: newSectionAttrs("a", "ZZ", "required"), content: blocks }];
   const editor = new Editor({ element: null, extensions: buildEditorExtensions({ sections: true }), content: { type: "doc", content } as JSONContent });
   editor.view.updateState(editor.state.reconfigure({ plugins: editor.extensionManager.plugins }));
   return editor;
 }
-const select = (editor: Editor, from: number, to = from) => editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, from, to)));
-const marksIn = (editor: Editor) => ((editor.getJSON() as TiptapNode).content ?? []).flatMap((block) => (block.content ?? []).map((node) => [node.text, node.marks?.find((mark) => mark.type === "textStyle")?.attrs ?? null] as const).map(([text, attrs]) => [text, attrs && { fontFamily: attrs.fontFamily, fontSize: attrs.fontSize }]));
+// Places are counted in the section.
+const select = (editor: Editor, from: number, to = from) => editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, from + 1, to + 1)));
+const marksIn = (editor: Editor) => ((editor.getJSON() as TiptapNode).content ?? []).flatMap((section) => section.content ?? []).flatMap((block) => (block.content ?? []).map((node) => [node.text, node.marks?.find((mark) => mark.type === "textStyle")?.attrs ?? null] as const).map(([text, attrs]) => [text, attrs && { fontFamily: attrs.fontFamily, fontSize: attrs.fontSize }]));
 
 describe("the font and size controls", () => {
   it("give the selected words a font and a size, one Undo each, and take them away again", () => {

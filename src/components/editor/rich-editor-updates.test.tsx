@@ -21,7 +21,7 @@ describe("RichEditor reports only changes the person made", () => {
 
   it("stays quiet when a first focus adds an empty line after a table, and reports the next typed text with that line", () => {
     const onChange = vi.fn<(json: JSONContent) => void>();
-    renderToStaticMarkup(createElement(RichEditor, { initialJson: { type: "doc", content: [table] }, onChange, partials: [] }));
+    renderToStaticMarkup(createElement(RichEditor, { initialJson: { type: "doc", content: [table] }, onChange, sections: [], onLibrary: vi.fn(), say: vi.fn(), side: () => null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, canEdit: true, onReady: vi.fn() }));
     const { onUpdate } = caught.options as { onUpdate: NonNullable<ConstructorParameters<typeof Editor>[0]>["onUpdate"] };
     const editor = new Editor({ element: null, extensions: buildEditorExtensions(), content: { type: "doc", content: [table] }, onUpdate });
     // An editor without a page has no plugins yet; the one that adds the last line is among them.

@@ -13,6 +13,7 @@ import { liveCompanyId } from "../records/live-company-id";
 import { buildTemplateValues } from "./build-template-values";
 import { flagStepNeedsInput } from "./flag-step-needs-input";
 import { findUnmappedPlaceholders } from "./find-unmapped-placeholders";
+import { lostResolutionsProblem } from "./lost-resolutions-problem";
 import { parsePlaceholderSource } from "./parse-placeholder-source";
 import { prepareDocumentConfigSchema } from "./document-step-schemas";
 import { printedMissingKeys } from "./printed-missing-keys";
@@ -50,6 +51,8 @@ export async function runPrepareDocumentStep(input: AutomationActionInput): Prom
     }
     const asking = needs.find((template) => template.asksPeople);
     if (asking) throw new ValidationError("The template " + asking.name + " asks for answers about each person, which an automation cannot give. Use Generate documents to make it.");
+    const lost = lostResolutionsProblem(needs, config.values);
+    if (lost) throw new ValidationError(lost);
     const neededKeys = needs.flatMap((template) => template.keys);
     // A template edited since the step was saved may no longer ask for a saved setting; that setting is left out.
     const sources = Object.fromEntries(Object.entries(config.values).filter(([key]) => neededKeys.includes(key)));

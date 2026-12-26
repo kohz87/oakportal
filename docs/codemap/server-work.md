@@ -633,6 +633,7 @@ src/server/templates/library/assert-may-be-scope.ts — Refuses a section with a
 src/server/templates/library/assert-may-be-signed.ts — Refuses a signature block in the wording of a scope of work
 src/server/templates/library/kept-wording.ts — The wording a save without one keeps, or why there is none to keep
 src/server/templates/library/list-library-sections.ts — The live sections of the library by name, with their kind and what a template starts with
+src/server/templates/library/refresh-section-wordings.ts — The wording of now of the sections a template on screen follows; one that is gone is left out
 src/server/templates/library/list-section-users.ts — where each section is used: templates and services by count, and by name for somebody who may see them
 src/server/templates/library/save-section-to-library.ts — Puts a section of a template, as it is in the editor now, in the library
 src/server/templates/library/stored-settings-json.ts — The settings column of a section, from settings given or read back

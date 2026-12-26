@@ -8,6 +8,7 @@ import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
+import { archivePartial } from "@/server/templates/archive-partial";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
 import { createLibrarySection } from "@/server/templates/library/create-library-section";
@@ -109,6 +110,15 @@ describe("the section library (integration)", () => {
       await expect(updatePartial(user.ctx, id, { ...base, contentJson: doc(para("ZZ"), bad) })).rejects.toBeInstanceOf(ValidationError);
     }
     await expect(updatePartial(user.ctx, id, { ...base, contentJson: doc({ ...signature, attrs: { role: "ZZ", fields: [] } }) })).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("one that a template prints through another section cannot be archived or get another name", async () => {
+    const user = await person("nested");
+    const inner = (await createPartial(user.ctx, { name: "zz_small", displayName: "ZZ Small", category: "OTHER", contentJson: doc(para("ZZ small")) })).value;
+    await createPartial(user.ctx, { name: "zz_big", displayName: "ZZ Big", category: "OTHER", contentJson: doc(para("{{> zz_small}}")) });
+    await template(user, doc(section("s1", [para("{{> zz_big}}")])));
+    await expect(archivePartial(user.ctx, inner.id)).rejects.toBeInstanceOf(ConflictError);
+    await expect(updatePartial(user.ctx, inner.id, { name: "zz_smaller", category: "OTHER" })).rejects.toBeInstanceOf(ConflictError);
   });
 
   it("puts a section of a template in the library, and the template prints the same with the link", async () => {

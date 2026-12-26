@@ -1,10 +1,11 @@
 import type { Node as ProseNode } from "@tiptap/pm/model";
 import { Decoration } from "@tiptap/pm/view";
 import { numberDocument } from "@/lib/templates/numbering/number-document";
-import type { NumberedPart } from "@/lib/templates/numbering/numbering-types";
+import type { DocumentNumbers, NumberedPart } from "@/lib/templates/numbering/numbering-types";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
-export type EditorNumbers = { decorations: Decoration[]; sections: ReadonlyMap<string, string> };
+// marks: the number of each block of the parts, by the block itself.
+export type EditorNumbers = { decorations: Decoration[]; sections: ReadonlyMap<string, string>; marks: DocumentNumbers["marks"]; clauseLists: DocumentNumbers["clauseLists"] };
 
 // The numbers of a text beside its paragraphs, as they print. json is doc.toJSON(), and the parts hold its very nodes.
 export function drawNumbers(doc: ProseNode, json: TiptapNode, parts: readonly NumberedPart[]): EditorNumbers {
@@ -21,5 +22,5 @@ export function drawNumbers(doc: ProseNode, json: TiptapNode, parts: readonly Nu
     if (label) decorations.push(Decoration.node(pos, pos + node.nodeSize, { class: "tpl-num", "data-number": label }));
     else if (same.type === "orderedList" && numbers.clauseLists.has(same)) decorations.push(Decoration.node(pos, pos + node.nodeSize, { class: "tpl-clauses" }));
   });
-  return { decorations, sections: numbers.sections };
+  return { decorations, ...numbers };
 }

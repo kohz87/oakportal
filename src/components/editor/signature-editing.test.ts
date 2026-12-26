@@ -1,4 +1,5 @@
 import { Editor, type JSONContent } from "@tiptap/core";
+import { TextSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 import { dropEmptyLooks } from "@/lib/templates/block-look/drop-empty-looks";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
@@ -7,7 +8,6 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { buildEditorExtensions } from "./editor-extensions";
 import { insertSignature } from "./insert-signature";
 import { pieceRanges } from "./piece-ranges";
-import { putCursorIn } from "./put-cursor-in";
 import { readSignatureAttrs } from "./read-signature-attrs";
 import { selectedSignature } from "./selected-signature";
 import { setSignatureAttrs } from "./set-signature-attrs";
@@ -27,7 +27,7 @@ describe("a signature block in the editor", () => {
     editor.view.dispatch(insertSignature(editor.state, ""));
     expect(shape(editor)[0]).toEqual(["paragraph", "oakSignature", "oakSignature", "paragraph"]);
     const empty = open([section("a", [para()])]);
-    empty.view.dispatch(putCursorIn(empty.state.tr, pieceRanges(empty.state.doc)[0]!.from));
+    empty.view.dispatch(empty.state.tr.setSelection(TextSelection.near(empty.state.doc.resolve(pieceRanges(empty.state.doc)[0]!.from + 1))));
     empty.view.dispatch(insertSignature(empty.state, ""));
     expect(shape(empty)).toEqual([["oakSignature"]]);
     for (const one of [editor, empty]) expect(findTemplateDocProblem(one.getJSON() as TiptapNode)).toBeNull();

@@ -464,6 +464,10 @@ Each test was seen to fail with its fix taken out.
 | Why a document cannot be made was said twice on one page: above it, and again as "Still needed" | BlankStepper.test.tsx, DraftBody.test.tsx |
 | Two notices told of the templates a draft goes on without, one with their names and one with their number | draft-left-out.test.ts, GenerateWizard.test.tsx |
 | On a phone the row of a draft that has made nothing yet said "Select" with nothing to select | src/styles/tablet-layout.test.ts |
+| "Save to library" kept the heading of a numbered section in the template's copy of the words, so its paper showed it twice until the page was opened again, and Publish asked about words nobody changed | tests/template-sections-browser.test.ts, tests/integration/template-sections-joins.test.ts |
+| A numbered section of the library put into the text of a template lost its heading | tests/template-sections-browser.test.ts |
+| "Add section" offered Word sections, text from before the editor and scopes of work with a signature block, which print nothing or cannot be signed | tests/template-sections-browser.test.ts, tests/integration/template-sections-joins.test.ts, not-addable-text.test.ts |
+| An old conversion turned into sections before its dates and letters were put right kept the mistakes | tests/integration/template-sections-joins.test.ts |
 
 ## Recycle bin and "Remove all but…", 26 Dec 2026
 
@@ -505,3 +509,16 @@ Each test was seen to fail with its fix taken out.
 | After "Add person", Cancel or Escape the keyboard stood nowhere | generate-browser.test.ts |
 | A made draft had no way to its details and envelopes | GeneratedMoreMenu.test.tsx |
 | A draft opened without its deleted templates and companies and said nothing | draft-left-out.test.ts |
+
+## A template as a list of sections, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| Resolutions given in a batch, a draft or an automation were dropped when the template had no place for them, and its own printed | tests/integration/given-resolutions.test.ts |
+| Saving the details of a template that was stored only as HTML deleted its text, and its page said "Nothing here yet" | tests/integration/template-publish-guards.test.ts |
+| A section whose wording is gone could be published, printed "[missing partial: …]" and finalised | tests/integration/template-publish-guards.test.ts |
+| "Make its own copy" did nothing to a section that is only a link and said it did; Undo stuck after "Save to library" | section-editing.invariants.test.ts, tests/template-page-truth-browser.test.ts |
+| Words typed while "Save to library" ran were lost, and a double press made two sections | tests/template-page-truth-browser.test.ts |
+| The paper of a template kept the library's old words after they changed, also through Publish | tests/template-page-truth-browser.test.ts |
+| On a phone the section chosen in the list stayed behind the bars; a row moved by the arrow keys left the screen; Remove lost the keyboard | tests/template-page-truth-browser.test.ts |
+| Text outside sections was named with a word cut in two, or half an emoji that made Publish refuse | title-of-text.test.ts |

@@ -1,6 +1,6 @@
 import { isRecord } from "@/lib/db/is-record";
 import type { ScopedTx } from "@/lib/db/scoped-types";
-import { composedFromSchema } from "@/lib/templates/compose/composed-from";
+import { composedFromSchema } from "@/lib/templates/sections/composed-from";
 
 // The first converter that wrote a date in parts, and the letters of a resolution, as Word has them (converter-version.ts).
 const FIRST_RIGHT_CONVERTER = 10;

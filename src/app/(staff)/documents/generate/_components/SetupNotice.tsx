@@ -16,9 +16,12 @@ export function SetupNotice({ children, action, onAction, alert }: SetupNoticePr
       <span className="a">
         <span>{children}</span>
       </span>
-      <Button size="sm" onClick={onAction}>
-        {action}
-      </Button>
+      {/* In a box of its own the button goes under the words on a phone, so that they are not cut. */}
+      <span className="acts">
+        <Button size="sm" onClick={onAction}>
+          {action}
+        </Button>
+      </span>
     </div>
   );
 }

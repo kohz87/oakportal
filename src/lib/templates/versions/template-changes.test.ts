@@ -27,18 +27,18 @@ describe("templateChanges", () => {
     const rule = { field: "nominee.director", op: "equals", value: "Yes" } as const;
     expect(changes(doc(section("a", "Opening"), section("b", "Bank"), section("c", "Close")), doc(section("b", "Bank account"), section("a", "Opening", { use: "off", rule }), section("d", "Filing", { numbered: true })))).toEqual([
       ["Section “Bank account”, name", "Bank", "Bank account"],
-      ["Section “Opening”", "On by default", "Off by default · on when Nominee director is Yes"],
-      ["Section “Filing”", null, "On by default · numbered"],
-      ["Section “Close”", "On by default", null],
+      ["Section “Opening”", "On at the start", "Off at the start · on when Nominee director is Yes"],
+      ["Section “Filing”", null, "On at the start · numbered"],
+      ["Section “Close”", "On at the start", null],
       ["Order of sections", "Opening, Bank", "Bank account, Opening"],
     ]);
   });
 
   it("says what the editor says about a section, and shows no stored code", () => {
     const of = (more: Partial<SectionAttrs>) => changes(doc(), doc(section("a", "ZZ", more)))[0]![2];
-    expect(of({ use: "off", rule: { field: "custom.nominee", op: "truthy" } })).toBe("Off by default · on when Nominee is filled in, and not No");
-    expect(of({ use: "off", rule: { field: "company.entityType", op: "notEquals", value: "PRIVATE_LIMITED" } })).toBe("Off by default · on when Entity type is not Private limited");
-    expect(of({ use: "required", pageBreakBefore: true, repeat: "contacts" })).toBe("Required · for each contact picked · starts a new page");
+    expect(of({ use: "off", rule: { field: "custom.nominee", op: "truthy" } })).toBe("Off at the start · on when Nominee is filled in, and not No");
+    expect(of({ use: "off", rule: { field: "company.entityType", op: "notEquals", value: "PRIVATE_LIMITED" } })).toBe("Off at the start · on when Entity type is not Private limited");
+    expect(of({ use: "required", pageBreakBefore: true, repeat: "contacts" })).toBe("Always on · for each contact picked · starts a new page");
     // The same rule, saved before codes were compared: nothing changed.
     const rule = (value: string) => ({ rule: { field: "company.entityType", op: "equals" as const, value } });
     expect(changes(doc(section("a", "ZZ", rule("Private limited"))), doc(section("a", "ZZ", rule("PRIVATE_LIMITED"))))).toEqual([]);

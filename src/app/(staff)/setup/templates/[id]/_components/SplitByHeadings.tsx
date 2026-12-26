@@ -2,48 +2,33 @@
 
 import { useState } from "react";
 import type { Editor } from "@tiptap/react";
-import { Fragment } from "@tiptap/pm/model";
-import { putCursorIn } from "@/components/editor/put-cursor-in";
-import { Button, ConfirmDialog } from "@/components/ui";
-import { newSectionId } from "@/lib/templates/sections/new-section-id";
+import { replaceSection } from "@/components/editor/replace-section";
+import { ConfirmDialog } from "@/components/ui";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
-import { splitByHeadings } from "@/lib/templates/sections/split-by-headings";
-import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
-// "Turn headings into sections": shows the sections it would make, and makes them only when asked. The text is not changed.
-export function SplitByHeadings({ editor }: { editor: Editor }) {
-  const [proposal, setProposal] = useState<SectionNode[] | "none" | null>(null);
-  const sections = Array.isArray(proposal) ? proposal : [];
-  const apply = () => {
-    const { state, schema } = editor;
-    const nodes = Fragment.fromArray(sections.map((section) => schema.nodeFromJSON(section)));
-    editor.view.dispatch(putCursorIn(state.tr.replaceWith(0, state.doc.content.size, nodes), 0));
-    setProposal(null);
-  };
+// "Split at its headings", for a section with headings in it: shows the sections it would make, and makes them only when asked. The words are not changed.
+export function SplitByHeadings({ editor, id, parts }: { editor: Editor; id: string; parts: readonly SectionNode[] }) {
+  const [isAsking, setAsking] = useState(false);
   return (
     <>
-      <Button onClick={() => setProposal(splitByHeadings(editor.getJSON() as TiptapNode, newSectionId) ?? "none")}>Turn headings into sections</Button>
+      <button type="button" className="secs-link" onClick={() => setAsking(true)}>Split at its headings</button>
       <ConfirmDialog
-        open={proposal !== null}
-        title="Turn headings into sections"
-        confirmLabel={"Make " + sections.length + " sections"}
-        confirmHidden={sections.length === 0}
-        cancelLabel={sections.length === 0 ? "Close" : "Cancel"}
-        onCancel={() => setProposal(null)}
-        onConfirm={apply}
+        open={isAsking}
+        title="Split at its headings"
+        confirmLabel={"Make " + parts.length + " sections"}
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          const tr = replaceSection(editor.state, id, parts);
+          if (tr) editor.view.dispatch(tr);
+          setAsking(false);
+        }}
       >
-        {sections.length === 0 ? (
-          <p>There are no headings to cut at. Give the parts a heading first, or use Add section.</p>
-        ) : (
-          <>
-            <p>The template would have these sections. All start as required, so it prints the same as now. Nothing is stored until you save.</p>
-            <ol className="tpl-sec-names">
-              {sections.map((section) => (
-                <li key={section.attrs.id}>{section.attrs.title}</li>
-              ))}
-            </ol>
-          </>
-        )}
+        <p>It becomes these sections. They print the same as now, and each can then be switched off or moved.</p>
+        <ol className="tpl-sec-names">
+          {parts.map((part) => (
+            <li key={part.attrs.id}>{part.attrs.title}</li>
+          ))}
+        </ol>
       </ConfirmDialog>
     </>
   );

@@ -22,9 +22,12 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[], ev
       const row = rows.find((one) => one.id === id);
       if (!row) return { id, name: "A standard clause", doc: null, placeholders: [], problem: "Its standard clause is not in this workspace." };
       const name = row.displayName ?? row.name;
-      const broken = (problem: string): ResolutionClause => ({ id, name, doc: null, placeholders: [], problem });
+      const isWord = isOakDocTemplate(row.contentJson);
+      const reference = isWord ? {} : { reference: row.name };
+      // By its name it is told which one is missing, a Word file too.
+      const broken = (problem: string): ResolutionClause => ({ id, name, reference: row.name, doc: null, placeholders: [], problem });
       if (row.deletedAt && !evenBinned) return broken("Its section “" + name + "” is in the recycle bin. Restore it there, or take this resolution out.");
-      if (isOakDocTemplate(row.contentJson)) {
+      if (isWord) {
         const word = await readWordClause(row.contentJson, row.placeholders);
         return typeof word === "string" ? broken("Its standard clause “" + name + "” cannot be used. " + word) : { id, name, ...word };
       }
@@ -32,7 +35,7 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[], ev
       if (!isTiptapNode(doc) || !(collectTextBlocks(doc).some((text) => text.trim() !== "") || holdsNodeType(doc, OAK_SIGNATURE))) {
         return broken("Its standard clause “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Open it in Setup › Templates › Sections and publish it."));
       }
-      return { id, name, doc, placeholders: Array.isArray(row.placeholders) ? row.placeholders : [] };
+      return { id, name, ...reference, doc, placeholders: Array.isArray(row.placeholders) ? row.placeholders : [] };
     }),
   );
   return new Map(clauses.map((clause) => [clause.id, clause]));

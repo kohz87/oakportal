@@ -1,4 +1,5 @@
 import { Field, SelectInput } from "@/components/ui";
+import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
 import { keysToGive, type TemplateKeys } from "@/server/generation/keys-to-give";
 import { PlaceholderMappingTable, type AnswerChoice } from "./PlaceholderMappingTable";
 
@@ -45,6 +46,7 @@ export function PrepareDocumentStepFields({ settings, templates, answerChoices, 
         <PlaceholderMappingTable
           keys={keysToGive(template, Object.keys(settings.values))}
           takesOwnText={template.withText !== null}
+          losesText={Object.hasOwn(settings.values, RESOLUTIONS_TEXT_KEY) && !keysToGive(template, [RESOLUTIONS_TEXT_KEY]).includes(RESOLUTIONS_TEXT_KEY)}
           values={settings.values}
           answerChoices={answerChoices}
           readOnly={readOnly}

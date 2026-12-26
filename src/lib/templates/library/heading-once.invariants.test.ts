@@ -2,13 +2,13 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { linkNodes } from "@/components/editor/link-nodes";
 import { clauseLine } from "@/lib/templates/clause-line";
-import { expandClauses } from "@/lib/templates/expand-clauses";
 import { renderTemplateBody } from "@/lib/templates/render-template-body";
 import { composeResolutions } from "@/lib/templates/resolutions/compose-resolutions";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { librarySectionNode } from "./library-section-node";
 import { newLibrarySection } from "./new-library-section";
+import { ownCopyOf } from "./own-copy-of";
 import { readSectionSettings } from "./read-section-settings";
 import { SECTION_KINDS } from "./section-kinds";
 import { splitHeading } from "./split-heading";
@@ -34,7 +34,7 @@ function ways(label: string, header: string | null, body: TiptapNode): Record<st
   const linked = linkNodes({ name: "zz_one", label, heading: header }) as TiptapNode[];
   return {
     "Add section": printed(doc([node]), partials),
-    "a copy of its own": printed(doc(expandClauses([node], partials)), new Map()),
+    "a copy of its own": printed(doc([{ ...node, content: ownCopyOf(node.content ?? [], partials) }]), new Map()),
     "a standard resolution": printed(made.doc, made.partials),
     "From the library, in the text": printed(doc(linked), partials),
     "inside another section": printed(doc([clauseLine("zz_outer")]), new Map([...partials, ["zz_outer", doc(linked)]])),

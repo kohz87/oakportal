@@ -11,7 +11,6 @@ import { readGeneratedDocx } from "@/server/generation/read-generated-docx";
 import { updateDocumentContent } from "@/server/generation/update-document-content";
 import { compareDocumentVersions } from "@/server/generation/versions/compare-document-versions";
 import { wrapDocumentHtml } from "@/server/generation/wrap-document-html";
-import { composeTemplate } from "@/server/templates/compose/compose-template";
 import { createTemplate } from "@/server/templates/create-template";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -60,9 +59,5 @@ describe("the fonts of stored templates and documents", () => {
     const read = async (templateId: string) => pageLetterOf((await db.documentTemplate.findUniqueOrThrow({ where: { id: templateId } })).contentJson);
     expect(await read(id)).toEqual(PAGE);
     await expect(make({ ...PAGE, font: "comic" })).rejects.toBeInstanceOf(ValidationError);
-    const plain = await make(null);
-    const compose = async (...ids: string[]) => read((await composeTemplate(user.ctx, { name: "ZZ from " + ids.length + ids[0], picks: ids.map((templateId) => ({ templateId, version: 1, piece: 0, mode: "own" })), answers: [] })).id);
-    expect(await compose(id, plain)).toEqual(PAGE);
-    expect(await compose(plain, id)).toBeNull();
   });
 });

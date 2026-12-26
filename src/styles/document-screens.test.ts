@@ -27,8 +27,8 @@ describe("the screens of document generation", () => {
   });
 
   it("a document with nothing to tick or ask takes the full width, with no switch on a phone", () => {
-    expect(paper).toContain(".tpl-two:has(>.tpl-side:empty){grid-template-columns:minmax(0,1fr)}");
-    expect(paper).toContain(".tpl-two:has(>.tpl-side:empty)>:is(.tpl-view,.tpl-side){display:none}");
+    expect(paper).toContain(".live-two:has(>.live-side:empty),.fill-desk:has(.live-side:empty){grid-template-columns:minmax(0,1fr)}");
+    expect(paper).toContain(".live-two>.live-side:empty{display:none}");
   });
 
   it("the last card beside a long document keeps its own height", () => {
@@ -38,10 +38,6 @@ describe("the screens of document generation", () => {
   it("the editor's toolbar is one row that scrolls on a phone, with its menus over the page", () => {
     expect(paper).toMatch(/@media \(max-width:600px\)\{\.tpl-toolbar:not\(\.tpl-toolbar-wrap\)\{flex-wrap:nowrap;overflow-x:auto/);
     expect(paper).toMatch(/\.tpl-pop-list\{position:fixed/);
-  });
-
-  it("the new template stays in view beside the list on a wide screen only", () => {
-    expect(paper).toMatch(/@media \(min-width:1101px\)\{\.tpl-even>\.tpl-editor\{position:sticky/);
   });
 
   it("Back alone takes no row of its own on a phone", () => {

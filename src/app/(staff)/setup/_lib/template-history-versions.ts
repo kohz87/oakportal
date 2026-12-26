@@ -1,6 +1,6 @@
 import type { HistoryVersion } from "@/components/history/history-types";
 import { codeLabel } from "@/lib/labels/code-label";
-import { composedFromSchema } from "@/lib/templates/compose/composed-from";
+import { composedFromSchema } from "@/lib/templates/sections/composed-from";
 import { templateVersionReasonSchema, TEMPLATE_VERSION_REASON_LABELS } from "@/lib/templates/sections/template-version-reason";
 
 type VersionRow = { version: number; reason: string; restoredFrom: number | null; createdAt: Date; savedByName: string | null; details?: unknown };

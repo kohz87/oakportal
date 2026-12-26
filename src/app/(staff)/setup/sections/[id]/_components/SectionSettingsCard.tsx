@@ -1,10 +1,10 @@
 "use client";
 
+import { StartChoice } from "@/components/sections/StartChoice";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { readSectionSettings } from "@/lib/templates/library/read-section-settings";
 import { SECTION_KIND_OPTIONS } from "@/lib/templates/library/section-kind-options";
 import { REPEAT_LABELS } from "@/lib/templates/repeats/repeat-labels";
-import { StartChoice } from "../../_components/StartChoice";
 import type { SectionValues } from "../_lib/section-values";
 
 // The name and kind of a section, and how it starts in a template.

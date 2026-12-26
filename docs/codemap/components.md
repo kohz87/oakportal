@@ -371,40 +371,54 @@ src/components/editor/rich-editor-updates.test.tsx — tests that the editor rep
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
 src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
 src/components/editor/PointsBox.tsx — A length in points to type, blank for the template's
-src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control; side turns sections on and is drawn beside the text
-src/components/editor/SideBySide.tsx — Two columns (the template editor, New from sections, a made document); one at a time on a small screen
-src/components/editor/SectionMenu.tsx — Insert menu: a new section, or a reference to one
+src/components/editor/RichEditor.tsx — The editor of a template: the list of its sections at the left, the toolbar and the paper at the right; the page scrolls
+src/components/editor/SectionMenu.tsx — Insert: a signature block, a block of an agreement, or a reference to a section
 src/components/editor/SpacingMenu.tsx — The spacing and lines of the selected paragraphs: the space above and under them, the height of their lines, a line to sign or part the text with, and the stops its tabs go to
 src/components/editor/TabStopsBox.tsx — The tab stops of the selected paragraphs, typed in points
 src/components/editor/section-document.ts — The top of a template: blocks and sections; the only place a section fits
 src/components/editor/section-node.ts — The editor node of a section (oakSection), with its clipboard form
 src/components/editor/ref-node.ts — The editor node of a reference to a section (oakRef)
 src/components/editor/read-section-attrs.ts — The settings of a pasted section, or false when they are not valid
-src/components/editor/section-upkeep.ts — Editor extension: keeps section ids different and draws the decorations below
+src/components/editor/section-upkeep.ts — Editor extension: ids stay different, whatever prints is in a section, the library's wording can't be changed; holds and draws what is chosen
 src/components/editor/renew-pasted-sections.ts — New ids for pasted copies of sections; the one that was there keeps its id
-src/components/editor/section-decorations.ts — Marks the section the cursor is in and new pages, draws the numbers, and writes the number or name on references
+src/components/editor/section-decorations.ts — Draws the chosen section, hides one that is off, draws the library's wording, numbers and references
 src/components/editor/number-decorations.ts — The numbers of numbered sections, drawn beside the text and never stored
 src/components/editor/number-decorations.test.ts — Tests that the editor draws the printed numbers, and that a made document keeps them through a save
 src/components/editor/kept-layout.ts — Editor extension: a made document keeps its page breaks and clause indents
 src/components/editor/read-kept-style.ts — Reads those from a block's style attribute
 src/components/editor/number-mark.ts — Editor mark that keeps the column of a clause number
 src/components/editor/piece-ranges.ts — The parts of the template in the editor, with their positions
+src/components/editor/press-below-text.ts — A press on the empty paper under the text goes on writing in the last section that shows
+src/components/editor/section-view.ts — What the template editor shows beside its text and never stores: the chosen section, the one under the mouse, the wording of the library
+src/components/editor/section-step.ts — Ends a change made from the list: one undo takes it back, and the cursor goes where somebody can type
+src/components/editor/insert-sections.ts — Puts sections in the template at a place of its list
+src/components/editor/move-section.ts — Moves a section to another place of the list
+src/components/editor/change-section.ts — Changes a section's settings, not its text
+src/components/editor/remove-section.ts — Takes a section out with its text
+src/components/editor/replace-section.ts — Puts other sections in the place of one (split at its headings)
+src/components/editor/write-section.ts — Puts other blocks in a section, whose settings stay
+src/components/editor/choose-section.ts — Chooses a section, or none, in the list and on the paper
+src/components/editor/wrap-loose-pieces.ts — Text that came to stand between the sections becomes a section of its own
+src/components/editor/link-lines.ts — The lines that stand for wording of the library, with their positions
+src/components/editor/touched-links.ts — Whether a change would alter such a line, which must not happen
+src/components/editor/own-line-in.ts — The first line of a section that can be typed in
+src/components/editor/typing-place.ts — Whether the cursor or selection is in words that can be changed here
+src/components/editor/template-numbers.ts — The numbers of a template in its editor, over the sections that are on, with the library's wording in its place
+src/components/editor/draw-wording.ts — The library's wording as the paper shows it: to read, not to change
+src/components/editor/name-fields.ts — Plain names in the place of field codes, in wording that is only shown
 src/components/editor/selected-piece.ts — The part the cursor is in
-src/components/editor/put-cursor-in.ts — Puts the cursor at the first text of a block
-src/components/editor/insert-section.ts — Adds a section after the cursor's; the first one also frames the text already there
-src/components/editor/move-piece.ts — Swaps a part with its neighbour
-src/components/editor/remove-piece.ts — Deletes a part with its text
-src/components/editor/replace-piece-content.ts — Puts other blocks in a section, whose settings stay
-src/components/editor/replace-piece-content.test.ts — Tests for it
-src/components/editor/wrap-piece.ts — Makes text outside the sections a section
-src/components/editor/set-section-attrs.ts — Changes a section's settings, not its text
-src/components/editor/section-editing.invariants.test.ts — Property test over random edits: the template can always be saved; pasted ids, references, clipboard
+src/components/editor/section-editing.invariants.test.ts — Property tests over any changes of the list: numbers 1 to n over what prints, undo gives back the same text, the library's lines stay whole
 src/components/editor/set-heading.ts — Applies a paragraph style to the cursor's block
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill
+src/components/editor/ShortToolbar.tsx — The toolbar of a section and of a template: what most changes need, the rest under More
+src/components/editor/TemplateToolbar.tsx — The toolbar of a template: what stands under its More, and why a control did nothing
+src/components/editor/ListButtons.tsx — Bullets and numbers, for every toolbar
+src/components/editor/ParagraphStyleSelect.tsx — Paragraph or heading, for every toolbar
 src/components/editor/block-look-attribute.ts — The spacing and lines a paragraph, table or cell has of its own (block-look), in every editor, drawn as they print
 src/components/editor/field-look-mark.ts — How a field prints its value (field-look), on the text of its code or on the live field
 src/styles/templates.css — `.tpl-toolbar-flat`
+src/styles/sections.css — The list of sections of a template or a document, and the dialog that adds to it
 src/styles/history.css — The shared history screen: list, compare paper, restore bar, and its phone layout
 src/styles/vault.css — folders note style; the 390 rule that hid the page canvas is removed
 
@@ -796,3 +810,16 @@ src/components/editor/link-nodes.ts — A section of the library as it is put in
 src/components/editor/draw-numbers.ts — The numbers of a text beside its paragraphs, as they print
 src/components/editor/section-number.ts — the number a library section prints with, drawn beside its first line in the editor
 src/components/editor/use-side-height.ts — Keeps the height of a column on it as --side-h, so that the stylesheet can let the column follow the page
+
+## src/components/sections (the list of sections, for a template and a document)
+src/components/sections/SectionRows.tsx — The list in the order of print: choose, switch, move, add between two, more in the menu; holds no sections itself
+src/components/sections/SectionRow.tsx — One row of it
+src/components/sections/section-row-data.ts — What a row needs to know
+src/components/sections/use-section-drag.ts — Dragging a row by its handle
+src/components/sections/drop-place.ts — Where a dragged row goes
+src/components/sections/drop-place.test.ts — Property test: the line shown is where it ends up
+src/components/sections/AddSectionDialog.tsx — Add section: tick several of the library, or write one
+src/components/sections/LibraryPicks.tsx — The library to tick from, with a search
+src/components/sections/WriteSectionForm.tsx — Name, kind, wording and start of a new section; also adds one to the library
+src/components/sections/StartChoice.tsx — How a section starts: always on, or can be switched off, on or off at the start
+src/components/sections/new-section-values.ts — What was typed for a new section

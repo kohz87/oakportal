@@ -3,8 +3,6 @@ import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
 import { SAMPLE_AGREEMENT } from "@/lib/templates/agreement/sample-agreement";
 import { buildSnapshotData } from "@/lib/templates/build-snapshot-data";
 import { DEFAULT_MARGINS, type PageMargins } from "@/lib/templates/template-page-css";
-import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
-import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { nameMissingFields } from "@/lib/templates/name-missing-fields";
 import { letterheadChrome } from "@/lib/templates/letterhead-chrome";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
@@ -13,7 +11,6 @@ import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import { previewPeople } from "@/lib/templates/repeats/preview-people";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import type { SectionTicks } from "@/lib/templates/sections/decide-sections";
-import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { ValidationError } from "@/lib/errors";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
@@ -24,7 +21,7 @@ import { letterheadPrint } from "./letterhead-print";
 import { loadPartialMap } from "./load-partial-map";
 import { loadPreviewSnapshot } from "./load-preview-snapshot";
 import { marginsOf } from "./margins-of";
-import { previewResolutions } from "./preview-resolutions";
+import { templateAsSections } from "./template-as-sections";
 
 export type RenderedTemplatePdf = { bytes: Uint8Array; fileName: string };
 
@@ -35,11 +32,9 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
   const template = await getTemplate(ctx, templateId);
   // A Word template is filled from its Word file, not rendered from editor content, so it has no PDF preview here (the page hides the button too).
   if (isOakDocTemplate(template.contentJson)) throw new ValidationError(WORD_TEMPLATE_PREVIEW_REFUSAL);
-  const own: TiptapNode = isTiptapNode(template.contentJson) ? template.contentJson : EMPTY_TEMPLATE_DOC;
-  const { doc, partials: clauses, ticks: person } = await previewResolutions(ctx, own, template.resolutionPreset, ticks);
-  const partialKeys = [doc, ...clauses.values()].flatMap(templatePartialKeys);
+  const { doc } = await templateAsSections(ctx, template);
   const [partials, snapshot, letterhead] = await Promise.all([
-    loadPartialMap(ctx, partialKeys),
+    loadPartialMap(ctx, templatePartialKeys(doc)),
     loadPreviewSnapshot(ctx),
     getLetterhead(ctx),
   ]);
@@ -51,8 +46,8 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
     contentJson: doc,
     contentHtml: template.content,
     data,
-    partials: [...partials, ...clauses].map(([name, contentJson]) => ({ name, contentJson })),
-    ticks: { person },
+    partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
+    ticks: { person: ticks },
     agreement: SAMPLE_AGREEMENT,
     namesBlanks: true,
   });

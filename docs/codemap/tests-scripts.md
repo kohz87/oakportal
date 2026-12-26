@@ -149,7 +149,9 @@ tests/integration/helpers/mark-old-conversion.ts — Marks a test template as ma
 tests/integration/old-drafts.invariants.test.ts — Property tests: any old draft that opens can be saved unchanged and finalised, and nothing prints unseen
 tests/integration/open-points.test.ts — Tests that page, Finalise, envelope, automation and Score say the same of what is open
 tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
-tests/integration/setup-resolutions.test.ts — Tests: the resolutions of a document before it is made, and those a template starts with
+tests/integration/setup-resolutions.test.ts — Test: the resolutions of a document before it is made, and a template's old ones as sections of its list
+tests/integration/given-resolutions.test.ts — Resolutions given for a template without a place for them are refused by name on every road
+tests/integration/template-publish-guards.test.ts — Publishing never loses words, never lets a section without words through, and names automations that would stop
 tests/integration/setup-agreement.test.ts — Tests: which agreement a document is for, and the true reason when a template gives no document
 tests/integration/generate-resolutions-browser.test.ts — Tests: the Resolutions card in Chrome
 tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
@@ -353,6 +355,9 @@ tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, conn
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
 tests/template-editor-browser.test.ts — The template editor in Chrome: how fields look, the same line breaks as the made page, the toolbar's rows, and the Details card
+tests/integration/template-sections-joins.test.ts — Integration: Add section's refusals, headings once, old conversions and old drafts of a template that became a list of sections, and one restored from the bin
+tests/template-sections-browser.test.ts — Test in Chrome: the list of a template's sections: switch, drag, arrow keys, menu, add, undo, publish, no sideways scrolling
+tests/template-page-truth-browser.test.ts — Test in Chrome: the template page says only what it did, undoes each step, reads the library again and keeps rows in sight
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
 tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
 tests/intake-asked-browser.test.ts — An intake link shows its item at once at every width, above the list where the two do not fit beside each other, in Chrome
@@ -1209,7 +1214,7 @@ scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number need
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed
 scripts/e2e/flows/f15-type-date-keeps-value.mjs — flow 15: a date typed key by key into the task due date box is kept whole
 tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network
-tests/helpers/open-template-screen.ts — Opens the template editor, or a partial's, on a page made from a string
+tests/helpers/open-template-screen.ts — Puts the page of a template, or the editor of a library section, in Chrome without a server
 tests/helpers/resolution-live-cases.ts — Lists of resolutions in any order, on or off, and the documents they give, for property tests
 tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen breaks its lines where the made document does
 tests/toast-above-bar-browser.test.ts — In Chrome: messages never cover the floating bar or the save bar of a page, whatever their number, length and window
@@ -1271,7 +1276,6 @@ tests/integration/document-versions-schema.test.ts — Version tables and direct
 tests/integration/document-versions.test.ts — Document versions on the real database: kept on every write, compare, restore and back, refusals, page size, files, purge, audit
 tests/integration/duplicate-template.test.ts — Duplicate template: equal but for name, ids and version; independence, own Word file, clean-up on failure and refusals
 tests/integration/document-references.test.ts — A reference to a section that is off stops finalising until the text is mended; an edited document keeps its font, numbers and page breaks
-tests/integration/compose-template.test.ts — New from sections: own copies, clauses, sharing all or nothing, question clashes, refusals, permissions
 
 ## SharePoint (Phase 9.3)
 tests/helpers/fake-drive/fake-children-reply.ts — fake drive: a folder's children, paged by $top with an @odata.nextLink and $skiptoken

@@ -3,18 +3,19 @@ import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
+import { getScopedDb } from "@/lib/db/scoped";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { getEditableDocument } from "@/server/generation/get-editable-document";
 import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
-import { composeTemplate } from "@/server/templates/compose/compose-template";
-import { getClauseWording } from "@/server/templates/compose/get-clause-wording";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
 import { getPartial } from "@/server/templates/get-partial";
+import { loadSectionWordings } from "@/server/templates/library/load-section-wordings";
 import { prepareTemplateWrite } from "@/server/templates/prepare-template-write";
+import { writeTemplateVersion } from "@/server/templates/versions/write-template-version";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeResolutionFixture } from "./helpers/make-resolution-fixture";
 import { makeScopeFixture } from "./helpers/make-scope-fixture";
@@ -47,16 +48,17 @@ const section = async (name: string, text: string) => {
   const made = await createPartial(t.ctx, { name, displayName: "ZZ UX TEST " + name, category: "OTHER", contentJson: doc(line(text)) });
   return db.templatePartial.findFirstOrThrow({ where: { workspaceId: t.workspaceId, name: made.kind === "done" ? made.value.name : name } });
 };
-// A section that "Make from sections" took out of a template, as an Oakportal before the repair kept it: with the mistake of its old conversion. A section written here was in the template before.
+// A section that "New from sections", as there was before, took out of a template, as it kept it: with the mistake of its old conversion, and a version of the template that is the first to name it. A section written here was in the template before.
 async function sharedFrom(converter: number) {
   const written = await section("zz-native-" + converter, "ZZ Written here");
   const from = await template("Source " + converter, line("{{> " + written.name + "}}"), line("ZZ " + converter));
   await markOldConversion(from.id, converter);
-  await db.documentTemplate.update({ where: { id: from.id }, data: { contentJson: json(doc({ type: "oakSection", attrs: { id: "zz-dated", title: "ZZ UX TEST Dated " + converter, use: "required", rule: null, numbered: false, pageBreakBefore: false, repeat: null }, content: [line("{{> " + written.name + "}}"), line("ZZ words")] })) } });
-  await composeTemplate(t.ctx, { name: "ZZ UX TEST Composed " + converter, picks: [{ templateId: from.id, version: 1, piece: 0, mode: "linked" }], answers: [] });
-  const shared = await db.templatePartial.findFirstOrThrow({ where: { workspaceId: t.workspaceId, displayName: "ZZ UX TEST Dated " + converter } });
-  await db.templatePartial.update({ where: { id: shared.id }, data: { contentJson: json(doc(line(OLD))) } });
-  await db.templatePartialVersion.updateMany({ where: { partialId: shared.id }, data: { contentJson: json(doc(line(OLD))) } });
+  const shared = await section("zz-dated-" + converter, OLD);
+  await getScopedDb(t.ctx).$transaction(async (tx) => {
+    const before = await tx.documentTemplate.findUniqueOrThrow({ where: { id: from.id } });
+    const after = await tx.documentTemplate.update({ where: { id: from.id }, data: { contentJson: json(doc(line("{{> " + written.name + "}}"), line("{{> " + shared.name + "}}"))), version: { increment: 1 } } });
+    await writeTemplateVersion(tx, t.ctx, { before, after, reason: "shared" });
+  });
   return { shared, written };
 }
 async function make(templateId: string) {
@@ -75,7 +77,7 @@ describe("the dates of an old conversion inside a library section (integration)"
     expect((await getEditableDocument(t.ctx, { documentId })).repaired).toBe(false);
     await finaliseGeneratedDocument(t.ctx, { documentId });
     // Its own page, and a copy taken into a template, say the same.
-    for (const text of [(await getPartial(t.ctx, shared.id)).contentJson, await getClauseWording(t.ctx, shared.name)]) expect(JSON.stringify(text)).toContain('"date":"MMMM"');
+    for (const text of [(await getPartial(t.ctx, shared.id)).contentJson, (await loadSectionWordings(t.ctx, [shared.name]))[shared.name]]) expect(JSON.stringify(text)).toContain('"date":"MMMM"');
     expect(JSON.stringify((await db.templatePartial.findUniqueOrThrow({ where: { id: shared.id } })).contentJson)).not.toContain("MMMM");
 
     // Regression: made with the mistake, and refused at once by Finalise as a draft nobody had opened.
