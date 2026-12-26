@@ -9,7 +9,7 @@ import { createPartial } from "@/server/templates/create-partial";
 import { makeServiceCatalog } from "./make-service-catalog";
 import { makeVaultUser } from "./make-vault-user";
 
-const GRANTS = "billing:READ billing:UPDATE billing:CREATE catalog:READ catalog:UPDATE companies:READ templates:READ partials:READ partials:UPDATE partials:CREATE generation:CREATE generation:READ generation:UPDATE vault:CREATE vault:READ services:READ esigning:CREATE esigning:READ esigning:UPDATE esigning:APPROVE backup:READ backup:CREATE backup:UPDATE"
+const GRANTS = "billing:READ billing:UPDATE billing:CREATE catalog:READ catalog:UPDATE companies:READ templates:READ partials:READ partials:UPDATE partials:CREATE generation:CREATE generation:READ generation:UPDATE vault:CREATE vault:READ services:READ services:CREATE esigning:CREATE esigning:READ esigning:UPDATE esigning:APPROVE backup:READ backup:CREATE backup:UPDATE"
   .split(" ")
   .map((one) => one.split(":") as [string, PermissionAction]);
 

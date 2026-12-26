@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 224 invariants. PROPERTY-TESTED 97; TESTED or BY EXAMPLE 8; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 60; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 225 invariants. PROPERTY-TESTED 98; TESTED or BY EXAMPLE 8; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 60; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -253,7 +253,8 @@ Counts: 224 invariants. PROPERTY-TESTED 97; TESTED or BY EXAMPLE 8; COUNTEREXAMP
 | 221 | "Use this one" never leaves two versions of one Word template on, also when the Word template is in the recycle bin or gone and two people press at once. Counterexample found: the older version stayed on | src/server/templates/switch/find-template-switch.ts, src/server/templates/switch/switch-template.ts | COUNTEREXAMPLE, FIXED; BY EXAMPLE | tests/integration/switch-template.test.ts |
 | 222 | The note on an older conversion that somebody closed stays closed after any other change, and putting an earlier version back brings back what was true then | src/lib/templates/oak-doc/to-tiptap/conversion-check.ts | PROPERTY-TESTED | src/lib/templates/oak-doc/to-tiptap/conversion-check.invariants.test.ts |
 | 223 | No letter ever prints the notice Oakcloud keeps in place of a Word scope of work: each service prints its agreed wording, or the letter stops and names it; the wording Setup has now is never used unasked | src/server/generation/agreement/load-scope-wordings.ts | PROPERTY-TESTED | tests/integration/scope-wording.invariants.test.ts |
-| 224 | A letter never goes out for signing with another scope of work than its draft agreement has, and the agreed text of an effective agreement, or of one whose letter is in an envelope, never changes | src/server/generation/agreement/letter-scope-problem.ts, src/server/agreements/take-current-scope.ts | BY EXAMPLE | tests/integration/final-letter-scope.test.ts |
+| 224 | A letter never goes out for signing with another scope of work than its draft agreement has, and the scope of work of an agreement whose letter is in an envelope that is not voided never changes while it is a draft | src/server/generation/agreement/letter-scope-problem.ts, src/server/agreements/put-scope-copy.ts | BY EXAMPLE | tests/integration/final-letter-scope.test.ts |
+| 225 | The wording Setup has now can be put on an agreement in effect only when nothing of what was agreed is kept here, neither text nor a Word file that can be read; no letter that was sent or signed changes by it, and the agreed copy goes back on as it was once its file is here again | src/lib/templates/word-section/may-take-scope.ts, src/server/agreements/find-taken-scopes.ts, src/server/agreements/put-scope-copy.ts | PROPERTY-TESTED | tests/integration/take-scope.invariants.test.ts, tests/integration/effective-scope.test.ts |
 
 Held by example tests only (not proof):
 

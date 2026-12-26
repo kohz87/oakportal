@@ -34,6 +34,7 @@ src/lib/audit/audit-channel.ts — Ctx channel to audit channel
 src/lib/audit/audit-client.ts — Minimal client type writeAudit needs
 src/lib/audit/write-audit.ts — Writes an audit entry inside the caller transaction; tags the summary when an agent acted directly
 src/lib/audit/scope-changed.ts — The audit action of a service that took the current scope of work
+src/lib/audit/scope-returned.ts — The audit action of a service that went back to its agreed scope of work
 
 ## src/lib/auth
 src/lib/auth/clear-session-cookie.ts — Deletes session cookie
@@ -2300,6 +2301,7 @@ src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout 
 src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
 src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
 src/lib/templates/agreement/needs-agreement.ts — Whether a template prints anything of a service agreement
+src/lib/templates/agreement/scope-stand-in-start.ts — How the marked blank for a scope that cannot print starts
 src/lib/templates/agreement/prints-services.ts — Whether text prints the services of an agreement with their scope of work
 src/lib/templates/agreement/is-layout-node.ts — True for a piece of layout that holds only what a table or a list of lines can
 src/lib/templates/agreement/layout-text.ts — The words under a node of an agreement block's layout
@@ -2410,5 +2412,6 @@ src/lib/templates/word-section/scope-text-problem.ts — Why a scope text cannot
 src/lib/templates/word-section/word-note-reason.ts — What of a converted Word file would be lost in a section, in words, or null
 src/lib/templates/word-section/section-holds-text.ts — The sentence for a Word file that holds something a section has no place for
 src/lib/templates/word-section/settle-word-section.ts — A converted Word file as the wording of a section or a scope of work, or why it cannot be one
+src/lib/templates/word-section/may-take-scope.ts — Whether an agreement may take the wording Setup has now: a draft, or one in effect whose own is lost
 src/lib/templates/word-section/scope-age-text.ts — How much later the current wording is than the agreed one, with versions and dates
 src/lib/templates/word-section/scope-age-text.test.ts — Tests for that text

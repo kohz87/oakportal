@@ -10,6 +10,7 @@ vi.mock("@/server/agreements/load-agreement", () => ({
 }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
 vi.mock("@/server/agreements/list-scope-problems", () => ({ listScopeProblems: async () => [] }));
+vi.mock("@/server/agreements/list-returned-scopes", () => ({ listReturnedScopes: async () => [] }));
 vi.mock("@/server/agreements/load-agreement-envelope", () => ({ loadAgreementEnvelope: async () => null }));
 vi.mock("./_components/AgreementActivationCard", () => ({ AgreementActivationCard: () => null }));
 vi.mock("./_components/AgreementDraftEditor", () => ({ AgreementDraftEditor: () => null }));

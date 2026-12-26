@@ -157,7 +157,7 @@ describe("a letter that is final but not signed, after its scope of work changed
     }
   });
 
-  it("leaves the agreed text alone while the letter is in an envelope, signed, or the agreement is effective", async () => {
+  it("leaves the agreed text alone while the letter is in an envelope or signed, or the agreement is cancelled (one in effect: effective-scope.test.ts)", async () => {
     const { scope, one } = await onWord("ZZ Signed words");
     const { envelopeId } = await send(one);
     const seenVersion = await lose(scope, "ZZ Later words");
@@ -168,8 +168,8 @@ describe("a letter that is final but not signed, after its scope of work changed
       await expect(take(), status).rejects.toBeInstanceOf(ConflictError);
     }
     await setEnvelope(envelopeId, "VOIDED");
-    await db.serviceAgreement.update({ where: { id: one.agreementId }, data: { status: "EFFECTIVE" } });
-    await expect(take()).rejects.toThrow("effective");
+    await db.serviceAgreement.update({ where: { id: one.agreementId }, data: { status: "CANCELLED" } });
+    await expect(take()).rejects.toThrow("cancelled");
     expect(await one.letter()).toEqual(before);
     expect(await db.serviceAgreementItem.findUniqueOrThrow({ where: { id: one.item.id } })).toMatchObject({ partialContentSnapshot: t.RECORD_STUB, partialVersion: 1 });
   });

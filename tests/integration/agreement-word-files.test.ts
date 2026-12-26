@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { getStorageProvider } from "@/lib/storage/get-storage-provider";
+import { returnToAgreedScope } from "@/server/agreements/return-to-agreed-scope";
 import { takeCurrentScope } from "@/server/agreements/take-current-scope";
 import { createWorkspaceBackup } from "@/server/backups/create-workspace-backup";
 import { restoreWorkspaceBackup } from "@/server/backups/restore-workspace-backup";
@@ -76,10 +77,8 @@ describe("the Word files only an agreement names (integration)", () => {
     await takeCurrentScope(t.ctx, { agreementId: one.agreement.id, itemId: item!.id, seenVersion: version });
     await restoreWorkspaceTemplateFiles(t.workspaceId, { readFile: async (key) => one.kept.get(key) ?? null });
     expect(await here(one.keys)).toEqual([true, true]);
-    // What the audit kept is the copy as it was: put back, the service prints what was agreed.
-    const { before: kept } = await db.auditLog.findFirstOrThrow({ where: { workspaceId: t.workspaceId, resourceId: one.agreement.id, action: "SERVICE_AGREEMENT_SCOPE_CHANGED" } });
-    const { partialVersion, partialContentSnapshot } = kept as { partialVersion: number; partialContentSnapshot: string };
-    await db.serviceAgreementItem.update({ where: { id: item!.id }, data: { partialVersion, partialContentSnapshot } });
+    // What the audit kept is the copy as it was: with its file here again, one press brings it back.
+    await returnToAgreedScope(t.ctx, { agreementId: one.agreement.id, itemId: item!.id });
     expect(await letter(one.agreement.id)).toContain("ZZ Came later");
   }, 60_000);
 

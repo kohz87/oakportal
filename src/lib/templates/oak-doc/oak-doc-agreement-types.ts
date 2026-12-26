@@ -8,5 +8,6 @@ export type OakDocAgreementFee = { entityId: string; description: string; amount
 // One service in the agreement: its name, its scope-of-work wording with the service's own values filled in (HTML), and its fees.
 export type OakDocAgreementService = { id: string; name: string; html: string; fees: OakDocAgreementFee[] };
 
-// The agreement a Word letter is made for, in the order it was drafted.
-export type OakDocAgreement = { entities: OakDocAgreementEntity[]; services: OakDocAgreementService[] };
+// The agreement a Word letter is made for, in the order it was drafted. scopeRefusal: why the letter may not be made should it print the services, because the scope of work of one
+// cannot print and has a marked blank in its place.
+export type OakDocAgreement = { entities: OakDocAgreementEntity[]; services: OakDocAgreementService[]; scopeRefusal?: string };

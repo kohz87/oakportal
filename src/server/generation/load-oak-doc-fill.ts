@@ -6,7 +6,6 @@ import { buildOakDocValues } from "@/lib/templates/oak-doc/build-oak-doc-values"
 import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { isPickSuppliedKey } from "@/lib/templates/party/is-pick-supplied-key";
-import { AGREEMENT_SLOT_TAGS } from "@/lib/templates/oak-doc/agreement-prototype-tags";
 import { isAgreementTag } from "@/lib/templates/oak-doc/is-agreement-tag";
 import { fillPersonAnswers } from "@/lib/templates/oak-doc/fill-person-answers";
 import type { OakDocFill } from "@/lib/templates/oak-doc/oak-doc-types";
@@ -54,7 +53,7 @@ export async function loadOakDocFill(
   ]);
   let items = listed;
   // An engagement letter is made for an agreement: its services, fees and companies come from the agreement drafted for this document.
-  const agreement = input.tags.some(isAgreementTag) ? await loadOakDocAgreement(ctx, { documentId: input.documentId }, input.tags.some((tag) => (AGREEMENT_SLOT_TAGS.serviceSections as readonly string[]).includes(tag))) : undefined;
+  const agreement = input.tags.some(isAgreementTag) ? await loadOakDocAgreement(ctx, { documentId: input.documentId }, "if printed") : undefined;
   if (agreement && input.tags.includes("repeat.agreementEntities")) items = { ...items, "repeat.agreementEntities": await agreementEntityItems(ctx, agreement) };
   if (input.personFields && Object.keys(input.personFields).length > 0) {
     const filled = fillPersonAnswers({ items, fields: input.personFields, answers: input.personAnswers, shared: master });

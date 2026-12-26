@@ -1451,6 +1451,8 @@ tests/integration/intake-agent-plain-words.test.ts — integration tests: an age
 tests/integration/scope-wording.test.ts — A Word scope in the library and both Oakcloud notices in an agreement print their wording; a missing file is offered the current one
 tests/integration/scope-wording.invariants.test.ts — Property test: no letter ever prints a notice of a Word file, over all states of the copy, the file and Setup
 tests/integration/final-letter-scope.test.ts — A letter that is final but not signed never goes out with the wording from before; what a client agreed to never changes
+tests/integration/effective-scope.test.ts — An agreement in effect whose scope of work is lost takes the current wording for new documents, and goes back when its file returns
+tests/integration/take-scope.invariants.test.ts — Property test: when other wording may be taken, over all states of the agreement, its copy, its file and its envelope
 tests/integration/agreement-word-files.test.ts — Backup, restore and import carry the Word files only an agreement names
 tests/integration/convert-word-sections.test.ts — Convert, Convert all, undo by restoring, refusals
 tests/integration/helpers/make-scope-fixture.ts — A workspace with a service, its scope of work as text or Word, a letter and agreements with any copy

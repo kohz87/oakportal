@@ -426,3 +426,5 @@ Each test was seen to fail with its fix taken out.
 | "Use this wording" lost which Word file was agreed | final-letter-scope.test.ts, agreement-word-files.test.ts |
 | Backups, Restore Word files and the import left out Word files that only an agreement names | agreement-word-files.test.ts |
 | Two people pressing Convert all were told that converted sections were still Word files | convert-word-sections.test.ts |
+| An agreement in effect whose Word scope of work is lost for good could never print that service again | effective-scope.test.ts, take-scope.invariants.test.ts |
+| A Word letter whose services stand behind a condition that is not met was stopped for a scope of work it does not print | word-template-agreement.test.ts |

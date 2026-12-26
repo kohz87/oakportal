@@ -10,14 +10,15 @@ import { scopeWordingError } from "./scope-wording-error";
 
 // The agreement a document is made for, as an engagement letter or by choice (findAgreementId): the companies it covers, and each service with its
 // scope-of-work wording and fees, in the order drafted. A company is known by its company id. Undefined when the document has no agreement.
-// needsScopes: the document prints the scopes of work, so it is refused when one cannot print. One that prints only fees or companies gets a stand-in for it.
-export async function loadOakDocAgreement(ctx: Ctx, of: AgreementOf, needsScopes: boolean): Promise<OakDocAgreement | undefined> {
+// needsScopes: the document prints the scopes of work, so it is refused when one cannot print. One that prints only fees or companies gets a stand-in for it. "if printed": only the filled
+// Word file shows whether it prints them, so it gets the stand-in, and the refusal (scopeRefusal) for fillOakDoc.
+export async function loadOakDocAgreement(ctx: Ctx, of: AgreementOf, needsScopes: boolean | "if printed"): Promise<OakDocAgreement | undefined> {
   const id = await findAgreementId(ctx, of);
   const row = id ? await loadAgreementRow(ctx, id) : null;
   if (!row) return undefined;
   const wordings = await loadScopeWordings(ctx, row.items);
-  const refusal = needsScopes ? scopeWordingError(row.items.map((item) => ({ name: item.variantNameSnapshot, wording: wordings.get(item.id) })), row.status === "DRAFT") : null;
-  if (refusal) throw refusal;
+  const refusal = needsScopes ? scopeWordingError(row.items.map((item) => ({ name: item.variantNameSnapshot, wording: wordings.get(item.id) })), row.status) : null;
+  if (refusal && needsScopes === true) throw refusal;
   const nameOf = new Map(row.entities.map((entity) => [entity.companyId, entity.nameSnapshot]));
   const scopeHtml = (item: AgreementRowItem) => {
     const wording = wordings.get(item.id);
@@ -25,6 +26,7 @@ export async function loadOakDocAgreement(ctx: Ctx, of: AgreementOf, needsScopes
     return agreementServiceHtml(wording.content, item, item.entityLinks.map((entityLink) => nameOf.get(entityLink.agreementEntity.companyId) ?? "").filter((name) => name !== ""));
   };
   return {
+    ...(refusal ? { scopeRefusal: refusal.message } : {}),
     entities: row.entities.map((entity) => ({ id: entity.companyId, name: entity.nameSnapshot, uen: entity.uenSnapshot })),
     services: row.items.map((item) => ({
       id: item.id,
