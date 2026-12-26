@@ -2447,3 +2447,19 @@ src/lib/templates/library/section-settings-to-store.ts — What is stored of a s
 src/lib/templates/library/section-share-problem.ts — Why the wording of a section of a template cannot go to the library, or null when it can
 src/lib/templates/library/section-start-label.ts — How a section starts in a template, in words
 src/lib/templates/library/split-heading.ts — The heading of a numbered section of a template apart from its wording, for the library
+
+## src/lib/templates/clear
+src/lib/templates/clear/bin-move-stops.ts — Why some templates and sections cannot go to the recycle bin, in words with links
+src/lib/templates/clear/clear-result.ts — What goes and stays when only some are kept; one function for page, server and script
+src/lib/templates/clear/clear-result.test.ts — Property test that nothing locked or still printed goes, and the words of what stops a move
+src/lib/templates/clear/clear-types.ts — Types of what a clearing is worked out from
+src/lib/templates/clear/names-in-short.ts — Up to three names, then "and N more"
+src/lib/templates/clear/records-text.ts — "52 templates and 57 sections"
+src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off or gone
+src/lib/templates/gone/gone-templates-text.test.ts — Tests for it
+src/lib/templates/gone/find-missing-notices.ts — The sections a made document's text says are missing
+src/lib/templates/gone/missing-section-keys.ts — The sections a text prints, however deep, that are not there
+src/lib/templates/gone/missing-sections-text.ts — Why a document cannot be made: which of its sections is missing, and what to do
+src/lib/templates/gone/missing-sections.test.ts — Tests for the words and finders of missing sections
+src/lib/templates/gone/restored-text.ts — What came back with a restored template or section, and what could not
+src/lib/templates/gone/undone-text.ts — What Restore all brought back, in words

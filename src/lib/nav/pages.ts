@@ -69,6 +69,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "calendar", label: "Business calendar", section: "setup", setupGroup: "Services", path: "/setup/calendar" },
   { id: "templates", label: "Templates", section: "setup", setupGroup: "Templates", path: "/setup/templates" },
   { id: "template", label: "Template editor", section: "setup", setupGroup: "Templates", path: "/setup/templates/[id]", hidden: true, parent: "templates" },
+  { id: "templatesclear", label: "Remove all but…", section: "setup", setupGroup: "Templates", path: "/setup/templates/clear", hidden: true, parent: "templates" },
   { id: "partials", label: "Sections", section: "setup", setupGroup: "Templates", path: "/setup/sections" },
   { id: "partial", label: "Section editor", section: "setup", setupGroup: "Templates", path: "/setup/sections/[id]", hidden: true, parent: "partials" },
   { id: "connectors", label: "Connectors", section: "setup", setupGroup: "System", path: "/setup/connectors" },

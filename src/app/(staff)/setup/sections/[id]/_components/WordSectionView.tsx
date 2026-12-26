@@ -7,6 +7,7 @@ import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
 import { kindOfCategory } from "@/lib/templates/library/kind-of-category";
 import { sectionStartLabel } from "@/lib/templates/library/section-start-label";
 import type { SectionUsers } from "@/server/templates/library/list-section-users";
+import { SectionMoreMenu } from "../../_components/SectionMoreMenu";
 import { sectionUsersText } from "../../_lib/section-users-text";
 import type { SectionValues } from "../_lib/section-values";
 import { SectionUsedInCard } from "./SectionUsedInCard";
@@ -21,10 +22,12 @@ export interface WordSectionViewProps {
   users: SectionUsers;
   /** The Convert button, or null for a person who may only look. */
   convert: ReactNode;
+  /** Whether the person may move it to the recycle bin. */
+  canDelete: boolean;
 }
 
 // The page of a section that is still a Word file: what is set about it and where it is used at the left, the wording of the file on the sheet where the editor will stand, and Convert at the foot in the place of Publish.
-export function WordSectionView({ id, title, version, loaded, html, users, convert }: WordSectionViewProps) {
+export function WordSectionView({ id, title, version, loaded, html, users, convert, canDelete }: WordSectionViewProps) {
   const sideRef = useSideHeight();
   const { category, header, settings } = loaded;
   const used = sectionUsersText(users);
@@ -38,6 +41,7 @@ export function WordSectionView({ id, title, version, loaded, html, users, conve
           <>
             <Pill tone="amber">Word file</Pill>
             {version > 1 ? <ButtonLink href={"/setup/sections/" + id + "/history"}>History</ButtonLink> : null}
+            {canDelete ? <SectionMoreMenu sectionId={id} name={title} afterBin="/setup/sections" /> : null}
           </>
         }
       />

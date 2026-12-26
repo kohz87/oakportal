@@ -2068,6 +2068,7 @@ src/app/(staff)/documents/generate/_components/PickRow.tsx — One line of a lis
 src/app/(staff)/documents/generate/_components/SelectedCard.tsx — "Selected": what was picked in a step, in order, with how many and a button to take each out; keeps the keyboard in the list
 src/app/(staff)/documents/generate/_components/EnvelopeLine.tsx — Under a company's documents: its envelope with the way there, or why there is none with the ways on
 src/app/(staff)/documents/generate/_lib/before-generate-text.ts — The line beside Generate: how many documents, orange fields still blank and documents not opened yet
+src/app/(staff)/documents/generate/_lib/cannot-be-made.ts — Whether a document has a problem no box of the page can mend, so that it is not complete
 src/app/(staff)/documents/generate/_lib/changed-message.ts — What is not as the page showed it when an envelope is made, by document, and in who signs
 src/app/(staff)/documents/generate/_lib/changed-message.test.ts — Tests that each changed document and who signs are named
 src/app/(staff)/documents/generate/_lib/envelope-actions.ts — The ways on from a company whose envelope was not made: at least one that can succeed for each reason
@@ -2101,6 +2102,7 @@ src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The docum
 src/app/(staff)/documents/generate/_components/CompanySwitch.tsx — Whose documents are on the screen: a list of the companies when there are several, with the number of blanks of each or a check mark
 src/app/(staff)/documents/generate/_components/CompanySwitch.test.tsx — Tests that each company says how many blanks it has, or that it is complete, and that one company has no list
 src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under a list of the companies. The documents of a company are read when it is first shown
+src/app/(staff)/documents/generate/_components/FillStep.test.tsx — Test: a document whose section is missing is not Complete
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
 src/app/(staff)/documents/generate/_components/SetupDesk.tsx — The screen of one document that is not made yet: the live editor (LiveDesk), where every answer goes to the batch and so to each document that asks it, unless it is given for this one alone
@@ -2919,20 +2921,31 @@ src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — 
 src/app/(staff)/setup/backup/import/upload/route.ts — POST upload route.
 
 ## src/app/(staff)/setup/bin
-src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind and the deleted records (50 a page) with a detail line, who deleted them, and Restore
+src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind, what was moved together, and the deleted records (50 a page) with a detail line, who deleted them, and Restore
 src/app/(staff)/setup/bin/page.test.tsx — Tests for the empty words and the row detail line
 
 ## src/app/(staff)/setup/bin/_components
+src/app/(staff)/setup/bin/_components/BinGroupsCard.tsx — What went there together, each with Restore all
+src/app/(staff)/setup/bin/_components/BinMoveStops.tsx — What stops a move, with links
+src/app/(staff)/setup/bin/_components/MoveToBinBar.tsx — Bar for ticked templates or sections: Move to recycle bin, Clear
+src/app/(staff)/setup/bin/_components/MoveToBinDialog.tsx — The question before templates or sections go to the recycle bin; for a row's menu and for ticked rows
+src/app/(staff)/setup/bin/_components/RestoreGroupButton.tsx — Restore all of one group
+src/app/(staff)/setup/bin/_components/TickRow.tsx — The tick box of one row
 src/app/(staff)/setup/bin/_components/PurgeAllButton.tsx — Purge all button and confirm dialog
-src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — restore button (client)
+src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — Restore of one record; a toast says what came back with it or could not
 
 ## src/app/(staff)/setup/bin/_lib
+src/app/(staff)/setup/bin/_lib/use-moved-toast.ts — "Moved … to the recycle bin" with Undo
+src/app/(staff)/setup/bin/_lib/use-ticked-rows.ts — The ticks of a list table, only for rows on screen
 src/app/(staff)/setup/bin/_lib/bin-stat-order.test.ts — Tests for bin-stat-order
 src/app/(staff)/setup/bin/_lib/bin-stat-order.ts — Recycle bin stat tiles in the mockup order, with their plural labels
 src/app/(staff)/setup/bin/_lib/to-bin-row-view.ts — bin row as table text, with the detail line and deletion reason (ID numbers masked)
 src/app/(staff)/setup/bin/_lib/to-bin-row-view.test.ts — Tests for it
 
 ## src/app/(staff)/setup/bin/actions
+src/app/(staff)/setup/bin/actions/check-bin-move-action.ts — What the question before a move says
+src/app/(staff)/setup/bin/actions/move-to-bin-action.ts — Moves templates and sections together
+src/app/(staff)/setup/bin/actions/undo-bin-group-action.ts — Undo of one move
 src/app/(staff)/setup/bin/actions/purge-all-action.ts — runs the purge service
 src/app/(staff)/setup/bin/actions/restore-deleted-item-action.ts — restore server action
 
@@ -3076,11 +3089,11 @@ src/app/(staff)/setup/sections/[id]/page.tsx — One section of the library; one
 ## src/app/(staff)/setup/sections/[id]/_components
 src/app/(staff)/setup/sections/[id]/_components/PublishDialog.tsx — Asked before a section that is in use is published
 src/app/(staff)/setup/sections/[id]/_components/SectionEditor.tsx — The page of one section of the library
-src/app/(staff)/setup/sections/[id]/_components/SectionPageMenu.tsx — The "…" menu of a section's page
+src/app/(staff)/setup/sections/[id]/_components/SectionPageMenu.tsx — The "…" menu of a section's page, with Move to recycle bin
 src/app/(staff)/setup/sections/[id]/_components/SectionSettingsCard.tsx — The name and kind of a section, and how it starts in a template
 src/app/(staff)/setup/sections/[id]/_components/SectionUsedInCard.tsx — The templates and services a section is used in, each a link
 src/app/(staff)/setup/sections/[id]/_components/WordFileNotice.tsx — Over the editor of a Word section: why it cannot be converted and what to do, or Convert beside an open draft
-src/app/(staff)/setup/sections/[id]/_components/WordSectionView.tsx — The page of a section that is still a Word file: its settings, the wording of the file and Convert
+src/app/(staff)/setup/sections/[id]/_components/WordSectionView.tsx — The page of a section that is still a Word file: its settings, the wording of the file, Convert, and a "…" with Move to recycle bin
 
 ## src/app/(staff)/setup/sections/[id]/_lib
 src/app/(staff)/setup/sections/[id]/_lib/section-reach-text.test.ts — Test: that sentence, and no service named to somebody who may not see it
@@ -3104,9 +3117,10 @@ src/app/(staff)/setup/sections/[id]/history/actions/restore-section-version-acti
 src/app/(staff)/setup/sections/_components/AddSectionButton.tsx — The Add section button and its dialog
 src/app/(staff)/setup/sections/_components/AddSectionForm.tsx — What a new section of the library starts with
 src/app/(staff)/setup/sections/_components/ConvertAllSections.tsx — "Convert all Word sections" in the "…" menu of the list: confirmation, then how each went
+src/app/(staff)/setup/sections/_components/SectionMoreMenu.tsx — The "…" of a section in the list: Move to recycle bin
 src/app/(staff)/setup/sections/_components/SectionUserNames.tsx — The templates that print a section and the services it is the scope of work of, by name
-src/app/(staff)/setup/sections/_components/SectionsTable.test.tsx — Test: 50 a page, search and kind together, the empty library, where each section is used
-src/app/(staff)/setup/sections/_components/SectionsTable.tsx — The section library
+src/app/(staff)/setup/sections/_components/SectionsTable.test.tsx — Test: 50 a page, search and kind together, the empty library, where each section is used, who gets tick boxes
+src/app/(staff)/setup/sections/_components/SectionsTable.tsx — The section library, with tick boxes and a "…" on each row for people who may delete
 src/app/(staff)/setup/sections/_components/StartChoice.tsx — How a section starts in a template
 src/app/(staff)/setup/sections/_components/UsedInButton.tsx — Where a section is used, in its row
 
@@ -3189,6 +3203,7 @@ src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered
 src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a Word template, saved by the browser.
 
 ## src/app/(staff)/setup/templates/_components
+src/app/(staff)/setup/templates/_components/TemplatesHeadMenu.tsx — The "…" menu of the list's head, for owners: Remove all but…
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
 src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
 src/app/(staff)/setup/templates/_components/OlderConversionChip.tsx — The filter "Older conversion" of the template list with its number, a link; not there without any
@@ -3960,7 +3975,7 @@ src/app/(staff)/documents/intake/_components/IntakeList.test.tsx — Tests for a
 src/app/(staff)/score/questions/_components/QuestionHistoryList.tsx — One page of the person's questions with their states
 src/app/(staff)/score/questions/_components/QuestionHistoryAsked.tsx — Asks Score how the unanswered questions of the page stand, then shows the list
 src/app/(staff)/score/questions/_components/QuestionHistorySlot.tsx — The list at once, then with states; starts anew for each search and page
-src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.tsx — Card: the services whose scope of work cannot be printed, each with the reason and what to do, and those whose agreed wording is here again; not there when there are none
+src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.tsx — Card: the services whose scope of work cannot be printed, each with the reason and what to do, and those whose agreed wording is here again; leads to the recycle bin when its section is there; not there when there are none
 src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.test.tsx — Tests for the card of scopes that cannot be printed
 src/app/(staff)/money/agreements/[id]/_components/TakeCurrentScopeButton.tsx — Shows the wording Setup has now and how much later it is, and puts it on the agreement when the person says so; on one in effect it says that its own wording is lost
 src/app/(staff)/money/agreements/[id]/_components/ReturnToAgreedScopeButton.tsx — Puts the agreed scope of work back on a service with one press
@@ -3972,3 +3987,12 @@ src/app/(staff)/setup/_lib/revalidate-sections.ts — Refreshes the screens that
 src/app/(staff)/setup/actions/convert-word-section-action.ts — Server action: convert one Word section
 src/app/(staff)/setup/actions/convert-all-word-sections-action.ts — Server action: convert every Word section, with a result for each
 src/app/(staff)/setup/catalog/_lib/load-word-scopes.ts — Cached once-per-request read of the scopes of work that are still Word files, and whether the person may convert them
+
+## src/app/(staff)/setup/templates/clear
+src/app/(staff)/setup/templates/clear/page.tsx — Remove all but…, for owners
+src/app/(staff)/setup/templates/clear/_components/ClearTemplates.tsx — The list of what stays, and what that means beside it
+src/app/(staff)/setup/templates/clear/_components/ClearTemplates.test.tsx — Tests of locks, counts, the typed word and an automation that is on
+src/app/(staff)/setup/templates/clear/_components/ClearSummary.tsx — Counts, what is touched, what stops it, and the word to type
+src/app/(staff)/setup/templates/clear/_components/KeepList.tsx — Templates or sections with a box each, searched and paged
+src/app/(staff)/setup/templates/clear/_components/KeepRow.tsx — One of them, with why it stays
+src/app/(staff)/setup/templates/clear/actions/clear-templates-action.ts — Server action of the clearing

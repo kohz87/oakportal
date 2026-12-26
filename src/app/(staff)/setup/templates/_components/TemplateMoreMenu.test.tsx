@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MoreMenu } from "@/components/ui";
 import { findElements } from "../../../../../../tests/helpers/find-elements";
 import { duplicateTemplateAction } from "../actions/duplicate-template-action";
+import { MoveToBinDialog } from "../../bin/_components/MoveToBinDialog";
 import { TemplateSwitchDialog } from "./TemplateSwitchDialog";
 import { TemplateMoreMenu, type TemplateMoreMenuProps } from "./TemplateMoreMenu";
 
@@ -15,6 +16,8 @@ vi.mock("react", async (original) => ({
   useTransition: () => [false, (run: () => Promise<unknown>) => void (work.done = run())],
 }));
 vi.mock("@/components/ui", async (original) => ({ ...(await original<object>()), useToast: () => ({ toast }) }));
+vi.mock("../../bin/_components/MoveToBinDialog", () => ({ MoveToBinDialog: () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("./TemplateSwitchDialog", () => ({ TemplateSwitchDialog: () => null }));
 vi.mock("../actions/duplicate-template-action", () => ({ duplicateTemplateAction: vi.fn() }));
 
@@ -59,6 +62,16 @@ describe("TemplateMoreMenu", () => {
     expect(dialogs(props)).toHaveLength(0);
     (last(props).props.onClick as () => void)();
     expect(dialogs(props)[0]!.props.templateId).toBe("t1");
+  });
+
+  it("asks before it moves the template to the recycle bin, for people who may delete", () => {
+    const props = { ...PROPS, canDelete: true };
+    const dialogs = () => findElements(draw(props), (element) => element.type === MoveToBinDialog);
+    const last = findElements(items(props), (element) => element.type === "button").at(-1)!;
+    expect(last.props.children).toBe("Move to recycle bin");
+    expect(dialogs()).toHaveLength(0);
+    (last.props.onClick as () => void)();
+    expect(dialogs()[0]!.props).toMatchObject({ kind: "template", items: [{ id: "t1", name: "ZZ UX TEST Notice" }] });
   });
 
   it("opens the copy by pressing a link, which the unsaved-changes guard can stop", async () => {

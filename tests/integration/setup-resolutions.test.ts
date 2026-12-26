@@ -87,8 +87,8 @@ describe("the resolutions of a document before it is made (integration)", () => 
     const t = await setup("res-gone");
     await db.templatePartial.update({ where: { id: t.office.id }, data: { deletedAt: new Date() } });
     const { documents, problems } = await t.open();
-    expect(documents[0]!.resolutions!.problems).toEqual({ two: "Its standard clause “ZZ zz-office” was deleted." });
-    expect(problems.map((one) => one.message)).toEqual(["Resolution “CHANGE OF OFFICE” in ZZ UX TEST Resolutions cannot be printed. Its standard clause “ZZ zz-office” was deleted."]);
+    expect(documents[0]!.resolutions!.problems).toEqual({ two: "Its section “ZZ zz-office” is in the recycle bin. Restore it there, or take this resolution out." });
+    expect(problems.map((one) => one.message)).toEqual(["Resolution “CHANGE OF OFFICE” in ZZ UX TEST Resolutions cannot be printed. Its section “ZZ zz-office” is in the recycle bin. Restore it there, or take this resolution out."]);
     await expect(t.make({})).rejects.toThrow("cannot be printed");
     // Switched off or taken out, it stands in nobody's way.
     const items = t.preset.sections.map((item) => (item.id === "two" ? { ...item, on: false as const } : item));
@@ -201,7 +201,7 @@ describe("the resolutions a template starts with (integration)", () => {
     expect(names(await preview())).toMatch(/^Resolutions of .* ZZ Subject of the day 1\. OPENING 2\. CHANGE OF OFFICE OFFICE Dated /);
     expect(await preview({ slot: false, subject: false })).not.toMatch(/RESOLVED|Subject of the day/);
     await db.templatePartial.update({ where: { id: t.office.id }, data: { deletedAt: new Date() } });
-    expect(await preview()).toContain("This resolution cannot be printed. Its standard clause “ZZ zz-office” was deleted.");
+    expect(await preview()).toContain("This resolution cannot be printed. Its section “ZZ zz-office” is in the recycle bin. Restore it there, or take this resolution out.");
   });
 
   it("are saved as its next version, opened in new documents, and come back with an earlier version", async () => {

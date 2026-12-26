@@ -1467,3 +1467,25 @@ tests/integration/section-library-review.test.ts — Integration: no signature b
 tests/integration/word-section-library.test.ts — Integration: a Word section in the library: what Convert keeps, no signature in a scope, who sees names, where it is used, its history, lines to sign, and backup and older backup
 tests/integration/section-where-used.invariants.test.ts — Property test: where a section is used, for any set of templates, sections inside sections and standard resolutions
 tests/old-section-addresses.test.ts — Test: /setup/partials leads to the same page under /setup/sections
+
+## Clearing templates
+scripts/setup/clear-templates.ts — Remove all but… from a shell: dry run, --apply or --undo, only with a fresh copy of the database
+scripts/setup/clear-templates/assert-copy-is-now.ts — Refuses when a template or section is not in the copy as it is now
+scripts/setup/clear-templates/clear-plan-text.ts — What would go, in ids and counts
+scripts/setup/clear-templates/dump-cursor.ts — Reads a pg_dump file front to back in small pieces
+scripts/setup/clear-templates/list-tables.ts — The tables of the database, each of which has to be in the copy
+scripts/setup/clear-templates/parse-clear-args.ts — Its arguments
+scripts/setup/clear-templates/read-copy.ts — Checks age, database and wholeness of the copy, and gives its templates and sections
+scripts/setup/clear-templates/read-dump-head.ts — The front of a pg_dump file: its database and what is in it
+scripts/setup/clear-templates/read-dump-tables.ts — The rows of some tables in it, going through the whole file
+scripts/setup/clear-templates/run-clear-command.ts — One call of the script
+tests/integration/clear-templates.test.ts — Clearing: locks, undo gives back the same rows, documents byte for byte, two at once, a save and a start meanwhile, purge
+tests/integration/clear-templates-script.test.ts — The script: dry run, apply, undo, no names, and every copy it refuses
+tests/integration/cleared-template-pointers.test.ts — Drafts, presets, runs, automations, services and Score once a template is gone
+tests/integration/clearing-joins.test.ts — A clearing, the purge, Undo and a backup beside the section library and scopes of work that are Word files
+tests/integration/after-a-clearing.test.ts — An envelope out for signing, a copy of it, an older version and a SharePoint filing after a clearing and a purge
+tests/integration/missing-sections.test.ts — No document without one of its sections: restore, start, make, finalise, send, automations, Score and the purge
+tests/integration/missing-sections.invariants.test.ts — The same over random templates, sections, clearings, restores and purges
+tests/integration/helpers/make-clear-fixture.ts — A workspace to clear, with everything that locks templates and sections
+tests/integration/helpers/plan-clearing.ts — What a clearing that keeps only some would move
+tests/integration/helpers/make-dump.ts — A pg_dump file of the test database, whole or without the data of some tables

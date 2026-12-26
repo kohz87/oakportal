@@ -72,6 +72,19 @@ The order matters for `20261224000000_signature_ids`: apply it before the new ve
 
 Setup › About shows the version this install was built from and, from GitHub's release tags, whether a newer one is out. It only tells you: it never pulls, builds or restarts anything. `UPDATE_CHECK_ENABLED=false` switches the check off; `UPDATE_CHECK_REPO` points it at another repository (see docs/INSTALL.md).
 
+## Clearing templates from a shell
+
+`scripts/setup/clear-templates.ts` does what Setup > Templates > Remove all but… does, with the same rules and audit records. It prints ids and counts only.
+
+Run it in the folder of the install itself: the `.env` there says which database it works on. Its first line is `Database: <name>`, before it reads or changes anything. If that is not the one you mean, stop.
+
+1. Dry run, which changes nothing: `npx tsx scripts/setup/clear-templates.ts --workspace <id> --user <owner's id>`. Add `--keep <id>,<id>` for what has to stay. Templates that stay only because they may be a service agreement (named like an engagement letter, or a Word file that can't be read) are listed with that reason: `--release <id>,<id>` lets them go. Give the same `--keep` and `--release` in step 3.
+2. Copy the whole database, without choosing tables. Where Postgres runs in a container, `pg_dump` is in there: `docker exec <container> pg_dump -U <database user> --format=custom <database> > <file>` (find the container with `docker ps`; no `-t` flag, which would spoil the file). Otherwise: `pg_dump --format=custom --file=<file> <database>`. The file holds everything the database does: `umask 077` first, and delete it when it is not needed any more.
+3. The same command with `--apply --expect <templates>,<sections> --copy <file>`, with the two numbers of the dry run.
+4. To take it back: `--undo <group> --copy <a new copy>`, or Restore all in the recycle bin, for 30 days.
+
+It refuses a copy that is over 30 minutes old, is cut short, lacks the data of any table (it says which), is of another database, or does not hold every template and section of the workspace as it is at that moment.
+
 ## Releasing a version
 
 Releases are git tags `vX.Y.Z` on `main` of https://github.com/kohz87/oakportal, each with a GitHub release that has notes. The update check reads these tags (a tag with anything after the three numbers, such as `v1.0.0-rc.1`, is ignored).

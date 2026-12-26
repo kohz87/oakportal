@@ -7,7 +7,7 @@ import { idForEffect } from "../../run/id-for-effect";
 import type { AutomationActionInput, AutomationActionOutput } from "../action-adapter";
 import { liveCompanyId } from "../records/live-company-id";
 import { resolveSubjectCompany } from "../documents/resolve-subject-company";
-import { flagStepNeedsCompany } from "../documents/flag-step-needs-company";
+import { flagStepNeedsInput } from "../documents/flag-step-needs-input";
 import { createTaskOnce } from "./create-task-once";
 import { latestPublishedVersionId } from "./latest-published-version";
 import { readTitleValues } from "./read-title-values";
@@ -38,7 +38,7 @@ export async function runStartTaskStep(input: AutomationActionInput): Promise<Au
 
   const companyId = config.chosenCompanyId ? await liveCompanyId(ctx, config.chosenCompanyId) : await resolveSubjectCompany(ctx, input.subject);
   if (config.chosenCompanyId && !companyId) {
-    await flagStepNeedsCompany(ctx, claim);
+    await flagStepNeedsInput(ctx, claim, "company");
     throw new ValidationError(CHOSEN_GONE_TEXT);
   }
   const values = await readTitleValues(ctx, { subject: input.subject, companyId, pipelineName: pipeline.name });

@@ -4,7 +4,7 @@ import type { StepClaim } from "../../run/hold-step-claim";
 import type { AutomationTriggerName } from "../../automation-kinds";
 import { findResponseProposal } from "../records/find-response-proposal";
 import { liveCompanyId } from "../records/live-company-id";
-import { flagStepNeedsCompany } from "../documents/flag-step-needs-company";
+import { flagStepNeedsInput } from "../documents/flag-step-needs-input";
 import { resolveSubjectCompany } from "../documents/resolve-subject-company";
 import type { HandToScoreConfig } from "./hand-to-score-config-schema";
 import { nearestEarlierProposal } from "./nearest-earlier-proposal";
@@ -35,7 +35,7 @@ export async function resolveHandRecord(ctx: Ctx, input: ResolveHandInput): Prom
       ? await liveCompanyId(ctx, input.config.chosenCompanyId)
       : await resolveSubjectCompany(ctx, input.subject);
     if (!companyId) {
-      await flagStepNeedsCompany(ctx, input.claim);
+      await flagStepNeedsInput(ctx, input.claim, "company");
       throw new ValidationError(NEEDS_COMPANY_TEXT);
     }
     return companyId;

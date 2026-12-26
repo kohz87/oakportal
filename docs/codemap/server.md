@@ -454,7 +454,7 @@ src/server/ssic/restore-ssic-code.ts — Service: restores an archived SSIC code
 src/server/ssic/schemas.ts — Zod input schemas for the SSIC list services
 src/server/ssic/search-ssic-codes.ts — Service: searches active SSIC codes by code or description for the company picker
 src/server/ssic/update-ssic-code.ts — Service: changes an SSIC code or its description
-src/server/templates/archive-partial.ts — soft-deletes a partial with audit
+src/server/templates/archive-partial.ts — One section to the recycle bin, through moveToBin
 src/server/templates/archive-template.ts — soft-deletes a template with audit
 src/server/templates/check-word-template-file.ts — "ready", "missing" or "mismatch" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
 src/server/templates/check-word-template-needs.ts — What a Word template needs that Oakportal cannot fill yet, read from the file itself when it is in storage (so partials and agreement slots show), else from the template's field list. Empty when it is ready.
@@ -476,6 +476,7 @@ src/server/templates/free-partial-name.ts — The next free reference name
 src/server/templates/copy-template-name.ts — "Copy of <name>", cut to 200 characters
 src/server/templates/copy-template-name.test.ts — Tests for it
 src/server/templates/ensure-unsupported-tags.ts — The control tags of a Word template that Oakportal cannot fill yet. They are kept in the template's Word-file record when the file is imported or replaced; a template imported before that is read from its file once and the answer saved. Without the file, the field
+src/server/templates/read-unsupported-tags.ts — The control tags of a Word template, and whether they are known for sure
 src/server/templates/find-word-template-states.ts — The Oakcloud Word templates among the given ones (or all live ones), by id. The database filters on the one key, so the editor JSON of ordinary templates is never loaded.
 src/server/templates/get-letterhead.ts — the workspace letterhead or null
 src/server/templates/get-partial.ts — one live partial or NotFound
@@ -499,7 +500,7 @@ src/server/templates/decide-preview-sections.ts — Which sections the preview p
 src/server/templates/margins-of.ts — page margins from stored JSON or defaults
 src/server/templates/normalize-preset-name.ts — normalized preset name
 src/server/templates/partial-preview-html.ts — partial filled with the sample company
-src/server/templates/partial-usage.ts — counts templates printing each partial, also through another one
+src/server/templates/partial-usage.ts — Counts the templates that print each section, also through another one or as a standard resolution; on request also templates in the recycle bin
 src/server/templates/prepare-template-write.ts — What a save stores next to the editor JSON: the sanitized source HTML (tokens kept as written) and the
 src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
 src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
@@ -1977,13 +1978,15 @@ src/server/recycle-bin/purge-deleted-before.ts — runs the four guarded purges 
 src/server/recycle-bin/purge-document-templates.ts — hard-deletes old unused templates
 src/server/recycle-bin/purge-forms.ts — hard-deletes old forms with no submissions or uploads
 src/server/recycle-bin/purge-generated-documents.ts — hard-deletes old unreferenced generated documents, with their versions and all their files
-src/server/recycle-bin/purge-template-partials.ts — hard-deletes old unused partials
+src/server/recycle-bin/purge-template-partials.ts — Hard-deletes old unused sections; one that a template in the recycle bin or a started batch prints stays
 src/server/recycle-bin/restore-contact.ts — restores a deleted, non-merged contact
 src/server/recycle-bin/restore-deleted-item.ts — restore dispatcher for the bin
 src/server/recycle-bin/restore-form.ts — restores a deleted form, refusing a name another form has
 src/server/recycle-bin/restore-generated-document.ts — restores a deleted generated document
-src/server/recycle-bin/restore-partial.ts — restores an archived partial
-src/server/recycle-bin/restore-template.ts — restores an archived template, on or off as it was
+src/server/recycle-bin/restore-partial.ts — Restores a section with the sections it prints
+src/server/recycle-bin/restore-template.ts — Restores a template, on or off as it was, with the sections it prints
+src/server/recycle-bin/restore-printed-sections.ts — Brings back the sections that restored templates and sections print, and names what could not come back
+src/server/recycle-bin/started-batch-sections.ts — The sections that documents of started batches still have to print
 src/server/recycle-bin/schemas.ts — zod schemas for bin input
 src/server/recycle-bin/try-purge.ts — runs one purge; a foreign-key failure counts as skipped
 src/server/workspace-settings/detect-logo-type.ts — PNG or JPEG check from the bytes, 2 MB limit
@@ -2762,10 +2765,7 @@ src/server/esigning/public/collapse-certificate-events.ts — Folds runs of cons
 src/server/templates/create-partial-from-name.ts — Creates a partial with a free `-2`, `-3` suffix.
 src/server/templates/partial-reference-name.test.ts — Tests for it.
 src/server/templates/partial-reference-name.ts — Reference name from a typed name, with random fallback.
-src/server/templates/scope-users-message.test.ts — Tests for it.
-src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus "and N more").
-src/server/templates/live-templates-using-partial.ts — Live templates that print a partial, also through another partial; in a transaction or outside one
-src/server/templates/template-users-message.ts — Refusal message when live templates still use a partial
+src/server/templates/live-templates-using-partial.ts — Live templates that print a section, also through another section or as a standard resolution; in a transaction or outside one
 src/server/templates/partial-usage.test.ts — Tests for paging and partials inside partials
 src/server/templates/word-file-cache.ts — What the last check of each Word template file found, so lists need not read every file each time. Keyed by storage key and checksum (a replaced file has a new key). Entries expire after ten minutes, and a generation that finds the file wrong forgets its entry.
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
@@ -3766,3 +3766,34 @@ src/server/templates/word-section/list-word-sections.ts — The live sections th
 src/server/templates/word-section/convert-word-section.ts — Convert: a new version in Oakportal's format, the Word one kept in history
 src/server/templates/word-section/convert-all-word-sections.ts — Converts every Word section, each by itself, and says how each went
 src/server/catalog/list-word-scopes.ts — The scopes of work the catalogue uses that are still Word files, with why one cannot be converted
+
+## src/server/templates/clear
+src/server/templates/clear/assert-may-bin.ts — The permission for each kind that goes to the recycle bin
+src/server/templates/clear/assert-may-clear.ts — Only an owner, signed in, may clear: delete on templates, sections and the recycle bin
+src/server/templates/clear/assert-scope-available.ts — Locks the section a service takes as its scope and refuses one that is in the recycle bin
+src/server/templates/clear/bin-group-schema.ts — What the audit row of a move together holds, which is the group itself: ids and the moment
+src/server/templates/clear/clear-templates.ts — Remove all but…: moves exactly what was shown, worked out again under locks, or nothing
+src/server/templates/clear/load-agreement-scopes.ts — The sections service agreements need: their scopes of work, those a Word copy names, and those of a copy they may go back to
+src/server/templates/clear/load-agreement-uses.ts — The templates and sections that service agreements, letters and services hold on to, with why
+src/server/templates/clear/load-clear-facts.ts — Everything a clearing or a move is worked out from, in one read
+src/server/templates/clear/load-draft-templates.ts — The templates each saved draft of a batch names
+src/server/templates/clear/load-open-run-templates.ts — The template of each document an automation run still has to make
+src/server/templates/clear/lock-everything.ts — Holds automations, presets, templates and sections still for a move, always in one order
+src/server/templates/clear/may-clear.ts — Whether Remove all but… is offered
+src/server/templates/clear/move-to-bin.ts — Moves one or several templates and sections to the recycle bin together, or none
+src/server/templates/clear/read-bin-move.ts — What the question before a move says: what stops it and what points at them
+src/server/templates/clear/read-clear-facts.ts — The facts of a clearing for the page and the script
+src/server/templates/clear/schemas.ts — Input of a move, a clearing and an undo, and the word to type
+src/server/templates/clear/set-deleted-at.ts — Marks rows deleted or not without touching when they were last changed
+src/server/templates/clear/undo-bin-group.ts — Brings back what is still in the recycle bin of one move
+src/server/templates/clear/read-word-agreements.ts — The Word templates that print a service agreement, and those whose file cannot be read
+src/server/templates/clear/write-bin-group.ts — Marks the rows and writes the audit rows: one for each and one for the group
+
+## src/server/recycle-bin (groups)
+src/server/recycle-bin/list-bin-groups.ts — What went to the recycle bin together and is still there, newest first
+
+## src/server/generation (gone templates)
+src/server/generation/find-gone-templates.ts — Which of some templates cannot be used any more, with name and why
+src/server/generation/list-template-problems.ts — Why some templates cannot be made for lack of a section, for automations
+src/server/generation/missing-notice-problem.ts — Why a made document whose text says a section is missing may not go out
+src/server/generation/sections/find-missing-sections.ts — The sections a document would lack, by name and why

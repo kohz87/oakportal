@@ -7,6 +7,7 @@ import { formatDateTime } from "@/lib/time/format";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { TRIGGER_LABEL } from "@/server/automations/automation-labels";
 import { getAutomationRun } from "@/server/automations/get-automation-run";
+import { listRunTemplateChoices } from "@/server/automations/list-run-template-choices";
 import { loadCompanyChoices } from "../../../_shared/load-company-choices";
 import { RUN_HISTORY_LIMIT } from "@/server/automations/run-history-limit";
 import { RunFactsCard } from "../../_components/RunFactsCard";
@@ -30,6 +31,9 @@ export default async function Page({ params }: { params: Promise<{ runId: string
   const waitsForCompany = run.steps.some((step) => step.status === "NEEDS_ATTENTION" && step.needsInput === "company");
   // Null when the viewer may not read companies.
   const companies = waitsForCompany && canApprove ? await loadCompanyChoices(ctx) : null;
+  const waitsForTemplate = run.steps.some((step) => step.status === "NEEDS_ATTENTION" && step.needsInput === "template");
+  // Null when the viewer may not read templates.
+  const templates = waitsForTemplate && canApprove ? await listRunTemplateChoices(ctx) : null;
   const signing = run.event.trigger === "ENVELOPE_COMPLETED";
   const finalised = run.event.trigger === "DOCUMENT_FINALISED";
   const newCompany = run.event.trigger === "COMPANY_CREATED";
@@ -72,6 +76,7 @@ export default async function Page({ params }: { params: Promise<{ runId: string
             resolutionNote: step.resolutionNote,
             needsInput: step.needsInput,
             companies,
+            templates,
             finishedAtText: step.finishedAt ? formatDateTime(step.finishedAt) : null,
           }))}
         />

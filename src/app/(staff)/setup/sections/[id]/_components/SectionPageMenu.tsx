@@ -1,24 +1,30 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { Button, Dialog, Field, MoreMenu, TextInput, useToast } from "@/components/ui";
+import { MoveToBinDialog } from "../../../bin/_components/MoveToBinDialog";
 import { discardSectionDraftAction } from "../actions/discard-section-draft-action";
 import type { SectionValues } from "../_lib/section-values";
 
 export interface SectionPageMenuProps {
   id: string;
+  /** Its published name. */
+  title: string;
   values: SectionValues;
   onChange: (changes: Partial<SectionValues>) => void;
   hasDraft: boolean;
   canUpdate: boolean;
+  canDelete: boolean;
   /** The published wording filled in with a client. */
   preview: ReactNode;
 }
 
-// The "…" menu of a section's page: a preview, its details, and Discard draft. "Move to recycle bin" goes last here.
-export function SectionPageMenu({ id, values, onChange, hasDraft, canUpdate, preview }: SectionPageMenuProps) {
+// The "…" menu of a section's page: a preview, its details, Discard draft and, last, Move to recycle bin.
+export function SectionPageMenu({ id, title, values, onChange, hasDraft, canUpdate, canDelete, preview }: SectionPageMenuProps) {
   const { toast } = useToast();
-  const [open, setOpen] = useState<"preview" | "details" | null>(null);
+  const router = useRouter();
+  const [open, setOpen] = useState<"preview" | "details" | "bin" | null>(null);
   const [pending, start] = useTransition();
   const close = () => setOpen(null);
   const discard = () =>
@@ -34,9 +40,11 @@ export function SectionPageMenu({ id, values, onChange, hasDraft, canUpdate, pre
             <button type="button" onClick={() => { done(); setOpen("preview"); }}>Preview</button>
             <button type="button" onClick={() => { done(); setOpen("details"); }}>Details</button>
             {hasDraft && canUpdate ? <button type="button" disabled={pending} onClick={() => { done(); discard(); }}>Discard draft</button> : null}
+            {canDelete ? <button type="button" onClick={() => { done(); setOpen("bin"); }}>Move to recycle bin</button> : null}
           </>
         )}
       </MoreMenu>
+      {open === "bin" ? <MoveToBinDialog kind="section" items={[{ id, name: title }]} onClose={close} onMoved={() => router.push("/setup/sections")} /> : null}
       <Dialog open={open === "preview"} onClose={close} label="Preview">
         <h2>Preview</h2>
         {preview}

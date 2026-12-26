@@ -32,11 +32,11 @@ export type BatchTemplate = {
 // The templates of a batch, in the order given, each as it was at the version asked for (null means as it is now), and the standard
 // clauses as they are now. The template's own row stands in when that version was not kept, when it is a Word template (its file is always
 // the newest one), and when the version has no text to print, so that adding the text and trying again works. A template archived after
-// the batch started still counts.
-export async function loadBatchTemplates(ctx: Ctx, refs: readonly { id: string; version: number | null }[]): Promise<{ templates: BatchTemplate[]; partials: PartialMap }> {
+// the batch started still counts, and with evenBinned so do the sections in the recycle bin: a batch that was started finishes.
+export async function loadBatchTemplates(ctx: Ctx, refs: readonly { id: string; version: number | null }[], evenBinned = false): Promise<{ templates: BatchTemplate[]; partials: PartialMap }> {
   const db = getScopedDb(ctx);
   const select = { name: true, category: true, version: true, pageSize: true, content: true, contentJson: true, placeholders: true, resolutionPreset: true } as const;
-  const [rows, clauses] = await Promise.all([db.documentTemplate.findMany({ where: { id: { in: refs.map((ref) => ref.id) } }, select: { id: true, ...select } }), loadPartials(ctx)]);
+  const [rows, clauses] = await Promise.all([db.documentTemplate.findMany({ where: { id: { in: refs.map((ref) => ref.id) } }, select: { id: true, ...select } }), loadPartials(ctx, evenBinned)]);
   const older = refs.flatMap(({ id, version }) => (version !== null && rows.some((row) => row.id === id && row.version !== version) ? [{ templateId: id, version }] : []));
   const kept = older.length > 0 ? await db.documentTemplateVersion.findMany({ where: { OR: older }, select: { templateId: true, ...select } }) : [];
   const partials = partialMap(clauses);

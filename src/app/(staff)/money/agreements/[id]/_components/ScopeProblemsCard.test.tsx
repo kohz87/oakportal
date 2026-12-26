@@ -10,7 +10,7 @@ vi.mock("./TakeCurrentScopeButton", async () => {
 });
 
 const offer = { version: 5, age: "The agreement has version 2. Setup has version 5: 124 days later.", html: "<p>ZZ UX TEST</p>" };
-const row = { itemId: "i1", service: "ZZ UX TEST service", problem: "Its Word file has not been brought over from Oakcloud.", sectionId: "p1", mayTake: true, offer };
+const row = { itemId: "i1", service: "ZZ UX TEST service", problem: "Its Word file has not been brought over from Oakcloud.", sectionId: "p1", inBin: false, mayTake: true, offer };
 const back = { itemId: "i2", service: "ZZ UX TEST other", takenVersion: 5, takenAt: new Date("2026-12-03T04:00:00Z") };
 const show = (over: Partial<Parameters<typeof ScopeProblemsCard>[0]> = {}) => renderToStaticMarkup(<ToastProvider><ScopeProblemsCard agreementId="a1" problems={[row]} returned={[]} canChange status="DRAFT" canOpen {...over} /></ToastProvider>);
 
@@ -40,6 +40,14 @@ describe("ScopeProblemsCard", () => {
     expect(html).not.toMatch(/can&#x27;t be made|becomes a draft/);
     expect(show({ problems: [], returned: [back] })).toContain("becomes a draft again");
     expect(show({ problems: [], returned: [back], canChange: false })).not.toContain("<button");
+  });
+  it("leads to the recycle bin, not to a page that is not there, while the section is in it", () => {
+    const html = show({ problems: [{ ...row, offer: null, inBin: true }] });
+    expect(html).toContain("Its section in Setup is in the recycle bin. Restore it there to use its wording.");
+    expect(html).toContain('href="/setup/bin"');
+    expect(html).not.toMatch(/setup\/sections|Write it there/);
+    // One that stays as it was agreed needs nothing from Setup.
+    expect(show({ problems: [{ ...row, offer: null, inBin: true, mayTake: false }], status: "EFFECTIVE" })).not.toMatch(/<a |recycle bin/);
   });
   it("offers nothing to a person who may only look, or when Setup has no wording", () => {
     expect(show({ canChange: false, canOpen: false })).not.toMatch(/<button|<a /);

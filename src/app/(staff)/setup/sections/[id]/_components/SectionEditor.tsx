@@ -32,11 +32,13 @@ export interface SectionEditorProps {
   /** The other sections of the library, to put in this one. */
   sections: readonly PartialOption[];
   canUpdate: boolean;
+  /** Whether the person may move it to the recycle bin. */
+  canDelete: boolean;
   preview: ReactNode;
 }
 
 // The page of one section of the library: its settings and where it is used at the left, its wording at the right, and Publish at the foot.
-export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, version, draftSavedAt, users, sections, canUpdate, preview }: SectionEditorProps) {
+export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, version, draftSavedAt, users, sections, canUpdate, canDelete, preview }: SectionEditorProps) {
   const { toast } = useToast();
   const { values, open, set, dirty, error, pending, resets, save } = useSectionForm({ id, loaded, hasDraft, version, draftSavedAt });
   const [asking, setAsking] = useState(false);
@@ -63,7 +65,7 @@ export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, vers
           <>
             {word ? <Pill tone="amber">Word file</Pill> : null}
             {version > 1 ? <ButtonLink href={"/setup/sections/" + id + "/history"}>History</ButtonLink> : null}
-            <SectionPageMenu id={id} values={values} onChange={set} hasDraft={hasDraft} canUpdate={canUpdate} preview={preview} />
+            <SectionPageMenu id={id} title={title} values={values} onChange={set} hasDraft={hasDraft} canUpdate={canUpdate} canDelete={canDelete} preview={preview} />
           </>
         }
       />

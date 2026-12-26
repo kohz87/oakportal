@@ -6,14 +6,14 @@ import { BIN_LIST_LIMIT } from "./deleted-kinds";
 export async function loadDeletedPartials(ctx: Ctx): Promise<DeletedItem[]> {
   const rows = await getScopedDb(ctx).templatePartial.findMany({
     where: { deletedAt: { not: null } },
-    select: { id: true, name: true, deletedAt: true },
+    select: { id: true, name: true, displayName: true, deletedAt: true },
     orderBy: [{ deletedAt: "desc" }, { id: "desc" }],
     take: BIN_LIST_LIMIT,
   });
   return rows.map((row) => ({
     kind: "partial",
     id: row.id,
-    label: row.name,
+    label: row.displayName ?? row.name,
     deletedAt: row.deletedAt as Date,
     deletedById: null,
     reason: null,

@@ -622,6 +622,7 @@ src/server/firm-calendar/to-desired-event.ts — An entry with its payload, key 
 src/server/agreements/list-scope-problems.ts — The services of an agreement whose scope of work cannot print, with the reason, the wording Setup has now and whether it may be taken
 src/server/agreements/list-returned-scopes.ts — The services with wording from Setup whose agreed wording can be printed again
 src/server/agreements/find-taken-scopes.ts — The services that still have the wording they took, with the agreed copy the audit keeps
+src/server/agreements/taken-scopes-in.ts — Which services of one agreement may go back to the copy from before, worked out from its audit entries
 src/server/agreements/return-to-agreed-scope.ts — Puts the agreed copy back on a service once it can be printed again
 src/server/agreements/put-scope-copy.ts — Puts another copy of the scope of work on a service, with its audit entry; opens the final letter of a draft, touches none of an agreement in effect
 src/server/agreements/take-current-scope.ts — Puts the current wording on one service of an agreement because a person said so, when the agreed one cannot print: on a draft, or in effect when nothing of the agreed one is kept
@@ -635,3 +636,6 @@ src/server/templates/library/list-library-sections.ts — The live sections of t
 src/server/templates/library/list-section-users.ts — where each section is used: templates and services by count, and by name for somebody who may see them
 src/server/templates/library/save-section-to-library.ts — Puts a section of a template, as it is in the editor now, in the library
 src/server/templates/library/stored-settings-json.ts — The settings column of a section, from settings given or read back
+
+## src/server/agreements (letter names)
+src/server/agreements/is-agreement-letter-name.ts — Whether a name reads as that of an engagement letter

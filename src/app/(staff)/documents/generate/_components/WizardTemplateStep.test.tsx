@@ -38,6 +38,16 @@ describe("WizardTemplateStep", () => {
     expect(html).not.toMatch(/Oakcloud|Ready|Word/);
     expect(html).not.toContain("pick-note");
   });
+  it("says what a preset is without, and cannot be pressed once nothing of it is left", () => {
+    const draw = (templateIds: string[]) =>
+      renderToStaticMarkup(
+        <WizardTemplateStep templates={TEMPLATES} presets={[{ id: "p1", name: "ZZ set", templateIds, gone: [{ id: "x1", name: "ZZ Letter", why: "bin" }] }]} selectedIds={[]} category="All" query="" onToggle={vi.fn()} onPreset={vi.fn()} onCategory={vi.fn()} onQuery={vi.fn()} />,
+      );
+    expect(draw(["t1", "x1"])).toContain("Preset ZZ set: ZZ Letter is in the recycle bin. It adds the rest.");
+    expect(draw(["t1", "x1"])).not.toMatch(/disabled=""[^>]*>Preset: ZZ set/);
+    expect(draw(["x1"])).toMatch(/disabled=""[^>]*>Preset: ZZ set/);
+    expect(draw(["x1"])).not.toContain("It adds the rest");
+  });
   it("says what needs attention, and does not add it", () => {
     const html = render([], [{ ...TEMPLATES[0]!, wordTemplate: true, wordFileMissing: true }]);
     expect(html).toContain("pick-note");

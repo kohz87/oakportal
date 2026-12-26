@@ -3,6 +3,7 @@ import { Pill } from "@/components/ui";
 import type { CompanyPickerChoice } from "../../_shared/CompanyPicker";
 import { stepStateText } from "../_lib/step-state-text";
 import { ChooseCompanyForStep } from "./ChooseCompanyForStep";
+import { ChooseTemplateForStep } from "./ChooseTemplateForStep";
 import { DismissStepButton } from "./DismissStepButton";
 import { RetryStepButton } from "./RetryStepButton";
 
@@ -19,6 +20,8 @@ export interface StepRunRowProps {
     needsInput?: string | null;
     // The companies to choose from, when the step waits for one and the viewer may choose.
     companies?: readonly CompanyPickerChoice[] | null;
+    // The templates to choose from, when the template of the step is gone and the viewer may choose.
+    templates?: readonly { id: string; name: string }[] | null;
     // What a finished step made, with a link to it when the viewer may see it.
     output?: { text: string; href: string | null } | null;
   };
@@ -30,7 +33,7 @@ export interface StepRunRowProps {
 }
 
 // One step on the run timeline: its number, what it does, its state in words, the tries so far, the last error in plain words, and (for a step
-// that needs attention, with permission) Retry and Dismiss, and "Choose company" when it waits for one.
+// that needs attention, with permission) Retry and Dismiss, "Choose company" when it waits for one, and "Choose template" when its own is gone.
 export function StepRunRow({ step, canApprove, canRetry = true, paused = false }: StepRunRowProps) {
   const state = stepStateText(step.status);
   const needsAttention = step.status === "NEEDS_ATTENTION";
@@ -52,6 +55,10 @@ export function StepRunRow({ step, canApprove, canRetry = true, paused = false }
       {needsAttention && canApprove && canRetry && step.needsInput === "company" && step.companies ? <ChooseCompanyForStep stepRunId={step.id} companies={step.companies} /> : null}
       {needsAttention && canApprove && canRetry && step.needsInput === "company" && step.companies === null ? (
         <p className="foot-note">You need permission to read companies to pick the company for this step.</p>
+      ) : null}
+      {needsAttention && canApprove && canRetry && step.needsInput === "template" && step.templates ? <ChooseTemplateForStep stepRunId={step.id} templates={step.templates} /> : null}
+      {needsAttention && canApprove && canRetry && step.needsInput === "template" && step.templates === null ? (
+        <p className="foot-note">You need permission to read templates to pick another for this step.</p>
       ) : null}
       {needsAttention && canApprove ? (
         <div className="row-center">

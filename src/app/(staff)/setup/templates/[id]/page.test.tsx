@@ -35,9 +35,9 @@ vi.mock("./_components/WordTemplateCard", () => ({ WordTemplateCard: () => null 
 const change = vi.hoisted(() => ({ kind: "off" }));
 vi.mock("@/server/templates/switch/find-template-switch", () => ({ findTemplateSwitch: async () => change }));
 vi.mock("../_components/TemplateSwitchButton", () => ({ TemplateSwitchButton: (props: { kind: string }) => <i>{"button:" + props.kind}</i> }));
-const grants = vi.hoisted(() => ({ create: true, update: true }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action === "create" ? grants.create : action !== "update" || grants.update }));
-vi.mock("../_components/TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { templateId: string; canDuplicate: boolean; switchKind?: string }) => <i>{["menu", props.templateId, props.canDuplicate, props.switchKind].join(":")}</i> }));
+const grants = vi.hoisted(() => ({ create: true, update: true, delete: false }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action === "create" ? grants.create : action === "delete" ? grants.delete : action !== "update" || grants.update }));
+vi.mock("../_components/TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { templateId: string; canDuplicate: boolean; switchKind?: string; canDelete?: boolean; afterBin?: string }) => <i>{["menu", props.templateId, props.canDuplicate, props.switchKind, ...(props.canDelete ? ["bin", props.afterBin] : [])].join(":")}</i> }));
 vi.mock("@/components/editor/RichEditor", async () => {
   const { createElement } = await import("react");
   return { RichEditor: () => createElement("div") };
@@ -154,7 +154,9 @@ describe("template edit page", () => {
     expect(await draw()).toContain("menu:t1:false:off");
     grants.update = false;
     expect(await draw()).not.toContain("menu:");
-    Object.assign(grants, { create: true, update: true });
+    grants.delete = true;
+    expect(await draw()).toContain("menu:t1:false::bin:/setup/templates<");
+    Object.assign(grants, { create: true, update: true, delete: false });
   });
 
   it("has Use this one as a button, not in the menu, on a version waiting to take its Word template's place", async () => {

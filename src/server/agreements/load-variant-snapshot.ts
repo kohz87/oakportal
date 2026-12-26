@@ -24,8 +24,8 @@ export async function loadVariantSnapshot(ctx: Ctx, variantId: string): Promise<
   const [family, partial, fees] = await Promise.all([
     scoped.serviceFamily.findFirst({ where: { id: variant.familyId }, select: { name: true } }),
     scoped.templatePartial.findFirst({
-      where: { id: variant.sowPartialId, deletedAt: null },
-      select: { id: true, version: true, content: true, contentJson: true, placeholders: true },
+      where: { id: variant.sowPartialId },
+      select: { id: true, name: true, displayName: true, deletedAt: true, version: true, content: true, contentJson: true, placeholders: true },
     }),
     scoped.serviceVariantFeeTemplate.findMany({
       where: { variantId: variant.id },
@@ -36,6 +36,11 @@ export async function loadVariantSnapshot(ctx: Ctx, variantId: string): Promise<
   if (!partial) {
     throw new ValidationError("The scope of work for this service was removed. Choose another service.", {
       serviceVariantId: ["Scope of work missing."],
+    });
+  }
+  if (partial.deletedAt) {
+    throw new ValidationError("The scope of work of this service, " + (partial.displayName ?? partial.name) + ", is in the recycle bin. Restore it there, or choose another service.", {
+      serviceVariantId: ["Its scope of work is in the recycle bin."],
     });
   }
   const scope = isOakDocTemplate(partial.contentJson) ? await readLibraryScope(partial) : partial;

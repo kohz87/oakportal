@@ -1,3 +1,4 @@
+import type { GoneTemplate } from "@/lib/templates/gone/gone-templates-text";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { OwnAnswers } from "@/server/generation/setup/own-answers-schema";
 import type { MissingField } from "./missing-field";
@@ -37,6 +38,8 @@ export interface WizardPreset {
   id: string;
   name: string;
   templateIds: string[];
+  /** Its templates that cannot be used any more. */
+  gone?: GoneTemplate[];
 }
 
 export interface WizardCompany {

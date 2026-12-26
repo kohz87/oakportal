@@ -31,9 +31,9 @@ const CODE = `
   window.showSection = ({ label, links = 0, oldText = null, word = null }) =>
     show(<SectionEditor id="zz" title={label} loaded={{ name: "zz", label, category: "OTHER", description: "", header: null, settings, contentJson: oldText === null ? wording : "" }} oldText={oldText} word={word && { problem: word, convert: null }} hasDraft={false} version={1} draftSavedAt={null}
       users={users(links)} sections={[]} canUpdate preview={null} />);
-  window.showList = (label) => show(<section className="card tpl-lib-list"><SectionsTable canCreate rows={[{ id: "s1", label, kind: "resolution", use: "on", users: null, isWord: true }]} /></section>);
+  window.showList = (label) => show(<section className="card tpl-lib-list tick-list"><SectionsTable canCreate canDelete rows={[{ id: "s1", label, kind: "resolution", use: "on", users: null, isWord: true }]} /></section>);
 `;
-const ACTION = `export const saveSectionAction = async (input) => { window.sent.push(input); return { ok: true, seen: { version: 2, draftSavedAt: null } }; }; export const createSectionAction = async () => ({}); export const discardSectionDraftAction = async () => ({}); export const getClauseWordingAction = async () => ({});`;
+const ACTION = `export const saveSectionAction = async (input) => { window.sent.push(input); return { ok: true, seen: { version: 2, draftSavedAt: null } }; }; export const createSectionAction = async () => ({}); export const discardSectionDraftAction = async () => ({}); export const getClauseWordingAction = async () => ({}); export const checkBinMoveAction = async () => ({}); export const moveToBinAction = async () => ({}); export const undoBinGroupAction = async () => ({});`;
 
 // The two pages of the section library in a real Chrome: skipped when Chrome is not installed. No server and no network.
 describe.skipIf(!existsSync(chromePath()))("the section library in Chrome", () => {
@@ -67,6 +67,19 @@ describe.skipIf(!existsSync(chromePath()))("the section library in Chrome", () =
       expect(await isCut(".head h1"), "title at " + width).toBe(false);
       expect(await hidden(".tpl-lib-card :is(input, textarea)"), "box at " + width).toEqual([0, 0, 0]);
     }
+  });
+
+  it("on a phone the tick box stands before the name and the … after it, on the name's own line", async () => {
+    await page.setViewport({ width: 390, height: 844 });
+    await show("showList", "ZZ UX TEST Bank", ".tpl-lib-list td");
+    const [tick, name, more, kind] = await page.evaluate(() => ['[data-l="Select"] input', '[data-l="Section"] b', "td.act button", '[data-l="Kind"]'].map((one) => document.querySelector(".tpl-lib-list tbody " + one)!.getBoundingClientRect().toJSON() as DOMRect));
+    const middle = (one: DOMRect | undefined) => one!.top + one!.height / 2;
+    expect(tick!.right).toBeLessThan(name!.left);
+    expect(name!.right).toBeLessThan(more!.left);
+    expect(Math.abs(middle(tick) - middle(name))).toBeLessThanOrEqual(4);
+    expect(Math.abs(middle(more) - middle(name))).toBeLessThanOrEqual(4);
+    expect(kind!.top).toBeGreaterThanOrEqual(name!.bottom - 1);
+    expect(kind!.left).toBe(name!.left);
   });
 
   it("the box for the name stays one line of text", async () => {

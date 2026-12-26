@@ -43,7 +43,7 @@ describe("the page of a section", () => {
 
   it("opens on the published section when there is no draft, and does not offer it to itself", async () => {
     const seen = await props();
-    expect(seen).toMatchObject({ version: 3, draftSavedAt: null, hasDraft: false, canUpdate: true, sections: [{ name: "other", label: "Other" }] });
+    expect(seen).toMatchObject({ version: 3, draftSavedAt: null, hasDraft: false, canUpdate: true, canDelete: true, sections: [{ name: "other", label: "Other" }] });
     expect(renderToStaticMarkup(seen.preview)).toContain("Filled in with the first company in the workspace");
   });
 
@@ -79,9 +79,9 @@ describe("the page of a section", () => {
     it("has no Convert for a person who may only look, nor for an agent", async () => {
       mocks.word = readable;
       mocks.can = false;
-      expect((await view()).convert).toBeNull();
+      expect(await view()).toMatchObject({ convert: null, canDelete: false });
       Object.assign(mocks, { can: true, actor: "agent" });
-      expect((await view()).convert).toBeNull();
+      expect(await view()).toMatchObject({ convert: null, canDelete: false });
     });
 
     it("says why it can't be converted over the editor, and keeps an open draft beside Convert", async () => {
@@ -98,6 +98,6 @@ describe("the page of a section", () => {
 
   it("an agent only reads it", async () => {
     mocks.actor = "agent";
-    expect((await props()).canUpdate).toBe(false);
+    expect(await props()).toMatchObject({ canUpdate: false, canDelete: false });
   });
 });

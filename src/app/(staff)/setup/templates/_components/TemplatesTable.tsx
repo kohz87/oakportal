@@ -9,11 +9,18 @@ import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-nee
 import { WORD_TEMPLATE_MISMATCH_HINT, WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
 import { TEMPLATE_CATEGORY_LABELS } from "../../_lib/template-options";
+import { MoveToBinBar } from "../../bin/_components/MoveToBinBar";
+import { TickRow } from "../../bin/_components/TickRow";
+import { useTickedRows } from "../../bin/_lib/use-ticked-rows";
+import { GeneratedSelectAll } from "../../../documents/generated/_components/GeneratedSelectAll";
 import { templateRowHref } from "../_lib/template-row-href";
 import type { TemplateListRow } from "../_lib/template-rows";
 import { TemplateMoreMenu } from "./TemplateMoreMenu";
 
-const COLUMNS: DataColumn<TemplateListRow>[] = [
+// select is a placeholder column key for the tick boxes.
+type TableRow = TemplateListRow & { select?: string };
+
+const COLUMNS: DataColumn<TableRow>[] = [
   {
     key: "name",
     label: "Template",
@@ -36,8 +43,9 @@ const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 // The templates table: search on the left, Columns and a "Click a row to: Use template | Edit template" switch on the right. A row opens Generate with
 // that template, or the editor (to change the wording and preview the PDF) when Edit template is chosen. A Word template
 // without its file, and any template that is off, opens its own page (nothing can be generated from it). Each row has a "…" menu:
-// Edit and Turn on or off for people who may change templates, Duplicate for people who may create them, and History for everyone who sees the list.
-export function TemplatesTable({ rows, toolbar, search = "", category = "", older = false, canCreate = false, canUpdate = false }: { rows: TemplateListRow[]; toolbar: ReactNode; search?: string; category?: string; older?: boolean; canCreate?: boolean; canUpdate?: boolean }) {
+// Edit and Turn on or off for people who may change templates, Duplicate for people who may create them, Move to recycle bin for people who may delete them, and History for
+// everyone who sees the list. People who may delete also have tick boxes, for the same with several.
+export function TemplatesTable({ rows, toolbar, search = "", category = "", older = false, canCreate = false, canUpdate = false, canDelete = false }: { rows: TemplateListRow[]; toolbar: ReactNode; search?: string; category?: string; older?: boolean; canCreate?: boolean; canUpdate?: boolean; canDelete?: boolean }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const [mode, setMode] = useTabMemory<string>(useTabKey("template-mode"), "generate");
   const editing = mode === "edit";
@@ -47,6 +55,8 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "", olde
     key === "category" ? (TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category) : key === "isActive" ? (row.isActive ? "Active" : "Inactive") : (row as Record<string, unknown>)[key],
   );
   const paged = usePagedRows(sorted, ["template", "templates"], [search, category, older, sort.current?.key, sort.current?.dir].join("|"), 50, false, pageKey);
+  const ticks = useTickedRows(paged.rows);
+  const selectColumn: DataColumn<TableRow> = { key: "select", label: "Select", width: "nowrap", sortable: false, render: (row) => <TickRow name={row.name} ticked={ticks.ids.includes(row.id)} onToggle={() => ticks.toggle(row.id)} /> };
   const empty = describeEmpty({
     noun: "templates",
     search,
@@ -73,10 +83,11 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "", olde
         </div>
       </div>
       {editing ? <span className="foot-note">Rows open the editor. Choose Use template to go back to generating documents.</span> : null}
+      {canDelete ? <GeneratedSelectAll ids={paged.rows.map((row) => row.id)} selected={ticks.ids} onChange={ticks.set} /> : null}
       <DataTable
         tableId={TABLE_ID}
-        columns={COLUMNS}
-        visibleKeys={visible}
+        columns={canDelete ? [selectColumn, ...COLUMNS] : COLUMNS}
+        visibleKeys={canDelete ? ["select", ...visible] : visible}
         rows={paged.rows}
         sort={sort}
         rowKey={(row) => row.id}
@@ -89,6 +100,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "", olde
             historyHref={"/setup/templates/" + row.id + "/history"}
             canDuplicate={canCreate}
             switchKind={canUpdate ? (row.isActive ? "off" : "on") : undefined}
+            canDelete={canDelete}
           />
         )}
         emptyText={empty.title}
@@ -96,6 +108,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "", olde
         emptyAction={<EmptyClear empty={empty} href="/setup/templates" />}
       />
       {paged.pager}
+      {canDelete ? <MoveToBinBar kind="template" items={ticks.rows} onClear={ticks.clear} /> : null}
     </>
   );
 }

@@ -6,15 +6,16 @@ import { SectionsTable } from "./SectionsTable";
 const memory = vi.hoisted(() => ({ search: "", kind: "" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/setup/sections", useSearchParams: () => new URLSearchParams() }));
 vi.mock("../actions/create-section-action", () => ({ createSectionAction: vi.fn() }));
+vi.mock("../../bin/_components/MoveToBinDialog", () => ({ MoveToBinDialog: () => null }));
 // The tab remembers what was typed and chosen: the test puts it there.
 vi.mock("@/components/ui/use-tab-key", () => ({ useTabKey: (name: string) => name }));
 vi.mock("@/components/ui/use-tab-memory", () => ({ useTabMemory: (key: string, start: unknown) => [key === "sections-search" ? memory.search : key === "sections-kind" ? memory.kind : start, vi.fn()] }));
 
 describe("SectionsTable", () => {
   const row = (n: number, changes: Partial<SectionRow> = {}): SectionRow => ({ id: "s" + n, label: "ZZ UX TEST Section " + String(n).padStart(3, "0"), kind: "ordinary", use: "on", users: null, isWord: false, ...changes });
-  const draw = (rows: SectionRow[], { search = "", kind = "", canCreate = true } = {}) => {
+  const draw = (rows: SectionRow[], { search = "", kind = "", canCreate = true, canDelete = false } = {}) => {
     Object.assign(memory, { search, kind });
-    return renderToStaticMarkup(<SectionsTable rows={rows} canCreate={canCreate} />);
+    return renderToStaticMarkup(<SectionsTable rows={rows} canCreate={canCreate} canDelete={canDelete} />);
   };
 
   it("shows 50 sections a page and a pager", () => {
@@ -30,6 +31,15 @@ describe("SectionsTable", () => {
     for (const words of ["Numbered resolution", "Always on", "4 templates and 1 service", "Scope of work", "Not used"]) expect(html).toContain(words);
     expect(html).toContain('href="/setup/sections/s1"');
     expect(html).not.toMatch(/partial|clause/i);
+  });
+
+  it("has tick boxes and a menu on each row only for people who may delete", () => {
+    const html = draw([row(1), row(2)], { canDelete: true });
+    expect(html).toContain('aria-label="Select ZZ UX TEST Section 001"');
+    expect(html).toContain('aria-label="More actions for ZZ UX TEST Section 002"');
+    expect(html).toContain("Select all 2 on this page");
+    expect(draw([row(1), row(2)])).not.toMatch(/checkbox|More actions/);
+    expect(draw([], { canDelete: true })).not.toContain("checkbox");
   });
 
   it("marks the one that is still a Word file", () => {

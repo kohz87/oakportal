@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Chip, describeEmpty, EmptyState, Pager, SearchField } from "@/components/ui";
+import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_HINT } from "@/lib/templates/word-template-notes";
 import { fieldLabel } from "@/lib/labels/field-label";
@@ -53,13 +54,23 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
           {presets.length > 0 ? (
             <span className="acts">
               {presets.map((preset) => (
-                <Button key={preset.id} size="sm" onClick={() => props.onPreset(preset.templateIds)}>
+                <Button key={preset.id} size="sm" disabled={(preset.gone?.length ?? 0) >= preset.templateIds.length} onClick={() => props.onPreset(preset.templateIds)}>
                   Preset: {preset.name}
                 </Button>
               ))}
             </span>
           ) : null}
         </div>
+        {presets.flatMap((preset) =>
+          preset.gone && preset.gone.length > 0
+            ? [
+                <p key={preset.id} className="foot-note">
+                  Preset {preset.name}: {goneTemplatesText(preset.gone)}
+                  {preset.gone.length < preset.templateIds.length ? " It adds the rest." : ""}
+                </p>,
+              ]
+            : [],
+        )}
         <div className="chips">
           {categories.map((value) => (
             <Chip

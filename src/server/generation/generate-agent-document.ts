@@ -6,6 +6,8 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { ValidationError } from "@/lib/errors";
 import { findTemplatesAskingPeople } from "./person-answers/find-templates-asking-people";
 import { checkAgentAnswers } from "./check-agent-answers";
+import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
+import { findGoneTemplates } from "./find-gone-templates";
 import { generateBatchItem } from "./generate-batch-item";
 import { keysToGive } from "./keys-to-give";
 import { listNeededKeys } from "./list-needed-keys";
@@ -24,7 +26,7 @@ export async function generateAgentDocument(
     where: { id: input.templateId, deletedAt: null, isActive: true },
     select: { id: true },
   });
-  if (!template) throw new NotFoundError("This template is not available.");
+  if (!template) throw new NotFoundError(goneTemplatesText(await findGoneTemplates(ctx, [input.templateId])) + " Use list_templates to choose another.");
   // The batch schema sets the length limits and trims the keys, so the same rules apply to agent answers.
   const masterValues = parseOrThrow(startGenerationBatchSchema.shape.masterValues, input.answers);
   const needed = (await listNeededKeys(ctx, [template.id])).get(template.id);

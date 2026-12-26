@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Sections · Oakportal" };
 // The section library: the parts of a document any template can take, with their kind, how they start and where they are used. Those that are still Word files are marked, and can be converted together.
 export default async function Page() {
   const ctx = await requireCtx();
-  const [sections, users, word, mayCreate, mayUpdate] = await Promise.all([listLibrarySections(ctx), listSectionUsers(ctx), listWordSections(ctx), hasPermission(ctx, "partials", "create"), hasPermission(ctx, "partials", "update")]);
+  const [sections, users, word, mayCreate, mayUpdate, mayDelete] = await Promise.all([listLibrarySections(ctx), listSectionUsers(ctx), listWordSections(ctx), hasPermission(ctx, "partials", "create"), hasPermission(ctx, "partials", "update"), hasPermission(ctx, "partials", "delete")]);
   const canCreate = mayCreate && ctx.actor !== "agent";
   return (
     <>
@@ -29,8 +29,8 @@ export default async function Page() {
           </>
         }
       />
-      <section className="card tpl-lib-list">
-        <SectionsTable rows={sectionRows(sections, users, new Set(word.map((one) => one.id)))} canCreate={canCreate} />
+      <section className="card tpl-lib-list tick-list">
+        <SectionsTable rows={sectionRows(sections, users, new Set(word.map((one) => one.id)))} canCreate={canCreate} canDelete={mayDelete && ctx.actor !== "agent"} />
       </section>
     </>
   );

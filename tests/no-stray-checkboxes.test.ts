@@ -38,6 +38,10 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx": 1,
   // The sections to print in a template's preview: several picks from a list.
   "src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx": 1,
+  // Ticked rows of the Templates and Sections lists, to move several to the recycle bin.
+  "src/app/(staff)/setup/bin/_components/TickRow.tsx": 1,
+  // What stays when all else goes to the recycle bin: several picks from a list.
+  "src/app/(staff)/setup/templates/clear/_components/KeepRow.tsx": 1,
   // The sections of a template that go into a new one: several picks from a list.
   "src/app/(staff)/setup/templates/new-from-sections/_components/SourceCard.tsx": 1,
   "src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx": 1,

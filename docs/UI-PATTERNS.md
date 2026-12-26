@@ -285,3 +285,4 @@ A repeating section is the questions between a start and an end marker. On the p
 - A page that shows a document as it was before says so in one sentence with a "Reload the page" button beside it, and saves nothing.
 - Settings of a piece in the text (a signature block) open in the side column while the piece is selected, in the place of the section's settings.
 - A rule per person reads as whom the section is for ("For each director, companies only"), never as when it is on.
+- Moving templates or sections to the recycle bin: `MoveToBinDialog` for one row's menu, `useTickedRows`, `TickRow` and `MoveToBinBar` for ticked rows (src/app/(staff)/setup/bin). The dialog says what stops it with links, or what is touched, and the toast has Undo. The card of such a list has the class `tick-list`: on a phone the box stands before the name and the "…" after it.

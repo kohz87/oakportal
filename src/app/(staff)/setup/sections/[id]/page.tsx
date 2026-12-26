@@ -34,19 +34,21 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const word = await readWordSectionState(ctx, section);
   const readable = word && !("problem" in word) ? word : null;
   const published: unknown = readable ? readable.contentJson : section.contentJson;
-  const [draft, allUsers, sections, mayUpdate, previewHtml] = await Promise.all([
+  const [draft, allUsers, sections, mayUpdate, mayDelete, previewHtml] = await Promise.all([
     getPartialDraft(ctx, id),
     listSectionUsers(ctx),
     listLibrarySections(ctx),
     hasPermission(ctx, "partials", "update"),
+    hasPermission(ctx, "partials", "delete"),
     partialPreviewHtml(ctx, isTiptapNode(published) ? published : EMPTY_TEMPLATE_DOC),
   ]);
   const title = section.displayName ?? section.name;
   const users = allUsers.get(id) ?? { count: 0, templates: [], serviceCount: 0, services: [] };
   const canUpdate = mayUpdate && ctx.actor !== "agent";
+  const canDelete = mayDelete && ctx.actor !== "agent";
   const convert = readable && canUpdate ? <ConvertSectionButton section={{ id, name: title, version: section.version }} changes={readable.changes} reach={sectionReachText(users)} /> : null;
   if (readable && !draft) {
-    return <WordSectionView id={id} title={title} version={section.version} loaded={sectionValuesOf(section, null)} html={previewHtml ?? readable.content} users={users} convert={convert} />;
+    return <WordSectionView id={id} title={title} version={section.version} loaded={sectionValuesOf(section, null)} html={previewHtml ?? readable.content} users={users} convert={convert} canDelete={canDelete} />;
   }
   return (
     <SectionEditor
@@ -63,6 +65,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       users={users}
       sections={sections.filter((one) => one.id !== id).map(({ name, label, heading }) => ({ name, label, heading }))}
       canUpdate={canUpdate}
+      canDelete={canDelete}
       preview={
         previewHtml === null ? (
           <EmptyState title="No company yet" description="Add a company to see the wording filled in." />
