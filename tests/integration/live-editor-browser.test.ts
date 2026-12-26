@@ -63,6 +63,8 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   };
   const box = (name: string) => `[name="live-${name}"]`;
   const fillBox = async (selector: string, text: string) => {
+    // In the middle of the window: one half under the bar at the foot comes out from under it on the first click.
+    await page.$eval(selector, (el) => el.scrollIntoView({ block: "center" }));
     await page.click(selector, { count: 3 });
     await page.keyboard.press("Backspace");
     await page.keyboard.type(text);
@@ -74,7 +76,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   };
   // Saves, and gives what was sent once the server's own check has accepted it.
   const save = async (): Promise<LiveDocument> => {
-    await button("Save document");
+    await button("Save");
     await page.waitForFunction(() => document.querySelector(".tpl-status")?.textContent?.startsWith("Saved as version"));
     const sent = await page.evaluate(() => (window as unknown as Win).saves.at(-1)!.json);
     const { doc, state } = JSON.parse(sent);
@@ -178,6 +180,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   });
 
   it("copied and pasted, a field this document has stays a field; one from another document arrives as words", async () => {
+    await page.$eval(".tpl-paper h2", (el) => el.scrollIntoView({ block: "center" }));
     await page.click(".tpl-paper h2");
     await keys("a");
     await keys("c", "copy");
@@ -196,6 +199,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
 
   it("Ctrl+Z takes back a whole typed answer, and typing over a chosen field makes it text", async () => {
     await fillBox(box("bank.name"), "ZZ Bank");
+    await page.$eval(".tpl-paper h2", (el) => el.scrollIntoView({ block: "center" }));
     await page.click(".tpl-paper h2");
     await keys("z");
     expect(await said(".live-strip")).toContain("3 blanks");
@@ -270,39 +274,36 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     expect(await paper()).toContain("fees USD 1,000.00.");
   });
 
-  it("the page is at the left and its questions at the right, in sight while the page scrolls; on a phone the page stands on top in a small window", async () => {
+  it("the page is at the left and its questions at the right, in sight while all of them fit; longer ones go with the page, and on a phone they follow it", async () => {
     const at = (selector: string) => page.$eval(selector, (el) => (({ left, top, right, bottom, height }) => ({ left, top, right, bottom, height }))(el.getBoundingClientRect()));
     expect((await at(".live-page")).right).toBeLessThan((await at(".live-side")).left);
-    await page.evaluate(() => scrollTo(0, 120));
+    await page.setViewport({ width: 1440, height: 1600 });
     await settle();
-    expect((await at(".live-side")).top).toBeGreaterThanOrEqual(0);
+    expect(await page.$(".live-side[data-fits]")).not.toBeNull();
+    // Less high than the questions: nothing of them may be cut off, so they scroll with the page.
+    await page.setViewport({ width: 1440, height: 420 });
+    await settle();
+    expect(await page.$(".live-side[data-fits]")).toBeNull();
     await page.setViewport({ width: 390, height: 844 });
     await settle();
-    expect((await at(".live-pane")).height).toBeLessThanOrEqual(844 * 0.44 + 1);
-    await page.$eval(box("bank.name"), (el) => el.scrollIntoView({ block: "center" }));
-    await page.focus(box("bank.name"));
-    await new Promise((done) => setTimeout(done, 700));
-    const [pane, place, field] = [await at(".live-pane"), await at(".oak-field-on"), await at(box("bank.name"))];
-    expect(place.top).toBeGreaterThanOrEqual(pane.top);
-    expect(place.bottom).toBeLessThanOrEqual(pane.bottom);
-    expect(field.top).toBeGreaterThanOrEqual(pane.bottom);
+    expect((await at(".live-side")).top).toBeGreaterThan((await at(".live-page")).bottom - 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.setViewport({ width: 1440, height: 1000 });
   });
 
-  it("on a phone the page stays in view down to the last box, and neither it nor the bar at the foot hides the box one is in", async () => {
-    await page.setViewport({ width: 390, height: 700 });
+  it.each([[1440, 700], [1920, 800], [390, 700]])("at %i wide the page scrolls once, nothing in it by itself, and no bar hides the box one is in", async (width, height) => {
+    await page.setViewport({ width, height });
     const long = makeLiveExample({ type: "doc", content: Array.from({ length: 14 }, (_, i) => line("ZZ " + i + " {{zz.q" + i + "}}.")) }, {}, {});
     await show({ live: long, made: long, source: null });
+    expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("body *")].filter((one) => /auto|scroll/.test(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight + 1).map((one) => one.className))).toEqual([]);
     for (const at of [13, 0, 7]) {
       await page.focus(box("zz.q" + at));
       await new Promise((done) => setTimeout(done, 700));
       const seen = await page.evaluate((name) => {
-        const rect = (one: Element) => one.getBoundingClientRect();
-        const [paper, input, bar, place] = [rect(document.querySelector(".live-pane")!), rect(document.querySelector(name)!), rect(document.querySelector(".tpl-save-row.stuck")!), rect(document.querySelector(".oak-field-on")!)];
-        return { page: paper.top >= 0 && paper.height >= 150, place: place.top >= paper.top && place.bottom <= paper.bottom, box: input.top >= paper.bottom && input.bottom <= bar.top };
+        const [input, bar] = [document.querySelector(name)!, document.querySelector(".tpl-save-row.stuck")!].map((one) => one.getBoundingClientRect());
+        return input!.top >= 0 && input!.bottom <= bar!.top;
       }, box("zz.q" + at));
-      expect(seen, "question " + at).toEqual({ page: true, place: true, box: true });
+      expect(seen, "question " + at).toBe(true);
     }
     // A box half under the bar comes out from under it when it is tapped.
     await page.evaluate((name) => {
@@ -349,6 +350,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   });
 
   it("a record value that was typed over offers the record's own again", async () => {
+    await page.$eval(".live-details summary", (el) => el.scrollIntoView({ block: "center" }));
     await page.click(".live-details summary");
     await fillBox(box("company.name"), "ZZ New Name Ltd.");
     expect((await paper()).match(/ZZ New Name Ltd\./g)).toHaveLength(2);

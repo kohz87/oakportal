@@ -10,13 +10,13 @@ import type { PickedAnswer } from "./answer-from-values";
 import type { DocumentAt } from "./document-at";
 import { documentAtKey } from "./document-at-key";
 import { documentView, type DocumentView, type DrawnDocument } from "./document-view";
+import { keepChange } from "./keep-change";
 import { keepSettled } from "./keep-settled";
 import { keptWording } from "./kept-wording";
 import { layWording } from "./lay-wording";
 import { pickedValues } from "./picked-values";
 import { setupInput } from "./setup-input";
 import type { OpenedCompany, OpenedDocument } from "./setup-types";
-import { spreadChange } from "./spread-change";
 import { useLatest } from "./use-latest";
 import type { WizardState } from "./wizard-types";
 
@@ -128,7 +128,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
     return () => clearTimeout(timer);
   }, [companyId, stamp, stale, refused, read, opened]);
 
-  // Somebody changed the document on the screen: its answers go to the batch, its words stay with it.
+  // Somebody changed the document on the screen: its answers and its words are its own.
   const edit = useCallback(
     (at: DocumentAt, before: LiveState, live: LiveDocument) => {
       const company = opened()[at.companyId];
@@ -136,7 +136,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       setOpened((all) => ({ ...all, [at.companyId]: { ...company, documents: company.documents.map((one) => (one.templateId === at.templateId ? { ...one, live } : one)) } }));
       if (before === live.state) return;
       const { shared, questions } = splitCompanyQuestions(company.specs);
-      change((now) => spreadChange(now, at, before, live.state, { shared, questions, lists: company.lists, picks: picks.current[at.companyId] ?? [] }));
+      change((now) => keepChange(now, at, before, live.state, { shared, questions, lists: company.lists, picks: picks.current[at.companyId] ?? [] }));
     },
     [opened, setOpened, change],
   );

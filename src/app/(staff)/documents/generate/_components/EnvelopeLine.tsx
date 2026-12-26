@@ -1,4 +1,5 @@
 import { Button, ButtonLink } from "@/components/ui";
+import { draftWorkflowHref } from "@/lib/links/draft-workflow-href";
 import { envelopeActions } from "../_lib/envelope-actions";
 import { envelopeHref } from "../_lib/envelope-href";
 import type { EnvelopeRow } from "../_lib/use-batch-envelopes";
@@ -56,7 +57,7 @@ export function EnvelopeLine({ name, companyId, row, unmade, busy, onMake }: Env
               if (action === "restart") return restart;
               if (action === "drafts") return <ButtonLink key={action} size="sm" href="/documents/generated">Open Generated documents</ButtonLink>;
               return documentIds.map((id, at) => (
-                <ButtonLink key={id} size="sm" href={"/documents/generated/" + id + "/edit"} target="_blank" rel="noreferrer" aria-label={"Open draft " + (at + 1) + " of " + name + " (opens in a new tab)"}>
+                <ButtonLink key={id} size="sm" href={draftWorkflowHref(id)} target="_blank" rel="noreferrer" aria-label={"Open draft " + (at + 1) + " of " + name + " (opens in a new tab)"}>
                   {"Open the draft" + (documentIds.length > 1 ? " " + (at + 1) : "")}
                 </ButtonLink>
               ));

@@ -8,8 +8,10 @@ import { db } from "@/lib/db/client";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { chromePath } from "@/lib/pdf/chrome-path";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { readGeneratedPdf } from "@/server/generation/read-generated-pdf";
 import { renderDocumentDocx } from "@/server/generation/render-document-docx";
+import { createTemplate } from "@/server/templates/create-template";
 import { updateTemplate } from "@/server/templates/update-template";
 import { openGenerateScreen, type GenerateScreen } from "../helpers/open-generate-screen";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -134,35 +136,101 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
   // The number of a numbered section is a style on the page and text in the draft.
   const words = (value: string) => value.replace("048616. 1 Appointment", "048616. Appointment").replace(/\s+/g, "");
 
-  it("an answer typed once is in every document that asks it, one given only here is not, and it can follow the others again", async () => {
-    await start([t.resolution, t.consent, t.letter]);
+  // Regression: an answer was put in every document that asks the same, with "Also in …" and "Only here" under its box.
+  it("an answer, a section, a person switched off and words written in one document reach no other document and no other company", async () => {
+    await start([t.resolution, t.consent, t.letter], t.companies);
     expect(await paper()).toContain("The registered address of the Company is 1 ZZ Road Singapore 048616.");
     await page.locator("summary ::-p-text(Record details)").click();
     await wait();
     expect(await said()).toContain("From the company’s record");
+    const others: [string, string][] = [];
+    for (const name of ["Cover letter", "Consent to act"]) {
+      await doc(name);
+      others.push([name, await paper()]);
+    }
+    await doc("Directors’ resolution");
     await fill("meeting.date", "2027-01-15");
-    expect(await paper()).toContain("Dated 15 Jan 2027.");
-    expect(await said()).toContain("Also in ZZ UX TEST Consent to act and ZZ UX TEST Cover letter");
+    await fill("effective.date", "2027-03-01");
+    await page.locator(".live-sections ::-p-text(Open a bank account)").click();
+    await page.locator(".live-people ::-p-text(ZZ Lim Wei)").click();
     await quiet();
-    await doc("Cover letter");
-    expect(await paper()).toContain("15 Jan 2027");
-    await under("meeting.date", "Only here");
-    await quiet();
+    expect(await paper()).toMatch(/Dated 15 Jan 2027.*with effect from 1 Mar 2027.*an account be opened/);
+    expect(await said()).not.toMatch(/Also in|Only here|Only in this document|Same as the others/);
+    for (const [name, before] of others) {
+      await doc(name);
+      expect(await paper()).toBe(before);
+    }
     await fill("meeting.date", "2027-02-20");
-    expect(await said()).toContain("Only in this document");
-    await quiet();
-    await doc("Consent to act");
-    expect(await paper()).toContain("Date: 15 Jan 2027");
-    await doc("Cover letter");
-    expect(await paper()).toContain("20 Feb 2027");
-    await under("meeting.date", "Same as the others");
-    await quiet();
-    expect(await paper()).toContain("15 Jan 2027");
+    await doc("Directors’ resolution");
+    expect(await paper()).toContain("Dated 15 Jan 2027.");
+    await company(t.companies[1]!.id);
+    expect(await paper()).toMatch(/Harbour Kite/i);
+    expect(await paper()).not.toMatch(/2027|an account be opened/);
     expect(await db.generatedDocument.count({ where: { workspaceId: t.ws.id } })).toBe(0);
     expect(failures).toEqual([]);
   }, 60_000);
 
-  it("what somebody wrote stays through answers, sections, people, other documents and companies, step 1, a refresh, and Save & Exit with Resume", async () => {
+  // Regression: only those with the post of the list could be switched on, so a list of secretaries with none could not be filled at all.
+  it("anybody can be put on a list of people: somebody of the company with another post, and a contact with a role and an ID number typed for this document alone", async () => {
+    const line = (words: string) => ({ type: "paragraph", content: [{ type: "text", text: words }] });
+    const { value } = await createTemplate(t.maker, { name: "ZZ UX TEST Secretary notice", category: "LETTER", pageSize: "A4", contentJson: { type: "doc", content: [line("{{company.name}}"), { type: "oakSection", attrs: { ...newSectionAttrs("who", "Secretary", "required"), repeat: "officers", posts: ["secretary"] }, content: [line("{{officer.name}}, {{officer.role}} (ID {{officer.idNumber}}), signs.")] }] } });
+    await db.contact.create({ data: { workspaceId: t.ws.id, fullName: "ZZ Outside Person", contactType: "INDIVIDUAL" } });
+    const records = async () => JSON.stringify([await db.companyOfficer.findMany({ where: { workspaceId: t.ws.id }, orderBy: { id: "asc" } }), await db.contact.findMany({ where: { workspaceId: t.ws.id }, orderBy: { id: "asc" } })]);
+    const before = await records();
+    await start([value]);
+    expect(await page.$eval(".doc-tabs, .live-strip", (el) => el.textContent)).not.toMatch(/No blanks|Complete/);
+    await button("Add person");
+    await page.locator("::-p-aria([name='Add to Secretary from the company’s record']) ::-p-text(ZZ Tan Siti)").click();
+    await quiet();
+    expect(await paper()).toContain("ZZ Tan Siti, Director");
+    await button("Add person");
+    await page.type(".add-person input[type=search]", "Outside");
+    await page.locator("::-p-aria([name='Add to Secretary from the contacts']) ::-p-text(ZZ Outside Person)").click();
+    await quiet();
+    // The post of the list is offered as the role.
+    expect(await page.$$eval(".person-details datalist", (all) => all.map((one) => (one as HTMLDataListElement).options[0]!.value))).toEqual(["Secretary", "Secretary"]);
+    const outside = await page.evaluateHandle(() => [...document.querySelectorAll(".live-people .live-switch")].find((one) => one.textContent!.includes("ZZ Outside Person"))!);
+    for (const [name, words] of [["role", "Joint secretary"], ["idNumber", "S7777777Z"]] as const) {
+      await (await outside.$(`input[name$="${name}"]`))!.click();
+      await page.keyboard.type(words);
+    }
+    await quiet();
+    expect(await paper()).toContain("ZZ Outside Person, Joint secretary (ID S7777777Z), signs.");
+    // Off and on again, whatever the post.
+    await page.locator(".live-people ::-p-text(ZZ Tan Siti)").click();
+    await quiet();
+    expect(await paper()).not.toContain("ZZ Tan Siti");
+    await page.locator(".live-people ::-p-text(ZZ Tan Siti)").click();
+    await quiet();
+    expect(await paper()).toContain("ZZ Tan Siti, Director");
+    await create();
+    expect((await made())[0]!.content.replace(/<[^>]+>/g, "")).toContain("ZZ Outside Person, Joint secretary (ID S7777777Z), signs.");
+    expect(await records()).toBe(before);
+    expect(failures).toEqual([]);
+  }, 60_000);
+
+  // Regression: the page opened with the choices of the last batch, kept in the browser tab.
+  it("opens empty at the first step whatever was left before; what was left is one draft, which opens where it was", async () => {
+    await start([t.resolution, t.consent]);
+    await fill("meeting.date", "2027-01-15");
+    await wait(2500);
+    await screen.open();
+    expect(await page.$$('button[aria-label^="Added "]')).toEqual([]);
+    expect(await page.$(".tpl-paper")).toBeNull();
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+    const drafts = () => db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } });
+    expect(await drafts()).toHaveLength(1);
+    await screen.resume((await drafts())[0]!.id);
+    await page.waitForSelector(".tpl-paper .ProseMirror");
+    await quiet();
+    expect(await paper()).toContain("Dated 15 Jan 2027.");
+    await fill("effective.date", "2027-03-01");
+    await wait(2500);
+    expect(await drafts()).toHaveLength(1);
+    expect(failures).toEqual([]);
+  }, 60_000);
+
+  it("what somebody wrote stays through answers, sections, people, other documents and companies, step 1, a refresh, and Save & Exit with its draft opened again", async () => {
     await start([t.resolution, t.consent], t.companies);
     await write("who has agreed to act", " ZZ MY OWN WORDS");
     const has = async () => expect(await paper()).toContain("who has agreed to act ZZ MY OWN WORDS");
@@ -180,14 +248,18 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await doc("Directors’ resolution");
     await has();
     await company(t.companies[1]!.id);
-    expect(await paper()).toMatch(/Harbour Kite.*with effect from 1 Mar 2027/i);
-    expect(await paper()).not.toContain("ZZ MY OWN WORDS");
+    expect(await paper()).toMatch(/Harbour Kite/i);
+    expect(await paper()).not.toMatch(/ZZ MY OWN WORDS|1 Mar 2027/);
     await company(t.companies[0]!.id);
     await has();
     await button("Back");
     await next();
     await has();
-    await screen.open();
+    await wait(2500);
+    // The address of the page is that of its draft, so a refresh reads it again.
+    const [kept] = await db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } });
+    expect(await page.evaluate(() => location.search)).toBe("?draft=" + kept!.id);
+    await screen.resume(kept!.id);
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();
     await has();
@@ -196,7 +268,6 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await button("Save & Exit");
     await page.waitForFunction(() => (window as unknown as { went: string[] }).went.length > 0);
     const [draft] = await db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } });
-    await page.evaluate(() => sessionStorage.clear());
     await screen.resume(draft!.id);
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();
@@ -214,7 +285,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(failures).toEqual([]);
   }, 90_000);
 
-  it("Generate makes what is on the screen: the opened ones as edited, and those nobody opened from the same answers", async () => {
+  it("Generate makes what is on the screen: the opened ones as edited, and those nobody opened from the records", async () => {
     await start([t.resolution, t.consent], t.companies);
     await page.select(box("new.name"), (await page.$$eval(box("new.name") + " option", (all) => (all as HTMLOptionElement[]).find((one) => one.textContent!.includes("ZZ Tan Siti"))!.value)));
     await wait(300);
@@ -224,6 +295,8 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await quiet();
     const resolution = await paper();
     await doc("Consent to act");
+    await page.select(box("new.name"), (await page.$$eval(box("new.name") + " option", (all) => (all as HTMLOptionElement[]).find((one) => one.textContent!.includes("ZZ Tan Siti"))!.value)));
+    await quiet();
     const consent = await paper();
     expect(consent).toContain("I, ZZ Tan Siti, of 5 ZZ Close, Singapore 258888, agree to act");
     expect(await said()).not.toContain("S1234567D");
@@ -232,18 +305,14 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     const of = (templateId: string, at: number) => all.find((one) => one.templateId === templateId && one.companyId === t.companies[at]!.id)!;
     expect(words(text(of(t.resolution.id, 0)))).toBe(words(resolution));
     expect(words(text(of(t.consent.id, 0)))).toBe(words(consent));
-    // Nobody opened the second company's. The dates are the batch's.
+    // Nobody opened the second company's. The dates typed for the first are not theirs.
     expect(text(of(t.resolution.id, 1))).toMatch(/HARBOUR KITE|Harbour Kite/);
-    expect(text(of(t.resolution.id, 1))).toContain("Dated 15 Jan 2027");
-    expect(text(of(t.resolution.id, 1))).not.toContain("ZZ MY OWN WORDS");
+    expect(text(of(t.resolution.id, 1))).not.toMatch(/15 Jan 2027|ZZ MY OWN WORDS/);
     const unopened = text(of(t.resolution.id, 1));
     expect(all.every((one) => one.status === "DRAFT")).toBe(true);
     expect(of(t.resolution.id, 0).content).toContain("S1234567D");
     // The same batch again: opened, the second company's page shows what was made of it unopened.
-    await page.evaluate(() => sessionStorage.clear());
     await start([t.resolution, t.consent], t.companies);
-    await fill("meeting.date", "2027-01-15");
-    await fill("effective.date", "2027-02-01");
     await company(t.companies[1]!.id);
     expect(words(await paper())).toBe(words(unopened));
     expect(failures).toEqual([]);
@@ -255,7 +324,9 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(await page.$$(".tpl-paper .oak-field-filled")).not.toEqual([]);
     await fill("meeting.date", "2027-01-15");
     await quiet();
-    const kept = await page.evaluate(() => JSON.stringify(sessionStorage));
+    await wait(2500);
+    const kept = JSON.stringify(await db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } }));
+    expect(kept).toContain("2027-01-15");
     printed.length = 0;
     await create();
     expect(await said()).toMatch(/Missing: [^.]*New director/);
@@ -344,21 +415,28 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(failures).toEqual([]);
   }, 60_000);
 
-  it("somebody who may not read contacts gets no detail of a picked person, and the tab keeps no ID number", async () => {
+  it("somebody who may not read contacts gets no detail of a picked person, and the draft keeps no ID number", async () => {
     ctx = t.plain;
     await start([t.resolution]);
     await page.select(box("new.name"), (await page.$$eval(box("new.name") + " option", (all) => (all as HTMLOptionElement[]).find((one) => one.textContent!.includes("ZZ Tan Siti"))!.value)));
     await quiet();
     expect(await paper()).toContain("ZZ Tan Siti (ID [contact detail you can't see])");
     expect(await page.content()).not.toMatch(/S1234567D|5 ZZ Close/);
-    expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/S1234567D|567D|5 ZZ Close/);
+    await wait(2500);
+    expect(JSON.stringify(await db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } }))).not.toMatch(/S1234567D|567D|5 ZZ Close/);
   }, 60_000);
 
-  it.each([390, 768, 1024, 1440])("at %i wide nothing scrolls sideways, and every box and button has a name", async (width) => {
+  it.each([390, 768, 1024, 1440, 1920])("at %i wide nothing scrolls sideways or by itself, and every box and button has a name", async (width) => {
     await page.setViewport({ width, height: 900 });
     await start([t.resolution, t.consent, t.letter], t.companies);
     const wide = () => page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
     expect(await wide()).toBe(0);
+    // Regression: the questions had a scroll of their own beside the page, and on a phone the page had one over the questions.
+    const inner = await page.evaluate(() => {
+      for (const one of document.querySelectorAll("details")) one.open = true;
+      return [...document.querySelectorAll<HTMLElement>("main .fill-step, main .fill-step *")].filter((one) => !one.closest(".doc-tabs") && one.offsetParent !== null && /auto|scroll/.test(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight + 1).map((one) => one.className);
+    });
+    expect(inner).toEqual([]);
     const nameless = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main :is(input:not([type=hidden]),select,textarea,button,[role=tab])")].filter((one) => one.offsetParent !== null).filter((one) => !(one.getAttribute("aria-label") || one.getAttribute("aria-labelledby") || one.innerText?.trim() || (one as HTMLInputElement).labels?.length || one.title)).map((one) => one.outerHTML.slice(0, 200)));
     expect(nameless).toEqual([]);
     // Every box is in sight once one is in it: not under the page on top, nor under the bar at the foot.

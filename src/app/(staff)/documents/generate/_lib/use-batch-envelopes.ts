@@ -15,7 +15,7 @@ export type EnvelopeRow = { status: "making" | "ready" | "stopped"; message: str
 const NOTHING: Omit<EnvelopeRow, "status"> = { message: "", envelopeId: null, stop: null, seal: null };
 
 // "Create envelope in e-signing": one draft envelope for each company, one after another. One that cannot be made says why and the others go on. Nothing is sent.
-export function useBatchEnvelopes(batch: CreateBatch) {
+export function useBatchEnvelopes(batch: Pick<CreateBatch, "batchId" | "seals" | "rows" | "remake">) {
   const [rows, setRows] = useState<Record<string, EnvelopeRow>>({});
   const [busy, setBusy] = useState(false);
   // State comes one press too late for a double press.

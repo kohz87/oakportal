@@ -12,7 +12,8 @@ import { loadTemplatePersonFields, type PeopleTemplate } from "./load-template-p
 import type { PersonQuestionSection } from "./person-question-types";
 
 // What the Generate wizard asks about people: every list and single picker in the chosen templates, its questions, and who can be
-// picked in each chosen company. A list with no one to offer (and no contact search) is left out for that company.
+// picked in each chosen company. A single picker with no one to offer (and no contact search) is left out
+// for that company; a list is not, since anybody can be added to it by hand.
 // templates: those of a batch as its documents have them, with their resolutions; else the templates as they are stored.
 export async function loadPersonQuestions(ctx: Ctx, input: { templateIds: readonly string[]; companyIds: readonly string[]; templates?: readonly PeopleTemplate[]; partials?: PartialMap }): Promise<PersonQuestionSection[]> {
   await requirePermission(ctx, "templates", "read");
@@ -43,7 +44,7 @@ export async function loadPersonQuestions(ctx: Ctx, input: { templateIds: readon
       const { rule } = section;
       const officers = offeredParties(rule, "officers", listed.officers);
       const shareholders = offeredParties(rule, "shareholders", listed.shareholders);
-      if (!rule.sources.includes("contacts") && officers.length + shareholders.length === 0) continue;
+      if (rule.single && !rule.sources.includes("contacts") && officers.length + shareholders.length === 0) continue;
       section.companies.push({ companyId, companyName: listed.companyName, officers, shareholders });
     }
   }

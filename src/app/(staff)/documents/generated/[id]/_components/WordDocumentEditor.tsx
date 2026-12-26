@@ -103,7 +103,7 @@ export function WordDocumentEditor({ documentId, revision, title }: WordDocument
 
   async function saveFirst() {
     if (!saving.current) return save();
-    toast("The document is still being saved. Open History again in a moment.");
+    toast("The document is still being saved. Try again in a moment.");
     return false;
   }
 
@@ -142,7 +142,7 @@ export function WordDocumentEditor({ documentId, revision, title }: WordDocument
           onSave={() => void save()}
         />
       </div>
-      <EditorSaveBar dirty={dirty} pending={pending} onSave={() => void save()} />
+      <EditorSaveBar dirty={dirty} pending={pending} onSave={() => void save()} saveFirst={saveFirst} />
     </>
   );
 }

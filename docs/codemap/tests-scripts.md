@@ -1433,6 +1433,7 @@ tests/helpers/word-lost-looks.ts — Made-up Word files with looks Oakportal has
 tests/helpers/word-print-bodies.ts — Made-up Word files that must print in Oakportal as they do in Word
 tests/helpers/typed-lines-resolution-doc.ts — The seeded resolution as it was before signature blocks, with typed lines
 tests/helpers/word-print-shapes.ts — More made-up Word files that must print as in Word: numbers, rows over pages, lines through text, colours
+tests/helpers/resolution-word-file.ts — A made-up directors' resolution in Word with a date in three parts and numbered resolutions
 tests/integration/document-fonts.test.ts — An edited document keeps its fonts in its page, Word file and history; a template is stored with its font and refused with another
 tests/integration/date-pick-heard-browser.test.ts — In Chrome: a calendar pick reaches a parent's React onChange, and the form closing card warns and asks
 tests/integration/letter-controls-browser.test.ts — The font and size controls in a real Chrome: Undo, mixed selections, pasting from Word, the keyboard, a phone (skipped without Chrome)
@@ -1447,3 +1448,6 @@ tests/integration/generation-record-values.test.ts — What the company record c
 tests/integration/helpers/make-record-fixture.ts — A workspace with a person who may read contacts and one who may not, companies, and templates of both kinds that print the given fields
 tests/integration/helpers/printed-record-values.ts — What a document made from those templates says for each field, null for a marked blank
 tests/integration/intake-agent-plain-words.test.ts — integration tests: an agent's task in plain words, by the viewer's rights, for a foreign company too
+tests/integration/generation-list-and-drafts.test.ts — Tests unfinished generations in the list, its pages and sorts, and the workflow of a made draft
+tests/integration/resolution-word-print.test.ts — Tests that a Word resolution prints the same in PDF and Word, converted now or before, and that drafts are mended and finalised documents are not
+tests/integration/setup-people.test.ts — Tests picking anybody for a list of people of one document

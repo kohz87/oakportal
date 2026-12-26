@@ -37,6 +37,8 @@ export const wizardStateSchema = z.object({
 export const saveWizardDraftSchema = z.object({
   // Present when the person is saving over a draft they already have.
   id: z.string().min(1).max(60).optional(),
+  // When the page last read or saved that draft: another window may have saved it since.
+  seenAt: z.iso.datetime().optional(),
   // A draft with no template in it is empty: there is nothing to come back to.
   state: wizardStateSchema.refine((state) => state.templateIds.length > 0, { message: "Add at least one template before saving a draft." }),
 });

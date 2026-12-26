@@ -10,7 +10,7 @@ describe("wizardStateFromDraft", () => {
     const state = wizardStateFromDraft(saved, templates, companies);
     expect(state.templateIds).toEqual(["t1"]);
     expect(state.step).toBe(3);
-    expect(state.masterValues).toEqual({ a: "b" });
+    expect(state.own).toEqual({ c1: { t1: { masterValues: { a: "b" } } } });
   });
   it("drops a Word template whose Word file is missing, and keeps one whose file is in place", () => {
     const withWord = [
@@ -27,6 +27,6 @@ describe("wizardStateFromDraft", () => {
   it("turns saved text into what a date or amount control holds", () => {
     const typed = [{ ...templates[0]!, fieldSpecs: [{ key: "custom.agm_date", label: "AGM date", type: "date" as const, choices: [], source: "stored" as const }] }];
     const state = wizardStateFromDraft({ ...saved, masterValues: { "custom.agm_date": "15 Mar 2027" } }, typed, companies);
-    expect(state.masterValues["custom.agm_date"]).toBe("2027-03-15");
+    expect(state.own.c1!.t1!.masterValues).toEqual({ "custom.agm_date": "2027-03-15" });
   });
 });

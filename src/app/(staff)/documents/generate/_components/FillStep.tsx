@@ -6,8 +6,8 @@ import { Card } from "@/components/ui/Card";
 import type { DocumentTab } from "@/components/ui/document-tab-types";
 import { DocumentTabs } from "@/components/ui/DocumentTabs";
 import { companyBlanks } from "../_lib/company-blanks";
-import { documentBlanks } from "../_lib/document-blanks";
 import type { DocumentAt } from "../_lib/document-at";
+import { documentToDo } from "../_lib/document-to-do";
 import { nextWithBlanks } from "../_lib/next-with-blanks";
 import type { SetupDocuments } from "../_lib/use-setup-documents";
 import type { WizardState } from "../_lib/wizard-types";
@@ -39,10 +39,7 @@ export function FillStep({ at, onAt, state, latest, change, documents, templateN
   const one = company?.documents.find(({ templateId }) => templateId === at.templateId);
   const next = nextWithBlanks(state, documents.companies, at);
   const byBlank = useRef<DocumentAt | null>(null);
-  const blanksOf = (companyId: string, templateId: string) => {
-    const known = documents.companies[companyId]?.documents.find((document) => document.templateId === templateId);
-    return known ? documentBlanks(known.live) : null;
-  };
+  const blanksOf = (companyId: string, templateId: string) => documentToDo(state, documents.companies[companyId], { companyId, templateId });
   const tabs = state.templateIds.map((id): DocumentTab => {
     const blanks = blanksOf(at.companyId, id);
     const unopened = blanks === 0 && id !== at.templateId && documents.viewOf({ companyId: at.companyId, templateId: id }).view === "new";

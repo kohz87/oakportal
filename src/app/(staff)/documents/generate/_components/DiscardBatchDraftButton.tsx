@@ -10,10 +10,12 @@ export interface DiscardBatchDraftButtonProps {
   draftId: string;
   disabled?: boolean;
   onDiscarded: () => void;
+  /** In a list: the draft's name, for a small button. */
+  title?: string;
 }
 
 // Throws away the saved draft a batch is kept in. Asks first; the documents already made are not touched.
-export function DiscardBatchDraftButton({ draftId, disabled = false, onDiscarded }: DiscardBatchDraftButtonProps) {
+export function DiscardBatchDraftButton({ draftId, disabled = false, onDiscarded, title }: DiscardBatchDraftButtonProps) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,10 +45,16 @@ export function DiscardBatchDraftButton({ draftId, disabled = false, onDiscarded
 
   return (
     <>
-      <Button variant="danger" aria-label="Discard draft" disabled={disabled} onClick={() => setOpen(true)}>
-        <span className="floatbar-long">Discard draft</span>
-        <span className="floatbar-short">Discard</span>
-      </Button>
+      {title === undefined ? (
+        <Button variant="danger" aria-label="Discard draft" disabled={disabled} onClick={() => setOpen(true)}>
+          <span className="floatbar-long">Discard draft</span>
+          <span className="floatbar-short">Discard</span>
+        </Button>
+      ) : (
+        <Button variant="ghost" size="sm" aria-label={"Discard the draft " + title} onClick={() => setOpen(true)}>
+          Discard
+        </Button>
+      )}
       <ConfirmDialog
         open={open}
         title="Discard this draft?"

@@ -2691,9 +2691,9 @@ src/server/generation/drafts/build-draft-title.ts — Makes a draft's title from
 src/server/generation/drafts/delete-wizard-draft.ts — Deletes an own draft (by hand or after generating), audited
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
-src/server/generation/drafts/list-wizard-drafts.ts — Lists the person's own drafts with masked value previews
+src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
 src/server/generation/drafts/wizard-draft-limit.ts — How many wizard drafts the card lists
-src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, audited
+src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, over nothing another window saved, audited
 src/server/generation/drafts/schemas.ts — Zod schemas for the wizard state and save input
 src/server/generation/read-generated-docx.ts — Service: permission check, build and store on first use, serve, audit.
 src/server/generation/render-document-docx.ts — Builds a generated document's Word file with its own page size, margins and letterhead.
@@ -3435,8 +3435,10 @@ src/server/generation/people/search-party-contacts.ts — Contacts matching a se
 src/server/generation/people/shareholder-person.ts — A shareholder as a person in a list
 src/server/generation/people/stale-pick-error.ts — The refusal, by name, of a picked person the company no longer lists
 src/server/generation/people/read-picked-people.ts — The picked people as items, and the keys of those who are gone; the company is read once
+src/server/generation/people/load-company-people.ts — Everybody on a company's record, each once with their posts, for Add person
 src/server/generation/count-listed-generated-documents.ts — how many generated documents the list filters match
 src/server/generation/generated-list-where.ts — the where clause of the generated documents list
+src/server/generation/list-generation-work.ts — One page of the list of documents with the person's unfinished generations among them, and the counts
 src/server/sharepoint/browse-library-folders.ts — Service: one page of folders inside the clients folder (companies:update)
 src/server/sharepoint/create-library-folder.ts — Service: makes a named folder inside the clients folder, outside other companies' folders, and links it (companies:update, audited)
 src/server/sharepoint/holds-other-company-folder.ts — whether another company's linked folder sits inside a folder
@@ -3658,7 +3660,6 @@ src/server/generation/resolutions/compose-batch-template.ts — Puts a list of r
 src/server/generation/resolutions/load-resolution-clauses.ts — The standard clauses of a list of resolutions, or what is wrong with each
 src/server/generation/resolutions/read-word-clause.ts — A standard clause that is a Word file from Oakcloud, as text of a template
 src/server/generation/sections/has-template-text.ts — Whether a stored version of a template has any text
-src/server/generation/setup/load-setup-templates.ts — The batch a pick on the page is made in: its company and its templates at the versions the page shows
 src/server/generation/setup/open-setup-documents.ts — One document of the batch before it is made
 src/server/generation/setup/own-answers-schema.ts — The answers that hold for one document only ("Only here"), by company then template: they stand in for the batch's shared values, that company's own answers and its lists of people. Everything not named here follows the batch
 src/server/generation/setup/pick-setup-answer.ts — The values one picked person or fee gives the documents of a batch that is not made yet (pickedAnswer). What a contact holds stays hidden from somebody who may not read contacts, as in the rest of the page
@@ -3669,6 +3670,7 @@ src/server/generation/setup/settle-answers.ts — One company's part of a batch'
 src/server/generation/setup/setup-list-problems.ts — What is still wrong with the lists of people the documents of a batch really print: a list nobody was chosen for, and an answer about a listed person that is missing or no number. In plain words, with the company
 src/server/generation/setup/tell-problem.ts — Something that keeps documents from being made, in words
 src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here
+src/server/generation/setup/load-setup-template.ts — The document a pick on the page is made in: its company and its template at the version the page shows
 src/server/generation/signing/assert-nothing-blank.ts — A document goes into an envelope only when every field in its text is filled in, whatever the page said
 src/server/generation/signing/assert-agreements-stand.ts — Stops an envelope whose document prints an agreement that was cancelled since it was made
 src/server/generation/signing/assert-file-opens.ts — Opens the stored PDF of a document; all of a company's are opened before the first is finalised
@@ -3703,11 +3705,14 @@ src/server/generation/signing/set-aside-batch.ts — Takes away a batch none of 
 src/server/generation/signing/signing-batch-id.ts — The id of the batch one page makes envelopes of
 src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes on to e-signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope
 src/server/generation/drafts/draft-step.test.ts — Property test: a draft of any age opens at a step there is, in the old order
+src/server/generation/drafts/find-made-from-draft.ts — The first document made from a saved draft that is gone
+src/server/generation/drafts/one-or-count.ts — One name, or how many there are
 src/server/generation/signing/envelope-failure.ts — What the page has to know about a company whose envelope was not made: the draft envelope it left, and why it stopped
 src/server/generation/signing/envelope-stop.ts — Why a company's envelope was not made, for the page to offer the way on: the reason, the words, and the documents it is about
 src/server/generation/signing/list-picked-people.ts — The people picked for the lists and questions of one document, who sign it when it has no signature block; companies are left out
 src/server/generation/signing/make-batch-envelope.ts — Makes the draft envelope of one company's documents of a batch with e-signing's own functions, once what the page showed is still so. It never sends
 src/server/generation/signing/read-setup-seal.ts — The seal of one company's documents as the page shows them now, and of who signs them
+src/server/generation/workflow/load-draft-workflow.ts — A made document with those made with it, what each still needs, and the batch its envelope can be made of
 src/server/intake/format-new-company-value.ts — The year end and paid-up capital of a proposed company as text
 src/server/score/load-score-work-states.ts — How each shown job stands in Score now; never throws, stores nothing
 src/server/score/load-score-work-states.test.ts — Tests: right trigger and secret, answered questions not asked, failures say nothing

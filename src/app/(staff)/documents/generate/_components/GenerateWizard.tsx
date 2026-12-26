@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
 import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
+import { wordlessResolutions } from "@/lib/live-doc/wordless-resolutions";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
@@ -28,7 +29,7 @@ import { useCreateBatch } from "../_lib/use-create-batch";
 import { useLatest } from "../_lib/use-latest";
 import { useSetupDocuments } from "../_lib/use-setup-documents";
 import { useSlowRun } from "../_lib/use-slow-run";
-import { useWizardSession } from "../_lib/use-wizard-session";
+import { useDraftAddress } from "../_lib/use-draft-address";
 import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
 import type { WizardCompany, WizardPreset, WizardState, WizardTemplate } from "../_lib/wizard-types";
 import { BatchResultCard } from "./BatchResultCard";
@@ -36,7 +37,6 @@ import { DiscardBatchDraftButton } from "./DiscardBatchDraftButton";
 import { FillStep } from "./FillStep";
 import { RemoveWordingDialog } from "./RemoveWordingDialog";
 import { WizardCompanyStep } from "./WizardCompanyStep";
-import { WizardDraftsCard, type DraftListItem } from "./WizardDraftsCard";
 import { WizardNav, type WizardNavProps } from "./WizardNav";
 import { WizardTemplateStep } from "./WizardTemplateStep";
 
@@ -48,8 +48,6 @@ export interface GenerateWizardProps {
   initialTemplateId?: string;
   /** A company chosen elsewhere (?companyId=); it starts ticked. */
   initialCompanyId?: string;
-  /** "userId:workspaceId", the key the batch is kept under in the browser tab. */
-  sessionScope: string;
   userId?: string | null;
   /** The company of the top bar; it starts picked too, but can be another batch's. */
   barCompanyId?: string;
@@ -57,27 +55,30 @@ export interface GenerateWizardProps {
   canSend?: boolean;
   /** An AI connector places the boxes of a document without signature blocks. */
   aiOn?: boolean;
-  /** The person's saved drafts, for the Saved drafts card. */
-  savedDrafts?: DraftListItem[];
-  /** True when the person has an older draft than the ones listed. */
-  hasOlderDrafts?: boolean;
-  /** A draft being resumed (?draft=): its saved choices and id. */
-  resume?: { id: string; state: Parameters<typeof wizardStateFromDraft>[0] };
+  /** The address names a draft that is not there any more: where its documents are. */
+  goneHref?: string;
+  /** Told the id of the draft the batch is kept in. */
+  onDraft?: (id: string | null) => void;
+  /** A draft being gone on with (?draft=): its saved choices, its id and when it was saved. */
+  resume?: { id: string; savedAt: string; state: Parameters<typeof wizardStateFromDraft>[0] };
 }
 
 // The batch in steps: choose the documents, choose the companies, and fill in and edit every document as it will be. Generate makes them, and then their envelopes can be made in
 // e-signing. Nothing is made before that.
-export function GenerateWizard({ templates, presets, companies, initialTemplateId, initialCompanyId, barCompanyId, sessionScope, userId = null, canSend = false, aiOn = false, savedDrafts = [], hasOlderDrafts, resume }: GenerateWizardProps) {
-  const [draftId, setDraftId] = useState<string | null>(resume?.id ?? null);
+export function GenerateWizard({ templates, presets, companies, initialTemplateId, initialCompanyId, barCompanyId, userId = null, canSend = false, aiOn = false, goneHref, onDraft, resume }: GenerateWizardProps) {
   const [opened] = useState(() => openingState({ templateId: initialTemplateId, companyId: initialCompanyId, barCompanyId }, templates));
   const { value: state, latest, change } = useLatest<WizardState>(() => (resume ? { sendKey: "draft-" + resume.id, ...wizardStateFromDraft(resume.state, templates, companies) } : opened));
   const [wanted, setWanted] = useState<DocumentAt | null>(null);
   const [removing, setRemoving] = useState<{ names: string[]; go: () => void } | null>(null);
   const router = useRouter();
   const { toast } = useToast();
-  // A draft opened with Resume counts as saved as it stood when the page opened.
-  const [resumedState] = useState(() => (resume ? state : null));
-  const draft = useBatchDraft({ state, draftId, resumed: resumedState, onSaved: setDraftId, onGone: () => setDraftId(null) });
+  // stopped: the documents are being made, or were, which takes the draft away: nothing is saved any more.
+  const [stopped, setStopped] = useState(false);
+  const newest = useRef(latest);
+  const [start] = useState({ state, resumed: resume ? { id: resume.id, savedAt: resume.savedAt } : null });
+  const draft = useBatchDraft({ state, latest, newest, opened: start.state, resumed: start.resumed, auto: !stopped && state.templateIds.length > 0 && (state.step > 1 || start.resumed !== null), onLeft: () => router.refresh() });
+  const { draftId } = draft;
+  useDraftAddress(draftId, start.resumed?.id ?? null, goneHref, onDraft);
 
   const update = (patch: Partial<WizardState>) => void change((now) => ({ ...now, ...patch }));
   const chosenTemplates = state.templateIds.flatMap((id) => templates.filter((template) => template.id === id));
@@ -99,17 +100,18 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     latest,
     documents,
     at,
-    draftId,
+    draftId: async () => {
+      setStopped(true);
+      await draft.settled();
+      return draft.idNow();
+    },
     canSend,
     templateName,
     companyName,
     questionLabel: (templateId, key) => templates.find((template) => template.id === templateId)?.fieldSpecs.find((spec) => spec.key === key)?.label ?? ruleFieldLabel(key),
     onShow: setWanted,
-    onStarted: () => {
-      // The saved draft is removed once the batch has started.
-      setDraftId(null);
-      setStarted(true);
-    },
+    onStarted: () => setStarted(true),
+    onStopped: () => setStopped(false),
   });
   const running = batch.phase === "running";
   const finished = batch.phase === "finished";
@@ -117,35 +119,18 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const busy = batch.phase === "checking" || running || envelopes.busy;
   const slow = useSlowRun(running, (batch.rows ?? []).map((row) => row.status).join(","));
 
-  // The batch is kept in this tab, so a refresh brings it back (unless the page was opened with a template, a company or a saved draft).
-  const wouldLose = useWizardSession({
-    scope: sessionScope,
-    restore: !resume && !initialTemplateId && !initialCompanyId,
-    resumeId: resume?.id,
-    isUnsaved: draft.isUnsaved,
-    started: running || finished,
-    state,
-    blank: opened,
-    newest: documents.keepWording,
-    draftId,
-    templates,
-    companies,
-    onRestore: (kept, keptDraftId) => {
-      change(() => kept);
-      setDraftId(keptDraftId);
-    },
+  useEffect(() => {
+    newest.current = documents.keepWording;
   });
   // A draft that failed can still be tried again with the words written in it, which are nowhere else.
   const unmade = finished && (batch.rows ?? []).some((row) => row.status !== "GENERATED" && state.wording[row.companyId]?.[row.templateId] !== undefined);
 
-  // A draft opened with Resume is saved again on every step change, so it stays up to date. A new batch is only saved by Save & Exit.
   function goTo(step: WizardState["step"]) {
     if (step === latest().step) return;
     documents.keepWording();
     // The batch gets its name before anybody can copy the page at the last step. A saved draft from before this has the draft's.
-    const next = change((now) => ({ ...now, step, ...(step !== 3 || now.sendKey ? {} : { sendKey: draftId ? "draft-" + draftId : newSendKey() }) }));
+    change((now) => ({ ...now, step, ...(step !== 3 || now.sendKey ? {} : { sendKey: draftId ? "draft-" + draftId : newSendKey() }) }));
     window.scrollTo({ top: 0 });
-    if (resume && draftId === resume.id) void draft.save(next);
   }
   const { areaRef, wentBack, wentNext } = useFocusHeadingAfterBack(state.step, false);
   const back = () => {
@@ -166,17 +151,15 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
 
   async function saveAndExit() {
     if (!(await draft.save(documents.keepWording()))) return;
-    toast("Draft saved. Find it under Saved drafts on Generate documents.");
+    toast("Draft saved. It is in the list of documents.");
     router.push("/documents/generated");
   }
 
   function discarded() {
-    setDraftId(null);
-    documents.forget(() => true);
-    change(() => ({ ...opened, step: 1 }));
+    setStopped(true);
+    draft.forget();
     toast("Draft discarded");
     router.replace("/documents/generate", { scroll: false });
-    router.refresh();
   }
 
   // Takes documents out of the batch, or puts others in. What somebody wrote in one that goes is asked about first.
@@ -253,21 +236,22 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     const blockers = setupBlockers(state, documents.companies, companyName);
     const all = state.companyIds.flatMap((companyId) => state.templateIds.map((templateId) => ({ companyId, templateId })));
     const blanks = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).reduce((sum, one) => sum + documentBlanks(one.live), 0);
+    const wordless = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).reduce((sum, one) => sum + (one.word ? 0 : wordlessResolutions(one.live).length), 0);
     return {
       main: <FillStep at={at} onAt={setWanted} state={state} latest={latest} change={change} documents={documents} templateName={templateName} companyName={companyName} userId={userId} busy={busy} />,
       nav: {
         onBack: busy ? undefined : back,
         reason: blockers.length > 0 ? "Fix this first: " + blockers[0] + (blockers.length > 1 ? " And " + (blockers.length - 1) + " more." : "") : null,
-        info: busy ? "Checking everything once more…" : beforeGenerateText({ documents: count, blanks, unopened: all.filter((one) => documents.viewOf(one).view === "new").length }),
-        primary: { label: busy ? "Checking…" : "Generate", shortLabel: busy ? "Checking…" : "Generate", onClick: () => void batch.create(), disabled: busy || draft.saving },
+        info: busy ? "Checking everything once more…" : beforeGenerateText({ documents: count, blanks, wordless, unopened: all.filter((one) => documents.viewOf(one).view === "new").length }),
+        primary: { label: busy ? "Checking…" : "Generate", shortLabel: busy ? "Checking…" : "Generate", onClick: () => void batch.create(), disabled: busy },
       },
     };
   })();
 
   return (
     <>
-      {/* While drafts are being made, leaving or reloading would cut the batch short. */}
-      <UnsavedChangesGuard dirty={busy || wouldLose || unmade} dialog={!slow} />
+      {/* While drafts are being made, leaving or reloading would cut the batch short. A link keeps what was typed last by itself. */}
+      <UnsavedChangesGuard dirty={busy || unmade || (!stopped && draft.isUnsaved && state.step > 1) || draft.failed} dialog={!slow && (busy || unmade || draft.failed)} />
       <PageHead
         // From step 2 on the bar at the foot has its own Back: one Back only.
         back={state.step === 1 ? "/documents/generated" : undefined}
@@ -275,16 +259,6 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         title="Generate documents"
         subtitle={made ? undefined : state.step === 1 ? "Choose the documents" : state.step === 2 ? "Choose who they are for" : "Fill in the documents as they will be, and change any wording"}
       />
-      {state.step === 1 && !batch.rows ? (
-        <WizardDraftsCard
-          drafts={savedDrafts}
-          hasOlder={hasOlderDrafts}
-          activeId={draftId}
-          onDeleted={(id) => {
-            if (id === draftId) setDraftId(null);
-          }}
-        />
-      ) : null}
       <div className="steps-line">
         <Stepper steps={steps} current={state.step} onStep={(step) => goTo(step as WizardState["step"])} />
       </div>
@@ -309,10 +283,10 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           {...nav}
           note={draft.note}
           noteFailed={draft.failed}
-          discard={draftId ? <DiscardBatchDraftButton draftId={draftId} disabled={busy || draft.saving} onDiscarded={discarded} /> : null}
+          discard={draftId ? <DiscardBatchDraftButton draftId={draftId} disabled={busy} onDiscarded={discarded} /> : null}
           saveExit={{
             onClick: saveAndExit,
-            disabled: busy || draft.saving || state.templateIds.length === 0,
+            disabled: busy || state.templateIds.length === 0,
             title: state.templateIds.length === 0 ? "Add a document first, then save the draft." : undefined,
           }}
         />

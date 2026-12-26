@@ -11,6 +11,12 @@ describe("the line above the text of a made document", () => {
     expect(show(0, "")).not.toContain("Left blank");
   });
 
+  it("never says that nothing is missing while somebody has to be chosen or a resolution has no words", () => {
+    const html = renderToStaticMarkup(<BlankStepper blanks={0} needs={["Choose who to list under Secretary.", "Another."]} leftBlank="" deadRefs={0} onNext={() => {}} />);
+    expect(html).not.toContain("No blanks");
+    expect(html).toContain("Still needed: Choose who to list under Secretary. And 1 more.");
+  });
+
   it("says in one line what the colours and the violet line mean", () => {
     expect(show(1, "")).toContain("Orange: to fill in. Green: filled in. Violet line: your wording.");
   });

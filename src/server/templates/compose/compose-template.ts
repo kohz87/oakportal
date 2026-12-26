@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { repairOldConversion } from "@/lib/templates/old-conversion/repair-old-conversion";
 import { buildComposedDoc } from "@/lib/templates/compose/build-composed-doc";
 import type { ComposedFrom } from "@/lib/templates/compose/composed-from";
 import { findPiece } from "@/lib/templates/compose/find-piece";
@@ -40,7 +41,7 @@ export async function composeTemplate(ctx: Ctx, input: unknown): Promise<{ id: s
       const ids = [...new Set(picks.map((pick) => pick.templateId))].sort();
       // Always in the same order, so two people sharing sections of the same templates never wait for each other.
       for (const id of ids) if (picks.some((pick) => pick.templateId === id && pick.mode === "linked")) await lockTemplate(tx, ctx.workspaceId, id);
-      const rows = new Map((await tx.documentTemplate.findMany({ where: { id: { in: ids }, deletedAt: null } })).map((row) => [row.id, row]));
+      const rows = new Map((await tx.documentTemplate.findMany({ where: { id: { in: ids }, deletedAt: null } })).map((row) => [row.id, { ...row, contentJson: repairOldConversion(row.contentJson) }]));
       if (rows.size < ids.length) throw new NotFoundError("A picked template is no longer there. Reload the page and pick again.");
       const stale = picks.find((pick) => rows.get(pick.templateId)!.version !== pick.version);
       if (stale) throw new ConflictError("“" + rows.get(stale.templateId)!.name + "” was changed since you opened this page. Reload the page and pick again.");

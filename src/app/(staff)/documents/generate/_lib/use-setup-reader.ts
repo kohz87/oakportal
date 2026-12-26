@@ -3,6 +3,7 @@ import type { DeskReader } from "../../_live/_lib/desk-types";
 import { pickSetupAnswerAction } from "../actions/pick-setup-answer-action";
 import { pickSetupPeopleAction } from "../actions/pick-setup-people-action";
 import type { DocumentAt } from "./document-at";
+import { ownAnswers } from "./own-answers";
 import type { SetupDocuments } from "./use-setup-documents";
 import type { WizardState } from "./wizard-types";
 
@@ -11,8 +12,9 @@ import type { WizardState } from "./wizard-types";
 export function useSetupReader({ companyId, templateId }: DocumentAt, latest: () => WizardState, picked: SetupDocuments["picked"]): DeskReader {
   return useMemo(() => {
     const ref = () => {
-      const { templateIds, versions } = latest();
-      return { companyId, templateIds, templateVersions: versions };
+      const { own, versions } = latest();
+      const { resolutions } = ownAnswers(own, { companyId, templateId });
+      return { companyId, templateId, templateVersions: versions, ...(resolutions ? { resolutions } : {}) };
     };
     return {
       answer: async (key, answer) => {
@@ -20,7 +22,7 @@ export function useSetupReader({ companyId, templateId }: DocumentAt, latest: ()
         if (result.ok) picked(companyId, { key, answer, values: Object.fromEntries(Object.entries(result.values).map(([one, { value }]) => [one, value])) });
         return result;
       },
-      person: (list, person) => pickSetupPeopleAction({ ...ref(), templateId, list, person }),
+      person: (list, person) => pickSetupPeopleAction({ ...ref(), list, person }),
     };
   }, [companyId, templateId, latest, picked]);
 }

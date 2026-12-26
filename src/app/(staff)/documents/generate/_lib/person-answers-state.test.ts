@@ -4,9 +4,12 @@ import { personAnswerProblems } from "@/server/generation/person-answers/person-
 import { setPersonAnswer } from "./set-person-answer";
 import type { Party } from "@/lib/templates/party/party-types";
 import { partyRule } from "@/lib/templates/party/party-rule";
+import { documentAnswers } from "./document-answers";
 import { wizardStateFromDraft } from "./wizard-draft-state";
+import { INITIAL_WIZARD_STATE } from "./wizard-types";
 
-const at = { companyId: "c1", section: "repeat.directors", personKey: "mei ling tan", fieldKey: "shares" };
+const at = { companyId: "c1", templateId: "t1" };
+const about = { section: "repeat.directors", personKey: "mei ling tan", fieldKey: "shares" };
 const sections: PersonQuestionSection[] = [
   {
     section: "repeat.directors",
@@ -23,19 +26,21 @@ const chosen = () => [mei];
 
 describe("answers about each person in the wizard", () => {
   it("sets one answer and leaves the rest as they were, and removes a blank one", () => {
-    const first = setPersonAnswer({}, at, "10");
-    expect(first).toEqual({ c1: { "repeat.directors": { "mei ling tan": { shares: "10" } } } });
-    const other = setPersonAnswer(first, { ...at, companyId: "c2" }, "5");
-    expect(other.c1).toBe(first.c1);
-    expect(other.c2).toEqual({ "repeat.directors": { "mei ling tan": { shares: "5" } } });
-    expect(setPersonAnswer(first, at, "")).toEqual({ c1: { "repeat.directors": { "mei ling tan": {} } } });
+    const first = setPersonAnswer(INITIAL_WIZARD_STATE, at, about, "10");
+    expect(first.own).toEqual({ c1: { t1: { personAnswers: { "repeat.directors": { "mei ling tan": { shares: "10" } } } } } });
+    const other = setPersonAnswer(first, { ...at, templateId: "t2" }, about, "5");
+    expect(other.own.c1!.t1).toBe(first.own.c1!.t1);
+    expect(documentAnswers(other, { ...at, templateId: "t2" }).personAnswers).toEqual({ "repeat.directors": { "mei ling tan": { shares: "5" } } });
+    // Blank on purpose, also where a shared answer from before stands under it.
+    const shared = { ...INITIAL_WIZARD_STATE, personAnswers: { c1: { "repeat.directors": { "mei ling tan": { shares: "10" } } } } };
+    expect(documentAnswers(setPersonAnswer(shared, at, about, ""), at).personAnswers).toEqual({ "repeat.directors": { "mei ling tan": {} } });
   });
 
   it("lists what is still wrong, by company, in plain words", () => {
     expect(personAnswerProblems(sections, {}, {}, chosen).map((problem) => [problem.companyName, problem.message])).toEqual([
       ["Kopi Lane Holdings Pte Ltd", "Missing for Mei Ling Tan (Directors): Shares transferred."],
     ]);
-    expect(personAnswerProblems(sections, setPersonAnswer({}, at, "10"), {}, chosen)).toEqual([]);
+    expect(personAnswerProblems(sections, { c1: documentAnswers(setPersonAnswer(INITIAL_WIZARD_STATE, at, about, "10"), at).personAnswers }, {}, chosen)).toEqual([]);
   });
 
   it("keeps the answers of a resumed draft only for companies that still exist", () => {

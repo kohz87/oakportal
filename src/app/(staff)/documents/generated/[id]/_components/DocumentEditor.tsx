@@ -43,7 +43,7 @@ export function DocumentEditor({ documentId, revision, initialHtml, letter = nul
       const sent = String(formData.get("html") ?? "");
       if (result.ok) setSaved(sent);
       kept = Boolean(result.ok) && latest.current === sent;
-      if (result.ok && !kept && leaving.current) toast("You typed more while the text was saving. Open History again to save that too.");
+      if (result.ok && !kept && leaving.current) toast("You typed more while the text was saving. Try again to save that too.");
       return result;
     } finally {
       leaving.current?.(kept);
@@ -93,7 +93,7 @@ export function DocumentEditor({ documentId, revision, initialHtml, letter = nul
           <EditorContent editor={editor} />
         </div>
       </div>
-      <EditorSaveBar dirty={html !== saved} pending={pending} error={<FormError state={state} />} />
+      <EditorSaveBar dirty={html !== saved} pending={pending} error={<FormError state={state} />} saveFirst={saveFirst} />
     </form>
   );
 }

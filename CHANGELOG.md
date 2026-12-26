@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Generate documents: every document has its own people, dates, answers and resolutions; what you change in one stays there. What the company's record holds still fills in by itself.
+- Generate documents always starts empty. What you left unfinished saves itself and stands in the list of documents as a Draft with the step it was left at; press it to go on. A draft that is made opens at the last step, with the documents made with it, Save, Finalise and "Create envelope in e-signing". Its History, comments and downloads are at the top.
+- In a list of people, everybody can be switched on and off, and "Add person" takes anybody of the company or the contacts, for this document only.
+- The questions beside a document no longer scroll by themselves: the page scrolls once, also on a phone.
+- Templates converted from Word before dates could print in parts ("Dated this 23 day of December, 2026") print them right again, and their resolutions have the page's own font. Finalised documents are not changed. The spacing and lines of such a template come with "Make a new version from the Word template".
+- A document is "Complete" only when nobody has to be chosen and every resolution has words.
 - Generate documents has three steps: Documents, Companies, and Fill in and edit. What you picked stands beside the list under "Selected", in order, with × to take it out. Each template and company is one line. The company in the top bar starts picked.
 - "Send for signing" is no step of Generate documents any more. Press Generate, then "Create envelope in e-signing": it makes a draft envelope for each company with its documents, the people who sign and where, and opens it in e-signing at the first thing that needs you. This finalises the documents, which the page says before you press; nothing is sent from Generate documents. Pressing twice makes no second envelope. A signature block nobody signs is named at Signers. When nobody is known to sign, add the signers: Next then suggests where each one signs, and Place fields asks you to check the places. Before Generate, the bar says how many orange fields are still blank and how many documents you have not opened; a document with a blank goes into no envelope until it is filled in.
 - Drafts saved in Generate documents before open at the step where their work is now.

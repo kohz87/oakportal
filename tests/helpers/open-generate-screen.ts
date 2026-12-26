@@ -6,6 +6,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { errorToForm } from "@/lib/error-to-form";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
+import { searchPartyContacts } from "@/server/generation/people/search-party-contacts";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
 import { makeDraftOnce } from "@/server/generation/make-draft-once";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
@@ -76,8 +77,12 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     "list-clause-choices-action": async () => ({ clauses: await listClauseChoices(ctx()) }),
     "pick-setup-answer-action": async (input) => ({ values: await pickSetupAnswer(ctx(), input) }),
     "pick-setup-people-action": async (input) => ({ people: await pickSetupPeople(ctx(), input) }),
+    "search-party-contacts-action": async (input) => ({ parties: await searchPartyContacts(ctx(), input) }),
     "load-company-summaries-action": async (input) => ({ values: await loadCompanySummaries(ctx(), input) }),
-    "save-wizard-draft-action": async (input) => ({ id: (await saveWizardDraft(ctx(), input)).id }),
+    "save-wizard-draft-action": async (input) => {
+      const { id, updatedAt } = await saveWizardDraft(ctx(), input);
+      return { id, savedAt: updatedAt.toISOString() };
+    },
     "start-generation-batch-action": async ({ draftId: _draft, sendKey, ...input }: StartBatchInput) => (sendKey === undefined ? startGenerationBatch(ctx(), input) : startSigningBatch(ctx(), input, sendKey)),
     "read-setup-seal-action": async (input) => ({ seal: await readSetupSeal(ctx(), input) }),
     // Its failure also names the draft envelope it left, as the real action does.
@@ -111,8 +116,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
   const open: GenerateScreen["open"] = async (props = {}) => {
     const { templates, companies, presets } = await listGenerationSources(ctx());
     await load();
-    const { userId, workspaceId } = ctx();
-    const all = { templates, companies, presets, userId, sessionScope: userId + ":" + workspaceId, ...props };
+    const all = { templates, companies, presets, userId: ctx().userId, ...props };
     await page.evaluate((json) => (window as unknown as { openScreen(props: unknown): void }).openScreen(JSON.parse(json)), JSON.stringify(all));
     await page.waitForSelector(".steps-line");
   };

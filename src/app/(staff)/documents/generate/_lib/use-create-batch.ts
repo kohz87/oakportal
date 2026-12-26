@@ -21,7 +21,8 @@ export interface CreateBatchOptions {
   documents: SetupDocuments;
   /** The document on the screen. */
   at: DocumentAt | null;
-  draftId: string | null;
+  /** The draft the batch is kept in, once its last save is through; null when there is none. */
+  draftId: () => Promise<string | null>;
   /** This person may make envelopes of the documents next. */
   canSend: boolean;
   templateName: (id: string) => string;
@@ -32,11 +33,13 @@ export interface CreateBatchOptions {
   onShow: (at: DocumentAt) => void;
   /** The batch exists now, and its saved draft is gone. */
   onStarted: () => void;
+  /** It could not be started: the draft goes on. */
+  onStopped: () => void;
 }
 
 // Generate: reads what may have moved, stops with a message when something needs a look, and then makes the drafts one by one. Every document somebody opened is
 // sent as its page shows it; the server makes each again from the same answers and takes the page only as an edit of that.
-export function useCreateBatch({ latest, documents, at, draftId, canSend, templateName, companyName, questionLabel, onShow, onStarted }: CreateBatchOptions) {
+export function useCreateBatch({ latest, documents, at, draftId, canSend, templateName, companyName, questionLabel, onShow, onStarted, onStopped }: CreateBatchOptions) {
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [batchId, setBatchId] = useState<string | null>(null);
   const [phase, setPhase] = useState<"open" | "checking" | "running" | "finished">("open");
@@ -91,7 +94,7 @@ export function useCreateBatch({ latest, documents, at, draftId, canSend, templa
     }
     setUnopened(all.filter((to) => documents.viewOf(to).view !== "seen").map(documentAtKey));
     if (!canSend) return null;
-    const read = await readPageSeals(state.companyIds, documents.opened());
+    const read = await readPageSeals(state, documents.opened());
     if (typeof read === "string") return read;
     setSeals(read);
     return null;
@@ -109,13 +112,14 @@ export function useCreateBatch({ latest, documents, at, draftId, canSend, templa
       return setPhase("open");
     }
     const { templateIds, companyIds, masterValues, companyAnswers, personAnswers, people, own, sectionTicks, versions, sendKey } = latest();
-    const input: StartBatchInput = { templateIds, companyIds, masterValues: masterPayload(documents.keysNow(), masterValues), companyAnswers, personAnswers, people, own, sections: sectionTicks, templateVersions: versions, fillDefaults: true, draftId: draftId ?? undefined, ...(canSend && sendKey ? { sendKey } : {}) };
+    const input: StartBatchInput = { templateIds, companyIds, masterValues: masterPayload(documents.keysNow(), masterValues), companyAnswers, personAnswers, people, own, sections: sectionTicks, templateVersions: versions, fillDefaults: true, draftId: (await draftId()) ?? undefined, ...(canSend && sendKey ? { sendKey } : {}) };
     const outcome = await runGenerationBatch(input, { shownOf, labelOf }, (next, id) => {
       setRows(next);
       setBatchId(id);
       setPhase("running");
     });
     if (!outcome.ok) {
+      onStopped();
       setError(outcome.error);
       return setPhase("open");
     }

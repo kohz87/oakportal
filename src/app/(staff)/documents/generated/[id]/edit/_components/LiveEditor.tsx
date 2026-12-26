@@ -22,6 +22,8 @@ export interface LiveEditorProps {
   /** The number of the version that is open. */
   number: number;
   live: LiveDocument;
+  /** The text shows a mistake of an old template mended, which is not saved yet (repair-old-conversion.ts). */
+  repaired?: boolean;
   /** The document as it was made, to mark what was rewritten; null when that is not known. */
   made: LiveDocument | null;
   /** The page it prints on. */
@@ -29,13 +31,15 @@ export interface LiveEditorProps {
   source: CompanySource | null;
   /** Whom the company lists today for each of the document's lists of people. */
   lists?: Readonly<Record<string, readonly Party[]>>;
+  /** Everybody on the company's record, for Add person. */
+  everyone?: readonly Party[];
   /** The names of the people who set the values and of this person, by user id. */
   names: Readonly<Record<string, string>>;
   userId: string | null;
 }
 
 // The screen of a draft whose fields and sections still work: the document at the left, its questions at the right (LiveDesk), and Save. Nothing is stored before Save.
-export function LiveEditor({ documentId, revision, number, live: opened, made, paper, source, lists = {}, names, userId }: LiveEditorProps) {
+export function LiveEditor({ documentId, revision, number, live: opened, repaired = false, made, paper, source, lists = {}, everyone, names, userId }: LiveEditorProps) {
   const { toast } = useToast();
   const [saved, setSaved] = useState<{ doc: ProseNode | null; revision: number; number: number }>({ doc: null, revision, number });
   const [saving, setSaving] = useState(false);
@@ -55,7 +59,8 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, p
   useEffect(() => {
     if (editor) setSaved((now) => (now.doc ? now : { ...now, doc: editor.state.doc }));
   }, [editor]);
-  const dirty = doc !== null && saved.doc !== null && !doc.eq(saved.doc);
+  const [mended, setMended] = useState(repaired);
+  const dirty = doc !== null && saved.doc !== null && (mended || !doc.eq(saved.doc));
 
   // Gives the text that was saved, or null when nothing was. Whoever asks while a save is running waits for that one.
   const running = useRef<Promise<ProseNode | null> | null>(null);
@@ -75,16 +80,17 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, p
       setError(result?.error ?? "Oakportal could not be reached. Your changes are still here. Check your connection and save again.");
       return null;
     }
+    setMended(false);
     setSaved({ doc: sent, revision: result.revision, number: result.number });
     toast("Saved as version " + result.number + ". Word and PDF are made from it.", { key: "live-document" });
     return sent;
   };
-  // For History: true once everything on screen is saved.
+  // For whoever goes on from here (History, Finalise, another document): true once everything on screen is saved.
   const saveFirst = async () => {
     const kept = await save();
     if (!kept || !editor) return false;
     if (kept.eq(editor.state.doc)) return true;
-    toast("You typed more while the text was saving. Open History again to save that too.", { key: "live-document" });
+    toast("You typed more while the text was saving. Try again to save that too.", { key: "live-document" });
     return false;
   };
   const saveNow = useRef(save);
@@ -104,7 +110,7 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, p
   return (
     <div className="tpl-editor">
       <UnsavedChangesGuard dirty={dirty} saveFirst={saveFirst} />
-      <LiveDesk desk={desk} asks={asks} made={made} paper={paper} lists={lists} />
+      <LiveDesk desk={desk} asks={asks} made={made} paper={paper} lists={lists} everyone={everyone} />
       <EditorSaveBar
         error={
           error ? (
@@ -116,7 +122,8 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, p
         dirty={dirty}
         pending={saving}
         onSave={() => void save()}
-        label="Save document"
+        label="Save"
+        saveFirst={saveFirst}
         status={saving ? "Saving..." : dirty ? "Not saved yet." : "Saved as version " + saved.number + "."}
         disabled={!dirty}
       />

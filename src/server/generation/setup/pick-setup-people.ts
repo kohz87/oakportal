@@ -7,16 +7,15 @@ import { hidesEmptyDetails } from "@/lib/templates/empty-details/hides-empty-det
 import { personKeySchema, personListSchema } from "@/lib/templates/sections/oak-node-schemas";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadLivePeople } from "../live/load-live-people";
-import { loadSetupTemplates, setupRefSchema } from "./load-setup-templates";
+import { loadSetupTemplate, setupRefSchema } from "./load-setup-template";
 
-const inputSchema = setupRefSchema.extend({ templateId: setupRefSchema.shape.companyId, list: personListSchema, person: personKeySchema });
+const inputSchema = setupRefSchema.extend({ list: personListSchema, person: personKeySchema });
 
 // One person to add to a list of a document that is not made yet, as the document will keep them (loadLivePeople). Nothing is saved.
 export async function pickSetupPeople(ctx: Ctx, input: unknown): Promise<LivePerson[]> {
-  const { templateId, list, person, ...ref } = parseOrThrow(inputSchema, input);
-  const { templates } = await loadSetupTemplates(ctx, ref);
-  const template = templates.find((one) => one.id === templateId);
-  const patterns = (template?.sections ?? []).filter(({ attrs }) => liveListName(attrs) === list);
-  const people = await loadLivePeople(ctx, { companyId: ref.companyId, patterns, detailsNeeded: hidesEmptyDetails(template?.contentJson), keys: [person] });
+  const { list, person, ...ref } = parseOrThrow(inputSchema, input);
+  const { template } = await loadSetupTemplate(ctx, ref);
+  const patterns = template.sections.filter(({ attrs }) => liveListName(attrs) === list);
+  const people = await loadLivePeople(ctx, { companyId: ref.companyId, patterns, detailsNeeded: hidesEmptyDetails(template.contentJson), keys: [person] });
   return (await hasPermission(ctx, "contacts", "read")) ? people : people.map(hideContactFields);
 }

@@ -13,7 +13,7 @@ const templates: WizardTemplate[] = Array.from({ length: 5 }, (_, index) => ({ i
 const page = (more: { step?: number; steps?: 2 | 3; of?: [number, number]; resume?: boolean; canSend?: boolean } = {}) => {
   const [templateCount, companyCount] = more.of ?? [1, 1];
   const state = { step: more.step ?? 1, steps: more.steps, templateIds: templates.slice(0, templateCount).map(({ id }) => id), companyIds: companies.slice(0, companyCount).map(({ id }) => id), category: "All", query: "", masterValues: {}, personAnswers: {}, people: {}, pickedContacts: {} };
-  return renderToStaticMarkup(<GenerateWizard templates={templates} presets={[]} companies={companies} sessionScope="u:w" canSend={more.canSend} resume={more.resume === false ? undefined : { id: "d1", state }} />);
+  return renderToStaticMarkup(<GenerateWizard templates={templates} presets={[]} companies={companies} canSend={more.canSend} resume={more.resume === false ? undefined : { id: "d1", savedAt: "2026-12-26T01:00:00.000Z", state }} />);
 };
 
 describe("GenerateWizard", () => {
@@ -32,6 +32,7 @@ describe("GenerateWizard", () => {
   it("shows the templates on step 1, and the companies with the picked one's record on step 2", () => {
     const [first, second] = [page(), page({ step: 2, steps: 3 })];
     expect([first.includes("Search templates by name"), first.includes("Search by name or UEN")]).toEqual([true, false]);
+    expect(first).not.toMatch(/Saved drafts|Resume/);
     for (const text of ["Search by name or UEN", "Filled in for you when the documents are made"]) expect(second).toContain(text);
     expect(second).not.toContain("Search templates by name");
     expect([first.includes('aria-label="Next: companies"'), second.includes('aria-label="Next: fill in and edit"')]).toEqual([true, true]);

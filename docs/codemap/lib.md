@@ -342,6 +342,7 @@ src/lib/links/generated-document-href.ts — generatedDocumentHref(): the page o
 src/lib/links/open-deadline-href.ts — openDeadlineHref(): the Deadlines page with one deadline's panel open
 src/lib/links/overdue-deadline-href.ts — overdueDeadlineHref(): the overdue list with one deadline's panel open
 src/lib/links/overdue-deadlines-href.ts — overdueDeadlinesHref(): the Deadlines page filtered to overdue
+src/lib/links/draft-workflow-href.ts — The address of the last step of Generate documents for a made draft
 
 ## src/lib/nav
 src/lib/nav/match-score.ts — Scores how well a route pattern matches a path
@@ -1500,6 +1501,7 @@ src/lib/templates/oak-doc/is-list-field-tag.ts — True for a field about one en
 src/lib/templates/oak-doc/list-field-controls.ts — Every place a Word file prints a field: how, and the conditions it stands in
 src/lib/templates/oak-doc/print-control-value.ts — A value as a field of a Word file prints it, in its date pattern and case
 src/lib/templates/oak-doc/read-control-style.ts — The date pattern and case one field of a Word file asks for
+src/lib/templates/oak-doc/word-date-pattern.ts — A date pattern as Word reads it, whatever the capitals of its day and year
 src/lib/backup/restore/is-restorable-word-file-key.ts — A Word file in a backup may go back only to a template folder, or to a restored generated document's own folder when its record names that key.
 
 ## src/lib/version
@@ -1746,6 +1748,7 @@ src/lib/live-doc/is-emptied-line.ts — Whether the only paragraph of a section 
 src/lib/live-doc/stamp-live-letter.ts — A changed live document as it is stored: its fonts and sizes print by the rule of the document it was made from
 src/lib/live-doc/live-letter.test.ts — Tests that a live document takes its template's font, keeps it through a save, and refuses a font not on the list
 src/lib/live-doc/align-live.ts — The page a person made their documents from (shown), told in the terms of the document the server makes from the same answers (made): each value that reads the same is the server's own, with its source and owner, and only one that was typed may read otherwise
+src/lib/live-doc/align-live.test.ts — Tests that a record's value that starts with a space is the same value, and that a changed one is named
 src/lib/live-doc/has-own-wording.ts — Whether somebody changed more in a document than its answers: words, looks, a detail of a listed person, or a value no batch may change
 src/lib/live-doc/hidden-contact-value.ts — What stands in the preview of a document for a contact's detail that this person may not read. The made document has the detail itself
 src/lib/live-doc/hide-contact-fields.ts — A listed person as somebody who may not read contacts gets them: what is read from the contacts reads the same for everyone, blank or not
@@ -1756,6 +1759,7 @@ src/lib/live-doc/only-on-page-note.ts — The note on a value typed over a detai
 src/lib/live-doc/refill-live.invariants.test.ts — Tests: answers and a person's own wording
 src/lib/live-doc/refill-live.ts — The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are off, is mine; its people, sections and values are fresh
 src/lib/live-doc/shown-text.ts — What a document shows, as one text to compare or to take a fingerprint of: its words, values, sections and people
+src/lib/live-doc/wordless-resolutions.ts — The resolutions of a live document that print and say nothing
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history
@@ -1838,6 +1842,10 @@ src/lib/sharepoint/linked-folder-label.ts — a linked folder's path from the cl
 src/lib/sharepoint/new-folder-name-problem.test.ts — Tests newFolderNameProblem
 src/lib/sharepoint/new-folder-name-problem.ts — why SharePoint would not take a typed folder name, or null
 src/lib/templates/party/offered-to.ts — Whom one company offers for a list, each once: its officers first, then the shareholders who are not among them
+src/lib/templates/party/added-pick-mark.ts — The mark on a pick somebody made by hand
+src/lib/templates/party/added-pick.ts — The pick of somebody added to a list by hand, whatever the list is for
+src/lib/templates/party/pick-for.ts — The pick to keep for a person who stands in a list now
+src/lib/templates/party/pick-record-key.ts — The record a pick names, added by hand or not
 
 ## src/lib/forms
 src/lib/forms/id-number-kept-note.test.ts — Tests the note about a saved ID number
@@ -2227,6 +2235,10 @@ src/lib/live-doc/people/update-person.ts — Brings one person's details up to t
 src/lib/live-doc/people/with-pattern-fields.ts — The person with every detail the repeated sections print, blank where the record has none
 src/lib/live-doc/people/set-listed-people.ts — The document with exactly these people in a list, in this order; whoever stays keeps what was written in their part
 src/lib/live-doc/people/set-listed-people.test.ts — Property test and test of that: order, details of now, and own wording
+src/lib/live-doc/people/empty-people-lists.ts — The lists of people a live document prints with nobody in them
+src/lib/live-doc/people/people-list-label.ts — What a list of people of a document is called
+src/lib/live-doc/people/same-added-person.ts — Whether somebody added to a list by hand is still found as they were
+src/lib/live-doc/people/with-pattern-fields.test.ts — Tests that a blank detail belongs to the record the others came from
 
 ## src/lib/pdf
 src/lib/pdf/html-to-signable-pdf.ts — Prints a document to PDF and says where each line of its signature blocks stands in it
@@ -2394,6 +2406,13 @@ src/lib/templates/signatures/new-signature-id.ts — An id for a signature block
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in
 src/lib/templates/signatures/signature-place-schema.ts — The place of the line to sign on that a Word template gave a signature block, and the room above and below it
 src/lib/templates/signatures/signature-purpose-labels.ts — Whose signature a block of an engagement letter is for, in words
+src/lib/templates/old-conversion/date-line-fields.ts — The fields of a line with where they stand in its text
+src/lib/templates/old-conversion/date-part-patterns.ts — The pattern each part of a date in words prints ("this X day of X, X")
+src/lib/templates/old-conversion/repair-date-parts.ts — Has each part of a date in words print its day, month or year instead of the whole date
+src/lib/templates/old-conversion/with-date-pattern.ts — A field with another date pattern
+src/lib/templates/old-conversion/repair-resolution-letters.ts — Gives resolutions of an old conversion the letters of their own page
+src/lib/templates/old-conversion/repair-old-conversion.ts — Reads a template or draft without the two mistakes of the first conversions from Word
+src/lib/templates/old-conversion/repair-old-conversion.invariants.test.ts — Property tests of the repair over the date forms, and that all else stays the same
 src/lib/score/signed-score-call.ts — The one signed call to Score: vetted address, no redirects, capped answer, failures as results
 src/lib/score/signed-score-call.test.ts — Tests that nothing is sent once the time is over, the address lookup included
 src/lib/score/ask-work-state.ts — Asks Score how one job stands (signed GET, 2 seconds in all); null for anything but a plain answer

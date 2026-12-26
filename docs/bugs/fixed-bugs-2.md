@@ -416,3 +416,21 @@ Each test was seen to fail with its fix taken out.
 | An agreement cancelled after its document was made still went into an envelope | batch-envelope-stops.test.ts |
 | A draft envelope from before Generate documents had three steps placed no boxes once its signers were added | place-waiting-fields.test.ts |
 | A question was labelled "Agreement agreement date" | field-label.test.ts |
+
+## Document generation, feedback of 26 December 2026
+
+| Bug | Test that pins it |
+|---|---|
+| Only people with the post of a list could be switched on, so "Choose who to list under Secretary" could not be answered for a company whose secretary was not known as one, nor for a list inside a standard clause | setup-people.test.ts, generate-browser.test.ts |
+| Somebody put on a list of a company with nobody for it was gone at Generate: such a list was left out of what the page keeps | generate-browser.test.ts |
+| The empty details of a person from the contacts counted as the company's, so their role and ID number were not asked | with-pattern-fields.test.ts, generate-browser.test.ts |
+| The questions had a scroll of their own beside the page, and on a phone the document had one above them | live-editor-browser.test.ts, generate-browser.test.ts |
+| An answer, a person or a date changed in one document changed the others | keep-change.invariants.test.ts, generate-browser.test.ts |
+| "Dated this 23 Dec 2026 day of 23 Dec 2026, 23 Dec 2026" in templates converted before a field could print a part of its date | repair-old-conversion.invariants.test.ts, resolution-word-print.test.ts |
+| A year alone ("yyyy") in the title of a Word field, and day or year in capitals (DD/MM/YYYY), were not read as a date's print | oak-doc/hardening.test.ts |
+| Resolutions of an old conversion printed in Oakportal's font and larger than the page | repair-old-conversion.invariants.test.ts, resolution-word-print.test.ts |
+| "Complete" and "No blanks" were said with nobody listed, somebody not chosen or a resolution without words | document-to-do.test.ts, wording-needs.test.ts, BlankStepper.test.tsx |
+| Generate documents opened with the choices of the last batch, from the browser tab | wizard-instance.test.ts, generate-browser.test.ts |
+| What was left unfinished stood in no list, and a second window saved over the first without a word | generation-list-and-drafts.test.ts, save-drafts.test.ts |
+| A box that was clicked moved away under the mouse while the page went to its place, so a double click missed it | live-editor-browser.test.ts |
+| A document that lists a contact with an e-mail and a phone was refused at Generate, "Something changed after this page was opened", because the value " / +65 …" was compared without its first space | align-live.test.ts |

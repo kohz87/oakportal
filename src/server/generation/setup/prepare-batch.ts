@@ -5,6 +5,7 @@ import type { CompanyQuestion, StoredCompanyAnswer } from "@/lib/templates/compa
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { decideSections, type SectionDecision } from "@/lib/templates/sections/decide-sections";
 import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
@@ -89,6 +90,11 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
   const filled = args.fillDefaults ? await fillSetupDefaults(ctx, { answers: given, templates, partials, companies, questions }) : null;
   const people = filled?.people ?? args.people;
   const personAnswers = filled?.personAnswers ?? args.personAnswers;
+  // About a person this document has answers for, those stand alone.
+  const answersAbout = (companyId: string, templateId: string): OakDocPersonAnswers => {
+    const shared = personAnswers[companyId] ?? {};
+    return { ...shared, ...Object.fromEntries(Object.entries(ownOf(companyId, templateId)?.personAnswers ?? {}).map(([tag, people]) => [tag, { ...shared[tag], ...people }])) };
+  };
   const own = Object.entries(args.own).flatMap(([companyId, list]) => Object.entries(list).map(([templateId, answers]) => ({ companyId, templateId, answers })));
   if (own.some(({ companyId, templateId }) => !companyIds.includes(companyId) || !templateIds.includes(templateId))) throw new ValidationError("An answer is for a document that is not in this batch.");
 
@@ -133,7 +139,9 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
     }
     const { batch, companies: ticked } = args.sections;
     const decisions = decideSections(source.sections, { person: { ...ticked[companyId]?.[source.id], ...Object.fromEntries(from.off.map((id) => [id, false])) }, batch: batch[source.id], values });
-    const ownPicks = mine?.people && (await checkSetupPicks(ctx, { companyId, companyIds, picks: mine.people, templateId: source.id }, tell));
+    // The page keeps who was chosen for a list its text does not have any more: nobody prints it, so nobody of it is told or refused.
+    const listed = (tag: string) => !filled || filled.lists.some((list) => list.section === tag && list.usedBy.some((use) => use.templateId === source.id));
+    const ownPicks = mine?.people && (await checkSetupPicks(ctx, { companyId, companyIds, picks: Object.fromEntries(Object.entries(mine.people).filter(([tag]) => listed(tag))), templateId: source.id }, tell));
     if (agreement?.problem) {
       if (!tell) throw new ValidationError(agreement.problem);
       tell({ templateId: source.id, message: agreement.problem });
@@ -163,7 +171,7 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
       configuration: {
         companyName: company.name,
         templateName: template.name,
-        ...(personAnswers[company.id] ? { personAnswers: personAnswers[company.id] } : {}),
+        ...(personAnswers[company.id] || mine?.personAnswers ? { personAnswers: answersAbout(company.id, template.id) } : {}),
         ...(answers ? { companyAnswers: answers } : {}),
         // Which sections this document has and why, so making it later, or again, gives the same ones.
         ...(decisions.length > 0 ? { sections: decisions.map(({ id, on, by }) => ({ id, on, by })) } : {}),
@@ -177,9 +185,9 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
     };
   });
   if (filled) {
-    const problems = await setupListProblems(ctx, { filled, documents, master: args.masterValues });
-    if (tell) problems.forEach(({ key, message }) => tell({ key, message }));
-    else if (problems.length > 0) throw new ValidationError(problems.slice(0, 5).map(({ message }) => message).join(" "));
+    const problems = await setupListProblems(ctx, { filled, documents, answersOf: ({ company, source }) => answersAbout(company.id, source.id) });
+    if (tell) problems.forEach(({ key, templateId, message }) => tell({ key, templateId, message }));
+    else if (problems.length > 0) throw new ValidationError([...new Set(problems.map(({ message }) => message))].slice(0, 5).join(" "));
   }
   return { versions, companies, templates, partials, specs, questions, documents, filled };
 }

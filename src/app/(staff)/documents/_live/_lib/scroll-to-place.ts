@@ -1,11 +1,16 @@
-// Brings a place of the page into view when it is out of sight, moving as little as it can: the page itself where it scrolls in a small window of its own (on a
-// phone), else the screen.
-export function scrollToPlace(place: Element | null, smooth = false): void {
+const EDGE = 110;
+
+// Brings a place of the page into view when it is out of sight. keep: the box somebody is in, which never leaves the screen for it: where both do not fit, the screen stays as it is.
+export function scrollToPlace(place: Element | null, smooth = false, keep: Element | null = null): void {
   if (!place) return;
-  const pane = place.closest<HTMLElement>("[data-page-pane]");
-  const own = pane !== null && pane.scrollHeight > pane.clientHeight + 4 && getComputedStyle(pane).overflowY === "auto" ? pane : null;
-  const view = own ? own.getBoundingClientRect() : { top: 90, bottom: window.innerHeight - 90 };
+  const [top, bottom] = [EDGE, window.innerHeight - EDGE];
   const at = place.getBoundingClientRect();
-  if (at.top >= view.top + 20 && at.bottom <= view.bottom - 20) return;
-  (own ?? window).scrollBy({ top: at.top - view.top - (view.bottom - view.top) * 0.35, behavior: smooth && !window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "auto" });
+  if (at.top >= top && at.bottom <= bottom) return;
+  let by = at.top - top - (bottom - top) * 0.35;
+  if (keep) {
+    const box = keep.getBoundingClientRect();
+    by = Math.min(Math.max(by, box.bottom - bottom), box.top - top);
+    if (at.top - by < top || at.bottom - by > bottom) return;
+  }
+  window.scrollBy({ top: by, behavior: smooth && !window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "auto" });
 }

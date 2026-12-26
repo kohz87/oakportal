@@ -63,7 +63,8 @@ export interface WizardState {
   sectionTicks: BatchSectionTicks;
   /** Who was picked for each list, by company then section tag. */
   people: PartyPicks;
-  /** The answers that hold for one document only, by company then template. */
+  /** The answers of each document, by company then template: whatever is answered on the page is kept here and nowhere else. The four lists above hold what the server fills in
+   * from the company's records for the documents that have no answer of their own. */
   own: OwnAnswers;
   /** The documents somebody wrote in, without the values the records and the answers give, by company then template. */
   wording: Record<string, Record<string, LiveDocument>>;

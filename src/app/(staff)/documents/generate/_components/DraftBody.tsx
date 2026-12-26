@@ -1,0 +1,32 @@
+import { EmptyState } from "@/components/ui";
+import { buttonClasses } from "@/components/ui/buttonClasses";
+import type { Ctx } from "@/lib/ctx/types";
+import { isBlankHtml } from "@/lib/templates/is-blank-html";
+import type { getEditableDocument } from "@/server/generation/get-editable-document";
+import { loadLiveEditor } from "@/server/generation/live/load-live-editor";
+import { DocumentEditor } from "../../generated/[id]/_components/DocumentEditor";
+import { WordDocumentEditorLoader } from "../../generated/[id]/_components/WordDocumentEditorLoader";
+import { LiveEditor } from "../../generated/[id]/edit/_components/LiveEditor";
+
+// The editor a made draft has: one with live fields beside its questions and sections, a Word document in the Word editor, an older one in the text editor.
+export async function DraftBody({ ctx, doc }: { ctx: Ctx; doc: Awaited<ReturnType<typeof getEditableDocument>> }) {
+  if (doc.live) {
+    const beside = await loadLiveEditor(ctx, { documentId: doc.id, companyId: doc.companyId, live: doc.live });
+    return <LiveEditor key={doc.id} documentId={doc.id} revision={doc.revision} live={doc.live} repaired={doc.repaired} userId={ctx.userId} {...beside} />;
+  }
+  if (doc.isWord) {
+    return (
+      <>
+        <div className="tools">
+          <span className="gen-caption">This is a Word file. Saving changes it and makes the PDF again.</span>
+          <a className={buttonClasses({ size: "sm" })} href={"/documents/generated/" + doc.id + "/docx"} download>
+            Download Word file
+          </a>
+        </div>
+        <WordDocumentEditorLoader key={doc.id} documentId={doc.id} revision={doc.revision} title={doc.title} />
+      </>
+    );
+  }
+  if (isBlankHtml(doc.html)) return <EmptyState title="Nothing to edit yet" description="This draft has no text. It was not generated, or its template had no text. Generate it again from Generate documents." />;
+  return <DocumentEditor key={doc.id} documentId={doc.id} revision={doc.revision} initialHtml={doc.html} letter={doc.letter} margins={doc.margins} follows={doc.follows} />;
+}

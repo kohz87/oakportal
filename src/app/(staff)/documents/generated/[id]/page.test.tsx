@@ -2,11 +2,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ doc: {} as Record<string, unknown>, menu: {} as Record<string, unknown> }));
+const state = vi.hoisted(() => ({ doc: {} as Record<string, unknown>, menu: {} as Record<string, unknown>, mayUpdate: true }));
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("not found");
+  },
+  redirect: (href: string) => {
+    throw new Error("to " + href);
   },
   useRouter: () => ({}),
   usePathname: () => "/",
@@ -32,16 +35,17 @@ vi.mock("./_components/FinaliseForm", () => ({ FinaliseForm: () => null }));
 vi.mock("./_components/GeneratedPdfPreview", () => ({ GeneratedPdfPreview: () => null }));
 vi.mock("./_components/UnlockButton", () => ({ UnlockButton: () => "UNLOCK BUTTON" }));
 vi.mock("./_components/ArchiveToggleForm", () => ({ ArchiveToggleForm: () => "UNARCHIVE BUTTON" }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action !== "update" || state.mayUpdate }));
 vi.mock("@/server/generation/load-delete-blockers", () => ({
   loadDeleteBlockers: async () => new Map([["g1", { reason: "Used by an envelope, which is sent.", link: null }]]),
 }));
 
-async function render() {
-  return renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "g1" }), searchParams: Promise.resolve({}) }));
+async function render(query: Record<string, string> = {}) {
+  return renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "g1" }), searchParams: Promise.resolve(query) }));
 }
 
 beforeEach(() => {
+  state.mayUpdate = true;
   state.doc = {
     id: "g1",
     title: "Loan agreement",
@@ -65,13 +69,24 @@ describe("generated document page", () => {
     expect(href).toBe("/documents/esigning/new?generated=g1&amp;back=%2Fdocuments%2Fgenerated%2Fg1");
   });
 
-  const editLink = /<a class="btn p" href="\/documents\/generated\/g1\/edit"/;
+  const editLink = /<a class="btn p" href="\/documents\/generate\?document=g1"/;
+
+  it("a draft opens at the last step of Generate documents, except for its comments and for somebody who may only read", async () => {
+    state.doc.status = "DRAFT";
+    await expect(render()).rejects.toThrow("to /documents/generate?document=g1");
+    expect(await render({ comments: "1" })).toContain("Comments");
+    state.mayUpdate = false;
+    expect(await render()).toContain("Loan agreement");
+    state.doc.status = "FINALIZED";
+    state.mayUpdate = true;
+    expect(await render()).toContain("UNLOCK BUTTON");
+  });
 
   it("makes Edit the main button of a draft, a Word draft included", async () => {
     for (const wordFile of [false, true]) {
       state.doc.status = "DRAFT";
       state.doc.wordFile = wordFile;
-      const html = await render();
+      const html = await render({ comments: "1" });
       expect(html).toMatch(editLink);
       expect(html).toContain("Finalise it first");
       expect(html).not.toContain("UNLOCK BUTTON");

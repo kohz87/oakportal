@@ -1,2 +1,2 @@
-// How many saved drafts the wizard lists (the newest of the person's own); the card says when an older one is left out.
-export const WIZARD_DRAFT_LIST_LIMIT = 50;
+// How many of a person's own unfinished generations the list of documents has: the newest.
+export const WIZARD_DRAFT_LIST_LIMIT = 200;
