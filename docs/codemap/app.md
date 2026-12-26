@@ -2755,13 +2755,13 @@ src/app/(staff)/profile/assistant/page.tsx — Business Assistant stub; copy no 
 
 ## src/app/(staff)/setup/_lib
 src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
-src/app/(staff)/setup/_lib/clause-notes.ts — lines for a template's history: standard clauses changed or gone since the version was kept
+src/app/(staff)/setup/_lib/clause-notes.ts — lines for a template's history: library sections changed or gone since the version was kept
 src/app/(staff)/setup/_lib/read-seen-version.ts — reads the version a page was showing from a form; refuses a missing or bad one
-src/app/(staff)/setup/_lib/template-history-versions.ts — turns template or clause version rows into the shared history screen's rows, in words
+src/app/(staff)/setup/_lib/template-history-versions.ts — turns template or section version rows into the shared history screen's rows, in words
 src/app/(staff)/setup/_lib/form-text.ts — reads a text field from FormData
 src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
 src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
-src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and partials
+src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and sections
 
 ## src/app/(staff)/score/questions
 src/app/(staff)/score/questions/page.tsx — Earlier questions: the person's own Ask Score questions (hidden ones too), newest first, with search, paging, the two download links and a line pointing to Profile › Saved conversations
@@ -3079,11 +3079,12 @@ src/app/(staff)/setup/sections/[id]/page.tsx — One section of the library; one
 ## src/app/(staff)/setup/sections/[id]/_components
 src/app/(staff)/setup/sections/[id]/_components/PublishDialog.tsx — Asked before a section that is in use is published
 src/app/(staff)/setup/sections/[id]/_components/SectionEditor.tsx — The page of one section of the library
+src/app/(staff)/setup/sections/[id]/_components/SectionFactsCard.tsx — The settings of a section as words, for a Word section and for somebody who may only read
 src/app/(staff)/setup/sections/[id]/_components/SectionPageMenu.tsx — The "…" menu of a section's page, with Move to recycle bin
 src/app/(staff)/setup/sections/[id]/_components/SectionSettingsCard.tsx — The name and kind of a section, and how it starts in a template
 src/app/(staff)/setup/sections/[id]/_components/SectionUsedInCard.tsx — The templates and services a section is used in, each a link
 src/app/(staff)/setup/sections/[id]/_components/WordFileNotice.tsx — Over the editor of a Word section: why it cannot be converted and what to do, or Convert beside an open draft
-src/app/(staff)/setup/sections/[id]/_components/WordSectionView.tsx — The page of a section that is still a Word file: its settings, the wording of the file, Convert, and a "…" with Move to recycle bin
+src/app/(staff)/setup/sections/[id]/_components/WordSectionView.tsx — The page of a section that is still a Word file: its settings, the wording of the file or why it can't be shown, Convert, and a "…" with Move to recycle bin
 
 ## src/app/(staff)/setup/sections/[id]/_lib
 src/app/(staff)/setup/sections/[id]/_lib/section-reach-text.test.ts — Test: that sentence, and no service named to somebody who may not see it
@@ -3723,6 +3724,7 @@ src/app/(staff)/documents/generate/_lib/draft-copy-key.ts — The key a browser 
 src/app/(staff)/documents/generate/_lib/keep-draft-copy.ts — Keeps in the browser tab what could not be saved
 src/app/(staff)/documents/generate/_lib/read-draft-copy.ts — Reads what the browser tab kept because it could not be saved
 src/app/(staff)/documents/generate/_lib/draft-left-out.ts — The sentence that names the templates and companies a saved draft can no longer open with
+src/app/(staff)/documents/generate/_lib/draft-keeps.ts — Whether an opened draft keeps a template: also one whose Word file could not be read just now
 src/app/(staff)/documents/generate/_lib/draft-left-out.test.ts — Tests that a draft says what it leaves out
 src/app/(staff)/documents/generate/_lib/made-nothing-href.ts — Where a draft that is gone and made nothing leads
 src/app/(staff)/documents/generate/_lib/use-save-again.ts — Tries a failed save again by itself, later each time and when the network is back
@@ -3939,7 +3941,7 @@ src/app/(staff)/documents/_live/_components/FieldPopover.tsx — What opens when
 src/app/(staff)/documents/_live/_components/PersonDateBox.tsx — The date of a listed person, such as the day of appointment, in a date box with Today
 src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
-src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the short toolbar at the left, its sections, people and questions at the right; on a phone one of the two
+src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the short toolbar at the left, its people, sections and questions at the right; on a phone one of the two
 src/app/(staff)/documents/_live/_components/LiveDetails.tsx — The values Oakportal read from its records, folded away because most are right. It starts open while one of them is missing
 src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards of people a repeated section prints for: a switch for each, and Add person
 src/app/(staff)/documents/_live/_components/LiveQuestions.tsx — The questions the sections in the document need, each with where its answer came from and where it is used

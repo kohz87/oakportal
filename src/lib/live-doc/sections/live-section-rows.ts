@@ -8,6 +8,7 @@ import type { LiveDocument } from "../live-document";
 import { liveSectionNodes } from "../live-section-nodes";
 import { copyOwner } from "../people/copy-owner";
 import { sectionGroups } from "./section-groups";
+import { sectionRuleReason } from "./section-rule-reason";
 import { wrapWholeText } from "./wrap-whole-text";
 
 // One section as the list of a document shows it. added: it was added to this document, so it can be taken out again.
@@ -34,7 +35,8 @@ export function liveSectionRows(document: LiveDocument): LiveSectionRow[] {
       id: id!,
       name: attrs.title.trim() ? sectionLabel(attrs.title) : titleOfText(content ?? []) || "Text",
       number: number ? number + "." : null,
-      about: [kind, on ? "" : kind ? "off" : "Off"].filter(Boolean).join(", "),
+      // The rule that decided it stands alone, so that it is one short line.
+      about: sectionRuleReason(attrs, state.sections[id!]!, state) || [kind, on ? "" : kind ? "off" : "Off"].filter(Boolean).join(", "),
       always: by === "required",
       on,
       added: isAddedSection(id!),

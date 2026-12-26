@@ -30,6 +30,7 @@ export async function takeCurrentScope(ctx: Ctx, input: unknown): Promise<{ serv
   const service = item.variantNameSnapshot;
   const wording = (await loadScopeWordings(ctx, [item])).get(item.id);
   if (!wording || !("problem" in wording)) throw new ValidationError("The scope of work for " + service + " can be printed as it was agreed.");
+  if (wording.tryAgain) throw new ConflictError("The scope of work for " + service + " can't be replaced now. " + wording.problem);
   if (!mayTakeScope(agreement.status, wording.isLost)) throw new ConflictError("This agreement is in effect and its agreed scope of work for " + service + " is still kept in Oakportal, so it can't be replaced.");
   const { offer } = wording;
   if (!offer) throw new ValidationError("Setup has no wording for " + service + " that can be printed.");

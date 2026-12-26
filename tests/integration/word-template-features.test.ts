@@ -161,10 +161,10 @@ describe("Word templates: resolutions, address, contacts and officers", () => {
   it("shows what a Word template still needs, and refuses it up front in plain words", async () => {
     const t = await setup("wf-needs", para(field("oakdoc.partial:abc")), ["company.name"], "LETTER", {});
     const row = (await listTemplates(t.ctx, {})).find((item) => item.id === t.template.id);
-    expect(row).toMatchObject({ wordTemplate: true, wordFileMissing: false, wordNeeds: ["reusable partials"] });
+    expect(row).toMatchObject({ wordTemplate: true, wordFileMissing: false, wordNeeds: ["other Word sections"] });
     const sources = (await listGenerationSources(t.ctx)).templates.find((item) => item.id === t.template.id);
-    expect(sources?.wordNeeds).toEqual(["reusable partials"]);
-    await expect(startGenerationBatch(t.ctx, { templateIds: [t.template.id], companyIds: [t.company.id], masterValues: {} })).rejects.toThrow("Needs: reusable partials");
+    expect(sources?.wordNeeds).toEqual(["other Word sections"]);
+    await expect(startGenerationBatch(t.ctx, { templateIds: [t.template.id], companyIds: [t.company.id], masterValues: {} })).rejects.toThrow("Needs: other Word sections");
     const ready = await setup("wf-ready", para(field("company.name")), ["company.name"], "LETTER", {});
     expect((await listTemplates(ready.ctx, {})).find((item) => item.id === ready.template.id)?.wordNeeds).toEqual([]);
     expect(ValidationError).toBeDefined();

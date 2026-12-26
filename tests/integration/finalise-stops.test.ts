@@ -59,13 +59,13 @@ async function everywhere(made: Awaited<ReturnType<typeof driver.make>>, company
 
 describe("what keeps a made draft from being finalised (integration)", () => {
   // Regression of the join: Finalise and e-signing knew it, and the page of the draft, an automation's run and the count of what is open said that it was complete.
-  it("a section that was missing is said once, in the same words, on every road", async () => {
+  it.each(["partial", "section"])("a section that was missing is said once, in the same words, on every road, and quoted as the text has it: %s", async (word) => {
     const company = t.companies[0]!;
-    const made = await driver.make([t.minutes], [company], "zz-stops-missing");
+    const made = await driver.make([t.minutes], [company], "zz-stops-missing-" + word);
     const { id, title, content } = await db.generatedDocument.findUniqueOrThrow({ where: { id: made.drafts[0]!.id } });
-    await db.generatedDocument.update({ where: { id }, data: { content: content + "<p>[missing partial: zz-foot]</p>" } });
+    await db.generatedDocument.update({ where: { id }, data: { content: content + "<p>[missing " + word + ": zz-foot]</p>" } });
     const said = await everywhere(made, company);
-    const reason = "“zz-foot” was missing when " + title + " was made: its text says “[missing partial: zz-foot]”. Write the wording in its place, or make the document again.";
+    const reason = "“zz-foot” was missing when " + title + " was made: its text says “[missing " + word + ": zz-foot]”. Write the wording in its place, or make the document again.";
     expect(said).toMatchObject({ finalise: reason, run: reason, again: reason, toDo: 1, page: [reason] });
     for (const one of [said.bulk, said.envelope]) expect(one!.split(reason)).toHaveLength(2);
   }, 90_000);

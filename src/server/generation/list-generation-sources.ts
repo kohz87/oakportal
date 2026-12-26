@@ -64,6 +64,7 @@ export async function listGenerationSources(ctx: Ctx) {
       fieldSpecs: readFieldSpecs(template.placeholders, placeholderKeys),
       wordTemplate: word.has(template.id),
       wordFileMissing: word.has(template.id) && word.get(template.id)?.fileReady === false,
+      wordFileState: word.get(template.id)?.fileState ?? null,
       // An engagement letter is made for an agreement (Money > Agreements), not in this wizard.
       wordNeeds: [...(word.get(template.id)?.needs ?? []), ...(word.get(template.id)?.needsAgreement ? ["an agreement (use New agreement)"] : [])],
       };

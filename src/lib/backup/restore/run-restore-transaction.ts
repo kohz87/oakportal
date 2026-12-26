@@ -20,6 +20,7 @@ import { KEPT_CREDENTIAL_MODELS, MERGE_FIRST, MERGE_LAST } from "./restore-model
 import { replayMigrationRowFixes } from "./replay-migration-row-fixes";
 import { resolveMissingUsers } from "./resolve-missing-users";
 import type { BackupRow, RestoreModelCount, RestoreReport, RestoreRun, UserReference } from "./restore-types";
+import { shownCode } from "@/lib/labels/shown-code";
 
 // An agent token whose creator's account is gone is skipped (it would come back revoked anyway).
 const TOKEN_CREATOR_REF: UserReference = { table: "AgentToken", column: "createdById", notNull: true, cascade: true };
@@ -63,7 +64,7 @@ export async function runRestoreTransaction(ctx: Ctx, run: RestoreRun): Promise<
         const columns = plan.cycleColumns.get(model) ?? [];
         if (columns.length > 0) fixups.push([model, detachCycleColumns(rows, columns)]);
         const restored = await insertModelRows(tx, model, rows, false, columnsFor(model, rows));
-        if (restored !== rows.length) throw new Error("Restored " + restored + " of " + countNoun(rows.length, "row") + " of " + model + ".");
+        if (restored !== rows.length) throw new Error("Restored " + restored + " of " + countNoun(rows.length, "row") + " of " + shownCode(model) + ".");
         const removed = removedCounts.deleted.find((entry) => entry.table === model)?.count ?? 0;
         models.push({ model, removed, restored });
       }

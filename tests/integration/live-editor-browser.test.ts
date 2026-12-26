@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import { checkLiveJson } from "@/lib/live-doc/check-live-json";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { chromePath } from "@/lib/pdf/chrome-path";
@@ -109,6 +109,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     await settle();
     expect(await paper()).toContain("is a nominee");
     expect(await said("body")).toContain("“Nominee director” is now on, by its rule.");
+    expect(await said(".live-side")).toContain("By rule: Nominee director? is Yes");
     expect(await page.$eval('.live-side input[role=switch][aria-label="Nominee director"]', (el) => (el as HTMLInputElement).checked)).toBe(true);
     await button("Undo");
     await settle();
@@ -296,6 +297,12 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   });
 
   it.each([[1440, 700], [1920, 800], [390, 700]])("at %i wide the page scrolls once, nothing in it by itself, and no bar hides the box one is in", async (width, height) => {
+    // Also on a slow phone: there a page that scrolled for the hidden paper pushed the box under the bar.
+    if (width < 860) await page.emulateCPUThrottling(12);
+    onTestFinished(async () => {
+      await page.emulateCPUThrottling(null);
+      await page.setViewport({ width: 1440, height: 1000 });
+    });
     await page.setViewport({ width, height });
     const long = makeLiveExample({ type: "doc", content: Array.from({ length: 14 }, (_, i) => line("ZZ " + i + " {{zz.q" + i + "}}.")) }, {}, {});
     await show({ live: long, made: long, source: null });
@@ -320,7 +327,6 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     await page.mouse.click(x, top + 5);
     await new Promise((done) => setTimeout(done, 400));
     expect(await page.evaluate((name) => document.activeElement === document.querySelector(name) && document.activeElement!.getBoundingClientRect().bottom <= document.querySelector(".tpl-save-row.stuck")!.getBoundingClientRect().top, box("zz.q5"))).toBe(true);
-    await page.setViewport({ width: 1440, height: 1000 });
   });
 
   it("a blank is orange with a dashed line and its name, a value green; both are gone in what is saved and when the page is printed", async () => {

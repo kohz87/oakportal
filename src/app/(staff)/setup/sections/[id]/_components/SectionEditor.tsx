@@ -11,6 +11,7 @@ import { sectionUsersText } from "../../_lib/section-users-text";
 import type { SectionValues } from "../_lib/section-values";
 import { useSectionForm } from "../_lib/use-section-form";
 import { PublishDialog } from "./PublishDialog";
+import { SectionFactsCard } from "./SectionFactsCard";
 import { SectionPageMenu } from "./SectionPageMenu";
 import { SectionSettingsCard } from "./SectionSettingsCard";
 import { SectionUsedInCard } from "./SectionUsedInCard";
@@ -24,13 +25,14 @@ export interface SectionEditorProps {
   /** Its words when they are kept only as HTML (old-section-text.ts). */
   oldText: string | null;
   /** Set while the published section is a Word file: why it can't be converted, or null with the Convert button. */
-  word: { problem: string | null; convert: ReactNode } | null;
+  word: { problem: string | null; tryAgain: boolean; convert: ReactNode } | null;
   hasDraft: boolean;
   version: number;
   draftSavedAt: string | null;
   users: SectionUsers;
   /** The other sections of the library, to put in this one. */
   sections: readonly PartialOption[];
+  /** False for a person who may only look: the wording and what is set, with nothing to change. */
   canUpdate: boolean;
   /** Whether the person may move it to the recycle bin. */
   canDelete: boolean;
@@ -69,7 +71,7 @@ export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, vers
           </>
         }
       />
-      {word ? <WordFileNotice problem={word.problem} convert={word.convert} canUpdate={canUpdate} /> : null}
+      {word ? <WordFileNotice problem={word.problem} tryAgain={word.tryAgain} convert={word.convert} canUpdate={canUpdate} /> : null}
       <LibraryEditor
         key={resets}
         initial={values.contentJson}
@@ -77,15 +79,16 @@ export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, vers
         onOpened={(json) => open(JSON.stringify(json))}
         onChange={(json) => set({ contentJson: JSON.stringify(json) })}
         sections={sections}
+        canEdit={canUpdate}
         numbered={values.settings.numbered}
         numberStop={values.settings.numberStop}
         heading={values.header ?? ""}
         side={(editor) => {
-          const signature = editor && selectedSignature(editor.state);
+          const signature = canUpdate && editor && selectedSignature(editor.state);
           return (
             <>
               {editor && signature ? <SignatureSettings editor={editor} signature={signature} /> : null}
-              <SectionSettingsCard values={values} onChange={set} />
+              {canUpdate ? <SectionSettingsCard values={values} onChange={set} /> : <SectionFactsCard values={values} />}
               <SectionUsedInCard users={users} />
             </>
           );

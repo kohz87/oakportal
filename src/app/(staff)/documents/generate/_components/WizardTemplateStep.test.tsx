@@ -51,6 +51,13 @@ describe("WizardTemplateStep", () => {
   it("says what needs attention, and does not add it", () => {
     const html = render([], [{ ...TEMPLATES[0]!, wordTemplate: true, wordFileMissing: true }]);
     expect(html).toContain("pick-note");
+    expect(html).toContain("been imported yet");
+    expect(html).toMatch(/<button[^>]*disabled=""/);
+  });
+  it("asks for a moment when the disk did not give a Word file, and does not call it one that was never imported", () => {
+    const html = render([], [{ ...TEMPLATES[0]!, wordTemplate: true, wordFileMissing: true, wordFileState: "unread" }]);
+    expect(html).toContain("Try again in a moment");
+    expect(html).not.toContain("been imported yet");
     expect(html).toMatch(/<button[^>]*disabled=""/);
   });
 });

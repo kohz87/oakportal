@@ -13,7 +13,7 @@ export async function resolveGeneratedSource(ctx: Ctx, generatedDocumentId: stri
   await requirePermission(ctx, "generation", "read");
   const document = await getScopedDb(ctx).generatedDocument.findFirst({
     where: { id: generatedDocumentId, deletedAt: null },
-    select: { id: true, title: true, pdfFileId: true, status: true, content: true, contentJson: true, liveState: true, metadata: true },
+    select: { id: true, title: true, pdfFileId: true, status: true, content: true, contentJson: true, liveState: true, metadata: true, docxFileId: true },
   });
   if (!document) throw new NotFoundError("Generated document not found.");
   if (document.status !== "FINALIZED") throw new ConflictError("Finalise this document before sending it for signing.");

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button, Chip, describeEmpty, EmptyState, Pager, SearchField } from "@/components/ui";
 import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
-import { WORD_TEMPLATE_HINT } from "@/lib/templates/word-template-notes";
+import { wordFileHint } from "@/lib/templates/word-file-hint";
 import { fieldLabel } from "@/lib/labels/field-label";
 import { pageTemplates, TEMPLATE_PAGE_SIZE } from "../_lib/page-templates";
 import type { WizardPreset, WizardTemplate } from "../_lib/wizard-types";
@@ -111,8 +111,8 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
           />
         ) : (
           <div className="list">
-            {shown.rows.map(({ id, name, category: kind, wordFileMissing, wordNeeds = [] }) => {
-              const attention = wordFileMissing ? WORD_TEMPLATE_HINT : wordNeeds.length > 0 ? wordTemplateNeedsText(wordNeeds) : null;
+            {shown.rows.map(({ id, name, category: kind, wordFileMissing, wordFileState = null, wordNeeds = [] }) => {
+              const attention = wordFileMissing ? wordFileHint(wordFileState) : wordNeeds.length > 0 ? wordTemplateNeedsText(wordNeeds) : null;
               return <PickRow key={id} name={name} kind={fieldLabel(kind)} attention={attention} picked={selectedIds.includes(id)} disabled={attention !== null} onToggle={() => props.onToggle(id)} />;
             })}
           </div>

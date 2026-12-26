@@ -7,6 +7,7 @@ import { singaporeDayStart } from "@/server/audit-log/singapore-day-start";
 import { auditActionTitle } from "./audit-action-title";
 import { auditHref } from "./audit-href";
 import { AUDIT_SOURCE_CHIPS } from "./audit-source-chips";
+import { shownCode } from "@/lib/labels/shown-code";
 
 // The "Filtered by" chips for the audit page, one per active filter. A chip's link drops only its own filter (and the page
 // and open entry); the other filters and the sort stay.
@@ -18,7 +19,7 @@ export function auditFilterItems(filter: AuditPageFilter): ActiveFilterItem[] {
   const chips: { key: string; label: string }[] = [];
   if (filter.actor) chips.push({ key: "actor", label: "Person: " + filter.actor });
   if (filter.resource) {
-    const area = AUDIT_SOURCE_CHIPS.find((chip) => chip.resource === filter.resource)?.label ?? humanizeEnum(filter.resource);
+    const area = AUDIT_SOURCE_CHIPS.find((chip) => chip.resource === filter.resource)?.label ?? humanizeEnum(shownCode(filter.resource));
     chips.push({ key: "resource", label: "Area: " + area });
   }
   if (filter.action) {

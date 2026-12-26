@@ -1,4 +1,5 @@
 import { ValidationError } from "@/lib/errors";
+import { shownCode } from "@/lib/labels/shown-code";
 import type { RestoreArchive, RowUpgrade, TableColumn } from "./restore-types";
 
 // Compares each model's backup rows with the live table, for refusals and notices only (the insert's columns come later, from pick-insert-columns.ts).
@@ -11,15 +12,15 @@ export function buildRowUpgrade(archive: RestoreArchive, tables: Map<string, Tab
   for (const [model, rows] of Object.entries(archive.rows)) {
     if (rows.length === 0) continue;
     const live = tables.get(model);
-    if (!live) throw new ValidationError("This backup holds records of " + model + ", which this version does not have, so it cannot be restored.");
+    if (!live) throw new ValidationError("This backup holds records of " + shownCode(model) + ", which this version does not have, so it cannot be restored.");
     const keys = new Set(rows.flatMap((row) => Object.keys(row)));
     const liveNames = new Set(live.map((column) => column.name));
     for (const column of live) {
       if (keys.has(column.name)) continue;
-      if (column.nullable || column.hasDefault) filled.push(model + "." + column.name);
-      else refused.push(model + "." + column.name);
+      if (column.nullable || column.hasDefault) filled.push(shownCode(model + "." + column.name));
+      else refused.push(shownCode(model + "." + column.name));
     }
-    for (const key of keys) if (!liveNames.has(key)) dropped.push(model + "." + key);
+    for (const key of keys) if (!liveNames.has(key)) dropped.push(shownCode(model + "." + key));
   }
   if (refused.length > 0) {
     throw new ValidationError(

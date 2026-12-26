@@ -55,7 +55,7 @@ describe("VariantRow Edit wording link", () => {
     expect(await rowWith({ archived: false }, null)).toContain('href="/setup/sections"');
   });
 
-  const word = (problem: string | null, canConvert = true) => vi.mocked(loadWordScopes).mockResolvedValueOnce({ scopes: new Map([["p1", { id: "p1", version: 2, problem, changes: [] }]]), canConvert });
+  const word = (problem: string | null, canConvert = true, tryAgain = false) => vi.mocked(loadWordScopes).mockResolvedValueOnce({ scopes: new Map([["p1", { id: "p1", version: 2, problem, tryAgain, changes: [] }]]), canConvert });
 
   it("offers Convert beside a scope of work that is still a Word file", async () => {
     word(null);
@@ -72,5 +72,12 @@ describe("VariantRow Edit wording link", () => {
     expect(html).not.toContain("<button>");
     word(null, false);
     expect(await rowWith({ archived: false })).not.toContain("<button>");
+  });
+
+  it("does not ask for the wording to be written again when its file only can't be read just now", async () => {
+    word("ZZ Try again in a moment.", true, true);
+    const html = await rowWith({ archived: false });
+    expect(html).toContain("ZZ Try again in a moment.</span>");
+    expect(html).not.toMatch(/write the wording again|<button>/);
   });
 });

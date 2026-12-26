@@ -196,7 +196,9 @@ describe("restoring a backup from an earlier version", () => {
 
     const dropKeys = { TemplatePartial: ["settings"], TemplatePartialVersion: ["settings"], TemplatePartialDraft: ["settings", "header"] };
     const before = await olderBackup(fx, "Before", { migration: "20261225110000_stored_file_hash_index", dropKeys });
-    await restoreWorkspaceBackup(fx.ctx, { backupId: before, confirm: "RESTORE" });
+    const { notices } = await restoreWorkspaceBackup(fx.ctx, { backupId: before, confirm: "RESTORE" });
+    expect(notices.join(" ")).toContain("TemplateSection.settings");
+    expect(notices.join(" ")).not.toMatch(/partial/i);
     expect(await stored()).toEqual({ settings: [null, null, null, null], print: first.print });
     expect(first.print).toContain("ZZ UX TEST wording");
   }, TIMEOUT);

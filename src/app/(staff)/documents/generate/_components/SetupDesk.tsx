@@ -166,9 +166,9 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       }
       extra={
         <>
-          <SetupAgreementCard at={at} company={company} companyName={companyName} change={change} documents={documents} />
-          <SetupWordSections at={at} one={one} state={state} change={change} />
           {one.word ? <SetupWordPeople at={at} company={company} state={state} change={change} problems={problems} /> : null}
+          <SetupWordSections at={at} one={one} state={state} change={change} />
+          <SetupAgreementCard at={at} company={company} companyName={companyName} change={change} documents={documents} />
           <SetupMoreQuestions specs={shared.filter((spec) => one.asks.includes(spec.key) && spec.key !== RESOLUTIONS_TEXT_KEY)} at={at} state={state} change={change} problems={problems} first={given && !one.word && one.resolutions?.takesSubject ? <SetupSubject at={at} read={given} state={state} change={change} /> : null} />
         </>
       }

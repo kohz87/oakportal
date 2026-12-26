@@ -4,6 +4,7 @@ import { useActionState, useContext } from "react";
 import { Button } from "@/components/ui";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { buttonClasses } from "@/components/ui/buttonClasses";
+import { WORD_FILE_UNREAD } from "@/lib/templates/word-template-notes";
 import { FormError } from "../../../../_shared/FormError";
 import { replaceWordFileAction } from "../actions/replace-word-file-action";
 import { TemplateVersionContext } from "./template-version-context";
@@ -16,7 +17,7 @@ export interface WordTemplateCardProps {
   /** "12 KB", worked out on the server. */
   sizeText: string;
   /** True when the Word file is in storage and can be downloaded and used. */
-  fileState: "ready" | "missing" | "mismatch";
+  fileState: "ready" | "missing" | "mismatch" | "unread";
   canReplace: boolean;
   /** The template is turned off: its file can be downloaded, not replaced. */
   off?: boolean;
@@ -43,7 +44,7 @@ export function WordTemplateCard({ templateId, fileName, sizeText, fileState, ca
       <span className="a">
         <b>{fileName}</b>
         <span>
-          {fileReady ? sizeText + (off ? "." : ". Edit it in Word, then replace the file here.") : fileState === "mismatch" ? "This Word file doesn't match its record. Upload the right file here." : "The Word file hasn't been imported yet. Upload it here, or an administrator can restore Word files in Setup › Backup."}
+          {fileReady ? sizeText + (off ? "." : ". Edit it in Word, then replace the file here.") : fileState === "unread" ? WORD_FILE_UNREAD : fileState === "mismatch" ? "This Word file doesn't match its record. Upload the right file here." : "The Word file hasn't been imported yet. Upload it here, or an administrator can restore Word files in Setup › Backup."}
         </span>
         {fileReady ? <span>{wordTemplateNeedsText(needs)}</span> : null}
         {state?.ok ? (
@@ -59,7 +60,7 @@ export function WordTemplateCard({ templateId, fileName, sizeText, fileState, ca
           Download Word file
         </a>
       ) : null}
-      {canReplace ? (
+      {canReplace && fileState !== "unread" ? (
         <form action={action} className="co-form" noValidate>
           <input type="hidden" name="templateId" value={templateId} />
           <input type="file" name="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required disabled={pending} aria-label="Word file (.docx)" />

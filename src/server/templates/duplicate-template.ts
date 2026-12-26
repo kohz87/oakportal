@@ -12,7 +12,7 @@ import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { readLetter } from "@/lib/templates/letter/read-letter";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { renewSectionIds } from "@/lib/templates/sections/renew-section-ids";
-import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
+import { wordFileProblem } from "@/lib/templates/word-file-problem";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardReplacedDocx } from "@/server/generation/discard-replaced-docx";
 import { DOCX_MIME_TYPE } from "@/server/generation/read-generated-docx";
@@ -34,7 +34,7 @@ export async function duplicateTemplate(ctx: Ctx, templateId: unknown): Promise<
   let copiedFileId: string | null = null;
   if (isOakDocTemplate(contentJson)) {
     const file = await readWordTemplateFileState(contentJson);
-    if (file.state !== "ready") throw new ValidationError(file.state === "missing" ? WORD_TEMPLATE_REFUSAL : WORD_TEMPLATE_MISMATCH);
+    if (file.state !== "ready") throw new ValidationError(wordFileProblem(file.state)!);
     const stored = await storeFile(ctx, { name: readOakDocMetadata(contentJson)!.fileName, mimeType: DOCX_MIME_TYPE, bytes: file.bytes });
     copiedFileId = stored.id;
     const json = contentJson as { oakDoc: object };

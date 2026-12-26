@@ -3,14 +3,14 @@ import { formatMoneyCents } from "@/lib/time/format";
 import { dateText } from "@/lib/labels/date-text";
 import type { AgreementItemView, AgreementView } from "@/server/agreements/to-agreement-view";
 
+// No column takes all the room that is left, and the names have a class of their own (money-line), so they wrap and are never cut.
 const COLUMNS: DataColumn<AgreementItemView>[] = [
-  { key: "variantName", label: "Service", render: (row) => <b>{row.variantName}</b> },
-  { key: "familyName", label: "Family" },
+  { key: "variantName", label: "Service", render: (row) => <b className="money-line">{row.variantName}</b> },
+  { key: "familyName", label: "Family", render: (row) => <span className="money-line">{row.familyName}</span> },
   { key: "startDate", label: "Starts", width: "nowrap", render: (row) => dateText(row.startDate) },
   {
     key: "feeLines",
     label: "Fees",
-    width: "grow",
     render: (row) => (
       <span>
         {row.feeLines.map((fee) => (

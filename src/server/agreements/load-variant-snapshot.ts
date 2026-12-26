@@ -1,6 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { NotFoundError, ValidationError } from "@/lib/errors";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { WORD_NOTICE_HTML } from "@/lib/templates/word-section/word-notice-html";
@@ -10,7 +10,7 @@ import type { VariantSnapshot } from "./variant-snapshot-types";
 import { readPlaceholders } from "./read-placeholders";
 
 // Reads a live service variant with its scope of work and fee templates, for pinning into an agreement item. A scope that is still a Word file is pinned as the text it reads as; one that
-// cannot be read keeps the notice, which never prints: the letter stops and says why (load-scope-wordings.ts).
+// cannot be read keeps the notice (one the disk did not give just now stops), which never prints: the letter stops and says why (load-scope-wordings.ts).
 export async function loadVariantSnapshot(ctx: Ctx, variantId: string): Promise<VariantSnapshot> {
   await requirePermission(ctx, "catalog", "read");
   const scoped = getScopedDb(ctx);
@@ -44,6 +44,7 @@ export async function loadVariantSnapshot(ctx: Ctx, variantId: string): Promise<
     });
   }
   const scope = isOakDocTemplate(partial.contentJson) ? await readLibraryScope(partial) : partial;
+  if ("problem" in scope && scope.tryAgain) throw new ConflictError("The scope of work for " + variant.name + " is needed for the agreement. " + scope.problem);
   return {
     variantId: variant.id,
     variantVersion: variant.version,

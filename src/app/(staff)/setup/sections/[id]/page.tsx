@@ -23,7 +23,8 @@ import { sectionValuesOf } from "./_lib/section-values-of";
 export const metadata: Metadata = { title: "Edit section · Oakportal" };
 
 // One section of the library. It opens on the unpublished draft when there is one; the preview, and documents, have the published wording.
-// One that is still a Word file shows the wording of the file with Convert, or why it can't be converted above an editor to write it again.
+// One that is still a Word file shows the wording of the file with Convert, or why it can't be converted above an editor to write it again; when the file only can't be read just now there is
+// no such editor. A person who may only look sees what is published.
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const ctx = await requireCtx();
@@ -34,7 +35,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const word = await readWordSectionState(ctx, section);
   const readable = word && !("problem" in word) ? word : null;
   const published: unknown = readable ? readable.contentJson : section.contentJson;
-  const [draft, allUsers, sections, mayUpdate, mayDelete, previewHtml] = await Promise.all([
+  const [kept, allUsers, sections, mayUpdate, mayDelete, previewHtml] = await Promise.all([
     getPartialDraft(ctx, id),
     listSectionUsers(ctx),
     listLibrarySections(ctx),
@@ -45,10 +46,24 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const title = section.displayName ?? section.name;
   const users = allUsers.get(id) ?? { count: 0, templates: [], serviceCount: 0, services: [] };
   const canUpdate = mayUpdate && ctx.actor !== "agent";
+  const draft = canUpdate ? kept : null;
   const canDelete = mayDelete && ctx.actor !== "agent";
   const convert = readable && canUpdate ? <ConvertSectionButton section={{ id, name: title, version: section.version }} changes={readable.changes} reach={sectionReachText(users)} /> : null;
-  if (readable && !draft) {
-    return <WordSectionView id={id} title={title} version={section.version} loaded={sectionValuesOf(section, null)} html={previewHtml ?? readable.content} users={users} convert={convert} canDelete={canDelete} />;
+  const tryAgain = word !== null && "problem" in word && word.tryAgain === true;
+  if (word && !draft && (readable || tryAgain || !canUpdate)) {
+    return (
+      <WordSectionView
+        id={id}
+        title={title}
+        version={section.version}
+        loaded={sectionValuesOf(section, null)}
+        html={readable ? (previewHtml ?? readable.content) : null}
+        problem={"problem" in word ? word.problem : undefined}
+        users={users}
+        convert={convert}
+        canDelete={canDelete}
+      />
+    );
   }
   return (
     <SectionEditor
@@ -58,7 +73,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       title={title}
       loaded={sectionValuesOf(section, draft)}
       oldText={holdsWording(draft?.contentJson) ? null : oldSectionText(section)}
-      word={word && { problem: "problem" in word ? word.problem : null, convert }}
+      word={word && { problem: "problem" in word ? word.problem : null, tryAgain, convert }}
       hasDraft={draft !== null}
       version={section.version}
       draftSavedAt={draft ? draft.updatedAt.toISOString() : null}

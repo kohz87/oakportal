@@ -1,4 +1,5 @@
 // The Word file of a Word document, for the in-app editor to open. It is read only: no download is audited and nothing is written.
+import { noneIfMissing } from "@/lib/storage/none-if-missing";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -27,7 +28,7 @@ export async function readEditorDocx(ctx: Ctx, input: unknown): Promise<Uint8Arr
     return imported;
   }
   if (!doc.docxFileId) throw new NotFoundError(MISSING);
-  const stored = await readStoredFile(ctx, doc.docxFileId).catch(() => null);
+  const stored = await readStoredFile(ctx, doc.docxFileId).catch(noneIfMissing);
   if (!stored) throw new NotFoundError(MISSING);
   return stored.bytes;
 }

@@ -5,9 +5,9 @@ import { readWordSection } from "@/server/templates/word-section/read-word-secti
 
 // contentJson: the text content was written from.
 export type ScopeText = { content: string; contentJson: unknown; placeholders: unknown };
-export type ScopeUnread = { problem: string; unreadable?: true };
+export type ScopeUnread = { problem: string; unreadable?: true; tryAgain?: true };
 
-// What a section of the library, or a version of it, says as a scope of work: its text, or its Word file read as text. In words, why it cannot print as one. unreadable: nothing of its
+// What a section of the library, or a version of it, says as a scope of work: its text, or its Word file read as text. In words, why it cannot print as one. tryAgain: only the disk did not give its file just now. unreadable: nothing of its
 // wording is here, only a notice or a Word file that cannot be read.
 export async function readLibraryScope(record: { content: string; contentJson: unknown; placeholders: unknown }): Promise<ScopeText | ScopeUnread> {
   if (isOakDocTemplate(record.contentJson)) {

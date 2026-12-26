@@ -9,7 +9,7 @@ import { isEngagementLetterTemplate } from "./is-engagement-letter-template";
 import { loadVariantChoices } from "./load-variant-choices";
 
 export type AgreementFormOptions = {
-  templates: { id: string; name: string; wordTemplate: boolean; wordFileMissing: boolean; wordNeeds?: string[] }[];
+  templates: { id: string; name: string; wordTemplate: boolean; wordFileMissing: boolean; wordFileState?: string | null; wordNeeds?: string[] }[];
   /** The template the form starts on (the master services agreement when there is one), or null when none can be used yet. */
   defaultTemplateId: string | null;
   variants: { id: string; label: string }[];
@@ -42,7 +42,7 @@ export async function listAgreementFormOptions(ctx: Ctx, primaryCompanyId: strin
   const letters = templates.filter((template) => template.isActive && isEngagementLetterTemplate(template));
   return {
     defaultTemplateId: defaultEngagementTemplateId(letters.map((template) => ({ id: template.id, name: template.name, usable: !template.wordFileMissing && !template.wordNeeds?.length }))),
-    templates: letters.map((template) => ({ id: template.id, name: template.name, wordTemplate: template.wordTemplate, wordFileMissing: template.wordFileMissing, wordNeeds: template.wordNeeds })),
+    templates: letters.map((template) => ({ id: template.id, name: template.name, wordTemplate: template.wordTemplate, wordFileMissing: template.wordFileMissing, wordFileState: template.wordFileState, wordNeeds: template.wordNeeds })),
     variants,
     relatedCompanies: companies,
     officers,

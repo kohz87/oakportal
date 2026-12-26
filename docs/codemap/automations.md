@@ -106,6 +106,7 @@ tests/integration/automation-permissions-migration.test.ts — Integration test:
 tests/integration/automation-ai-review.test.ts — Integration test: a failed AI review is asked again on retry, a completed one is not.
 tests/integration/automation-run.test.ts — Integration test: one runner pass matches an event and runs its AI review; events written by automations are skipped.
 tests/integration/automation-recovery.test.ts — Integration test: throws, slow calls, lost workers, paused and ownerless automations, unwritable rows, the job time budget and gone responses.
+tests/integration/automation-across-an-update.test.ts — Integration test: a document step under way when the program is replaced, at each place it can be, makes its document once.
 tests/integration/automation-review-fence.test.ts — Integration test: a step closed while the AI answers writes no review.
 tests/integration/automation-times.test.ts — Integration test: no run or step finishes before it started.
 tests/integration/automation-leases.test.ts — Integration test: leases count from the present, and a worn-out step that cannot be closed does not stop the pass.

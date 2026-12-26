@@ -6,6 +6,7 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { readSort } from "@/lib/sort/read-sort";
 import { readPage } from "@/lib/url/read-page";
 import { GENERATED_SORT_KEYS } from "@/server/generation/generated-sort-keys";
+import { WIZARD_DRAFT_LIST_LIMIT } from "@/server/generation/drafts/wizard-draft-limit";
 import { listGenerationWork } from "@/server/generation/list-generation-work";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
@@ -34,7 +35,7 @@ export default async function Page({ searchParams }: PageProps) {
   const ctx = await requireCtx();
   // A batch link names its own documents, so it wins over the company picked in the top bar.
   const companyId = filters.batchId ? undefined : await readCompanyScope(ctx);
-  const [{ rows, total, page, counts }, companyChoices] = await Promise.all([
+  const [{ rows, total, page, counts, hasOlderDrafts }, companyChoices] = await Promise.all([
     listGenerationWork(ctx, { ...filters, companyId, page: readPage(params.page), limit: PAGE_SIZE, sort }),
     companyId ? loadCompanyChoices(ctx, [companyId]) : null,
   ]);
@@ -87,6 +88,7 @@ export default async function Page({ searchParams }: PageProps) {
           }
         />
         <Pager page={page} pageSize={PAGE_SIZE} total={total} baseHref={withSort(generatedListHref(filters), sort)} noun={["document", "documents"]} label="Document pages" />
+        {hasOlderDrafts ? <p className="foot-note">{"Only your newest " + WIZARD_DRAFT_LIST_LIMIT + " unfinished drafts are in this list. Finish or discard one to see an older one."}</p> : null}
       </section>
     </>
   );

@@ -11,7 +11,7 @@ import { scanFailures, SCAN_FAILURE_MS } from "./scan-failures";
 // The control tags of a Word template that Oakportal cannot fill yet (partials) or that need an agreement (an engagement letter's slots). They are kept in the template's Word-file record when the file is
 // imported or replaced; a template imported before that is read from its file once and the answer saved, but only if the record still
 // holds the same file (checksum) that was read, so a file replaced meanwhile is never overwritten, and the "updated" time is left as it
-// was. A file that cannot be read is not tried again for five minutes. Without a readable file, the field list is the best that can be said, and sure is false: there may be others. keep: false
+// was. A file that cannot be read is not tried again for five minutes; one the disk did not give is, at once. Without a readable file, the field list is the best that can be said, and sure is false: there may be others. keep: false
 // saves nothing, for a caller that promises to change nothing.
 export async function readUnsupportedTags(ctx: Ctx, row: { id: string; contentJson: unknown; updatedAt?: Date }, keep = true): Promise<{ tags: string[]; sure: boolean }> {
   const metadata = readOakDocMetadata(row.contentJson);
@@ -22,6 +22,7 @@ export async function readUnsupportedTags(ctx: Ctx, row: { id: string; contentJs
   const failedAt = scanFailures.get(key);
   if (failedAt !== undefined && Date.now() - failedAt < SCAN_FAILURE_MS) return fallback;
   const file = await readWordTemplateFileState(row.contentJson);
+  if (file.state === "unread") return fallback;
   const scan = file.state === "ready" ? await scanOakDocFile(file.bytes).catch(() => null) : null;
   if (!scan) {
     scanFailures.set(key, Date.now());

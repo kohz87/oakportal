@@ -1,8 +1,8 @@
 const EDGE = 110;
 
-// Brings a place of the page into view when it is out of sight. keep: the box somebody is in, which never leaves the screen for it: where both do not fit, the screen stays as it is.
+// Brings a place of the page into view when it is out of sight. One that is not drawn (on a phone the paper is hidden while its questions show) has nowhere to go to, so nothing moves. keep: the box somebody is in, which never leaves the screen for it: where both do not fit, the screen stays as it is.
 export function scrollToPlace(place: Element | null, smooth = false, keep: Element | null = null): void {
-  if (!place) return;
+  if (!place || place.getClientRects().length === 0) return;
   const [top, bottom] = [EDGE, window.innerHeight - EDGE];
   const at = place.getBoundingClientRect();
   if (at.top >= top && at.bottom <= bottom) return;

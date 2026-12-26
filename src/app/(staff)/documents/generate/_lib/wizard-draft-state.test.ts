@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { draftLeftOut } from "./draft-left-out";
 import { wizardStateFromDraft } from "./wizard-draft-state";
 
 const templates = [{ id: "t1", name: "Board resolution", category: "RESOLUTION", placeholderKeys: [], fieldSpecs: [], wordTemplate: false, wordFileMissing: false }];
@@ -19,6 +20,15 @@ describe("wizardStateFromDraft", () => {
       { id: "w2", name: "Consent letter", category: "LETTER", placeholderKeys: [], fieldSpecs: [], wordTemplate: true, wordFileMissing: false },
     ];
     expect(wizardStateFromDraft({ ...saved, templateIds: ["t1", "w1", "w2"] }, withWord, companies).templateIds).toEqual(["t1", "w2"]);
+  });
+  // Regression: a draft opened during a disk fault left the document out, and the next save lost what was filled in for it.
+  it("keeps a Word template whose file the disk did not give just now, and says nothing was left out", () => {
+    const unread = [...templates, { id: "w1", name: "Consent letter", category: "LETTER", placeholderKeys: [], fieldSpecs: [], wordTemplate: true, wordFileMissing: true, wordFileState: "unread" }];
+    const draft = { ...saved, templateIds: ["t1", "w1"], own: { c1: { w1: { masterValues: { b: "ZZ" } } } } };
+    const state = wizardStateFromDraft(draft, unread, companies);
+    expect(state.templateIds).toEqual(["t1", "w1"]);
+    expect(state.own.c1!.w1!.masterValues).toMatchObject({ b: "ZZ" });
+    expect(draftLeftOut(draft, unread, companies)).toBeNull();
   });
   it("falls back to a step the person can use", () => {
     expect(wizardStateFromDraft({ ...saved, templateIds: ["gone"] }, templates, companies).step).toBe(1);

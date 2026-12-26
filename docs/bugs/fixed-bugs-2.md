@@ -524,3 +524,16 @@ Each test was seen to fail with its fix taken out.
 | Text outside sections was named with a word cut in two, or half an emoji that made Publish refuse | title-of-text.test.ts |
 | A draft could not be saved any more once somebody added a section for each director, took a director out and then removed the section | live-sections.invariants.test.ts, draft-sections.invariants.test.ts |
 | A saved draft with a switch for a section its template no longer had did not open | document-sections.test.ts |
+
+## After the join of sections, scopes and drafts, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A Word letter whose file held a note about a Word file in the place of a scope of work was finalised, put in envelopes and sent | tests/integration/word-letter-notice.test.ts, word-file-has-notice.invariants.test.ts |
+| A Word file that could not be read for a moment counted as lost: Setup's wording was offered over the agreed one, and lists, Convert and history called the file missing | tests/integration/word-file-fault.test.ts |
+| Saved drafts past the newest 200 were left out of the list without a word | generation-list-and-drafts.test.ts, documents/generated/page.test.tsx |
+| Somebody who may only read sections got the toolbar, switches and settings with nothing to save them, and a draft in place of the published wording | tests/section-library-browser.test.ts |
+| On the page of a template the settings of a signature block or agreement opened for somebody who may only read | tests/template-sections-browser.test.ts |
+| While a Word file could not be read, Generate documents said it was never imported, and a saved draft opened without that document, so the next save lost its answers | WizardTemplateStep.test.tsx, wizard-draft-state.test.ts |
+| On a phone, going to a question of a document could leave its box under the bar at the foot: the page scrolled for a place of the paper that is hidden there | tests/integration/live-editor-browser.test.ts |
+| A document with "[missing section: …]" in its text was refused with a quote of "[missing partial: …]" | finalise-stops.test.ts, missing-sections.test.ts |

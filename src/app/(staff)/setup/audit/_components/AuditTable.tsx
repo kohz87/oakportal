@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { DataTable, EmptyClear, Pill, useColumnVisibility, type DataColumn, type DataTableSort, type EmptyDescription } from "@/components/ui";
+import { shownCode } from "@/lib/labels/shown-code";
 import { TableTools } from "../../_components/TableTools";
 import { AUDIT_COLUMN_OPTIONS, AUDIT_TABLE_ID } from "../_lib/audit-columns";
 import { auditActionLabel } from "../_lib/audit-action-label";
@@ -14,7 +15,7 @@ const COLUMNS: readonly DataColumn<AuditRowView>[] = [
     label: "Action",
     width: "nowrap",
     render: (row) => (
-      <span title={row.action}>
+      <span title={shownCode(row.action)}>
         <Pill tone={row.tone}>{auditActionLabel(row.action)}</Pill>
       </span>
     ),

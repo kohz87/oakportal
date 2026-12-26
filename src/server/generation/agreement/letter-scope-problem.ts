@@ -8,18 +8,26 @@ import { scopeTextProblem } from "@/lib/templates/word-section/scope-text-proble
 import { isImportedWordDocument } from "../is-imported-word-document";
 import { readStoredLive } from "../live/read-stored-live";
 import { loadOakDocAgreement } from "./load-oak-doc-agreement";
+import { wordLetterProblem } from "./word-letter-problem";
 
-type Letter = { id: string; title: string; status: string; content: string; contentJson: unknown; liveState: unknown; metadata: unknown };
+type Letter = { id: string; title: string; status: string; content: string; contentJson: unknown; liveState: unknown; metadata: unknown; docxFileId: string | null };
 
 const BLANK = 'class="tpl-missing"';
 
 // Why a letter may not be finalised or go out for signing as it stands, or null: it prints one of Oakcloud's notices, code or a blank where a scope of work belongs, or, while its
 // agreement is still a draft, other wording than the agreement has now. Each other check looks at the agreement; this one at what the letter itself says.
 export async function letterScopeProblem(ctx: Ctx, letter: Letter): Promise<string | null> {
-  // The page of a Word document only stands in for its file, which has the wording.
-  if (isOakDocTemplate(letter.contentJson) || isImportedWordDocument(letter) || (letter.contentJson as { documentEngine?: unknown } | null)?.documentEngine === "OAKDOC") return null;
+  // What came from Oakcloud as a Word file is as it was sent there.
+  if (isImportedWordDocument(letter)) return null;
   const next = (letter.status === "FINALIZED" ? " Unlock it, make" : " Make") + " it again from its agreement in Money › Agreements, and read it before it goes out.";
-  if (findWordNotice(letter.content) !== null) return letter.title + " has a note about a Word file where a scope of work belongs." + next;
+  const noticed = letter.title + " has a note about a Word file where a scope of work belongs." + next;
+  // The page of a Word document only stands in for its file, which has the wording.
+  if (isOakDocTemplate(letter.contentJson)) {
+    const found = await wordLetterProblem(ctx, letter);
+    return found === "notice" ? noticed : (found?.problem ?? null);
+  }
+  if ((letter.contentJson as { documentEngine?: unknown } | null)?.documentEngine === "OAKDOC") return null;
+  if (findWordNotice(letter.content) !== null) return noticed;
   const live = readStoredLive(letter);
   if (!live?.state.agreement || !printsServices(live.doc)) return null;
   const { services } = live.state.agreement;

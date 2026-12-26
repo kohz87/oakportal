@@ -42,7 +42,7 @@ export const NOTE_WORDS: Readonly<Record<string, string>> = {
   "number-style": "A list whose numbers have words or the number of another list in them is numbered 1., 2., 3.",
   "page-break": "A page break is gone.",
   "page-setup": "Something about the page is not as in Word: parts with margins or paper of their own, a line grid, lines around the page, or where its text starts.",
-  partial: "A reusable Word partial is plain text.",
+  partial: "Another Word section inside the file is plain text.",
   "person-field-open": "A field about a signer, an authorised representative or a resolution is none Oakportal has: it stays blank and has to be filled in each document, as in Word.",
   "person-field-unknown": "A field about a person of a list is none Oakportal has. Word printed nothing there, so it was left out.",
   "person-no-name": "Details of a person are separate questions, because the text does not give the name.",

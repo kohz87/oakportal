@@ -21,7 +21,8 @@ export interface ScopeProblemsCardProps {
 // The services whose scope of work cannot be printed, each with the reason and what to do, and those whose agreed wording is here again. Not shown when there are none.
 export function ScopeProblemsCard({ agreementId, problems, returned, canChange, status, canOpen }: ScopeProblemsCardProps) {
   if (problems.length === 0 && returned.length === 0) return null;
-  const next = ({ mayTake, inBin, offer }: ScopeProblem) => {
+  const next = ({ tryAgain, mayTake, inBin, offer }: ScopeProblem) => {
+    if (tryAgain) return "";
     if (!mayTake) return status === "CANCELLED" ? "The agreement is cancelled, so its wording stays as it is." : "The agreement is in effect and its wording is still kept here, so it stays as it was agreed.";
     if (inBin) return "Its section in Setup is in the recycle bin. Restore it there to use its wording.";
     return offer ? offer.age : "Setup has no wording to use instead. Write it there, then come back.";
@@ -36,8 +37,8 @@ export function ScopeProblemsCard({ agreementId, problems, returned, canChange, 
             title={one.service}
             subtitle={
               <>
-                {one.problem + " " + next(one)}
-                {canOpen && !one.inBin ? <> <Link href={"/setup/sections/" + one.sectionId}>Open it in Setup</Link></> : null}
+                {(one.problem + " " + next(one)).trimEnd()}
+                {canOpen && !one.inBin && !one.tryAgain ? <> <Link href={"/setup/sections/" + one.sectionId}>Open it in Setup</Link></> : null}
                 {canOpen && one.inBin && one.mayTake ? <> <Link href="/setup/bin">Open the recycle bin</Link></> : null}
               </>
             }

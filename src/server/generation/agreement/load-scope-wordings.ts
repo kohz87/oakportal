@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { findWordNotice } from "@/lib/templates/word-section/find-word-notice";
 import { readWordPin } from "@/lib/templates/word-section/read-word-pin";
+import { WORD_FILE_UNREAD } from "@/lib/templates/word-template-notes";
 import { scopeTextProblem } from "@/lib/templates/word-section/scope-text-problem";
 import { isTemplateAssetKey } from "@/server/migration-import/template-files/is-template-asset-key";
 import { readLibraryScope, type ScopeText, type ScopeUnread } from "./read-library-scope";
@@ -13,8 +14,9 @@ export type ScopeItem = { id: string; sowPartialId: string; partialVersion: numb
 // published, or null when that is not known; the service was put on the agreement at takenAt.
 export type ScopeOffer = { version: number; at: Date; agreedVersion: number; agreedAt: Date | null; takenAt: Date };
 // inBin: the section is in the recycle bin, so Setup offers nothing until it is restored. isLost: nothing of the agreed wording is kept here, neither as text nor as a Word file that can be read now.
+// tryAgain: a file was not given by the disk just now, its own or the one in Setup, so nobody knows yet: nothing is offered.
 // contentJson: the text a Word file or an earlier version was read as; loadScopeDocs finds it for a copy that is text.
-export type ScopeWording = { content: string; contentJson?: unknown } | { problem: string; isLost: boolean; sectionId: string; inBin: boolean; offer: (ScopeOffer & ScopeText) | null };
+export type ScopeWording = { content: string; contentJson?: unknown } | { problem: string; isLost: boolean; tryAgain: boolean; sectionId: string; inBin: boolean; offer: (ScopeOffer & ScopeText) | null };
 
 // The one reader of what the scopes of work of an agreement print, by item. The agreement's own copy when it is text. When it is one of the notices Oakcloud left for a Word file, the
 // Word version it points to, read as text. Else why not, with what Setup has now. The agreement is only read.
@@ -56,10 +58,12 @@ export async function loadScopeWordings(ctx: Ctx, items: readonly ScopeItem[]): 
       found.set(item.id, { content: agreed.content, contentJson: agreed.contentJson });
       continue;
     }
-    const now = section && !section.deletedAt ? await readLibraryScope(section) : null;
+    const now = section && !section.deletedAt && !agreed.tryAgain ? await readLibraryScope(section) : null;
+    const isUnknown = now !== null && "problem" in now && now.tryAgain === true;
     const at = (version: number) => past.find((one) => one.version === version)?.createdAt;
     found.set(item.id, {
-      problem: agreed.problem,
+      problem: agreed.problem + (isUnknown ? " " + WORD_FILE_UNREAD : ""),
+      tryAgain: agreed.tryAgain === true || isUnknown,
       isLost: agreed.unreadable === true,
       sectionId: item.sowPartialId,
       inBin: section?.deletedAt != null,

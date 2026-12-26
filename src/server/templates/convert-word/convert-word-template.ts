@@ -16,7 +16,7 @@ import { convertOakDoc, type ConvertedOakDoc } from "@/lib/templates/oak-doc/to-
 import { CONVERTER_VERSION } from "@/lib/templates/oak-doc/to-tiptap/converter-version";
 import { convertedPlaceholders } from "@/lib/templates/oak-doc/to-tiptap/converted-placeholders";
 import { listSections } from "@/lib/templates/sections/list-sections";
-import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
+import { wordFileProblem } from "@/lib/templates/word-file-problem";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { getTemplate } from "../get-template";
 import { insertTemplate } from "../insert-template";
@@ -35,7 +35,7 @@ export async function convertWordTemplate(ctx: Ctx, templateId: unknown, compare
   const source = await getTemplate(ctx, parseOrThrow(z.string().min(1).max(64), templateId));
   if (!isOakDocTemplate(source.contentJson)) throw new ValidationError("Only a Word template can be made into an Oakportal version.");
   const file = await readWordTemplateFileState(source.contentJson);
-  if (file.state !== "ready") throw new ValidationError(file.state === "missing" ? WORD_TEMPLATE_REFUSAL : WORD_TEMPLATE_MISMATCH);
+  if (file.state !== "ready") throw new ValidationError(wordFileProblem(file.state)!);
   const converted = await convertOakDoc(file.bytes, newId, bundledFonts());
   const input = parseOrThrow(templateInputSchema, {
     name: convertedTemplateName(source.name),

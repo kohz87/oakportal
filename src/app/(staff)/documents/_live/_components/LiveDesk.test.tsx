@@ -23,7 +23,7 @@ describe("the questions beside a live document", () => {
         <LiveDesk desk={desk} made={live} paper={{ pageSize: "A4", margins: DEFAULT_MARGINS }} lists={{}} onAdd={vi.fn()} asks={{ source: null, names: {}, reader: { answer: vi.fn(), person: vi.fn() } }} />
       </ToastProvider>,
     );
-    return html.slice(html.indexOf('aria-label="Sections, people and questions of this document">'));
+    return html.slice(html.indexOf('aria-label="People, sections and questions of this document">'));
   };
 
   it("speaks of sections only when there are sections to switch", () => {
@@ -44,6 +44,15 @@ describe("the questions beside a live document", () => {
     expect(html).toContain("1.");
     expect(html).not.toContain("2.");
     expect(html).not.toMatch(/Required|Template default|[Uu]ntick|ticked|Also in|Only here/);
+  });
+
+  // The approved mock-up: who it is for, then what it says, then what it asks.
+  it("has its people above its sections, and its questions under them", () => {
+    const html = side([
+      { type: "oakSection", attrs: { ...newSectionAttrs("a", "ZZ Each", "on"), repeat: "directors" }, content: [line("{{director.name}} at {{venue}}")] },
+    ], { "repeat.directors": [{ key: "officer:a", idKey: null, fromContacts: false, values: { "director.name": "ZZ Tan" } }] });
+    const titles = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((match) => match[1]);
+    expect(titles).toEqual(["Directors", "Sections", "Questions"]);
   });
 
   it("a question says how it stands in words, beside its mark: to fill in, filled in, or only not answered", () => {

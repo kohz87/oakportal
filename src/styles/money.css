@@ -10,7 +10,10 @@
 .money-row-spaced { margin-bottom: 12px; }
 .money-badges { display: flex; gap: 8px; margin-bottom: 12px; }
 .money-after { margin-top: 12px; }
+/* The names and fees of an agreement's services: whole, however long; on a phone each has the row to itself. */
+table.t .cell-wrap > .money-line { display: block; overflow: visible; }
 .money-line { display: block; }
+@media (max-width: 767.98px), (max-width: 900px) and (max-height: 560px) { table.t td:has(.money-line) { grid-column: 1 / -1; } }
 .li.money-source { border: 1.5px solid var(--hair); background: var(--card); }
 .li.money-source-off { opacity: 0.7; cursor: default; }
 .li.money-source-on { border-color: var(--oak); }

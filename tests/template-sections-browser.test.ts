@@ -246,6 +246,19 @@ describe.skipIf(!existsSync(chromePath()))("the sections of a template in Chrome
     expect(await page.$eval(".tpl-paper .ProseMirror", (one) => one.getAttribute("contenteditable"))).toBe("false");
     await press(".secs-pick");
     expect(await page.$(".secs-item.on")).not.toBeNull();
+    expect(await page.$eval(".tpl-side", (one) => one.textContent)).not.toMatch(/Change its words/);
+    // A signature block or the services of an agreement, chosen as one piece, opens no settings.
+    const sign: TiptapNode = { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name"] } };
+    const services: TiptapNode = { type: "oakAgreement", attrs: { prints: { part: "services", newPage: false, align: null } } };
+    for (const canEdit of [true, false]) {
+      for (const node of [sign, services]) {
+        await open({ canEdit, contentJson: { type: "doc", content: [section("a", "Main text", { use: "required" }, line("ZZ One"), node, line("ZZ Two"))] } });
+        const cards = () => page.$$eval(".tpl-side .card", (all) => all.length);
+        const before = await cards();
+        await press(".tpl-paper .ProseMirror :is(.tpl-sign, .tpl-agr)");
+        expect((await cards()) - before, node.type + canEdit).toBe(canEdit ? 1 : 0);
+      }
+    }
   });
 
   it("nothing scrolls sideways or in a box of its own at any width, with everything open", async () => {

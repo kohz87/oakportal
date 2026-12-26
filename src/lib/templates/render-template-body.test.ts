@@ -56,13 +56,13 @@ describe("renderTemplateBody", () => {
   it("shows a notice for a partial that refers to itself", () => {
     const partials: PartialMap = new Map([["loop", doc(para("again"), para("{{> loop}}"))]]);
     const out = renderTemplateBody(doc(para("{{> loop}}")), {}, partials, "preview");
-    expect(out).toContain("[partial loop: loop]");
+    expect(out).toContain("[section inside itself: loop]");
     expect(out.match(/again/g)).toHaveLength(1);
   });
 
-  it("shows a notice for a missing partial", () => {
+  it("shows a notice for a missing section", () => {
     const out = renderTemplateBody(doc(para("{{> nowhere}}")), {}, NO_PARTIALS, "preview");
-    expect(out).toBe("<p>[missing partial: nowhere]</p>");
+    expect(out).toBe("<p>[missing section: nowhere]</p>");
   });
 
   it("repeats a block once per item and uses the alias", () => {

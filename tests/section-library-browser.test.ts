@@ -28,9 +28,12 @@ const CODE = `
   window.showWord = ({ label, links = 0 }) =>
     show(<WordSectionView id="zz" title={label} version={2} loaded={{ name: "zz", label, category: "RESOLUTION", description: "", header: label, settings: { ...settings, numbered: true, numberStop: true }, contentJson: "" }} html={"<p>ZZ word wording</p><table><tbody><tr><td>ZZ work</td><td>ZZ when</td></tr></tbody></table>"}
       users={users(links)} convert={<button type="button" className="btn primary">Convert</button>} />);
-  window.showSection = ({ label, links = 0, oldText = null, word = null }) =>
-    show(<SectionEditor id="zz" title={label} loaded={{ name: "zz", label, category: "OTHER", description: "", header: null, settings, contentJson: oldText === null ? wording : "" }} oldText={oldText} word={word && { problem: word, convert: null }} hasDraft={false} version={1} draftSavedAt={null}
-      users={users(links)} sections={[]} canUpdate preview={null} />);
+  window.showUnread = ({ label, problem }) =>
+    show(<WordSectionView id="zz" title={label} version={2} loaded={{ name: "zz", label, category: "RESOLUTION", description: "", header: null, settings, contentJson: "" }} html={null} problem={problem} users={users(0)} convert={null} />);
+  const signed = JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ UX TEST wording" }] }, { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name"] } }] });
+  window.showSection = ({ label, links = 0, oldText = null, word = null, canUpdate = true, header = null }) =>
+    show(<SectionEditor id="zz" title={label} loaded={{ name: "zz", label, category: "OTHER", description: "ZZ about", header, settings, contentJson: oldText !== null ? "" : canUpdate ? wording : signed }} oldText={oldText} word={word && { problem: word, tryAgain: false, convert: null }} hasDraft={false} version={1} draftSavedAt={null}
+      users={users(links)} sections={[]} canUpdate={canUpdate} preview={null} />);
   window.showList = (label) => show(<section className="card tpl-lib-list tick-list"><SectionsTable canCreate canDelete rows={[{ id: "s1", label, kind: "resolution", use: "on", users: null, isWord: true }]} /></section>);
 `;
 const ACTION = `export const saveSectionAction = async (input) => { window.sent.push(input); return { ok: true, seen: { version: 2, draftSavedAt: null } }; }; export const createSectionAction = async () => ({}); export const discardSectionDraftAction = async () => ({}); export const getClauseWordingAction = async () => ({}); export const checkBinMoveAction = async () => ({}); export const moveToBinAction = async () => ({}); export const undoBinGroupAction = async () => ({});`;
@@ -47,7 +50,7 @@ describe.skipIf(!existsSync(chromePath()))("the section library in Chrome", () =
   }, 60_000);
   afterAll(() => browser?.close());
 
-  const show = async (name: "showSection" | "showWord" | "showList", value: unknown, wait: string) => {
+  const show = async (name: "showSection" | "showWord" | "showUnread" | "showList", value: unknown, wait: string) => {
     await page.evaluate((to, json) => (window as unknown as Record<string, (value: unknown) => void>)[to]!(JSON.parse(json)), name, JSON.stringify(value));
     await page.waitForSelector(wait, { timeout: 5000 });
     await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
@@ -126,6 +129,29 @@ describe.skipIf(!existsSync(chromePath()))("the section library in Chrome", () =
       expect(sheet!.top - note!.bottom, "room under the card at " + width).toBeGreaterThanOrEqual(12);
       expect(await page.$eval(".tpl-status", (one) => one.textContent)).toContain("Still a Word file");
     }
+  });
+
+  it("somebody who may only look reads the section: no toolbar, no box, no switch, and nothing to press that changes it", async () => {
+    for (const width of [390, 1440]) {
+      await page.setViewport({ width, height: 844 });
+      await show("showSection", { label: LONG, links: 2, canUpdate: false, header: "ZZ HEADING" }, ".tpl-lib .ProseMirror");
+      expect(await page.$$eval(".tpl-toolbar, .tpl-lib :is(input, select, textarea, button), .tpl-lib [contenteditable=true], .tpl-save-row", (all) => all.length), "at " + width).toBe(0);
+      expect(await page.$eval(".tpl-paper", (one) => one.textContent)).toContain("ZZ HEADING");
+      expect(await page.$eval(".tpl-lib-card", (one) => one.textContent)).toMatch(/Kind.*Starts as.*On/);
+      // A signature block is chosen as one piece; that opens no settings here.
+      await page.click(".ProseMirror > :last-child");
+      expect(await page.$$(".tpl-lib :is(input, select, textarea, button)")).toHaveLength(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    }
+    await page.click('[aria-label="More for this section"]');
+    await (await page.waitForSelector("::-p-xpath(//button[normalize-space(.)='Details'])"))!.click();
+    expect(await page.$eval("dialog[open], [role=dialog]", (one) => [one.querySelectorAll("input, textarea").length, one.textContent])).toEqual([0, expect.stringContaining("ZZ about")]);
+  });
+
+  it("while its Word file can't be read just now the page says so in the place of the wording, and offers nothing", async () => {
+    await show("showUnread", { label: "ZZ UX TEST", problem: "ZZ couldn't be read just now. Try again in a moment." }, ".tpl-lib .tpl-paper");
+    expect(await page.$eval(".tpl-paper", (one) => one.textContent)).toBe("ZZ couldn't be read just now. Try again in a moment.");
+    expect(await page.$$(".tpl-lib :is(input, select, textarea, button, [contenteditable=true]), .tpl-save-row")).toHaveLength(0);
   });
 
   it("a section kept only as HTML opens with its words, unchanged, and can be published as it is", async () => {

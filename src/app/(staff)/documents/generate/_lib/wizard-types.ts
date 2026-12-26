@@ -19,8 +19,10 @@ export interface WizardTemplate {
   fieldSpecs: FieldSpec[];
   /** An Oakcloud Word template. */
   wordTemplate: boolean;
-  /** A Word template whose Word file has not been imported: it cannot be used to generate documents yet. */
+  /** A Word template whose Word file cannot be used now. */
   wordFileMissing: boolean;
+  /** What is wrong with that file: "unread" when the disk did not give it just now, so it is not lost. */
+  wordFileState?: string | null;
   /** What a Word template needs that Oakportal cannot fill yet ("reusable partials"); empty when it is ready. */
   wordNeeds?: string[];
   /** The version this page shows, which the batch is made from. Absent for a Word template: its file is always the newest. */

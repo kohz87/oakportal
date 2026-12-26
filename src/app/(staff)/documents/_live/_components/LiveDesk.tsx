@@ -77,7 +77,7 @@ export interface LiveDeskProps {
 const NOTHING = {};
 const NOBODY: readonly Party[] = [];
 
-// The screen of a live document: its page with the formatting bar at the left, its sections, people and questions at the right. The whole scrolls as one page; on a phone one of the two shows at a time, with
+// The screen of a live document: its page with the formatting bar at the left, its people, sections and questions at the right, in that order. The whole scrolls as one page; on a phone one of the two shows at a time, with
 // a switch above them. Escape goes from a box to its place in the text, and a field in the text to its box.
 export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, onNextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
@@ -198,7 +198,19 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, on
           </div>
         </div>
       </div>
-      <div className="live-side" ref={side} role="region" aria-label="Sections, people and questions of this document" onKeyDown={onKey}>
+      <div className="live-side" ref={side} role="region" aria-label="People, sections and questions of this document" onKeyDown={onKey}>
+        <LivePeople
+          state={state}
+          withoutResolutions={resolutionsInText}
+          offered={lists}
+          everyone={everyone}
+          busy={desk.picking}
+          onPerson={(...picked) => void desk.setPerson(...picked)}
+          onAdded={(party) => party.sources.includes("contacts") && asks.onFound?.(party)}
+          onDetail={(list, key, name, value) => void change({ [name]: typedValue(value) }, { list, key })}
+          asked={underPerson}
+          under={underList}
+        />
         {instead ? null : (
           <SectionsCard
             sections={sections}
@@ -215,18 +227,6 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, on
             need={shown.noResolution}
           />
         )}
-        <LivePeople
-          state={state}
-          withoutResolutions={resolutionsInText}
-          offered={lists}
-          everyone={everyone}
-          busy={desk.picking}
-          onPerson={(...picked) => void desk.setPerson(...picked)}
-          onAdded={(party) => party.sources.includes("contacts") && asks.onFound?.(party)}
-          onDetail={(list, key, name, value) => void change({ [name]: typedValue(value) }, { list, key })}
-          asked={underPerson}
-          under={underList}
-        />
         {extra}
         {asked.length > 0 ? (
           <Card title="Questions" subtitle={sections.rows.some(({ always }) => !always) ? "Only what the sections that are on need." : "Change an answer and the document follows."}>

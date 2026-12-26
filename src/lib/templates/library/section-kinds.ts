@@ -6,4 +6,3 @@ export const SECTION_KINDS = {
 } as const;
 
 export type SectionKind = keyof typeof SECTION_KINDS;
-export type SectionCategory = (typeof SECTION_KINDS)[SectionKind]["category"];

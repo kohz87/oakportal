@@ -17,5 +17,5 @@ export const DELETE_KIND_LABEL: Record<RecordDeleteKind, string> = {
   company: "company",
   vault: "document",
   template: "template",
-  partial: "partial",
+  partial: "section",
 };

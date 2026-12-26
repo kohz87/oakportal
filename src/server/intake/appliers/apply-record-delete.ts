@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { AppError, ValidationError } from "@/lib/errors";
+import { shownCode } from "@/lib/labels/shown-code";
 import { archivePartial } from "@/server/templates/archive-partial";
 import { moveToBin } from "@/server/templates/clear/move-to-bin";
 import { softDeleteCompany } from "@/server/companies/soft-delete-company";
@@ -24,7 +25,7 @@ export async function applyRecordDelete(ctx: Ctx, proposal: ProposalForApply, fi
   }
   const bin = kind as RecordDeleteKind;
   const resource = DELETE_KIND_RESOURCE[bin];
-  await assertApproverMay(ctx, resource, "delete", "the " + resource + " delete permission");
+  await assertApproverMay(ctx, resource, "delete", "the " + shownCode(resource) + " delete permission");
   const reasonValue = readAcceptedValue(fields, DELETE_REASON_KEY);
   const reason = typeof reasonValue === "string" ? reasonValue : undefined;
   switch (bin) {

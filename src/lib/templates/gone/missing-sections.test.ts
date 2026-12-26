@@ -23,7 +23,9 @@ describe("sections that are missing", () => {
   });
 
   it("reads the notice from the words of a document, also with marks in it, and not from anything else", () => {
-    expect(findMissingNotices("<p>[missing partial: foot]</p><p>[missing <em>partial</em>: in-ner] [missing partial: foot]</p>")).toEqual(["foot", "in-ner"]);
+    expect(findMissingNotices("<p>[missing partial: foot]</p><p>[missing <em>partial</em>: in-ner] [missing section: foot]</p>")).toEqual([{ key: "foot", text: "[missing partial: foot]" }, { key: "in-ner", text: "[missing partial: in-ner]" }]);
+    // As documents say it now, and as those made before 26 Dec 2026 do.
+    expect(findMissingNotices("<p>[missing section: foot] [missing partial: head]</p>")).toEqual([{ key: "foot", text: "[missing section: foot]" }, { key: "head", text: "[missing partial: head]" }]);
     expect(findMissingNotices("<p>The missing partial payment: foot</p>")).toEqual([]);
     expect(findMissingNotices("")).toEqual([]);
   });

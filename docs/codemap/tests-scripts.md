@@ -184,7 +184,7 @@ tests/integration/helpers/mail-item.ts — a made-up delta mail item (optional s
 tests/integration/helpers/mailbox-address.ts — the shared mailbox address of the mailbox sync tests
 tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
 tests/integration/helpers/make-generate-fixture.ts — A workspace with two companies (three directors, a registered address each), three Oakportal templates that share questions, a list of people and a section to tick, and a Word one: what Generate documents needs
-tests/integration/helpers/make-resolution-fixture.ts — A resolution template with a preset of two standard clauses, as Oakcloud's are once converted
+tests/integration/helpers/make-resolution-fixture.ts — A resolution template with a preset of two library sections, as Oakcloud's are once converted
 tests/integration/helpers/shown-values.ts — What the page of a document that is not made yet shows for these fields: null for a blank, and for one it does not have
 tests/integration/helpers/signing-batch-driver.ts — Makes a batch and its envelopes as the page does it, for the person ctx() names
 tests/integration/helpers/signing-screen-driver.ts — The hands and eyes of a test on Generate documents: now() names the page, the screen and the person of this moment
@@ -455,7 +455,7 @@ scripts/migration/migrate/modules/crm/migrate-crm.ts — CRM: companies, contact
 
 ## scripts/migration/migrate/modules/docs
 scripts/migration/migrate/modules/docs/docs-generation-specs.ts — Generated documents with their comments, drafts and generation batches
-scripts/migration/migrate/modules/docs/docs-specs.ts — Document templates, partials, the vault and client requests
+scripts/migration/migrate/modules/docs/docs-specs.ts — Document templates, sections, the vault and client requests
 scripts/migration/migrate/modules/docs/docs-vault-extra-specs.ts — Vault extras that point at documents: tags on documents, links between documents, duplicate decisions, the state
 scripts/migration/migrate/modules/docs/link-comment-parents.ts — links comment parents using readTable
 scripts/migration/migrate/modules/docs/migrate-docs.ts — Documents: templates, generated documents, the vault, client requests
@@ -1089,7 +1089,7 @@ scripts/migration/repair/lib/is-oakcloud-tenant-id.ts — UUID-shape check for -
 tests/integration/csv-export.test.ts — Integration tests for permissions, scoping, masking, audit entries
 tests/integration/generated-document-docx.test.ts — Integration test: valid DOCX, stored once, audit, permission, workspace scope, deleted document.
 tests/integration/oakcloud-import-failed-run-grant.test.ts — A module fails after creation, importer still Admin; re-run path
-tests/integration/save-drafts.test.ts — Integration tests for wizard and partial drafts
+tests/integration/save-drafts.test.ts — Integration tests for wizard and section drafts
 tests/integration/saved-conversations.test.ts — Save, own-only, masking, rename, continue, delete tests
 tests/integration/vault-split.test.ts — Integration tests for splitting, refusals and permissions
 tests/integration/workspace-restore.test.ts — Restore integration tests.
@@ -1111,6 +1111,9 @@ tests/lint/walk-nodes.ts — walkNodes(): visits a node and everything below it
 tests/lint/jsx-tag.ts — jsxTag(): the opening tag of a JSX element or self-closing element
 tests/lint/jsx-attribute.ts — jsxAttribute(): one named attribute on a JSX tag
 tests/lint/attribute-text.ts — attributeText(): a JSX attribute's value as text
+tests/lint/section-words.ts — sectionWords(): finds "partial", "clause", "resolution preset" and "Required" in what a person sees
+tests/lint/is-shown-place.ts — isShownPlace(): whether a piece of source text is something a person sees
+tests/lint/section-words.test.ts — Test: what a person sees says "section"; the short allowed list with reasons
 tests/lint/field-messages-in-field.ts — Rule 1: every FieldMessages sits inside the Field (or fieldset) of its input and carries a matching name
 tests/lint/field-messages-in-field.test.ts — Tests rule 1 on examples and on every staff form
 tests/lint/form-no-validate.ts — Rule 2: a form with a required input spreads formProps or sets noValidate
@@ -1139,7 +1142,7 @@ tests/helpers/fake-control.ts — A made-up form control of the public form, for
 tests/helpers/fake-form.ts — A made-up form of fake rows for the same check
 tests/helpers/fake-row.ts — A made-up question row built from fake controls
 tests/helpers/live-doc-arbitraries.ts — Random valid sections, documents and live states for property tests
-tests/helpers/template-doc-arbitraries.ts — Random template blocks (fields, partials, repeats whole and broken) for property tests
+tests/helpers/template-doc-arbitraries.ts — Random template blocks (fields, sections, repeats whole and broken) for property tests
 tests/helpers/make-section-node.ts — makeSectionNode(id, body): one section node as the editor writes it
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
 tests/helpers/find-elements.ts — finds elements in the tree a component returns
@@ -1181,7 +1184,7 @@ tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap a
 tests/integration/workspace-restore-signing-links.test.ts — A restore never reopens a signing link on an envelope voided or expired since the backup.
 tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules
 tests/integration/esigning-link-resent.test.ts — Integration tests for `LINK_RESENT` and expired status in the view, list and tabs.
-tests/integration/partial-from-name.test.ts — Integration tests for partial suffixes, archived collisions and the random fallback.
+tests/integration/partial-from-name.test.ts — Integration tests for section suffixes, archived collisions and the random fallback.
 scripts/lib/screens/run-axe.mjs — Injects axe-core into the page and returns serious/critical violations as failures and the rest as warnings.
 scripts/list-raw-client-files.mjs — Prints the raw database client allow-list parsed from eslint.config.mjs
 tests/integration/search-escaping.test.ts — Literal `%` and `_` search for ACRA and generated documents
@@ -1223,7 +1226,7 @@ tests/toast-above-bar-browser.test.ts — In Chrome: messages never cover the fl
 tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network
 
 ## template files restore
-scripts/migration/migrate/modules/docs/read-template-content-json.ts — Reads the editor JSON of templates and partials from the source.
+scripts/migration/migrate/modules/docs/read-template-content-json.ts — Reads the editor JSON of templates and sections from the source.
 scripts/migration/migrate/modules/docs/copy-template-files.ts — Copies Word template files to their recorded keys during an import.
 scripts/migration/migrate/modules/docs/read-agreement-copies.ts — Each service's copy of its scope of work in the source workspace, for the Word files they name
 tests/migration/template-files/template-files.test.ts — Template file collection, copy rules and import step tests.
@@ -1325,7 +1328,7 @@ tests/integration/forms-repeat-builder.test.ts — Tests: add, save, remove, mov
 tests/integration/forms-repeat.test.ts — Tests: repeating sections on the public form: add and remove by post, submit and read back, per-entry checks, ID numbers, imported answers
 tests/integration/forms-restore-title.test.ts — Restoring a form from the bin runs the title check
 tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with rules Oakportal cannot check
-tests/integration/partial-draft-wording.test.ts — Partial saves with no wording keep the draft or published wording; a stale page cannot overwrite a colleague's partial
+tests/integration/partial-draft-wording.test.ts — Section saves with no wording keep the draft or published wording; a stale page cannot overwrite a colleague's section
 tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches the real re-dating and writes nothing
 tests/integration/esigning-mail-off.test.ts — Tests that mail kept in the local outbox is never recorded as emailed
 tests/integration/esigning-first-email.test.ts — Tests that the header reminder and daily job send the invitation to a signer never reached, and the shared-link certificate wording
@@ -1356,12 +1359,12 @@ tests/integration/esigning-send-needs-signature.test.ts — Tests that sending i
 tests/integration/forms-response-link.test.ts — Link contact on a form response against the real database: search, link, change, remove, permissions
 tests/integration/forms-response-search-contact.test.ts — Responses search by the linked contact: own, intake and personal-link contact, removed links, contacts:read
 tests/integration/template-versions.test.ts — Template versions on the real database: kept on every write, restore and back, two saves at once, purge, Word files
-tests/integration/template-version-writers.test.ts — Runs every file that writes a template or clause and reads its version back
+tests/integration/template-version-writers.test.ts — Runs every file that writes a template or section and reads its version back
 tests/integration/section-clipboard-browser.test.ts — Sections copied, cut, pasted and undone in a real Chrome with its clipboard and keyboard (skipped without Chrome)
-tests/integration/partial-versions.test.ts — Standard clause versions on the real database, and the clauses a template version was kept with
-tests/lint/template-versions-kept.test.ts — Every file that writes a template or clause also keeps its version, or is on a reasoned list
+tests/integration/partial-versions.test.ts — Library section versions on the real database, and the sections a template version was kept with
+tests/lint/template-versions-kept.test.ts — Every file that writes a template or section also keeps its version, or is on a reasoned list
 tests/lint/document-versions-kept.test.ts — Every file that writes a generated document's text also keeps its version, or is on a reasoned list
-tests/lint/list-version-writers.ts — Every app file that writes a template or clause, and whether it calls the function that keeps the version
+tests/lint/list-version-writers.ts — Every app file that writes a template or section, and whether it calls the function that keeps the version
 
 ## Word converter
 tests/helpers/word-sample.ts — Pieces of made-up Word files for the converter's tests, in the shapes Oakcloud writes them
@@ -1469,6 +1472,9 @@ tests/integration/setup-people.test.ts — Tests picking anybody for a list of p
 tests/integration/finalise-stops.test.ts — A missing section, a scope of work and old dates stop a draft in the same words for Finalise, envelope, automation, count and page
 tests/integration/repaired-sections.test.ts — Dates in parts inside library sections and scopes of work, in new documents and older drafts
 tests/integration/drafts-and-a-clearing.test.ts — A draft before, during and after a clearing, its Undo and the purge
+tests/integration/clearing-presets-and-names.test.ts — A preset across a clearing, Undo and the purge; a section given the name of one in the bin before Undo
+tests/integration/word-file-fault.test.ts — A Word file that can't be read just now is never taken for a lost one, and offers nothing
+tests/integration/word-letter-notice.test.ts — A Word letter whose file holds a notice is stopped at every way out
 
 ## Word sections and scopes of work
 tests/integration/scope-wording.test.ts — A Word scope in the library and both Oakcloud notices in an agreement print their wording; a missing file is offered the current one

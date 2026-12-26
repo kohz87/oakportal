@@ -1,4 +1,5 @@
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { shownCode } from "@/lib/labels/shown-code";
 
 // The action of an audit entry in words, where there is room for more than the pill (detail heading, filter chip).
 const TITLES: Record<string, string> = {
@@ -11,5 +12,5 @@ const TITLES: Record<string, string> = {
 };
 
 export function auditActionTitle(action: string): string {
-  return TITLES[action] ?? humanizeEnum(action);
+  return TITLES[action] ?? humanizeEnum(shownCode(action));
 }

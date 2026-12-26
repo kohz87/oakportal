@@ -20,6 +20,8 @@ export interface LibraryEditorProps {
   onChange: (json: JSONContent) => void;
   /** The other sections of the library, to put in this one. */
   sections: readonly PartialOption[];
+  /** False for a person who may only look: no toolbar, and the text takes no typing. */
+  canEdit: boolean;
   numbered: boolean;
   numberStop: boolean;
   /** The heading kept beside the wording, printed above it; it then has the number. */
@@ -30,7 +32,7 @@ export interface LibraryEditorProps {
 
 // The editor of one section of the library: what is set about it at the left, its wording on a short sheet at the right, with the number it prints with. One page scroll: the left column
 // follows along.
-export function LibraryEditor({ initial, oldText = null, onOpened, onChange, sections, numbered, numberStop, heading, side }: LibraryEditorProps) {
+export function LibraryEditor({ initial, oldText = null, onOpened, onChange, sections, canEdit, numbered, numberStop, heading, side }: LibraryEditorProps) {
   const [opened] = useState(() => {
     const json: unknown = initial === "" ? null : JSON.parse(initial);
     return isTiptapNode(json) ? readLetter(json) : undefined;
@@ -43,6 +45,7 @@ export function LibraryEditor({ initial, oldText = null, onOpened, onChange, sec
       if (oldText !== null) onOpened?.(made.getJSON());
     },
     immediatelyRender: false,
+    editable: canEdit,
     shouldRerenderOnTransaction: true,
     editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Wording of the section" } },
     // As in RichEditor: only a change the person made counts.
@@ -60,7 +63,7 @@ export function LibraryEditor({ initial, oldText = null, onOpened, onChange, sec
         {side(editor)}
       </div>
       <div className="tpl-editor">
-        <LibraryToolbar editor={editor} sections={sections} />
+        {canEdit ? <LibraryToolbar editor={editor} sections={sections} /> : null}
         <div className="tpl-paper">
           {isHeaded ? (
             <p className={numbered ? "tpl-num" : undefined} data-number={numbered ? (numberStop ? "1." : "1") : undefined}>

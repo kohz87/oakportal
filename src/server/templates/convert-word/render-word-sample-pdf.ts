@@ -8,7 +8,8 @@ import { describeUnsupportedOakDocTags } from "@/lib/templates/oak-doc/describe-
 import { fillOakDoc } from "@/lib/templates/oak-doc/fill-oak-doc";
 import { readOakDocAskedTags } from "@/lib/templates/oak-doc/read-oak-doc-asked-tags";
 import { scanOakDocFile } from "@/lib/templates/oak-doc/scan-oak-doc-file";
-import { PDF_UNAVAILABLE_NOTE, WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
+import { wordFileProblem } from "@/lib/templates/word-file-problem";
+import { PDF_UNAVAILABLE_NOTE } from "@/lib/templates/word-template-notes";
 import { loadOakDocFill } from "@/server/generation/load-oak-doc-fill";
 import { getTemplate } from "../get-template";
 import { readWordTemplateFileState } from "../read-word-template-file-state";
@@ -21,7 +22,7 @@ export async function renderWordSamplePdf(ctx: Ctx, templateId: string): Promise
   const template = await getTemplate(ctx, templateId);
   if (!isOakDocTemplate(template.contentJson)) throw new ValidationError("This is not a Word template.");
   const file = await readWordTemplateFileState(template.contentJson);
-  if (file.state !== "ready") throw new ValidationError(file.state === "missing" ? WORD_TEMPLATE_REFUSAL : WORD_TEMPLATE_MISMATCH);
+  if (file.state !== "ready") throw new ValidationError(wordFileProblem(file.state)!);
   const scan = await scanOakDocFile(file.bytes);
   const unsupported = describeUnsupportedOakDocTags(scan.unsupportedTags);
   if (unsupported.length > 0) throw new ValidationError("This Word template uses " + unsupported.join(" and ") + ", which Oakportal can't fill in yet.");

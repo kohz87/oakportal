@@ -36,7 +36,7 @@ const PAGE_CODE = `
     const template = { id: "zz", name: "ZZ UX TEST letter", description: null, category: "LETTER", pageSize, isActive: true };
     root.render(<AppRouterContext.Provider value={{ push() {}, refresh() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}>
       {library
-        ? <LibraryEditor initial={JSON.stringify(contentJson)} onChange={(json) => void (window.typed = json)} sections={[]} heading="" {...library} side={() => <section className="card">ZZ UX TEST settings</section>} />
+        ? <LibraryEditor initial={JSON.stringify(contentJson)} onChange={(json) => void (window.typed = json)} sections={[]} canEdit heading="" {...library} side={() => <section className="card">ZZ UX TEST settings</section>} />
         : <TemplateVersionProvider version={3}><TemplateEditor template={template} doc={contentJson} turned={turned} notes={notes} library={sections} words={words} specs={[]} workspaceMargins={margins} can={{ update: canEdit, duplicate: canEdit, delete: canEdit, share: canEdit }} actions={<button className="btn">Preview PDF</button>} fieldTypes={<section className="card">ZZ UX TEST types</section>} /></TemplateVersionProvider>}
     </DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
   };

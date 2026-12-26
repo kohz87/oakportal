@@ -4,4 +4,3 @@ import { z } from "zod";
 export const composedFromSchema = z.object({
   sources: z.array(z.object({ templateId: z.string(), name: z.string(), version: z.int(), sections: z.int() })),
 });
-export type ComposedFrom = z.infer<typeof composedFromSchema>;

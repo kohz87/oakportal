@@ -1,3 +1,4 @@
+import { shownCode } from "@/lib/labels/shown-code";
 import type { OakcloudImportReport } from "@/server/migration-import/report/import-report-type";
 
 type Module = OakcloudImportReport["workspaces"][number]["modules"][number];
@@ -12,7 +13,7 @@ export function SkipReasons({ module }: { module: Module }) {
       <ul className="s">
         {skipped.map(([table, counts]) => (
           <li key={table}>
-            <b>{table}</b>: {counts.skipped} of {counts.read}
+            <b>{shownCode(table)}</b>: {counts.skipped} of {counts.read}
             <ul>
               {Object.entries(counts.reasons).map(([reason, n]) => (
                 <li key={reason}>

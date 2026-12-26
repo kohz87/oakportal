@@ -6,16 +6,17 @@ import { describeUnsupportedOakDocTags } from "@/lib/templates/oak-doc/describe-
 import { readOakDocAskedTags } from "@/lib/templates/oak-doc/read-oak-doc-asked-tags";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { checkWordTemplateFile } from "./check-word-template-file";
+import type { WordTemplateFileState } from "./read-word-template-file-state";
 import { ensureUnsupportedTags } from "./ensure-unsupported-tags";
 
 export type WordTemplateState = {
-  // "ready": the Word file is in storage and matches its record. "missing": not in storage. "mismatch": there, but not the recorded file.
-  fileState: "ready" | "missing" | "mismatch";
+  // "ready": the Word file is in storage and matches its record. "missing": not in storage. "mismatch": there, but not the recorded file. "unread": the disk did not give it just now.
+  fileState: WordTemplateFileState["state"];
   // True when fileState is "ready".
   fileReady: boolean;
   // The fields only a person can answer ("custom.<key>" and the like): the questions the Generate wizard asks.
   customTags: string[];
-  // What the template needs that Oakportal cannot fill yet ("reusable partials"...), from the tags kept with its file; empty when it is ready.
+  // What the template needs that Oakportal cannot fill yet ("other Word sections"...), from the tags kept with its file; empty when it is ready.
   needs: string[];
   // True for an engagement letter: it lists an agreement's services, fees or companies, so it can only be made for an agreement.
   needsAgreement: boolean;
