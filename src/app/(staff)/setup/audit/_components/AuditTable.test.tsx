@@ -14,4 +14,11 @@ describe("AuditTable", () => {
     expect(html).toContain("Agent (MCP)");
     expect(html).not.toContain("via MCP");
   });
+
+  it("has no older word for a section in the hover text of an action", () => {
+    const html = renderToStaticMarkup(
+      <AuditTable rows={[{ ...row, action: "PARTIAL_CREATED" }] as never} toolbarLeft={null} sort={{ baseHref: "/setup/audit", presorted: true }} empty={{ title: "None", hint: "" } as never} emptyHref="/setup/audit" />,
+    );
+    expect(html).toContain('title="SECTION_CREATED"');
+  });
 });

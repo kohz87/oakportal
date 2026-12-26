@@ -22,8 +22,8 @@ export async function loadDeleteRecord(ctx: Ctx, kind: RecordDeleteKind, id: str
     const row = await scoped.documentTemplate.findFirst({ where: { id, deletedAt: null }, select: { name: true } });
     if (row) return { label: row.name, companyId: null };
   } else {
-    const row = await scoped.templatePartial.findFirst({ where: { id, deletedAt: null }, select: { name: true } });
-    if (row) return { label: row.name, companyId: null };
+    const row = await scoped.templatePartial.findFirst({ where: { id, deletedAt: null }, select: { name: true, displayName: true } });
+    if (row) return { label: row.displayName ?? row.name, companyId: null };
   }
   throw new NotFoundError("That record was not found, or it is already in the recycle bin.");
 }

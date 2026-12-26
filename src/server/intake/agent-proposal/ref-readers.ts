@@ -71,7 +71,7 @@ export const REF_READERS: Record<RefKind, RefReader> = {
   },
   partial: {
     resource: "partials",
-    read: (_ctx, db, ids) => db.templatePartial.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, name: true } }),
+    read: async (_ctx, db, ids) => (await db.templatePartial.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, name: true, displayName: true } })).map((row) => ({ id: row.id, name: row.displayName ?? row.name })),
     href: path("/setup/sections/"),
   },
   variant: {

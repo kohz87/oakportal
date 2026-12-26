@@ -228,7 +228,7 @@ describe("documents and a clearing (integration)", () => {
       }
       const item = one.value.items[0]!;
       expect((await generateBatchItem(t.owner, { batchId: one.value.batchId, itemId: item.itemId })).status).toBe("GENERATED");
-      expect((await db.generatedDocument.findUniqueOrThrow({ where: { id: item.documentId } })).content).not.toContain("missing partial");
+      expect((await db.generatedDocument.findUniqueOrThrow({ where: { id: item.documentId } })).content).not.toMatch(/missing (section|partial)/);
     }
   });
 });

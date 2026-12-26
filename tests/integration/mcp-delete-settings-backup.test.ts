@@ -117,12 +117,12 @@ describe("bin proposals", () => {
     expect(audit?.actorId).toBe(s.approverId);
   });
 
-  it("moves a template, a partial and a document to the bin, each as the approver", async () => {
+  it("moves a template, a section and a document to the bin, each as the approver", async () => {
     const template = await db.documentTemplate.create({
       data: { workspaceId: s.workspaceId, name: "Board Resolution", content: "<p>Kopi Lane</p>", createdById: s.creatorId },
     });
     const partial = await db.templatePartial.create({
-      data: { workspaceId: s.workspaceId, name: "Scope of work", content: "<p>Scope</p>", createdById: s.creatorId },
+      data: { workspaceId: s.workspaceId, name: "scope-of-work", displayName: "Scope of work", content: "<p>Scope</p>", createdById: s.creatorId },
     });
     const file = await db.storedFile.create({
       data: { workspaceId: s.workspaceId, storageKey: "test/bin-" + Date.now(), name: "statement.pdf", mimeType: "application/pdf", sizeBytes: 10, sha256: "0".repeat(64) },
@@ -137,6 +137,10 @@ describe("bin proposals", () => {
     ] as const;
     for (const [kind, id] of items) {
       const { proposalId } = (await deleteRecordProposalTool.run(s.agent, { kind, id, reason: "Made-up test reason" })) as Run;
+      if (kind === "partial") {
+        const { title, fields } = await db.proposal.findUniqueOrThrow({ where: { id: proposalId }, include: { fields: true } });
+        expect([title, fields[0]?.label]).toEqual(["Move to the recycle bin: Scope of work", "Move section Scope of work to the recycle bin"]);
+      }
       await acceptAllFields(s.approver, { proposalId });
       await applyAccepted(s.approver, proposalId);
     }

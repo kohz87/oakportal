@@ -1,6 +1,7 @@
 import { credentialNotices } from "./credentials/credential-notices";
 import type { CredentialSummary } from "./credentials/credential-types";
 import type { RestoreModelCount, RestoreReport, RestoreRun } from "./restore-types";
+import { shownCode } from "@/lib/labels/shown-code";
 
 // The report of a finished restore: totals, what was left empty and the notices to show.
 export function buildRestoreReport(
@@ -21,7 +22,7 @@ export function buildRestoreReport(
   if (run.upgrade && cleared.length > 0) {
     notices.push(
       "These records did not exist when the backup was made, so the current ones were cleared, as the backup holds none: " +
-        cleared.map((entry) => entry.model + " (" + entry.removed + ")").join(", ") + ". They are in the safety backup.",
+        cleared.map((entry) => shownCode(entry.model) + " (" + entry.removed + ")").join(", ") + ". They are in the safety backup.",
     );
   }
   if (secrets.leftEmpty > 0) {

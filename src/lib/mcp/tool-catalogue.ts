@@ -271,7 +271,7 @@ export const MCP_TOOL_CATALOGUE: readonly McpToolDefinition[] = [
   {
     name: "delete_record_proposal",
     title: "Propose moving a record to the recycle bin",
-    description: "Propose moving a company, document, template or partial to the recycle bin. A person approves it before it moves.",
+    description: "Propose moving a company, document, template or section of the library to the recycle bin. A person approves it before it moves.",
     kind: "write",
     resource: "bin",
   },
@@ -327,7 +327,7 @@ export const MCP_TOOL_CATALOGUE: readonly McpToolDefinition[] = [
   {
     name: "list_templates",
     title: "List document templates",
-    description: "List active document templates and the answers each one needs. ID-number fields are filled by a person.",
+    description: "List active document templates and the answers each one needs. ID-number fields are filled by a person. An optional resolution.items takes the text of numbered sections, in place of the template's own.",
     kind: "read",
     resource: "templates",
   },
@@ -355,7 +355,7 @@ export const MCP_TOOL_CATALOGUE: readonly McpToolDefinition[] = [
   {
     name: "generate_document",
     title: "Generate a document",
-    description: "Creates a draft document from a template for a company now, without approval. Nothing is sent or filed.",
+    description: "Creates a draft document from a template for a company now, without approval. Nothing is sent or filed. Numbered sections go in answers as resolution.items: ## and a heading, then its wording, for each.",
     kind: "act",
     resource: "generation",
   },

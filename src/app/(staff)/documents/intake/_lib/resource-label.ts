@@ -10,6 +10,8 @@ export function resourceLabel(resource: string): string {
     backup: "Backup",
     services: "Client service",
     esigning: "E-signing envelope",
+    templates: "Document template",
+    partials: "Section",
   };
   return labels[resource] ?? resource.charAt(0).toUpperCase() + resource.slice(1);
 }

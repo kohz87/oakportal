@@ -28,8 +28,8 @@ describe("create a partial from a typed name (integration)", () => {
     const user = await makeVaultUser("partial-from-cjk", GRANTS);
     const a = await createPartialFromName(user.ctx, "年度申报");
     const b = await createPartialFromName(user.ctx, "年度申报");
-    expect(a.value.name).toMatch(/^partial-[0-9a-f]{6}$/);
-    expect(b.value.name).toMatch(/^partial-[0-9a-f]{6}$/);
+    expect(a.value.name).toMatch(/^section-[0-9a-f]{6}$/);
+    expect(b.value.name).toMatch(/^section-[0-9a-f]{6}$/);
     expect(a.value.name).not.toBe(b.value.name);
   });
 });

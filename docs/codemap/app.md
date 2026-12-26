@@ -2753,13 +2753,13 @@ src/app/(staff)/profile/assistant/page.tsx — Business Assistant stub; copy no 
 
 ## src/app/(staff)/setup/_lib
 src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
-src/app/(staff)/setup/_lib/clause-notes.ts — lines for a template's history: standard clauses changed or gone since the version was kept
+src/app/(staff)/setup/_lib/clause-notes.ts — lines for a template's history: library sections changed or gone since the version was kept
 src/app/(staff)/setup/_lib/read-seen-version.ts — reads the version a page was showing from a form; refuses a missing or bad one
-src/app/(staff)/setup/_lib/template-history-versions.ts — turns template or clause version rows into the shared history screen's rows, in words
+src/app/(staff)/setup/_lib/template-history-versions.ts — turns template or section version rows into the shared history screen's rows, in words
 src/app/(staff)/setup/_lib/form-text.ts — reads a text field from FormData
 src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
 src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
-src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and partials
+src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and sections
 
 ## src/app/(staff)/score/questions
 src/app/(staff)/score/questions/page.tsx — Earlier questions: the person's own Ask Score questions (hidden ones too), newest first, with search, paging, the two download links and a line pointing to Profile › Saved conversations

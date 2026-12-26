@@ -217,7 +217,7 @@ Seven tools. Two are reads, three are proposals and two are acts.
 The approving person must also hold the permission the change needs (for example users:update for a role change). If not, the apply is refused with a plain message and the proposal stays pending.
 
 - enter_quantity_proposal, defer_occurrence_proposal, reopen_occurrence_proposal, waive_occurrence_proposal: the four billing changes that are not "mark billed".
-- delete_record_proposal: moves a company, vault document, template or partial to the recycle bin, with a reason. Nothing is purged. Contacts, forms, generated documents and tasks cannot be deleted this way.
+- delete_record_proposal: moves a company, vault document, template or section to the recycle bin (the kind for a section is still called `partial`), with a reason. Nothing is purged. Contacts, forms, generated documents and tasks cannot be deleted this way.
 - invite_member_proposal, change_member_role_proposal, suspend_member_proposal, reactivate_member_proposal: refused when they target the token's creator or the last Admin, or give a role that holds any MCP permission.
 - workspace_setting_proposal: the workspace name, firm address or firm UEN only.
 - start_backup_proposal: takes a workspace backup as the approving person.

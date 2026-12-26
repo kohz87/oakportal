@@ -47,6 +47,7 @@ Each one runs inside npm run test, takes well under a second, and fails with "pa
 - no-machine-paths: no home-directory paths (or file:// ones) in src, tests or scripts. Fix: os.tmpdir(), os.homedir(), or a path from the repo root.
 - directive-first: a "use server" or "use client" directive is the first statement of the file (comments may come above it). Fix: move it above every import.
 - count-noun-helper: no hand-written counted nouns such as `${n} documents` or "of " + n + " items" for a list of common nouns. Fix: countNoun(n, "document") from @/lib/labels/count-noun.
+- section-words: nothing a person sees says partial, clause, standard clause or resolution preset, or "Required" for a section that is always on. Fix: say "section" and "Always on"; show a stored code through shownCode (@/lib/labels/shown-code). The allowed list is at the top of tests/lint/section-words.test.ts, each line with its reason.
 
 ## npm run check:screens
 

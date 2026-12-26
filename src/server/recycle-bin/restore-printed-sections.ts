@@ -36,7 +36,7 @@ export async function restorePrintedSections(tx: ScopedTx, ctx: Ctx, { templateI
   const texts = [...roots.map((one) => one.contentJson), ...all.filter((one) => printed.has(one.id)).map((one) => one.contentJson)];
   const gone = [
     ...texts.flatMap((text) => (isTiptapNode(text) ? missingSectionKeys(text, known) : [])),
-    ...templates.flatMap((one) => (readResolutionPreset(one.resolutionPreset)?.items ?? []).flatMap((item) => (item.kind === "PARTIAL" && !all.some((section) => section.id === item.partialId) ? [item.heading || "A standard resolution"] : []))),
+    ...templates.flatMap((one) => (readResolutionPreset(one.resolutionPreset)?.items ?? []).flatMap((item) => (item.kind === "PARTIAL" && !all.some((section) => section.id === item.partialId) ? [item.heading || "A numbered section"] : []))),
   ];
   return { sections: away.filter((one) => back.has(one.id)).map(label), missing: [...new Set([...away.filter((one) => !back.has(one.id) && needed.has(one.id)).map(label), ...gone])] };
 }

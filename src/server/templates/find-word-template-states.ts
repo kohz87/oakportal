@@ -15,7 +15,7 @@ export type WordTemplateState = {
   fileReady: boolean;
   // The fields only a person can answer ("custom.<key>" and the like): the questions the Generate wizard asks.
   customTags: string[];
-  // What the template needs that Oakportal cannot fill yet ("reusable partials"...), from the tags kept with its file; empty when it is ready.
+  // What the template needs that Oakportal cannot fill yet ("other Word sections"...), from the tags kept with its file; empty when it is ready.
   needs: string[];
   // True for an engagement letter: it lists an agreement's services, fees or companies, so it can only be made for an agreement.
   needsAgreement: boolean;

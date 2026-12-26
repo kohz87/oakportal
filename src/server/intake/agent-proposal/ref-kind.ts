@@ -8,7 +8,7 @@ export const REF_NOUNS = {
   envelope: "An envelope",
   document: "A document",
   template: "A template",
-  partial: "A partial",
+  partial: "A section",
   variant: "A service",
   pipelineVersion: "A pipeline",
 } as const;

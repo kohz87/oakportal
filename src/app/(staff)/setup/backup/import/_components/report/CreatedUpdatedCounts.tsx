@@ -1,3 +1,4 @@
+import { shownCode } from "@/lib/labels/shown-code";
 import type { OakcloudImportReport } from "@/server/migration-import/report/import-report-type";
 
 type Module = OakcloudImportReport["workspaces"][number]["modules"][number];
@@ -11,7 +12,7 @@ export function CreatedUpdatedCounts({ module }: { module: Module }) {
     <ul className="s">
       {rows.map(([table, counts]) => (
         <li key={table}>
-          <b>{table}</b>: {counts.created ?? 0} new, {counts.updated ?? 0} overwritten
+          <b>{shownCode(table)}</b>: {counts.created ?? 0} new, {counts.updated ?? 0} overwritten
           {counts.kept ? ", " + counts.kept + " already there, left as they were" : ""}
         </li>
       ))}

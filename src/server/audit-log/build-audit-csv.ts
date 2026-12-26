@@ -1,3 +1,5 @@
+import { plainAuditSummary } from "@/lib/labels/plain-audit-summary";
+import { shownCode } from "@/lib/labels/shown-code";
 import { formatDateTime } from "@/lib/time/format";
 import { escapeCsvCell } from "./escape-csv-cell";
 
@@ -22,10 +24,10 @@ export function buildAuditCsv(rows: readonly AuditCsvRow[]): string {
     row.actorName,
     row.actorType,
     row.channel,
-    row.action,
-    row.resource,
+    shownCode(row.action),
+    shownCode(row.resource),
     row.resourceId ?? "",
-    row.summary,
+    plainAuditSummary(row.summary),
     row.proposalId ?? "",
   ]);
   return [HEADER, ...lines].map((cells) => cells.map(escapeCsvCell).join(",")).join("\r\n") + "\r\n";

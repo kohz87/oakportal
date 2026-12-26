@@ -2,30 +2,25 @@
 
 ## Unreleased
 
-- The page of a template shows its sections as a list at the left, in the order they print, and the paper at the right. Switch one off and it leaves the paper and the numbers close up; its name stays in the list, and pressing it shows it. One that always prints has a lock. Drag a section by its handle, use the arrow keys on it, or Move up and Move down in its "…" menu, which also has Settings, Save to library or Make its own copy, and Remove. A "+" between two sections, or Add section, adds several of the library at once or one you write yourself. Undo and Redo cover the list too, and Publish makes the next version. Name, category, page size, font and margins are under Details in the "…" menu at the top, with Field types.
-- A template with standard resolutions of its own, or with text outside its sections, opens with these as sections in their place. Nothing changes until you press Publish. A notice above the list says what became sections, what is off, and what is missing or prints differently. A template from before the editor opens with its text as one section; one with a picture in it can only be read.
-- Publish refuses a section that is on and has no words any more, by its name. When words in the library changed since you opened the page, it shows them first; when an automation that gives the template its resolutions would stop, it names it first.
-- Resolutions given for a document are never left out in silence: a template without a place for them says so, before anything is made. In a draft, "Leave them out" makes the document without them.
-- "Write your own" has the kind Signatures: a signature block for each director, shareholder or officer in one step.
-- "New template" asks for a name and a category and starts with an empty list. "New from sections" is gone: Add section does the same.
-- Add section offers only what a template can print. Sections that are still Word files, or scopes of work with a signature block, are named under the list with what to do first.
-- Setup › Templates has two tabs, Templates and Sections. Sections (before: Partials) are parts of a document any template can use: an ordinary part, a numbered resolution or a scope of work. The list says where each one is used. On its page you set whether it is always on, or on or off at the start; a template may change that. A section may have signature blocks. Publish names the templates and services that get the new words; documents already made never change. Old links still work.
-- Scopes of work and sections that came from Oakcloud as Word files print in letters as they were agreed, and never as a note about a Word file. Convert, on the section's page and in the service catalogue, makes one into text you can edit here; the Word version stays in its history. "Convert all Word sections" is in the "…" of Setup › Templates › Sections. When a scope can't be read, the agreement's page says why and what to do.
-- Setup > Templates and Sections: tick several and "Move to recycle bin", or use the "…" of one, with Undo. What still uses them is named first, with links.
-- Setup > Templates > … > "Remove all but…", for owners: tick what stays, see what goes, and move the rest to the recycle bin at once. Undo brings all of it back, for 30 days.
-- A template that is gone is named where it is missed: saved drafts and presets go on without it, and a run of an automation asks for another.
-- A document is never made without one of its sections. When a section is in the recycle bin or gone, Generate documents, automations and Score say which one and stop. Restoring a template brings its sections back with it, and says so. A document made earlier that says "[missing partial: …]" can't be finalised or sent until that is put right.
-- Generate documents: every document has its own people, dates, answers and resolutions; what you change in one stays there. What the company's record holds still fills in by itself.
-- Generate documents always starts empty. What you left unfinished saves itself and stands in the list of documents as a Draft with the step it was left at; press it to go on. A draft that is made opens at the last step, with the documents made with it, Save, Finalise and "Create envelope in e-signing". Its History, comments and downloads are at the top.
-- Generate documents: a draft open in two windows says so and lets you load the newer one or keep yours as a new draft; its documents are made once. When saving fails it is tried again by itself, and a reload keeps what you wrote. A draft says which deleted templates or companies it leaves out.
-- Finalise names what is still open in a document (blanks, a list with nobody, somebody not chosen, a resolution without words) and asks before it goes on. Automations and Score say the same.
-- A draft made from an older Word conversion can be saved again. When its dates or letters are put right, open and save it once before finalising, so that what is printed is what you saw.
-- Somebody added by hand to a document signs it in its envelope, too.
-- In a list of people, everybody can be switched on and off, and "Add person" takes anybody of the company or the contacts, for this document only.
-- The questions beside a document no longer scroll by themselves: the page scrolls once, also on a phone.
-- Templates converted from Word before dates could print in parts ("Dated this 23 day of December, 2026") print them right again, and their resolutions have the page's own font. Finalised documents are not changed. The spacing and lines of such a template come with "Make a new version from the Word template".
-- A document is "Complete" only when nobody has to be chosen and every resolution has words, and never while a section is missing from its text or a scope of work did not print: its page, Finalise, the envelope and an automation all give the same reason.
-- Dates in parts also print right inside library sections and scopes of work.
+### Templates, sections and drafts
+
+**Before you update:** back up the database and the storage folder first (docs/INSTALL.md, "If the server is lost"). There is one migration, `20261226000000_section_settings`. It only adds four empty columns and changes no row. The steps are in docs/DEPLOY.md, "Updating an install".
+
+- Partials, standard clauses and standard resolutions are now one thing: a **section**, a part of a document you can use in any template. Setup › Templates has two tabs, Templates and Sections. Old links and the history still work.
+- The page of a template is a list of its sections beside the paper. Switch one off and it leaves the paper; drag one to move it. A section is always on, or starts on or off.
+- Add section takes several from the library at once, or one you write yourself, also a signature block for each director, shareholder or officer. It replaces "New from sections".
+- Older templates open as such a list too. Nothing changes until you press Publish.
+- Publishing a section names the templates that get its new words. Documents already made never change.
+- Templates and sections can go to the recycle bin, several at once, with Undo. Owners can use "Remove all but…" in the "…" menu of Setup › Templates to keep a few and move the rest there for 30 days.
+- Generate documents always starts empty. What you left unfinished stands in the list of documents as a Draft; press it to go on.
+- Each document has its own people, dates, answers and sections. "Add person" takes anybody of the company or your contacts, and that person also signs.
+- A draft open in two windows says so, and what could not be saved is kept and tried again.
+- A document is "Complete" only when nothing is missing, and Finalise names what is still open. No document is made without one of its sections.
+- Documents from converted Word templates print their dates and resolutions in the page's own font. For the Word file's spacing and lines too, choose "Make a new version from the Word template".
+- Scopes of work from Oakcloud print as they were agreed, and the agreement page shows the names of its services whole.
+
+### Earlier changes
+
 - Generate documents has three steps: Documents, Companies, and Fill in and edit. What you picked stands beside the list under "Selected", in order, with × to take it out. Each template and company is one line. The company in the top bar starts picked.
 - "Send for signing" is no step of Generate documents any more. Press Generate, then "Create envelope in e-signing": it makes a draft envelope for each company with its documents, the people who sign and where, and opens it in e-signing at the first thing that needs you. This finalises the documents, which the page says before you press; nothing is sent from Generate documents. Pressing twice makes no second envelope. A signature block nobody signs is named at Signers. When nobody is known to sign, add the signers: Next then suggests where each one signs, and Place fields asks you to check the places. Before Generate, the bar says how many orange fields are still blank and how many documents you have not opened; a document with a blank goes into no envelope until it is filled in.
 - Drafts saved in Generate documents before open at the step where their work is now.
