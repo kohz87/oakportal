@@ -11,19 +11,19 @@ import { getPartialVersion } from "./get-partial-version";
 import { partialRestoreProblem } from "./partial-restore-problem";
 import { writePartialVersion } from "./write-partial-version";
 
-// Publishes an older version of a standard clause again, as a new version; every template that uses the clause follows. The reference name
-// stays as it is now, because templates find the clause by it. An unpublished draft is kept.
+// Publishes an older version of a section again, as a new version; every template that uses the section follows. The reference name
+// stays as it is now, because templates find the section by it. An unpublished draft is kept.
 export async function restorePartialVersion(ctx: Ctx, input: { partialId: string; version: number; seenVersion?: number }): Promise<{ version: number }> {
   requirePersonWriter(ctx);
   await requirePermission(ctx, "partials", "update");
   const old = await getPartialVersion(ctx, input.partialId, input.version);
-  const problem = partialRestoreProblem(old);
+  const problem = await partialRestoreProblem(old);
   if (problem) throw new ValidationError(problem);
   return getScopedDb(ctx).$transaction(async (tx) => {
     await lockPartial(tx, ctx.workspaceId, input.partialId);
     const before = await tx.templatePartial.findFirst({ where: { id: input.partialId, deletedAt: null } });
-    if (!before) throw new NotFoundError("Partial not found.");
-    requireVersionUnchanged(input.seenVersion, before.version, "partial");
+    if (!before) throw new NotFoundError("Section not found.");
+    requireVersionUnchanged(input.seenVersion, before.version, "section");
     if (old.version === before.version) throw new ValidationError("This is already the current version.");
     const after = await tx.templatePartial.update({
       where: { id: before.id },
@@ -43,7 +43,7 @@ export async function restorePartialVersion(ctx: Ctx, input: { partialId: string
       action: "PARTIAL_VERSION_RESTORED",
       resource: "partials",
       resourceId: after.id,
-      summary: "Restored version " + old.version + " of partial " + after.name,
+      summary: "Restored version " + old.version + " of section " + after.name,
       before: { version: before.version },
       after: { version: after.version, restoredFrom: old.version },
     });

@@ -22,7 +22,7 @@ export async function savePartialDraft(ctx: Ctx, partialId: string, input: unkno
   return getScopedDb(ctx).$transaction(async (tx) => {
     await lockPartial(tx, ctx.workspaceId, partialId);
     const partial = await tx.templatePartial.findFirst({ where: { id: partialId, deletedAt: null }, select: { id: true, name: true, version: true, contentJson: true } });
-    if (!partial) throw new NotFoundError("Partial not found.");
+    if (!partial) throw new NotFoundError("Section not found.");
     const existing = await tx.templatePartialDraft.findFirst({ where: { partialId: partial.id }, select: { id: true, contentJson: true, updatedAt: true } });
     requirePartialUnchanged(seen, { version: partial.version, draftUpdatedAt: existing?.updatedAt ?? null });
     // A save that sends no wording keeps the wording already there; it never empties the draft.
@@ -43,7 +43,7 @@ export async function savePartialDraft(ctx: Ctx, partialId: string, input: unkno
       action: "PARTIAL_DRAFT_SAVED",
       resource: "partials",
       resourceId: partial.id,
-      summary: "Saved a draft of partial " + partial.name,
+      summary: "Saved a draft of section " + partial.name,
       after: { publishedVersion: partial.version, draftName: row.name },
     });
     return row;

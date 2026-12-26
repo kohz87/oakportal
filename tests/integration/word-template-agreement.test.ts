@@ -139,7 +139,7 @@ describe("a Word template in agreements, MCP and agent generation", () => {
     expect(xml).not.toContain("Slot agreement");
   });
 
-  it("refuses a service whose scope of work is a Word partial, rather than print its placeholder", async () => {
+  it("refuses a service whose scope of work is a Word file that is not here, rather than print its notice", async () => {
     const t = await setup("wa-wordsow", ["company.name", "agreement.serviceSections"]);
     const variant = await db.serviceVariant.findUniqueOrThrow({ where: { id: t.catalog.variant.id } });
     await db.templatePartial.update({ where: { id: variant.sowPartialId! }, data: { contentJson: { oakDoc: { storageKey: "x", sha256: "a".repeat(64) } } } });
@@ -154,7 +154,18 @@ describe("a Word template in agreements, MCP and agent generation", () => {
       signerOfficerIds: [t.officer.id],
       items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [t.primary.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
     });
-    await expect(generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).rejects.toThrow("is a Word partial, which Oakportal can't fill in yet.");
+    await expect(generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).rejects.toThrow("The scope of work for Annual compliance can't be printed. Its Word file has not been brought over from Oakcloud.");
+  });
+
+  it("does not stop a Word letter that prints only the fees for a scope of work that cannot be printed", async () => {
+    const t = await setup("wa-feesonly", ["company.name", "agreement.feeTable"]);
+    const variant = await db.serviceVariant.findUniqueOrThrow({ where: { id: t.catalog.variant.id } });
+    await db.templatePartial.update({ where: { id: variant.sowPartialId! }, data: { contentJson: { oakDoc: { storageKey: "x", sha256: "a".repeat(64) } } } });
+    const draft = await createAgreementDraft(t.ctx, {
+      primaryCompanyId: t.primary.id, relatedCompanyIds: [], templateId: t.template.id, agreementDate: "2026-11-25", effectiveDate: null, termMonths: 12, representativeOfficerIds: [t.officer.id], signerOfficerIds: [t.officer.id],
+      items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [t.primary.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
+    });
+    expect((await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).status).toBe("GENERATED");
   });
 
   it("will not make such a letter without an agreement (the generation wizard sends people to New agreement)", async () => {

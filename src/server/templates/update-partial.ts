@@ -29,7 +29,7 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
       // Two saves at the same moment: the second waits here and then sees the first one's change.
       await lockPartial(tx, ctx.workspaceId, id);
       const existing = await tx.templatePartial.findFirst({ where: { id, deletedAt: null } });
-      if (!existing) throw new NotFoundError("Partial not found.");
+      if (!existing) throw new NotFoundError("Section not found.");
       // A publish that sends no wording publishes the draft the editor showed, else keeps the published wording.
       const draft = await tx.templatePartialDraft.findFirst({ where: { partialId: id }, select: { contentJson: true, updatedAt: true } });
       // A page opened before a colleague published or changed the draft must not overwrite it.
@@ -39,7 +39,7 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
         const users = await templatesUsingPartial(ctx, existing.name);
         if (users.length > 0) {
           throw new ConflictError(
-            "This partial is used in " + users.length + (users.length === 1 ? " template" : " templates") + ". Remove it from those templates before renaming it.",
+            "This section is used in " + users.length + (users.length === 1 ? " template" : " templates") + ". Remove it from those templates before renaming it.",
           );
         }
       }
@@ -48,7 +48,7 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
       const prepared = prepareTemplateWrite(doc, undefined, kept);
       // Nothing is written yet, so a refusal leaves the version, the wording and the saved draft as they were.
       if (isBlankHtml(prepared.content)) {
-        throw new ValidationError("This partial is empty. Add wording, or discard the draft to keep the published version.");
+        throw new ValidationError("This section is empty. Add wording, or discard the draft to keep the published version.");
       }
       const updated = await tx.templatePartial.update({
         where: { id },
@@ -70,7 +70,7 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
         action: "PARTIAL_UPDATED",
         resource: "partials",
         resourceId: id,
-        summary: "Saved partial " + updated.name,
+        summary: "Saved section " + updated.name,
         before: { name: existing.name, version: existing.version },
         after: { name: updated.name, version: updated.version },
       });

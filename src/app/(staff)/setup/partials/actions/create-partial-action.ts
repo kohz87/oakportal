@@ -11,7 +11,7 @@ import type { TemplateActionState } from "../../_lib/template-action-state";
 // -2, -3 suffix when taken. Errors about the reference name are not about what was typed, so they never go under the Name field.
 export async function createPartialAction(input: { name?: string }): Promise<TemplateActionState> {
   const displayName = (input.name ?? "").trim();
-  if (!displayName) return { ok: false, error: "Give the partial a name.", fieldErrors: { name: ["Name is required"] } };
+  if (!displayName) return { ok: false, error: "Give the section a name.", fieldErrors: { name: ["Name is required"] } };
   let id: string;
   try {
     const ctx = await requireCtx();

@@ -111,7 +111,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
     if (one.agreement) agreements[source.id] = { chosen: one.agreement.chosen, options: one.agreement.options, readable: one.agreement.readable };
     // What is missing is told (prepareBatch): nothing of it is shown before there is an agreement.
     if (one.agreement?.problem) continue;
-    const agreement = one.agreement ? await tellProblem(tell, about, () => loadLetterAgreement(ctx, { contentJson: source.contentJson, documentId: "", chosen: one.agreement!.chosen })) : undefined;
+    const agreement = one.agreement ? await tellProblem(tell, about, () => loadLetterAgreement(ctx, { contentJson: source.contentJson, decisions: parts.decisions, documentId: "", chosen: one.agreement!.chosen })) : undefined;
     if (agreement === null) continue;
     const made = await makeLiveItem(ctx, { template: page.template, partials, parts, configuration, companyId, wordValues: page.values, agreement });
     if ("refused" in made) {

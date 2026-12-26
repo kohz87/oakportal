@@ -3945,3 +3945,18 @@ src/app/(staff)/documents/intake/_components/IntakeList.test.tsx — Tests for a
 src/app/(staff)/score/questions/_components/QuestionHistoryList.tsx — One page of the person's questions with their states
 src/app/(staff)/score/questions/_components/QuestionHistoryAsked.tsx — Asks Score how the unanswered questions of the page stand, then shows the list
 src/app/(staff)/score/questions/_components/QuestionHistorySlot.tsx — The list at once, then with states; starts anew for each search and page
+src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.tsx — Card: the services whose scope of work cannot be printed, each with the reason and what to do; not there when all print
+src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.test.tsx — Tests for the card of scopes that cannot be printed
+src/app/(staff)/money/agreements/[id]/_components/TakeCurrentScopeButton.tsx — Shows the wording Setup has now and how much later it is, and puts it on the agreement when the person says so
+src/app/(staff)/money/agreements/[id]/actions/take-current-scope-action.ts — Server action: use the current wording for one service of an agreement
+src/app/(staff)/setup/_components/ConvertSectionButton.tsx — Convert, with its confirmation, for one section that is still a Word file (section page and service catalogue)
+src/app/(staff)/setup/_components/WordChangesList.tsx — What prints otherwise than in Word after a conversion
+src/app/(staff)/setup/_lib/revalidate-sections.ts — Refreshes the screens that show sections
+src/app/(staff)/setup/actions/convert-word-section-action.ts — Server action: convert one Word section
+src/app/(staff)/setup/actions/convert-all-word-sections-action.ts — Server action: convert every Word section, with a result for each
+src/app/(staff)/setup/catalog/_lib/load-word-scopes.ts — Cached once-per-request read of the scopes of work that are still Word files, and whether the person may convert them
+src/app/(staff)/setup/partials/_components/ConvertAllSections.tsx — Convert all Word sections: confirmation, then the list of how each went
+src/app/(staff)/setup/partials/[id]/_components/EditorButtons.tsx — Save draft and Publish in the header of the section editor
+src/app/(staff)/setup/partials/[id]/_components/WordSectionCard.tsx — The wording of a Word section as read from its file
+src/app/(staff)/setup/partials/[id]/_lib/section-reach-text.ts — Which templates and services a change to a section reaches, in a sentence
+src/app/(staff)/setup/partials/[id]/_lib/section-reach-text.test.ts — Test for that sentence

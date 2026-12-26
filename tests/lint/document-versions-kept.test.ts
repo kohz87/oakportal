@@ -102,14 +102,20 @@ describe("every version of a generated document is kept", () => {
   });
 
   it("unlocking a document, and saving an agreement, lock its document and check signing before they open it", () => {
-    for (const [path, opens] of [["src/server/generation/unlock-generated-document.ts", "tx.generatedDocument.updateMany"], ["src/server/agreements/update-agreement-draft.ts", "revertLetterToDraft"]] as const) {
+    // assertNoLiveEnvelope refuses more: an envelope not sent yet, and a signed one.
+    const openings = [
+      ["src/server/generation/unlock-generated-document.ts", "tx.generatedDocument.updateMany", "assertNotOutForSigning"],
+      ["src/server/agreements/update-agreement-draft.ts", "revertLetterToDraft", "assertNotOutForSigning"],
+      ["src/server/agreements/take-current-scope.ts", "revertLetterToDraft", "assertNoLiveEnvelope"],
+    ] as const;
+    for (const [path, opens, check] of openings) {
       const [calls] = transactions(parse(path)).filter((one) => one.some((call) => call.name === opens));
-      const steps = [at(calls!, "lockGeneratedDocument", (args) => args[0] === "tx"), at(calls!, "assertNotOutForSigning", usesTx), calls!.findIndex((call) => call.name === opens)];
+      const steps = [at(calls!, "lockGeneratedDocument", (args) => args[0] === "tx"), at(calls!, check, check === "assertNoLiveEnvelope" ? (args) => args[2] === "tx" : usesTx), calls!.findIndex((call) => call.name === opens)];
       expect(steps.slice(0, 2), path).toEqual([0, 1]);
       expect(steps[2], path).toBeGreaterThan(1);
     }
     const openers = listSourceFiles(process.cwd(), "src", isAppSource).filter((path) => /\brevertLetterToDraft\(tx[,)]/.test(readFileSync(path, "utf8")));
-    expect(openers).toEqual(["src/server/agreements/update-agreement-draft.ts"]);
+    expect(openers).toEqual(["src/server/agreements/take-current-scope.ts", "src/server/agreements/update-agreement-draft.ts"]);
   });
 
   it("sending locks the documents before it claims the envelope, then checks them again", () => {

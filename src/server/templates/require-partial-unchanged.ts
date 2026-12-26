@@ -15,6 +15,6 @@ export function requirePartialUnchanged(
   if (!seen) return;
   const draftSavedAt = current.draftUpdatedAt?.toISOString() ?? null;
   if (seen.version !== current.version || seen.draftSavedAt !== draftSavedAt) {
-    throw new ConflictError("This partial was changed by someone else. Reload it and edit again.");
+    throw new ConflictError("This section was changed by someone else. Reload it and edit again.");
   }
 }

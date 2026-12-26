@@ -15,7 +15,7 @@ export async function archivePartial(ctx: Ctx, id: string): Promise<WriteResult<
   await requirePermission(ctx, "partials", "delete");
   await getScopedDb(ctx).$transaction(async (tx) => {
     const existing = await tx.templatePartial.findFirst({ where: { id, deletedAt: null } });
-    if (!existing) throw new NotFoundError("Partial not found.");
+    if (!existing) throw new NotFoundError("Section not found.");
     // A service variant keeps a plain id for its scope of work, so the check is here.
     const users = await tx.serviceVariant.findMany({ where: { sowPartialId: id, deletedAt: null }, select: { name: true }, orderBy: { name: "asc" } });
     if (users.length > 0) {
@@ -29,7 +29,7 @@ export async function archivePartial(ctx: Ctx, id: string): Promise<WriteResult<
       action: "PARTIAL_ARCHIVED",
       resource: "partials",
       resourceId: id,
-      summary: "Archived partial " + existing.name,
+      summary: "Archived section " + existing.name,
     });
   });
   return { kind: "done", value: { id } };

@@ -22,13 +22,13 @@ export function PartialDetailsMenu({ value, onChange }: PartialDetailsMenuProps)
   const [open, setOpen] = useState(false);
   return (
     <>
-      <MoreMenu label="More actions for this partial">
+      <MoreMenu label="More actions for this section">
         {(close) => (
           <button type="button" onClick={() => { close(); setOpen(true); }}>Edit details</button>
         )}
       </MoreMenu>
-      <Dialog open={open} onClose={() => setOpen(false)} label="Partial details">
-        <h2>Partial details</h2>
+      <Dialog open={open} onClose={() => setOpen(false)} label="Section details">
+        <h2>Section details</h2>
         <div className="stack form-gap">
           <Field label="Reference name">
             <TextInput value={value.name} onChange={(event) => onChange({ ...value, name: event.target.value })} required maxLength={100} pattern="[a-z][a-z0-9_-]*" />

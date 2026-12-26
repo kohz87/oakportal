@@ -1,0 +1,25 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { scopeAgeText } from "@/lib/templates/word-section/scope-age-text";
+import { agreementServiceHtml } from "@/server/generation/agreement/agreement-service-html";
+import { loadScopeWordings } from "@/server/generation/agreement/load-scope-wordings";
+import { loadAgreementRow } from "./load-agreement-row";
+
+// offer: the wording Setup has now, filled in for the service (safe HTML), and how much later it is (age).
+export type ScopeProblem = { itemId: string; service: string; problem: string; sectionId: string; offer: { version: number; age: string; html: string } | null };
+
+// The services of an agreement whose scope of work cannot print, with why and what Setup has instead. None for an agreement that is not there.
+export async function listScopeProblems(ctx: Ctx, agreementId: string): Promise<ScopeProblem[]> {
+  await requirePermission(ctx, "billing", "read");
+  const row = await loadAgreementRow(ctx, agreementId);
+  if (!row) return [];
+  const wordings = await loadScopeWordings(ctx, row.items);
+  const names = new Map(row.entities.map((entity) => [entity.companyId, entity.nameSnapshot]));
+  return row.items.flatMap((item) => {
+    const wording = wordings.get(item.id);
+    if (!wording || !("problem" in wording)) return [];
+    const { problem, sectionId, offer } = wording;
+    const companies = item.entityLinks.flatMap(({ agreementEntity }) => names.get(agreementEntity.companyId) ?? []);
+    return [{ itemId: item.id, service: item.variantNameSnapshot, problem, sectionId, offer: offer && { version: offer.version, age: scopeAgeText(offer), html: agreementServiceHtml(offer.content, item, companies) } }];
+  });
+}

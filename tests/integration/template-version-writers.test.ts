@@ -17,6 +17,7 @@ import { planTemplateSwitch } from "@/server/templates/switch/plan-template-swit
 import { switchTemplate } from "@/server/templates/switch/switch-template";
 import { updatePartial } from "@/server/templates/update-partial";
 import { updateTemplate } from "@/server/templates/update-template";
+import { convertWordSection } from "@/server/templates/word-section/convert-word-section";
 import { restorePartialVersion } from "@/server/templates/versions/restore-partial-version";
 import { restoreTemplateVersion } from "@/server/templates/versions/restore-template-version";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
@@ -111,6 +112,18 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
     run: async (user) => {
       const { id } = (await createPartial(user.ctx, clause("zz-two", "First"))).value;
       await updatePartial(user.ctx, id, clause("zz-two", "Second"));
+      return id;
+    },
+  },
+  "src/server/templates/word-section/convert-word-section.ts": {
+    kind: "partial", reason: "converted",
+    run: async (user) => {
+      const bytes = await buildDocx({ body: "<w:p><w:r><w:t>ZZ</w:t></w:r></w:p>" });
+      const storageKey = user.workspaceId + "/template-partials/zz/oakdoc/zz.docx";
+      await getStorageProvider().put(storageKey, bytes);
+      const oakDoc = { storageKey, sha256: createHash("sha256").update(bytes).digest("hex"), fileName: "ZZ.docx", fileSize: bytes.byteLength, fieldTags: [], schemaVersion: 1 };
+      const { id } = await db.templatePartial.create({ data: { workspaceId: user.workspaceId, name: "zz-word", content: "", contentJson: { oakDoc, oakDocPartials: [] }, createdById: user.userId } });
+      await convertWordSection(user.ctx, { sectionId: id, seenVersion: 1 });
       return id;
     },
   },

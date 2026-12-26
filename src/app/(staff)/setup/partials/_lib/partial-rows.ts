@@ -1,4 +1,4 @@
-// The list rows for the partials screen: the server rows with the display label and the usage count.
+// The list rows for the sections screen: the server rows with the display label, the usage count and whether each is still a Word file.
 export type PartialListRow = {
   id: string;
   name: string;
@@ -6,6 +6,7 @@ export type PartialListRow = {
   category: string;
   updatedAt: Date;
   usedIn: number;
+  isWord: boolean;
 };
 
 type ServerRow = {
@@ -16,7 +17,7 @@ type ServerRow = {
   updatedAt: Date;
 };
 
-export function partialRows(rows: readonly ServerRow[], usage: ReadonlyMap<string, number>): PartialListRow[] {
+export function partialRows(rows: readonly ServerRow[], usage: ReadonlyMap<string, number>, word: ReadonlySet<string>): PartialListRow[] {
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
@@ -24,5 +25,6 @@ export function partialRows(rows: readonly ServerRow[], usage: ReadonlyMap<strin
     category: row.category,
     updatedAt: row.updatedAt,
     usedIn: usage.get(row.name) ?? 0,
+    isWord: word.has(row.id),
   }));
 }

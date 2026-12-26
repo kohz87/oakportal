@@ -1,11 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { loadScopePartials } from "../_lib/load-scope-partials";
+import { loadWordScopes } from "../_lib/load-word-scopes";
 import { VariantRow } from "./VariantRow";
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person" }) }));
 vi.mock("@/server/billing/fee-templates/list-fee-templates", () => ({ listFeeTemplates: async () => [] }));
 vi.mock("../_lib/load-scope-partials", () => ({ loadScopePartials: vi.fn() }));
+vi.mock("../_lib/load-word-scopes", () => ({ loadWordScopes: vi.fn(async () => ({ scopes: new Map(), canConvert: true })) }));
+vi.mock("../../_components/ConvertSectionButton", async () => {
+  const { createElement } = await import("react");
+  return { ConvertSectionButton: () => createElement("button", null, "Convert") };
+});
 vi.mock("./VariantFormDialog", () => ({ VariantFormDialog: () => null }));
 vi.mock("./VariantRulesDialog", () => ({ VariantRulesDialog: () => null }));
 vi.mock("./FeeTemplateDialog", () => ({ FeeTemplateDialog: () => null }));
@@ -37,15 +43,34 @@ describe("VariantRow Edit wording link", () => {
     return renderToStaticMarkup(row);
   }
 
-  it("opens the scope of work for the variant's partial", async () => {
+  it("opens the scope of work of the variant", async () => {
     expect(await rowWith({ archived: false })).toContain('href="/setup/partials/p1"');
   });
 
-  it("goes to the partials list when the partial is archived", async () => {
+  it("goes to the sections list when the section is archived", async () => {
     expect(await rowWith({ archived: true })).toContain('href="/setup/partials"');
   });
 
-  it("goes to the partials list when the variant has no scope of work", async () => {
+  it("goes to the sections list when the variant has no scope of work", async () => {
     expect(await rowWith({ archived: false }, null)).toContain('href="/setup/partials"');
+  });
+
+  const word = (problem: string | null, canConvert = true) => vi.mocked(loadWordScopes).mockResolvedValueOnce({ scopes: new Map([["p1", { id: "p1", version: 2, problem, changes: [] }]]), canConvert });
+
+  it("offers Convert beside a scope of work that is still a Word file", async () => {
+    word(null);
+    const html = await rowWith({ archived: false });
+    expect(html).toContain("The scope is still a Word file.");
+    expect(html).toContain("<button>Convert</button>");
+    expect(html).not.toContain("Edit wording");
+  });
+
+  it("says why instead when it can't be converted, and leaves Convert out for a person who may not", async () => {
+    word("Its Word file has not been brought over from Oakcloud.");
+    const html = await rowWith({ archived: false });
+    expect(html).toContain("Its Word file has not been brought over from Oakcloud. Open it to write the wording again.");
+    expect(html).not.toContain("<button>");
+    word(null, false);
+    expect(await rowWith({ archived: false })).not.toContain("<button>");
   });
 });

@@ -416,3 +416,13 @@ Each test was seen to fail with its fix taken out.
 | An agreement cancelled after its document was made still went into an envelope | batch-envelope-stops.test.ts |
 | A draft envelope from before Generate documents had three steps placed no boxes once its signers were added | place-waiting-fields.test.ts |
 | A question was labelled "Agreement agreement date" | field-label.test.ts |
+| An engagement letter whose scope of work came from Oakcloud as a Word file could not be made at all | scope-wording.test.ts |
+| After such a scope was written again in Setup, older agreements printed "Word-native partial. Open the Word document…" in the client's letter | scope-wording.test.ts, scope-wording.invariants.test.ts |
+| A new agreement with a Word scope of work stored that notice as its wording | scope-wording.test.ts |
+| A section published over its Word file could not be put back | convert-word-sections.test.ts |
+| After "Use this wording", or an update from a version that printed the notice, a letter that was already final went out for signing with the old text | final-letter-scope.test.ts |
+| A scope of work that names another section printed `{{> name}}` in the letter, because saved text writes it as `{{&gt; name}}` | scope-wording.test.ts, scope-wording.invariants.test.ts |
+| A letter that prints only fees or companies was stopped for a scope of work it does not print | scope-wording.test.ts, word-template-agreement.test.ts |
+| "Use this wording" lost which Word file was agreed | final-letter-scope.test.ts, agreement-word-files.test.ts |
+| Backups, Restore Word files and the import left out Word files that only an agreement names | agreement-word-files.test.ts |
+| Two people pressing Convert all were told that converted sections were still Word files | convert-word-sections.test.ts |

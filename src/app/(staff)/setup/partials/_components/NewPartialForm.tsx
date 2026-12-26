@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import { createPartialAction } from "../actions/create-partial-action";
 
-// The name step of creating a partial. Nothing is created until Create is pressed.
+// The name step of creating a section. Nothing is created until Create is pressed.
 export function NewPartialForm({ onCancel }: { onCancel: () => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -20,7 +20,7 @@ export function NewPartialForm({ onCancel }: { onCancel: () => void }) {
         router.push("/setup/partials/" + result.id);
         return;
       }
-      setError(result.fieldErrors?.name?.[0] ?? result.error ?? "The partial could not be created.");
+      setError(result.fieldErrors?.name?.[0] ?? result.error ?? "The section could not be created.");
     });
   };
   return (
@@ -32,7 +32,7 @@ export function NewPartialForm({ onCancel }: { onCancel: () => void }) {
       <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending || !name.trim()}>
-          Create partial
+          Create section
         </Button>
       </div>
     </form>

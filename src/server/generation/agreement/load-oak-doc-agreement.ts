@@ -1,35 +1,35 @@
 import type { Ctx } from "@/lib/ctx/types";
-import { getScopedDb } from "@/lib/db/scoped";
-import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import type { OakDocAgreement } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
-import { loadAgreementRow } from "@/server/agreements/load-agreement-row";
+import { loadAgreementRow, type AgreementRowItem } from "@/server/agreements/load-agreement-row";
 import { findAgreementId, type AgreementOf } from "./find-agreement-id";
 import { agreementFeeText } from "./agreement-fee-text";
-import { wordPartialScopeError } from "./word-partial-scope-error";
 import { agreementServiceHtml } from "./agreement-service-html";
+import { loadScopeWordings } from "./load-scope-wordings";
+import { scopeStandInHtml } from "./scope-stand-in-html";
+import { scopeWordingError } from "./scope-wording-error";
 
 // The agreement a document is made for, as an engagement letter or by choice (findAgreementId): the companies it covers, and each service with its
 // scope-of-work wording and fees, in the order drafted. A company is known by its company id. Undefined when the document has no agreement.
-export async function loadOakDocAgreement(ctx: Ctx, of: AgreementOf): Promise<OakDocAgreement | undefined> {
+// needsScopes: the document prints the scopes of work, so it is refused when one cannot print. One that prints only fees or companies gets a stand-in for it.
+export async function loadOakDocAgreement(ctx: Ctx, of: AgreementOf, needsScopes: boolean): Promise<OakDocAgreement | undefined> {
   const id = await findAgreementId(ctx, of);
   const row = id ? await loadAgreementRow(ctx, id) : null;
   if (!row) return undefined;
-  // A scope of work kept as a Word partial cannot be written into the letter yet: refuse it (the agreement's saved copy of the wording is
-  // checked when its HTML is made; the catalogue partial is checked here, for a stub saved from it) rather than print its placeholder text.
-  const partialIds = [...new Set(row.items.map((item) => item.sowPartialId))];
-  const partials = partialIds.length ? await getScopedDb(ctx).templatePartial.findMany({ where: { id: { in: partialIds } }, select: { id: true, contentJson: true } }) : [];
-  for (const item of row.items) {
-    if (isOakDocTemplate(partials.find((partial) => partial.id === item.sowPartialId)?.contentJson)) {
-      throw wordPartialScopeError(item.variantNameSnapshot);
-    }
-  }
+  const wordings = await loadScopeWordings(ctx, row.items);
+  const refusal = needsScopes ? scopeWordingError(row.items.map((item) => ({ name: item.variantNameSnapshot, wording: wordings.get(item.id) })), row.status === "DRAFT") : null;
+  if (refusal) throw refusal;
   const nameOf = new Map(row.entities.map((entity) => [entity.companyId, entity.nameSnapshot]));
+  const scopeHtml = (item: AgreementRowItem) => {
+    const wording = wordings.get(item.id);
+    if (!wording || "problem" in wording) return scopeStandInHtml(item.variantNameSnapshot);
+    return agreementServiceHtml(wording.content, item, item.entityLinks.map((entityLink) => nameOf.get(entityLink.agreementEntity.companyId) ?? "").filter((name) => name !== ""));
+  };
   return {
     entities: row.entities.map((entity) => ({ id: entity.companyId, name: entity.nameSnapshot, uen: entity.uenSnapshot })),
     services: row.items.map((item) => ({
       id: item.id,
       name: item.variantNameSnapshot,
-      html: agreementServiceHtml(item, item.entityLinks.map((entityLink) => nameOf.get(entityLink.agreementEntity.companyId) ?? "").filter((name) => name !== "")),
+      html: scopeHtml(item),
       fees: item.feeLines.map((fee) => ({
         entityId: fee.agreementEntity.companyId,
         description: fee.description,

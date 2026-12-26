@@ -14,6 +14,7 @@ import { partialChanges } from "@/lib/templates/versions/partial-changes";
 import { getPartial } from "@/server/templates/get-partial";
 import { partialUsageCounts } from "@/server/templates/partial-usage";
 import { findChangedClauses } from "@/server/templates/versions/find-changed-clauses";
+import { readVersionWording } from "@/server/templates/word-section/read-version-wording";
 import { getPartialVersion } from "@/server/templates/versions/get-partial-version";
 import { listPartialVersions } from "@/server/templates/versions/list-partial-versions";
 import { partialRestoreProblem } from "@/server/templates/versions/partial-restore-problem";
@@ -21,11 +22,11 @@ import { clauseNotes } from "../../../_lib/clause-notes";
 import { templateHistoryVersions } from "../../../_lib/template-history-versions";
 import { restorePartialVersionAction } from "./actions/restore-partial-version-action";
 
-export const metadata: Metadata = { title: "Partial history · Oakportal" };
+export const metadata: Metadata = { title: "Section history · Oakportal" };
 
 type PageProps = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-// A standard clause's published versions: compare any two, or publish one again.
+// A section's published versions: compare any two, or publish one again.
 export default async function Page(props: PageProps) {
   const [{ id }, search] = await Promise.all([props.params, props.searchParams]);
   const ctx = await requireCtx();
@@ -38,7 +39,7 @@ export default async function Page(props: PageProps) {
   const head = (
     <PageHead
       back={"/setup/partials/" + id}
-      breadcrumb={<Link href="/setup/partials">Partials</Link>}
+      breadcrumb={<Link href="/setup/partials">Sections</Link>}
       title={partial.displayName ?? partial.name}
       subtitle="Every published version is kept. Restoring adds a new version, so you can go back again."
     />
@@ -60,10 +61,11 @@ export default async function Page(props: PageProps) {
     partialUsageCounts(ctx),
   ]);
   const [older, newer] = selected.version <= compared.version ? [selected, compared] : [compared, selected];
+  const [olderText, newerText] = await Promise.all([readVersionWording(older), readVersionWording(newer)]);
   const isCurrent = selected.version === partial.version;
-  const problem = isCurrent ? "This is the current version." : partialRestoreProblem(selected);
+  const problem = isCurrent ? "This is the current version." : await partialRestoreProblem(selected);
   const users = usage.get(partial.name) ?? 0;
-  const reach = users === 0 ? "No template uses this clause yet." : countNoun(users, "template") + (users === 1 ? " uses" : " use") + " this clause and will follow. Documents already made don't change.";
+  const reach = users === 0 ? "No template uses this section yet." : countNoun(users, "template") + (users === 1 ? " uses" : " use") + " this section and will follow. Documents already made don't change.";
   return (
     <>
       {head}
@@ -73,7 +75,7 @@ export default async function Page(props: PageProps) {
         current={partial.version}
         view={view}
         changes={partialChanges(older, newer)}
-        rows={diffHtml(older.content, newer.content)}
+        rows={diffHtml(olderText, newerText)}
         notes={clauseNotes(await findChangedClauses(ctx, selected.clauseVersions), selected.version)}
         restore={
           canRestore ? (

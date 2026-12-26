@@ -4,6 +4,7 @@ import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { listRepeat } from "@/lib/live-doc/people/list-repeat";
 import { setListedPeople } from "@/lib/live-doc/people/set-listed-people";
 import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
+import { printsServices } from "@/lib/templates/agreement/prints-services";
 import { loadAgreementPeople } from "../agreement/load-agreement-people";
 import { loadOakDocAgreement } from "../agreement/load-oak-doc-agreement";
 
@@ -13,7 +14,7 @@ export async function refreshLiveAgreement(ctx: Ctx, input: { live: LiveDocument
   let { live } = input;
   const { documentId, companyId, at, byId } = input;
   if (live.state.agreement) {
-    const agreement = await loadOakDocAgreement(ctx, { documentId });
+    const agreement = await loadOakDocAgreement(ctx, { documentId }, printsServices(live.doc));
     if (!agreement) throw new ConflictError("The agreement of this letter can't be found, so its values can't be read again.");
     live = { ...live, state: { ...live.state, agreement } };
   }

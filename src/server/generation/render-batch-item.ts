@@ -84,7 +84,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const letterhead = await loadLetterhead(ctx);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
-    const agreement = await loadLetterAgreement(ctx, { contentJson: template.contentJson, documentId: document.id });
+    const agreement = await loadLetterAgreement(ctx, { contentJson: template.contentJson, decisions, documentId: document.id });
     const result = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId, agreement });
     const fromAnswers = "refused" in result ? null : result;
     // The page somebody wrote in, when they did: made is then what they saw.

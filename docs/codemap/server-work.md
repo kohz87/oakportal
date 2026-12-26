@@ -617,3 +617,5 @@ src/server/firm-calendar/resolve-firm-calendar.ts — Finds the calendar by name
 src/server/firm-calendar/run-firm-calendar-sync.ts — One sync under the lock: token, calendar, clear the old calendar when it changed (the new one is remembered only when that left no failure, and the result line then says it is not filled), wanted events, reconcile, audit entry in a finally
 src/server/firm-calendar/sync-firm-calendar.ts — Service for "Sync calendar now" and the job: checks permission, one run at a time per workspace, button only for the connector the job uses, plain errors
 src/server/firm-calendar/to-desired-event.ts — An entry with its payload, key and hash
+src/server/agreements/list-scope-problems.ts — The services of an agreement whose scope of work cannot print, with the reason and the wording Setup has now
+src/server/agreements/take-current-scope.ts — Puts the current wording on one service of an agreement because a person said so, only on a draft whose agreed one cannot print; a final letter goes back to draft
