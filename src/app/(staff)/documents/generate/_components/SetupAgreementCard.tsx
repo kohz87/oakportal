@@ -5,6 +5,8 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { SelectInput } from "@/components/ui/SelectInput";
+import { listRepeat } from "@/lib/live-doc/people/list-repeat";
+import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
 import { formatDayKey } from "@/lib/time/format-day-key";
 import type { DocumentAt } from "../_lib/document-at";
 import { ownAnswers } from "../_lib/own-answers";
@@ -47,7 +49,12 @@ export function SetupAgreementCard({ at, company, companyName, change, documents
           onChange={(event) => {
             const agreementId = event.target.value;
             if (agreementId === "") return;
-            change((now) => ({ ...now, own: setOwnDocument(now.own, at, { ...ownAnswers(now.own, at), agreementId }) }));
+            change((now) => {
+              const { people, peopleOrder, ...mine } = ownAnswers(now.own, at);
+              // Whom the other agreement's lists were changed to says nothing about this one.
+              const kept = <T,>(lists: Record<string, T> = {}) => Object.fromEntries(Object.entries(lists).filter(([list]) => !isAgreementRepeat(listRepeat(list))));
+              return { ...now, own: setOwnDocument(now.own, at, { ...mine, people: kept(people), peopleOrder: kept(peopleOrder), agreementId }) };
+            });
             read();
           }}
         />

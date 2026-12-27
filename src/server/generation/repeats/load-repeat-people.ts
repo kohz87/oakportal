@@ -13,12 +13,13 @@ import { loadAgreementPeople } from "../agreement/load-agreement-people";
 import { loadPickedPeople } from "../people/load-picked-people";
 import { readPickedPeople } from "../people/read-picked-people";
 import type { TellProblem } from "../setup/tell-problem";
+import { chooseAgreementPeople } from "./choose-agreement-people";
 import { defaultPeople } from "./default-people";
 
 export type RepeatPeople = Record<string, RepeatPerson[]>;
 
 // The people of every list these sections print for one company, by the list's tag: those picked, else the list's default, each with the
-// answers given about them; an agreement's signers and representatives are those chosen on it. ID numbers are masked. A section that is off
+// answers given about them; an agreement's signers and representatives are those chosen on it, unless this document chose its own. ID numbers are masked. A section that is off
 // has its people too: whoever switches it on later must find them there. But it asks nothing yet, so answers are checked only for the sections
 // that are on, and a picked person who is gone is left out of a list only sections that are off print. For a section that is on, an answer that
 // does not fit, or a picked person who is gone, throws.
@@ -54,12 +55,16 @@ export async function loadRepeatPeople(
     const pick = { companyId, keys, rule, since: input.since };
     items[tag] = needed.has(tag) && !input.tell ? await loadPickedPeople(ctx, pick) : (await readPickedPeople(ctx, pick)).items;
   }
+  const named = await loadAgreementPeople(ctx, { companyId, documentId: input.documentId, chosen: input.agreementId, repeats: input.sections.map(({ attrs }) => attrs.repeat) });
+  for (const [tag, listed] of Object.entries(named)) {
+    if (picks && Object.hasOwn(picks, tag)) named[tag] = await chooseAgreementPeople(ctx, { companyId, tag, keys: picks[tag]!, listed, since: input.since, skipGone: !needed.has(tag) || input.tell !== undefined });
+    items[tag] = named[tag]!.map((one) => ({ ...one, dates: {}, person: Object.entries(one.values).find(([key]) => key.endsWith(".name"))?.[1] ?? "" }));
+  }
   const filled = fillPersonAnswers({ items, fields: personQuestionsInDoc(printed, input.partials, input.placeholders), answers: input.answers, shared: input.master });
   if (filled.issues.length > 0 && !input.tell) {
     throw new ValidationError("Some answers about people need fixing before this document can be made. " + filled.issues.slice(0, 3).map((issue) => issue.message).join(" "));
   }
-  return {
-    ...Object.fromEntries(Object.entries(filled.items).map(([tag, list]) => [tag, toRepeatRows(list)])),
-    ...(await loadAgreementPeople(ctx, { companyId, documentId: input.documentId, chosen: input.agreementId, repeats: input.sections.map(({ attrs }) => attrs.repeat) })),
-  };
+  // The page tells what is wrong in the lists people are picked for (setup-list-problems.ts); an agreement's own lists are known only here.
+  for (const { section, personKey, key, message } of filled.issues) if (named[section]) input.tell?.({ key: [section, personKey ?? "", key].join("\n"), message });
+  return Object.fromEntries(Object.entries(filled.items).map(([tag, list]) => [tag, named[tag]?.map((one, i) => ({ ...one, values: list[i]!.values })) ?? toRepeatRows(list)]));
 }

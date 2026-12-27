@@ -24,12 +24,14 @@ import { updateEnvelopeDraft } from "@/server/esigning/update-envelope-draft";
 import { withSendGuard } from "@/server/esigning/with-send-guard";
 import { assertCanFinalise } from "../assert-can-finalise";
 import { loadLiveDocument } from "../load-live-document";
+import { readStoredLive } from "../live/read-stored-live";
 import { readDocumentAnchors } from "../read-document-anchors";
 import { assertAgreementsStand } from "./assert-agreements-stand";
 import { assertFileOpens } from "./assert-file-opens";
 import { assertNothingBlank } from "./assert-nothing-blank";
 import { assertOwnBatch } from "./assert-own-batch";
 import { assertRoomForSigners } from "./assert-room-for-signers";
+import { assertSignersStand } from "./assert-signers-stand";
 import { batchEnvelopeId } from "./batch-envelope-id";
 import { envelopeLeftByBatch } from "./envelope-left-by-batch";
 import { EnvelopeStop } from "./envelope-stop";
@@ -40,6 +42,7 @@ import { loadBatchCompany } from "./load-batch-company";
 import { openableEmails } from "./openable-emails";
 import { planSigners } from "./plan-signers";
 import { requireSendRights } from "./require-send-rights";
+import { typedPeople } from "./typed-people";
 import { changedSinceMade } from "./seal/changed-since-made";
 import { sealCompany } from "./seal/seal-company";
 
@@ -91,13 +94,15 @@ export async function makeBatchEnvelope(ctx: Ctx, input: unknown): Promise<MadeE
     const { companyName, documents } = await loadBatchCompany(ctx, args.batchId, args.companyId, args.documentIds);
     assertNothingBlank(documents);
     await assertAgreementsStand(ctx, documents);
+    for (const one of documents) await EnvelopeStop.of("unfinished", [one.id], () => assertSignersStand(ctx, { ...one, companyId: args.companyId }));
     // Read from the files that were made, not from what the page says.
     const plan = await planSigners(ctx, {
       companyId: args.companyId,
       documents: await Promise.all(
         documents.map(async (one) => {
           const marks = readDocumentAnchors(one);
-          return { id: one.id, marks, html: one.content, word: isOakDocTemplate(one.contentJson), picked: marks.length > 0 ? [] : await listPickedPeople(ctx, args.companyId, one) };
+          const text = readStoredLive(one);
+          return { id: one.id, marks, typed: text ? typedPeople(text.state) : undefined, html: one.content, word: isOakDocTemplate(one.contentJson), picked: marks.length > 0 ? [] : await listPickedPeople(ctx, args.companyId, one) };
         }),
       ),
     });

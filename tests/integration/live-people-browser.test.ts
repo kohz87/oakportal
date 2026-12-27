@@ -76,6 +76,44 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
     expect(findLiveChangeProblem(LIVE, checkLiveJson({ contentJson: doc, liveState: state }), { [LIST]: ONG })).toBeNull();
   });
 
+  it("is put in another order by dragging, the arrow keys or the menu; words and signature blocks go along, one Undo takes it back, and whoever is off comes back to their place", async () => {
+    const names = () => page.$$eval(".tpl-paper .tpl-sign", (all) => all.map((one) => (one as HTMLElement).innerText.split("\n").filter((one) => one.trim() !== "")[1]));
+    const listed = () => page.$$eval(".live-people [data-person] .tpill-label", (all) => all.map((one) => (one as HTMLElement).innerText));
+    expect(await listed()).toEqual(["ZZ Tan", "ZZ Lim", "ZZ Ong", "ZZ Gone"]);
+    const grip = async (key: string) => (await (await page.$('[data-grip="' + key + '"]'))!.boundingBox())!;
+    const [from, to] = [await grip("officer:b"), await grip("officer:a")];
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 8, to.y - 4, { steps: 6 });
+    await page.mouse.up();
+    await settle();
+    expect(await names()).toEqual(["ZZ Lim", "ZZ Tan"]);
+    expect(await listed()).toEqual(["ZZ Lim", "ZZ Tan", "ZZ Ong", "ZZ Gone"]);
+    expect((await paper()).indexOf("I agree, ZZ Lim.")).toBeLessThan((await paper()).indexOf("I agree, ZZ Tan."));
+    await page.focus('[data-grip="officer:b"]');
+    await page.keyboard.press("ArrowDown");
+    await settle();
+    expect(await names()).toEqual(["ZZ Tan", "ZZ Lim"]);
+    expect(await page.$eval(".live-people [role=status]", (el) => el.textContent)).toBe("ZZ Lim is now 2 of 4.");
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.grip)).toBe("officer:b");
+    await page.click('[aria-label="More for ZZ Lim"]');
+    await page.locator('.live-people .pop button ::-p-text(Move up)').click();
+    await settle();
+    expect(await names()).toEqual(["ZZ Lim", "ZZ Tan"]);
+    await tick("ZZ Lim");
+    expect(await names()).toEqual(["ZZ Tan"]);
+    expect(await listed()).toEqual(["ZZ Lim", "ZZ Tan", "ZZ Ong", "ZZ Gone"]);
+    await tick("ZZ Lim");
+    expect(await names()).toEqual(["ZZ Lim", "ZZ Tan"]);
+    await page.locator('::-p-aria([name="Save"][role="button"])').click();
+    await page.waitForFunction(() => document.querySelector(".tpl-status")?.textContent?.startsWith("Saved as version"));
+    const { doc, state } = JSON.parse(await page.evaluate(() => (window as unknown as { saves: { json: string }[] }).saves.at(-1)!.json));
+    expect(findLiveChangeProblem(LIVE, checkLiveJson({ contentJson: doc, liveState: state }))).toBeNull();
+    for (let i = 0; i < 3; i += 1) await page.locator('::-p-aria([name="Undo"][role="button"])').click();
+    await settle();
+    expect(await names()).toEqual(["ZZ Tan", "ZZ Lim"]);
+  });
+
   it("somebody who left meanwhile is refused with the reason, and nothing changes", async () => {
     const before = await paper();
     await tick("ZZ Gone");

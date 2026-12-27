@@ -13,7 +13,7 @@ describe("the screens of document generation", () => {
 
   it("the paper of an editor has the font, the figures and the heading sizes of the printed page", () => {
     const page = templatePageCss("gelasio");
-    expect(/\.tpl-paper\{[^}]*\}/.exec(paper)![0]).toMatch(/var\(--font-gelasio\).*font-variant-numeric:lining-nums/);
+    expect(/\.tpl-paper\{[^}]*\}/.exec(paper)![0]).toMatch(/var\(--font-gelasio,Gelasio\).*font-variant-numeric:lining-nums/);
     expect(page).toMatch(/Gelasio.*font-variant-numeric:lining-nums/);
     for (const heading of ["h1", "h2", "h3"]) {
       const rule = new RegExp(heading + "\\{(font-size:[^}]*)\\}").exec(page)![1]!;

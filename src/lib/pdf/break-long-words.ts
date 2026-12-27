@@ -1,10 +1,11 @@
 // Lets the words that are too long for their place go on in the next line when the text is wider than its page: Chrome otherwise prints the whole document smaller to fit the widest thing in it. Text that fits is left as it is.
 // Only a word of 20 characters or more breaks: an address of mail or the web, a reference, a name written as one. Never a number, an amount, a date or an ID. In a table it breaks only when its column has no room for it while the
 // table is as wide as the page allows. It breaks at a sign (@ . / - _), and inside a piece between two signs only when that is still too wide. When the page stays too wide all the same, everything is put back as it was.
-// It is sent to the printing browser as text, so it holds all it needs and uses nothing from outside.
-export function breakLongWords(root: HTMLElement): void {
+// It is sent to the printing browser as text, so it holds all it needs and uses nothing from outside. The editors draw the same on their sheets by what it gives back: each word that breaks, as a box with a box for each piece in it,
+// and the tables it made narrower (read-cuts.ts).
+export function breakLongWords(root: HTMLElement): { words: HTMLElement[]; tables: HTMLElement[] } {
   const isTooWide = () => root.scrollWidth > root.clientWidth + 1;
-  if (!isTooWide()) return;
+  if (!isTooWide()) return { words: [], tables: [] };
   const paper = root.getBoundingClientRect().left + root.clientWidth + 1;
   const textEnd = paper - parseFloat(getComputedStyle(root).paddingRight);
   const rightOf = (element: Element) => Math.max(...Array.from(element.getClientRects(), (rect) => rect.right));
@@ -72,7 +73,7 @@ export function breakLongWords(root: HTMLElement): void {
   if (isTooWide()) {
     putBack(everyWord);
     for (const { table, was } of movedIn) if (was === null) table.removeAttribute("style"); else table.setAttribute("style", was);
-    return;
+    return { words: [], tables: [] };
   }
   // Now each place gets the widest word it has room for, found by halving, all places at once: words up to that width stay whole.
   const searches = fitted.map(([place, words]) => {
@@ -95,4 +96,5 @@ export function breakLongWords(root: HTMLElement): void {
     }
   }
   putBack(everyWord.filter((word) => !broken.has(word)));
+  return { words: [...broken].map(({ span }) => span), tables: movedIn.map(({ table }) => table) };
 }

@@ -38,7 +38,7 @@ export interface LiveEditorProps {
   /** Whom the company lists today for each of the document's lists of people. */
   lists?: Readonly<Record<string, readonly Party[]>>;
   /** Everybody on the company's record, for Add person. */
-  everyone?: readonly Party[];
+  everyone?: readonly Party[] | null;
   /** The names of the people who set the values and of this person, by user id. */
   names: Readonly<Record<string, string>>;
   userId: string | null;

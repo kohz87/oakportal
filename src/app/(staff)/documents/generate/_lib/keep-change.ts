@@ -3,11 +3,13 @@ import { fieldInputValue } from "@/lib/live-doc/field-input-value";
 import { isPageOnlyValue } from "@/lib/live-doc/is-page-only-value";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { copyOwner } from "@/lib/live-doc/people/copy-owner";
+import { listRepeat } from "@/lib/live-doc/people/list-repeat";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { printFieldValue } from "@/lib/live-doc/print-field-value";
 import { baseSectionIds } from "@/lib/live-doc/sections/base-section-ids";
 import { sameJson } from "@/lib/live-doc/same-json";
 import type { CompanyQuestion } from "@/lib/templates/company-answers/company-answer-types";
+import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { parseFieldChoices } from "@/lib/templates/fields/parse-field-choices";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
@@ -85,17 +87,25 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
 
   for (const [list, people] of Object.entries(after.people)) {
     const tag = listTag(known.lists, list);
-    if (tag === null || sameJson(people, before.people[list])) continue;
+    if (tag === null) continue;
+    const order = after.peopleOrder?.[list];
+    if (!sameJson(order ?? null, before.peopleOrder?.[list] ?? null)) state = { ...state, own: setOwnAnswer(state.own, at, "peopleOrder", tag, order) };
+    if (sameJson(people, before.people[list])) continue;
     const section = known.lists.find((one) => one.section === tag);
+    // What is asked about the people of an agreement's own list is only in the document.
+    const asked = section?.fields ?? Object.entries(after.itemFields ?? {}).map(([key, { type }]) => ({ key: key.slice("item.".length), type: type === "number" || type === "currency" || type === "date" ? type : ("text" as const) }));
     const keys = (all: typeof people) => [...new Set(all.map((one) => personRecordKey(one.key)))];
-    if (keys(people).join() !== keys(before.people[list] ?? []).join()) {
+    const [listed, now] = [keys(before.people[list] ?? []), keys(people)];
+    // Who is only moved in a list that has everybody of the company keeps it so: whoever joins later is in it too. An agreement's own list is another thing once anybody moves in it.
+    const isOnlyMoved = !isAgreementRepeat(listRepeat(list)) && listed.toSorted().join() === now.toSorted().join() && !Object.hasOwn(ownAnswers(state.own, at).people ?? {}, tag);
+    if (now.join() !== listed.join() && !isOnlyMoved) {
       const offered = new Set((section?.companies ?? []).filter((one) => one.companyId === companyId).flatMap(offeredTo).map((party) => party.key));
       const picked = documentAnswers(state, at).people[tag] ?? [];
-      state = { ...state, own: setOwnAnswer(state.own, at, "people", tag, keys(people).map((key) => pickFor(key, picked, offered))) };
+      state = { ...state, own: setOwnAnswer(state.own, at, "people", tag, now.map((key) => pickFor(key, picked, offered))) };
     }
     for (const person of people) {
       const was = before.people[list]?.find((one) => one.key === person.key);
-      for (const { key, type } of section?.fields ?? []) {
+      for (const { key, type } of asked) {
         const now = person.fields["item." + key];
         if (!was || !now || was.fields["item." + key]?.value === now.value) continue;
         const personKey = personRecordKey(person.key);

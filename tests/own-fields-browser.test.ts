@@ -144,6 +144,26 @@ describe.skipIf(!existsSync(chromePath()))("fields made in a template, in Chrome
     }
   });
 
+  it("goes along from a text of several pages into another one, over the ends of their sheets", async () => {
+    const many = (from: string) => Array.from({ length: 60 }, (_, at) => line("ZZ " + from + " line " + at + (at % 20 === 10 ? " {{sum}}" : "")));
+    await show({ contentJson: { type: "doc", attrs: { fields: [field("currency")] }, content: [section("one", "Opening", {}, ...many("copied"))] } });
+    await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".oak-paper")!.dataset.pages) > 1);
+    const html = await copyAll();
+    await show({ contentJson: { type: "doc", content: [section("two", "Term", {}, ...many("here").map((one) => line(one.content![0]!.text!.replace("{{sum}}", ""))))] } });
+    await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".oak-paper")!.dataset.pages) > 1);
+    const pages = () => page.$eval(".oak-paper", (one) => Number((one as HTMLElement).dataset.pages));
+    const before = await pages();
+    await paste(html);
+    expect(await shown()).toEqual(["Sum lent", "Sum lent", "Sum lent"]);
+    // Every line once, in its order, and nothing of the room between the sheets among them.
+    const lines = (await page.$$eval(".tpl-paper .ProseMirror p", (all) => all.map((one) => one.textContent))).flatMap((one) => one!.match(/ZZ (?:copied|here) line \d+/g) ?? ["?"]);
+    expect(lines.filter((one) => one.includes("copied"))).toEqual(Array.from({ length: 60 }, (_, at) => "ZZ copied line " + at));
+    expect(lines).toHaveLength(120);
+    await page.waitForFunction((was) => Number(document.querySelector<HTMLElement>(".oak-paper")!.dataset.pages) > was, {}, before);
+    await button("Insert field");
+    expect(await page.$eval(".tpl-field-row", (one) => one.textContent)).toContain("Sum lent");
+  });
+
   it("has its new name in the list of sections and in a signature block too, also in one of the library", async () => {
     const sign: TiptapNode = { type: "oakSignature", attrs: { role: "For {{sum}}", fields: ["name"], purpose: null, place: null } };
     const words = { zz_loan: { type: "doc", content: [line("ZZ pieces"), sign] } };

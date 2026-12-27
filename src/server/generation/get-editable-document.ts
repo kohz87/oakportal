@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
+import { pageFontOf } from "@/lib/templates/page-font-of";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { documentLetterRule } from "./document-letter-rule";
 import { isWordDocument } from "./is-word-document";
@@ -37,5 +38,10 @@ export async function getEditableDocument(ctx: Ctx, input: unknown) {
     follows: documentLetterRule(doc.content) === "now",
     letter: versionLetter({ content: doc.content, contentJson: null }),
     margins: marginsInPage(doc.content),
+    // What the page it prints on goes by (load-document-paper.ts), and its font while it has no letter of its own.
+    templateId: doc.templateId,
+    pageSize: doc.pageSize,
+    useLetterhead: doc.useLetterhead,
+    plainFont: doc.content && pageFontOf(doc.content) === "georgia" ? ("georgia" as const) : ("gelasio" as const),
   };
 }

@@ -6,7 +6,7 @@ import { SECTION_VIEW } from "@/components/editor/section-view";
 import { templateNumbers } from "@/components/editor/template-numbers";
 import { libraryLink } from "@/lib/templates/library/library-link";
 import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
-import { fieldNames } from "@/lib/templates/own-fields/field-names";
+import { editorFieldNames } from "@/components/editor/fields/editor-field-names";
 import { describeSectionUse } from "@/lib/templates/sections/describe-section-use";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
@@ -23,7 +23,7 @@ export type TemplateRow = SectionRowData & { attrs: SectionAttrs; nodes: [Sectio
 export function templateRows(state: EditorState, library: readonly LibrarySection[]): TemplateRow[] {
   const words: ReadonlyMap<string, TiptapNode> = SECTION_VIEW.getState(state)?.words ?? new Map();
   const numbers = templateNumbers(state.doc, words);
-  const names = fieldNames(state.doc, words);
+  const names = editorFieldNames(state.doc, words);
   const lines = linkLines(state.doc);
   const known = new Map(library.map((one) => [one.name, one]));
   return pieceRows(state.doc).map((row): TemplateRow => {

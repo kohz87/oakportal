@@ -1,5 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { findLiveChangeProblem } from "@/lib/live-doc/find-live-change-problem";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveStateSchema, type LivePerson, type LiveState } from "@/lib/live-doc/live-state-schema";
 import { setField } from "@/lib/live-doc/set-field";
@@ -12,9 +13,11 @@ import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionedDocSchema, type SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { addPerson } from "./add-person";
+import { arrangePeople } from "./arrange-people";
 import { copyOwner } from "./copy-owner";
 import { liveListName } from "./live-list-name";
 import { livePersonRow } from "./live-person-row";
+import { peopleOrder } from "./people-order";
 import { personCopyId } from "./person-copy-id";
 import { removePerson } from "./remove-person";
 import { startPeople } from "./start-people";
@@ -96,6 +99,43 @@ describe("people of a live document", () => {
       // Somebody who was last comes back to exactly where they were.
       if (key === people.at(-1)!.key && people.length > 1 && !switchOff) expect(wire(back.doc)).toEqual(wire(edited.doc));
     }));
+  });
+
+  it("moving people gives the same document as choosing them in that order, words and all; whoever is switched off comes back to their place", () => {
+    fc.assert(fc.property(parts, crowd, fc.array(fc.nat(), { minLength: 4, maxLength: 4 }), fc.nat(), (kinds, people, ranks, pick) => {
+      fc.pre(people.length > 1 && kinds.some((kind) => kind.startsWith("each")));
+      const made = start(docOf(kinds), people, offOf(kinds));
+      const order = [...people].sort((a, b) => ranks[people.indexOf(a)]! - ranks[people.indexOf(b)]!);
+      const keys = order.map((one) => one.key);
+      const moved = arrangePeople(made, LIST, keys);
+      valid(moved);
+      const wanted = start(docOf(kinds), order, offOf(kinds));
+      expect(moved.doc).toEqual(wanted.doc);
+      expect(moved.state.sectionOrder).toEqual(wanted.state.sectionOrder);
+      expect(peopleOrder(moved.state, LIST)).toEqual(keys);
+      // Off and on, while the others stay or move: back between the same two.
+      const key = keys[pick % keys.length]!;
+      const gone = arrangePeople(removePerson(moved, LIST, key), LIST, peopleOrder(moved.state, LIST));
+      expect(peopleOrder(gone.state, LIST)).toEqual(keys);
+      const back = arrangePeople(addPerson(gone, LIST, person(key)), LIST, peopleOrder(gone.state, LIST));
+      expect(wire(back.doc)).toEqual(wire(moved.doc));
+      expect(findLiveChangeProblem(made, back)).toBeNull();
+      expect(findLiveChangeProblem(made, gone)).toBeNull();
+    }));
+  });
+
+  it("words typed for somebody travel with them, two shareholdings stay together, and the lists of one document stay apart", () => {
+    const doc = { type: "doc", content: [section("a", "directors"), section("b", "contacts")] };
+    const OTHER = liveListName({ id: "b", title: "ZZ b", repeat: "contacts" })!;
+    const both = [person("officer:a", "ZZ A"), person("officer:a#2", "ZZ A"), person("officer:b", "ZZ B")];
+    const made = startPeople(doc, stateOf(doc), { [LIST]: both, [OTHER]: both });
+    const typed = { ...made, doc: { ...made.doc, content: made.doc.content!.map((node) => (node.attrs!.id === personCopyId("a", "officer:b") ? { ...node, content: [line("ZZ typed for B")] } : node)) } };
+    const moved = arrangePeople(typed, LIST, ["officer:b", "officer:a"]);
+    expect(moved.state.people[LIST]!.map((one) => one.key)).toEqual(["officer:b", "officer:a", "officer:a#2"]);
+    expect(JSON.stringify(moved.doc.content![0])).toContain("ZZ typed for B");
+    expect(moved.state.people[OTHER]).toBe(typed.state.people[OTHER]);
+    expect(moved.doc.content!.slice(3)).toEqual(typed.doc.content!.slice(3));
+    expect(findLiveChangeProblem(typed, moved)).toBeNull();
   });
 
   it("a name changes for that person only, also between two of one name, and the text itself never changes", () => {

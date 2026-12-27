@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import type { getEditableDocument } from "@/server/generation/get-editable-document";
 import { loadLiveEditor } from "@/server/generation/live/load-live-editor";
+import { loadDocumentPaper } from "@/server/generation/load-document-paper";
 import { DocumentEditor } from "../../generated/[id]/_components/DocumentEditor";
 import { WordDocumentEditorLoader } from "../../generated/[id]/_components/WordDocumentEditorLoader";
 import { LiveEditor } from "../../generated/[id]/edit/_components/LiveEditor";
@@ -43,7 +44,7 @@ export async function DraftBody({ ctx, doc }: { ctx: Ctx; doc: Awaited<ReturnTyp
   return (
     <>
       {stops}
-      <DocumentEditor key={doc.id} documentId={doc.id} revision={doc.revision} initialHtml={doc.html} letter={doc.letter} margins={doc.margins} follows={doc.follows} />
+      <DocumentEditor key={doc.id} documentId={doc.id} revision={doc.revision} initialHtml={doc.html} letter={doc.letter} margins={doc.margins} paper={await loadDocumentPaper(ctx, doc)} plainFont={doc.plainFont} follows={doc.follows} />
     </>
   );
 }

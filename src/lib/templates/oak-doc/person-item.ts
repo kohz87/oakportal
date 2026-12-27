@@ -1,5 +1,6 @@
 import { dateText } from "@/lib/templates/date-text";
 import type { OakDocItem, OakDocPerson } from "./oak-doc-types";
+import { phoneAfterEmail } from "./phone-after-email";
 import { singaporeIsoDate } from "./singapore-iso-date";
 
 // One person of a contact, officer, signer or authorised representative list, as the item values under the list's name
@@ -12,7 +13,7 @@ export function personItem(namespace: string, person: OakDocPerson): OakDocItem 
     role: person.role,
     email,
     phone,
-    phoneAfterEmail: phone ? (email ? " / " + phone : phone) : "",
+    phoneAfterEmail: phoneAfterEmail(email, phone),
     address: person.address,
     identificationNumber: person.identificationNumber,
     idLabel: person.idLabel,

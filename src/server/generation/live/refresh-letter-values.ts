@@ -4,6 +4,7 @@ import { ConflictError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
 import { findMaskedIds } from "@/lib/live-doc/find-masked-ids";
 import { movedPeopleText } from "@/lib/live-doc/people/moved-people-text";
+import { ownsAgreementList } from "@/lib/live-doc/people/owns-agreement-list";
 import { applyLiveRules } from "@/lib/live-doc/apply-live-rules";
 import { blankKeys } from "@/lib/live-doc/blank-keys";
 import { checkLiveJson } from "@/lib/live-doc/check-live-json";
@@ -30,6 +31,7 @@ import { readItemAgreement } from "../agreement/read-item-agreement";
 import { withChosenAgreement } from "../agreement/with-chosen-agreement";
 import { loadLiveDocument } from "../load-live-document";
 import { readOwnValues } from "../read-own-values";
+import { itemPeople } from "../person-answers/item-people";
 import { mayPrintFullIds } from "../id-numbers/may-print-full-ids";
 import { loadPrintData } from "../load-print-data";
 import { readItemAnswers } from "../sources/read-item-answers";
@@ -80,12 +82,14 @@ export async function refreshLetterValues(ctx: Ctx, documentId: string, { addJoi
   const master = await withChosenAgreement(ctx, { ...((batch.masterFieldValues ?? {}) as Record<string, string>), ...readOwnValues(item.configuration) }, readItemAgreement(item.configuration));
   const answered = applyLiveRules(read(before, { ...formatFieldValues(master, specs).values, ...letterFieldValues(ctx, master), ...answers.values, ...answers.typedIds }, false)).live;
   const loaded = await loadPrintData(ctx, companyId, { idFields: [], idKeys: {}, mayPrint: false, secrets: new Set(), documentYearEnd: liveYearEnd(answered) });
+  // Its own signers or representatives, chosen in the letter or before it was made, stay whoever the agreement names.
+  const own = new Set(Object.keys(before.state.people).filter((list) => ownsAgreementList(before.state, list, itemPeople(item.configuration))));
   const { people: listed } = makeLivePeople(loaded.data, loaded.peopleIdKeys);
-  const { live: peopled, moved } = await refreshLivePeople(ctx, { live: read(answered, loaded.data, true), made: await loadMadeLive(ctx, documentId), companyId, listed, addJoined, ...by });
+  const { live: peopled, moved } = await refreshLivePeople(ctx, { live: read(answered, loaded.data, true), made: await loadMadeLive(ctx, documentId), companyId, listed, own, addJoined, ...by });
   const people = movedPeopleText(moved);
   const joined = [...new Set(moved.joined)];
   if (!peopled.doc.content?.length) throw new ConflictError(people + " Nothing of it is left. Make a new letter.", joined.length > 0 ? { joined } : {});
-  const current = await refreshLiveAgreement(ctx, { live: peopled, documentId, companyId, ...by });
+  const current = await refreshLiveAgreement(ctx, { live: peopled, documentId, companyId, own, ...by });
   const { live: after, typedIds } = maskTypedIds(applyLiveRules(current).live, known, newId);
   const reprint = !doc.pdfFileId || !sameJson(before, after) || (findMaskedIds(after, doc.content).length > 0 && (await mayPrintFullIds(ctx)));
   // What could not be opened again must never be stored: a scope of work can be too large for the letter.

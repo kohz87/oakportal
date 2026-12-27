@@ -13,6 +13,7 @@ import { incomingClashes } from "@/lib/templates/own-fields/incoming-clashes";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
+import type { RunningChrome } from "@/lib/templates/letterhead-chrome";
 import type { TemplateSwitchKind } from "@/lib/templates/switch/template-switch-types";
 import type { PageMargins } from "@/lib/templates/template-page-css";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -42,6 +43,8 @@ export interface TemplateEditorProps {
   specs: readonly FieldSpec[];
   /** The page margins it prints with while it has none of its own. */
   workspaceMargins: PageMargins;
+  /** The header and footer on every page, when the workspace has a letterhead. */
+  letterhead?: RunningChrome | null;
   can: { update: boolean; duplicate: boolean; delete: boolean; share: boolean };
   switchKind?: TemplateSwitchKind;
   /** The buttons of the head, before its menu. */
@@ -53,7 +56,7 @@ export interface TemplateEditorProps {
 }
 
 // The page of a template: the list of its sections, the paper beside it, and Publish at the foot. What it is called and how its page looks is under Details in its menu.
-export function TemplateEditor({ template, doc, turned, notes = [], library, words: loaded, specs, workspaceMargins, can, switchKind, actions, note, fieldTypes }: TemplateEditorProps) {
+export function TemplateEditor({ template, doc, turned, notes = [], library, words: loaded, specs, workspaceMargins, letterhead = null, can, switchKind, actions, note, fieldTypes }: TemplateEditorProps) {
   const { toast } = useToast();
   const [editor, setEditor] = useState<Editor | null>(null);
   const [question, setQuestion] = useState<PublishQuestion | null>(null);
@@ -136,7 +139,7 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
         onChange={page.setText}
         onReady={setEditor}
         canEdit={can.update}
-        paper={{ pageSize: values.pageSize, margins: workspaceMargins }}
+        paper={{ pageSize: values.pageSize, margins: workspaceMargins, letterhead }}
         sections={library.filter((one) => !one.stop)}
         specs={specs}
         onLibrary={(name) => void putLibrary(name)}

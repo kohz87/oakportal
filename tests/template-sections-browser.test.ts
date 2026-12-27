@@ -119,6 +119,29 @@ describe.skipIf(!existsSync(chromePath()))("the sections of a template in Chrome
     expect(await said()).toContain("Done again.");
   });
 
+  // At the side, or under the paper on a narrow screen, beside sheets of paper.
+  it.each([1920, 1440, 1000])("a section is dragged by its handle beside a text of several pages, %i wide", async (width) => {
+    await page.setViewport({ width, height: 900 });
+    await open({ contentJson: { ...DOC, content: DOC.content!.map((one) => ({ ...one, content: [...one.content!, ...Array.from({ length: 18 }, (_, at) => line("ZZ line " + at))] })) } });
+    await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".oak-paper")!.dataset.pages) > 1);
+    const grip = (await page.$('[data-grip="three"]'))!;
+    await grip.evaluate((one) => one.scrollIntoView({ block: "center" }));
+    await settle();
+    const from = (await grip.boundingBox())!;
+    const to = (await (await page.$(row("First")))!.boundingBox())!;
+    await page.mouse.move(from.x + 8, from.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 8, to.y + 30, { steps: 6 });
+    await page.mouse.move(from.x + 8, to.y + 6, { steps: 2 });
+    await settle();
+    await page.mouse.up();
+    await settle();
+    expect(await names()).toEqual(["Opening", "1. Third", "2. First", "3. Second"]);
+    expect((await paper()).filter((one) => /^\d\. [A-Z]+$/.test(one))).toEqual(["1. THIRD", "2. FIRST", "3. SECOND"]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.setViewport({ width: 1440, height: 1000 });
+  });
+
   it("adds several of the library at a '+' in the order they were ticked, and one of its own, whose words are then typed in the paper", async () => {
     await open();
     await press('[aria-label="Add section after Opening"]');

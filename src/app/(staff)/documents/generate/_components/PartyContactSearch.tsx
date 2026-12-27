@@ -16,12 +16,14 @@ export interface PartyContactSearchProps {
   label: string;
   /** Leave out contacts that are companies (only a person can act). */
   hideCompanies?: boolean;
+  /** Who is in the list already, under this key or another: they can't be ticked again. */
+  taken?: (party: Party) => boolean;
   onToggle: (party: Party) => void;
 }
 
 // Any contact in the workspace, found by typing at least two characters. A reply for an older search is ignored, and the search waits a
 // moment for typing to settle.
-export function PartyContactSearch({ chosenKeys, single, name, label, hideCompanies = false, onToggle }: PartyContactSearchProps) {
+export function PartyContactSearch({ chosenKeys, single, name, label, hideCompanies = false, taken, onToggle }: PartyContactSearchProps) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState<SearchState>({ status: "idle" });
   const latest = useRef(0);
@@ -66,9 +68,10 @@ export function PartyContactSearch({ chosenKeys, single, name, label, hideCompan
           {state.parties.map((party) => (
             <li key={party.key}>
               <label className="check-row">
-                <input type={single ? "radio" : "checkbox"} name={name} checked={chosenKeys.includes(party.key)} onChange={() => onToggle(party)} />
+                <input type={single ? "radio" : "checkbox"} name={name} checked={chosenKeys.includes(party.key) || taken?.(party) === true} disabled={taken?.(party)} onChange={() => onToggle(party)} />
                 <span className="party-name">{party.name}</span>
                 {party.detail ? <span className="sub">{party.detail}</span> : null}
+                {taken?.(party) ? <span className="sub">Already in the list</span> : null}
                 {party.corporate ? <Pill tone="grey">Company</Pill> : null}
               </label>
             </li>

@@ -215,8 +215,9 @@
 .esg-list table.t td .btn.sm { padding: 0 8px; }
 .esg-list table.t td .pill { padding: 0 8px; }
 .esg-list table.t td, .esg-list table.t td a.row-link, .esg-list table.t td .btn, .esg-list table.t td .pill { font-size: 14px; font-weight: 400; }
-/* View, Remind and Continue are one width, so the column reads as one. */
+/* The button of a row, here and in the documents list (View, Remind, Continue, Discard): one width and one weight, so the column reads as one. */
 .btn.esg-act { min-width: 4.625rem; justify-content: center; }
+.btn.sm.esg-act { padding: 0 8px; font-size: 14px; font-weight: 400; }
 /* The app's small-control radius, not a pill. */
 .btn.esg-act{border-radius:8px}
 /* "Next reminder" stands clear of the "Last activity" heading and its sort arrows. */

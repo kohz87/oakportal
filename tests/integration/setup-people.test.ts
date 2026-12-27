@@ -2,6 +2,9 @@
 import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
+import { checkLiveJson } from "@/lib/live-doc/check-live-json";
+import { arrangePeople } from "@/lib/live-doc/people/arrange-people";
+import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { addedPick } from "@/lib/templates/party/added-pick";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
@@ -95,6 +98,32 @@ describe("the people of a document before it is made (integration)", () => {
     // What was answered for this document alone is still its answer.
     expect(await text()).toContain("Dated 25 Dec 2026");
     expect((await pickLivePeople(t.ctx, { documentId, list: LIST, person: t.both }))[0]!.fields.role!.value).toBe("Secretary");
+  });
+
+  it("stand in the order they were picked in: on the page before it is made, in the made document, after its records are read again, and among the signers", async () => {
+    const t = await setup("ppl-order");
+    for (const keys of [[t.outside, t.both, t.director], [t.director, t.outside, t.both]]) {
+      const answers = { own: { [t.company.id]: { [t.template.id]: { people: { [LIST]: keys.map((key) => (key === t.both ? key : addedPick(key))) }, masterValues: { "resolution.date": "2026-12-25" } } } } };
+      const [opened] = (await t.open({ ...answers, masterValues: {} })).documents;
+      expect(opened!.live.state.people[LIST]!.map((one) => one.key)).toEqual(keys);
+      const { batchId, items } = await startGenerationBatch(t.ctx, { templateIds: [t.template.id], companyIds: [t.company.id], masterValues: {}, fillDefaults: true, ...answers });
+      await generateBatchItem(t.ctx, { batchId, itemId: items[0]!.itemId, shown: JSON.stringify(opened!.live) });
+      const { documentId } = items[0]!;
+      const stored = async () => checkLiveJson(await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } }));
+      const made = await stored();
+      expect(made.state.people[LIST]!.map((one) => one.key)).toEqual(keys);
+      // Moved in the made draft, saved, and read again.
+      const other = [keys[2]!, keys[0]!, keys[1]!];
+      const moved = arrangePeople(made, LIST, other);
+      const { revision } = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
+      await saveLiveDocument(t.ctx, { documentId, revision, contentJson: moved.doc, liveState: moved.state });
+      await refreshLetterValues(t.ctx, documentId);
+      expect((await stored()).state.people[LIST]!.map((one) => one.key)).toEqual(other);
+      const names = Object.fromEntries(made.state.people[LIST]!.map((one) => [one.key, one.fields.name!.value]));
+      const { content } = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
+      const at = other.map((key) => content.indexOf(names[key]!));
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    }
   });
 
   it("who lose the post they were listed for are taken out of a draft, though the company still knows them", async () => {

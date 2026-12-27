@@ -3,10 +3,11 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, type DataColumn, type DataTableSort, StatusPill, useColumnVisibility } from "@/components/ui";
+import { ColumnsChooser, DataTable, TableToolbar, describeEmpty, EmptyClear, type DataColumn, type DataTableSort, StatusPill, useColumnVisibility } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { pruneSelection } from "@/lib/sort/prune-selection";
 import { DiscardBatchDraftButton } from "../../generate/_components/DiscardBatchDraftButton";
+import { RowActionLink } from "../../_lib/RowActionLink";
 import { listedRowHref } from "../_lib/listed-row-href";
 import { GeneratedBulkBar } from "./GeneratedBulkBar";
 import { GeneratedSelectAll } from "./GeneratedSelectAll";
@@ -25,8 +26,8 @@ export interface GeneratedRow {
   step?: number;
 }
 
-// select is a placeholder column key for the tick boxes.
-type TableRow = GeneratedRow & { select?: string };
+// select and action are placeholder column keys for the tick boxes and the button of a row.
+type TableRow = GeneratedRow & { select?: string; action?: string };
 
 const COLUMNS: DataColumn<TableRow>[] = [
   { key: "title", label: "Document", width: "grow", render: (row) => <b>{row.title}</b>, sub: (row) => (row.step === undefined ? null : "Not generated yet, step " + row.step + " of 3") },
@@ -63,7 +64,7 @@ export interface GeneratedTableProps {
 }
 
 // The generated documents table (one page). A draft opens where it was left in Generate documents, any other row its document; the Columns button chooses which columns show. The tick boxes are always
-// there: ticking rows brings up the bulk action bar.
+// there: ticking rows brings up the bulk action bar. Each row ends in one button, as in the e-signing list.
 export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, companyLabel, clearHref = "/documents/generated", canUpdate = false, canDelete = false, canSend = false }: GeneratedTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const empty = describeEmpty({
@@ -72,47 +73,52 @@ export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, 
     filters: [...(companyLabel ? [companyLabel] : []), ...(statusFilter === "all" ? [] : ["Status: " + humanizeEnum(statusFilter)])],
     firstRun: { title: "No generated documents yet", hint: "Generate documents from a template to see them here." },
   });
-  // A generation that has made nothing yet is not a document to finalise, send or download: it has no tick box, and is thrown away by itself.
-  const made = useMemo(() => rows.filter((row) => row.step === undefined), [rows]);
   const router = useRouter();
   // Ticks only count for rows on screen: after a filter or search, ticked documents no longer shown drop out of the selection.
   const [ticked, setTicked] = useState<string[]>([]);
-  const shownIds = useMemo(() => new Set(made.map((row) => row.id)), [made]);
+  const shownIds = useMemo(() => new Set(rows.map((row) => row.id)), [rows]);
   const selected = useMemo(() => pruneSelection(ticked, shownIds), [ticked, shownIds]);
   const clearSelection = useCallback(() => setTicked([]), []);
   const toggle = (id: string) => setTicked(selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id]);
   const selectColumn: DataColumn<TableRow> = {
     ...SELECT_COLUMN,
+    render: (row) => <input type="checkbox" aria-label={"Select " + row.title} checked={selected.includes(row.id)} onChange={() => toggle(row.id)} />,
+  };
+  const actionColumn: DataColumn<TableRow> = {
+    key: "action",
+    label: "Action",
+    width: "nowrap",
+    sortable: false,
     render: (row) =>
-      row.step !== undefined ? null : (
-        <input type="checkbox" aria-label={"Select " + row.title} checked={selected.includes(row.id)} onChange={() => toggle(row.id)} />
+      row.step !== undefined ? (
+        <span className="esg-tip">
+          <DiscardBatchDraftButton draftId={row.id} title={row.title} onDiscarded={() => router.refresh()} />
+        </span>
+      ) : (
+        <RowActionLink href={listedRowHref(row)} text={row.status === "DRAFT" ? "Continue" : "View"} title={row.title} />
       ),
   };
   return (
     <>
-      <div className="tools">
-        {toolbar}
-        <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-      </div>
-      <GeneratedSelectAll ids={made.map((row) => row.id)} selected={selected} onChange={setTicked} />
+      <TableToolbar search={toolbar} columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />} />
+      <GeneratedSelectAll ids={rows.map((row) => row.id)} selected={selected} onChange={setTicked} />
       <DataTable
         tableId={TABLE_ID}
-        columns={[selectColumn, ...COLUMNS]}
-        visibleKeys={["select", ...visible]}
+        columns={[selectColumn, ...COLUMNS, actionColumn]}
+        visibleKeys={["select", ...visible, "action"]}
         keepKeys={["status"]}
         hideFirst={["signedAt", "templateName", "createdByName"]}
         rows={rows}
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={listedRowHref}
-        rowActions={made.length === rows.length ? undefined : (row) => (row.step === undefined ? null : <DiscardBatchDraftButton draftId={row.id} title={row.title} onDiscarded={() => router.refresh()} />)}
         emptyText={empty.title}
         emptyHint={empty.hint}
         emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
       {/* Always mounted, so a result or confirm dialog stays open while the rows it was about leave the list. */}
       <GeneratedBulkBar
-        rows={made.filter((row) => selected.includes(row.id))}
+        rows={rows.filter((row) => selected.includes(row.id))}
         canUpdate={canUpdate}
         canDelete={canDelete}
         canSend={canSend}

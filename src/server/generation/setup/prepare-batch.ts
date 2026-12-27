@@ -7,6 +7,10 @@ import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-com
 import { withDefaultAnswers } from "@/lib/templates/company-answers/with-default-answers";
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { inPeopleOrder } from "@/lib/live-doc/people/in-people-order";
+import { listRepeat } from "@/lib/live-doc/people/list-repeat";
+import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
+import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
 import { sameKind } from "@/lib/templates/own-fields/same-kind";
@@ -53,6 +57,8 @@ export type PreparedDocument = PlannedItem & {
   master: Record<string, string>;
   answers: Record<string, StoredCompanyAnswer>;
   picks: Record<string, string[]> | null;
+  // Where everybody of its lists stands, also whoever is switched off, for the lists somebody ordered.
+  order: Record<string, string[]>;
   configuration: Record<string, unknown>;
   // The agreement it is made for; null when its template prints none.
   agreement: AgreementPick | null;
@@ -165,13 +171,13 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
     const { batch, companies: ticked } = args.sections;
     const decisions = decideSections(source.sections, { person: { ...Object.fromEntries(from.off.map((id) => [id, false])), ...ticked[companyId]?.[source.id] }, batch: batch[source.id], values });
     // The page keeps who was chosen for a list its text does not have any more: nobody prints it, so nobody of it is told or refused.
-    const listed = (tag: string) => !filled || filled.lists.some((list) => list.section === tag && list.usedBy.some((use) => use.templateId === source.id));
+    const listed = (tag: string) => !filled || (isAgreementRepeat(listRepeat(tag)) && source.sections.some(({ attrs }) => repeatListTag(attrs) === tag)) || filled.lists.some((list) => list.section === tag && list.usedBy.some((use) => use.templateId === source.id));
     const ownPicks = mine?.people && (await checkSetupPicks(ctx, { companyId, companyIds, picks: Object.fromEntries(Object.entries(mine.people).filter(([tag]) => listed(tag))), templateId: source.id }, tell));
     if (agreement?.problem) {
       if (!tell) throw new ValidationError(agreement.problem);
       tell({ templateId: source.id, message: agreement.problem });
     }
-    const document = { ...planned, agreement, source, specs: mySpecs, questions: myQuestions, resolutions: { list, leftOut, clauses: read, problems, raw: templatesRaw.get(source.id) }, decisions, master, answers, picks: people || ownPicks ? { ...picks[companyId], ...ownPicks } : null };
+    const document = { ...planned, agreement, source, specs: mySpecs, questions: myQuestions, resolutions: { list, leftOut, clauses: read, problems, raw: templatesRaw.get(source.id) }, decisions, master, answers, picks: people || ownPicks ? Object.fromEntries(Object.entries({ ...picks[companyId], ...ownPicks }).map(([tag, keys]) => [tag, inPeopleOrder(keys, mine?.peopleOrder?.[tag] ?? [])])) : null, order: mine?.peopleOrder ?? {} };
     plan.push({ document, asked: fieldsInUse(source.uses, decisions).asked, mine, ownValues, isApart: mine !== undefined || other.size > 0 });
   }
   // A value must suit the type its template sets or stores (a date must be a date). A type only guessed from the name never refuses, and

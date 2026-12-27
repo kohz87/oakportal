@@ -34,6 +34,7 @@ import { loadLetterAgreement } from "../agreement/load-letter-agreement";
 import type { AgreementPick } from "../agreement/pick-agreement";
 import { findIdTargets } from "../id-numbers/find-id-targets";
 import { mayPrintFullIds } from "../id-numbers/may-print-full-ids";
+import { loadRunningLetterhead } from "../load-running-letterhead";
 import { loadWordFill } from "../load-word-fill";
 import { makeLiveItem } from "../live/make-live-item";
 import type { PersonQuestionSection } from "../person-answers/person-question-types";
@@ -47,6 +48,7 @@ import { workspaceMargins } from "@/server/templates/workspace-margins";
 import { prepareBatch } from "./prepare-batch";
 import { sealReading } from "./seal-reading";
 import { settleAnswers, type SettledAnswers } from "./settle-answers";
+import { withPeopleOrder } from "@/lib/live-doc/people/with-people-order";
 import { tellProblem, type SetupProblem } from "./tell-problem";
 import { wordQuestionsTemplate } from "./word-questions-template";
 
@@ -79,8 +81,8 @@ export type OpenedSetup = {
   specs: FieldSpec[];
   source: CompanySource | null;
   lists: PersonQuestionSection[];
-  // Everybody on the company's record, for Add person.
-  everyone: Party[];
+  // Everybody on the company's record, for Add person; null when that is not known.
+  everyone: Party[] | null;
   // This company's answers with the defaults filled in and without whoever is gone, to be kept with the batch.
   settled: SettledAnswers;
   // The version each template has now.
@@ -101,7 +103,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
   const tell = (problem: SetupProblem) => void (problems.some(({ message, templateId }) => message === problem.message && templateId === problem.templateId) || problems.push(problem));
   const batch = await prepareBatch(ctx, { ...args, companyIds: [companyId], fillDefaults: true }, tell);
   const { templates, partials } = batch;
-  const margins = await workspaceMargins(ctx);
+  const [margins, letterhead] = await Promise.all([workspaceMargins(ctx), loadRunningLetterhead(ctx)]);
   const mayReadContacts = await hasPermission(ctx, "contacts", "read");
   const documents: SetupDocument[] = [];
   const agreements: OpenedSetup["agreements"] = {};
@@ -139,13 +141,13 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
       ids: {},
       word,
       specs,
-      live: mayReadContacts ? made.whole : hideContactValues(made.whole, picked, held),
+      live: withPeopleOrder(mayReadContacts ? made.whole : hideContactValues(made.whole, picked, held), one.order),
       record,
       asks: fieldsInUse(source.uses, parts.decisions).asked.filter((key) => shared.has(key) && !Object.hasOwn(made.whole.state.fields, key)),
       held,
       resolutions: one.resolutions.list && { ...one.resolutions.list, problems: one.resolutions.problems, takesSubject: takesSubject(one.resolutions.raw), leftOut: one.resolutions.leftOut },
       agreementId: one.agreement?.chosen ?? null,
-      paper: { pageSize: source.pageSize, margins },
+      paper: { pageSize: source.pageSize, margins, letterhead },
     });
   }
   const idKeys = documents.map((one) => (one.word ? [] : listPrintedIds(one.live).map(({ idKey }) => idKey).filter((key) => !isTypedIdKey(key))));

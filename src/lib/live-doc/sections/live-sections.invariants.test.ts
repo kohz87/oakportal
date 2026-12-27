@@ -8,6 +8,8 @@ import { checkLiveJson } from "../check-live-json";
 import { findLiveChangeProblem } from "../find-live-change-problem";
 import type { LiveDocument } from "../live-document";
 import { addPerson } from "../people/add-person";
+import { arrangePeople } from "../people/arrange-people";
+import { peopleOrder } from "../people/people-order";
 import { removePerson } from "../people/remove-person";
 import { refillLive } from "../refill-live";
 import { renderLiveHtml } from "../render-live-html";
@@ -50,8 +52,8 @@ const documents = fc.oneof({ weight: 1, arbitrary: fc.constant(["text"]) }, { we
   .map((kinds) => makeExample({ type: "doc", content: [partOf("first", kinds[0] === "text" && kinds.length === 1 ? "text" : "always"), ...kinds.slice(1).flatMap((kind, i) => nodesOf("s" + i, kind))] }));
 const PIECES = ["plain", "always", "numbered", "each", "holders", "group"].map((kind) => makeExample({ type: "doc", content: nodesOf("here-" + kind, kind) }));
 
-type Step = { what: "add" | "move" | "switch" | "write" | "answer" | "person" | "remove" | "undo"; a: number; b: number };
-const steps = fc.array(fc.record({ what: fc.constantFrom<Step["what"]>("add", "add", "move", "move", "switch", "write", "answer", "person", "remove", "undo"), a: fc.nat(20), b: fc.nat(20) }), { maxLength: 12 });
+type Step = { what: "add" | "move" | "switch" | "write" | "answer" | "person" | "order" | "remove" | "undo"; a: number; b: number };
+const steps = fc.array(fc.record({ what: fc.constantFrom<Step["what"]>("add", "add", "move", "move", "switch", "write", "answer", "person", "order", "remove", "undo"), a: fc.nat(20), b: fc.nat(20) }), { maxLength: 12 });
 type Run = { live: LiveDocument; past: LiveDocument[]; said: Map<string, string> };
 
 // What somebody at the page may do, by the functions the page uses.
@@ -71,6 +73,7 @@ const step = (run: Run, { what, a, b }: Step, at: number): Run => {
   if (what === "switch") return go(switchLiveSection(live, row.id, !row.on));
   if (what === "remove") return row.added && live.doc.content!.length > 1 ? go(removeLiveSections(live, sectionGroups(live.state, textSectionAttrs(live.doc)).find(([id]) => id === row.id)!)) : run;
   if (what === "person") return person ? go(removePerson(live, "repeat.directors", person.key)) : go((live.state.removedPeople["repeat.directors"] ?? []).reduce((doc, one) => addPerson(doc, "repeat.directors", one), live));
+  if (what === "order") return go(arrangePeople(live, "repeat.directors", peopleOrder(live.state, "repeat.directors").toReversed()));
   if (what === "answer") {
     const key = live.state.fieldOrder[a % Math.max(1, live.state.fieldOrder.length)];
     return key ? go({ ...live, state: setField(live.state, { key, person: null }, { value: "typed" + b, source: "person", sourceNote: null, idKey: null, at: "2026-12-26T00:00:00.000Z", byId: "zz" }) }) : run;
@@ -139,6 +142,12 @@ describe("the sections of one document, in any order, switched, added and taken 
     }), { numRuns: 500 });
   });
 
+  it("keeps the text of an older document that is in no section when its sections are moved", () => {
+    const start = makeExample({ type: "doc", content: [partOf("a", "plain"), partOf("b", "plain")] });
+    const older = { ...start, doc: { ...start.doc, content: [start.doc.content![0]!, line("ZZ loose"), start.doc.content![1]!] } };
+    expect(moveLiveSection(older, "a", 1).doc.content).toEqual([start.doc.content![1], line("ZZ loose"), start.doc.content![0]]);
+  });
+
   it("refuses a section that is not of this document, settings that were changed, and one of the template that was left out", () => {
     const start = makeExample({ type: "doc", content: [partOf("a", "always"), partOf("b", "numbered"), partOf("c", "plain")] });
     const [piece] = PIECES;
@@ -165,7 +174,7 @@ describe("the sections of one document, in any order, switched, added and taken 
 
   it("read again from the answers, a document has every word it had, in the order of the answers", () => {
     fc.assert(fc.property(documents, steps, (start, all) => {
-      const { live } = play(start, all.filter(({ what }) => what !== "person" && what !== "answer"));
+      const { live } = play(start, all.filter(({ what }) => what !== "person" && what !== "order" && what !== "answer"));
       const order = baseSectionIds(live.state);
       if (order.length === 0) return;
       const pieces = PIECES.filter((one) => order.includes(baseSectionIds(one.state)[0]!));

@@ -71,7 +71,7 @@ export async function loadItemParts(
     picks: itemPeople(configuration),
     answers: itemPersonAnswers(configuration),
     master,
-    tell: input.tell,
+    tell: input.tell && ((problem) => input.tell!({ templateId: template.id, ...problem })),
   }).catch((err: unknown): RepeatPeople => {
     if (input.skipGone && err instanceof ValidationError) return {};
     throw err;

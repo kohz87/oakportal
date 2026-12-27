@@ -3,8 +3,8 @@ export type PartySource = "officers" | "shareholders" | "contacts";
 
 // One person as the generation wizard lists them. key is "contact:<id>" when the person is a contact, else "officer:<id>" or
 // "shareholder:<id>". roles are the posts they hold (officers); sources are the lists they appear in. detail tells two searched contacts apart (e-mail,
-// else a company they belong to). The ID number never appears here.
-export type Party = { key: string; name: string; roles: string[]; sources: PartySource[]; corporate: boolean; detail?: string };
+// else a company they belong to). records are the keys of their posts and holdings themselves, by which an agreement names people. The ID number never appears here.
+export type Party = { key: string; name: string; roles: string[]; sources: PartySource[]; corporate: boolean; detail?: string; records?: string[] };
 
 // How a template tag picks people: the sources offered, whether one person is picked (single) or many, the officer roles allowed
 // (empty = any), and whether everyone is listed by default (defaultAll). namespace is the name the person's values print under.

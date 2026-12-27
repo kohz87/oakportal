@@ -117,6 +117,19 @@ describe.skipIf(!existsSync(chromePath()))("the section library in Chrome", () =
       await show("showWord", { label: LONG, links: 12 }, ".tpl-lib .tpl-paper");
       expect(await isCut(".head h1"), "title at " + width).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "at " + width).toBeLessThanOrEqual(1);
+      // A long address in one column doesn't break the short words of the other.
+      const lines = await page.evaluate(() => {
+        const [first, second] = document.querySelectorAll(".tpl-paper td");
+        second!.textContent = "zz.person.with.a.long.name.indeed.and.more@subsidiary.of.the.group.example.test";
+        const words = document.createRange();
+        words.selectNodeContents(first!);
+        const count = words.getClientRects().length;
+        second!.textContent = "ZZ when";
+        return count;
+      });
+      expect(lines).toBe(1);
+      // A few words stand on a short sheet, not on a whole empty page.
+      expect(await page.$eval(".tpl-paper", (one) => one.getBoundingClientRect().height)).toBeLessThan(520);
       expect(await page.$eval(".tpl-paper", (one) => [one.querySelector(".tpl-num")!.getAttribute("data-number"), one.textContent])).toEqual(["1.", LONG + "ZZ word wordingZZ workZZ when"]);
       const foot = await page.$eval(".tpl-lib-save button", (one) => one.getBoundingClientRect().toJSON() as DOMRect);
       expect(foot.top).toBeGreaterThan(600);

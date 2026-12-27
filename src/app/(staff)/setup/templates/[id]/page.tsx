@@ -17,6 +17,7 @@ import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getTemplate } from "@/server/templates/get-template";
+import { loadRunningLetterhead } from "@/server/generation/load-running-letterhead";
 import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-needs";
 import { getConversion } from "@/server/templates/convert-word/get-conversion";
 import { readOlderConversion } from "@/server/templates/convert-word/read-older-conversion";
@@ -130,10 +131,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   }
   const sections = listSections(doc).map((section) => section.attrs);
   const mayReadLibrary = await hasPermission(ctx, "partials", "read");
-  const [library, words, margins, decisions, asksYear, older] = await Promise.all([
+  const [library, words, margins, letterhead, decisions, asksYear, older] = await Promise.all([
     mayReadLibrary ? listLibrarySections(ctx) : [],
     loadPartialMap(ctx, templatePartialKeys(doc)),
     workspaceMargins(ctx),
+    loadRunningLetterhead(ctx),
     sections.length > 0 ? decidePreviewSections(ctx, sections) : [],
     printsDirectorsFees(ctx, template),
     conversion ? readOlderConversion(ctx, template.id, conversion) : null,
@@ -149,6 +151,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         words={Object.fromEntries(words)}
         specs={fieldSpecs}
         workspaceMargins={margins}
+        letterhead={letterhead}
         can={{ update: canUpdate, duplicate: canCreate, delete: canDelete, share: canUpdate && (await hasPermission(ctx, "partials", "create")) }}
         switchKind={useThis ? undefined : switchKind}
         note={older ? <OlderConversionNote way={older.way} close={older.edited && canUpdate ? <CloseOlderConversion templateId={template.id} /> : null} /> : null}

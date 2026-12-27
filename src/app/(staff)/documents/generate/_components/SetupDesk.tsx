@@ -121,7 +121,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
   const underPerson = (list: string, key: string): ReactNode => {
     const section = lists.find(({ section: tag }) => tag === listTag(lists, list));
     if (!section) return null;
-    const party = [...section.companies.flatMap(offeredTo), ...company.everyone, ...Object.values(state.pickedContacts)].find((known) => known.key === key);
+    const party = [...section.companies.flatMap(offeredTo), ...(company.everyone ?? []), ...Object.values(state.pickedContacts)].find((known) => known.key === key);
     return (
       <SetupPersonAsks
         section={section}

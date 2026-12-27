@@ -3,6 +3,10 @@ import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { arrangePeople } from "@/lib/live-doc/people/arrange-people";
+import { peopleOrder } from "@/lib/live-doc/people/people-order";
+import { removePerson } from "@/lib/live-doc/people/remove-person";
+import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { baseSectionIds } from "@/lib/live-doc/sections/base-section-ids";
 import { liveSectionRows } from "@/lib/live-doc/sections/live-section-rows";
 import { switchLiveSection } from "@/lib/live-doc/sections/switch-live-section";
@@ -92,6 +96,31 @@ describe("a numbered section that repeats for each person (integration)", () => 
     page.edit(switchLiveSection(page.live, "head", false));
     await page.reload();
     expect(shown()).toEqual([["open", true], ["head", false]]);
+  });
+
+  it("keeps the order of the people of an older draft whose two rows are switched apart, and when they become one", async () => {
+    const content = [section("open", {}, line("ZZ opening")), section("head", { title: "ZZ APPOINTMENT", numbered: true }, { type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "ZZ APPOINTMENT" }] }), section("body", { title: "ZZ to be appointed", repeat: "directors" }, line("THAT {{director.name}} be appointed."))];
+    const templateId = (await createTemplate(t.ctx, { name: "ZZ UX TEST Old order", category: "RESOLUTION", pageSize: "A4", contentJson: { type: "doc", content } })).value.id;
+    const page = makeSetupPage(t.ctx, t.company.id, templateId);
+    await page.read();
+    page.edit(switchLiveSection(older(page.live), "head", false));
+    await page.reload();
+    const LIST = "repeat.directors";
+    const before = peopleOrder(page.live.state, LIST);
+    page.edit(arrangePeople(page.live, LIST, before.toReversed()));
+    await page.reload();
+    expect(liveSectionRows(page.live).map(({ id, on }) => [id, on])).toEqual([["open", true], ["head", false], ["body", true]]);
+    expect(peopleOrder(page.live.state, LIST)).toEqual(before.toReversed());
+    const names = () => [...renderLiveHtml(page.live).matchAll(/THAT (ZZ [A-Za-z ]+?) be appointed/g)].map(([, name]) => name);
+    const now = names();
+    expect(now).toHaveLength(2);
+    // One of them off, the heading on: one row again, and each at their place.
+    page.edit(removePerson(page.live, LIST, page.live.state.people[LIST]![0]!.key));
+    page.edit(switchLiveSection(page.live, "head", true));
+    await page.reload();
+    expect(liveSectionRows(page.live).map(({ id, on }) => [id, on])).toEqual([["open", true], ["head", true]]);
+    expect(names()).toEqual(now.slice(1));
+    expect(peopleOrder(page.live.state, LIST)).toEqual(before.toReversed());
   });
 
   it("keeps the words of a section of the library that an older draft added", async () => {

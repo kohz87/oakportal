@@ -1,6 +1,6 @@
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
-import { fieldNames } from "@/lib/templates/own-fields/field-names";
+import { editorFieldNames } from "./fields/editor-field-names";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { SECTION_VIEW } from "./section-view";
 import { tokenDecorations } from "./token-decorations";
@@ -14,6 +14,6 @@ export const FieldTokenHighlight = Extension.create({
   name: "fieldTokenHighlight",
   addProseMirrorPlugins() {
     const { editor } = this;
-    return [new Plugin({ key: KEY, props: { decorations: (state) => tokenDecorations(state, editor.isFocused, fieldNames(state.doc, SECTION_VIEW.getState(state)?.words ?? NO_WORDS)) } })];
+    return [new Plugin({ key: KEY, props: { decorations: (state) => tokenDecorations(state, editor.isFocused, editorFieldNames(state.doc, SECTION_VIEW.getState(state)?.words ?? NO_WORDS)) } })];
   },
 });

@@ -17,8 +17,10 @@ import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { makeLiveExample } from "../../../../tests/helpers/make-live-example";
 import { addPerson } from "./add-person";
+import { arrangePeople } from "./arrange-people";
 import { dropListedPerson } from "./drop-listed-person";
 import { madeLineWords } from "./made-line-words";
+import { peopleOrder } from "./people-order";
 import { removePerson } from "./remove-person";
 import { toLivePerson } from "./to-live-person";
 
@@ -63,15 +65,18 @@ describe("people in a live document", () => {
     }), { numRuns: 300 });
   });
 
-  it("whoever is added, taken out, brought back or switched off, the server accepts it", () => {
-    const step = fc.record({ who: fc.nat(5), on: fc.boolean(), section: fc.option(fc.nat(9), { nil: null }) });
+  it("whoever is added, moved, taken out, brought back or switched off, the server accepts it", () => {
+    const step = fc.record({ who: fc.nat(5), on: fc.boolean(), to: fc.option(fc.nat(5), { nil: null }), section: fc.option(fc.nat(9), { nil: null }) });
     fc.assert(fc.property(made, fc.array(step, { maxLength: 8 }), ({ live: before }, steps) => {
       if (!before.doc.content?.length) return;
       const fresh: Record<string, LivePerson[]> = { [LIST]: directors(6).map((row) => toLivePerson(row, "company")) };
       let live = before;
-      for (const { who, on, section: pick } of steps) {
+      for (const { who, on, to, section: pick } of steps) {
         const order = live.state.sectionOrder;
-        const next = pick !== null
+        const keys = peopleOrder(live.state, LIST);
+        const next = to !== null
+          ? arrangePeople(live, LIST, keys.filter((_, i) => i !== who).toSpliced(to, 0, ...keys.slice(who, who + 1)))
+          : pick !== null
           ? toggleSection(live, order[pick % order.length] ?? "", on, "person")
           : on ? addPerson(live, LIST, fresh[LIST]![who]!) : removePerson(live, LIST, "officer:o" + who);
         if (!next.doc.content?.length) continue;
