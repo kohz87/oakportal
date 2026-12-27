@@ -39,6 +39,7 @@ import { scrollToPlace } from "../_lib/scroll-to-place";
 import { typedValue } from "../_lib/typed-value";
 import type { LiveDeskState } from "../_lib/use-live-desk";
 import { useSideInSight } from "../_lib/use-side-in-sight";
+import { withCodeProblems } from "../_lib/with-code-problems";
 import { BlankStepper } from "./BlankStepper";
 import { FieldPopover } from "./FieldPopover";
 import { LiveDetails } from "./LiveDetails";
@@ -83,10 +84,11 @@ const NO_MORE: readonly unknown[] = [];
 
 // The screen of a live document: its page with the formatting bar at the left, its people, sections and questions at the right, in that order. The whole scrolls as one page; on a phone one of the two shows at a time, with
 // a switch above them. Escape goes from a box to its place in the text, and a field in the text to its box.
-export function LiveDesk({ desk, asks, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, onNextDocument = null }: LiveDeskProps) {
+export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, onNextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
   const { editor, doc, live, popAt, setPopAt, change } = desk;
   const { state } = live;
+  const asks = withCodeProblems(given, state);
   const { sections } = desk;
   // Which side a phone shows; a wide screen has both.
   const [view, setView] = useState<"paper" | "side">("paper");

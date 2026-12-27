@@ -65,7 +65,7 @@ export default async function Page(props: PageProps) {
         baseHref={baseHref}
         versions={kept.map((row) => ({
           number: row.number,
-          what: documentVersionLabel(row.reason, row.restoredFrom),
+          what: row.renewed ?? documentVersionLabel(row.reason, row.restoredFrom),
           // The version from before history began was never signed; any other without a name is by someone who has left.
           who: row.savedByName ?? (row.reason === "before_history" ? null : "A former user"),
           at: row.createdAt,

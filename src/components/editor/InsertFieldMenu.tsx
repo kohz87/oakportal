@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Transaction } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { useDismiss } from "@/components/shell/useDismiss";
@@ -10,18 +10,23 @@ import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { templateFields, type TemplateField } from "@/lib/templates/own-fields/template-fields";
 import type { SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { bringIntoSight } from "./bring-into-sight";
 import { dateNodes } from "./date-nodes";
 import { FieldDialog } from "./fields/FieldDialog";
 import { FieldList } from "./fields/FieldList";
 import { fieldPlaces } from "./fields/field-places";
 import { fieldUsedText } from "./fields/field-used-text";
+import { goToInsertPlace } from "./fields/go-to-insert-place";
+import { INSERT_MARKER } from "./fields/insert-marker";
 import { kindOfWords } from "./fields/kind-of-words";
+import { placeWords } from "./fields/place-words";
 import { removeField } from "./fields/remove-field";
 import { selectedWords } from "./fields/selected-words";
 import { writeField } from "./fields/write-field";
 import { paragraphNode } from "./paragraph-node";
 import { SECTION_VIEW } from "./section-view";
 import { textNode } from "./text-node";
+import { typingPlace } from "./typing-place";
 
 export interface InsertFieldMenuProps {
   editor: Editor;
@@ -48,6 +53,17 @@ export function InsertFieldMenu({ editor, repeat = null, specs = NO_SPECS, mayIn
   const isBusy = open || making !== null || changing !== null;
   const fields = isBusy ? templateFields(editor.getJSON() as TiptapNode, SECTION_VIEW.getState(editor.state)?.words ?? NO_WORDS, specs) : [];
   const used = (field: TemplateField) => fieldUsedText(fieldPlaces(editor.state.doc, field.key));
+  // The text shows where a field goes in for as long as one is looked for or made. With no place for it there is nothing to show.
+  const isMarked = (open || making !== null) && (SECTION_VIEW.getState(editor.state) === undefined || typingPlace(editor.state) === "text");
+  useEffect(() => {
+    if (!isMarked || editor.isDestroyed) return;
+    const mark = (on: boolean) => editor.view.dispatch(editor.state.tr.setMeta(INSERT_MARKER, on).setMeta("addToHistory", false));
+    mark(true);
+    bringIntoSight(editor.view.dom.querySelector(".tpl-insert-mark,.tpl-insert-over")?.getBoundingClientRect() ?? null);
+    return () => {
+      if (!editor.isDestroyed) mark(false);
+    };
+  }, [editor, isMarked]);
   const insert = (action: () => void) => {
     close();
     if (!mayInsert || mayInsert()) action();
@@ -67,20 +83,28 @@ export function InsertFieldMenu({ editor, repeat = null, specs = NO_SPECS, mayIn
           fields={fields}
           repeat={repeat}
           words={selectedWords(editor.state)}
+          place={isMarked ? placeWords(editor.state) : null}
           onNew={(name) => insert(() => setMaking({ name, words: selectedWords(editor.state) }))}
           onChange={(field) => {
             close();
             setChanging(field);
           }}
-          onPick={(key, look) => insert(() => (look ? editor.chain().focus().insertContent(dateNodes(key, look)).unsetMark(FIELD_LOOK).run() : editor.chain().focus().insertContent(textNode("{{" + key + "}}")).run()))}
+          onPick={(key, look) =>
+            insert(() => {
+              const { space, go } = goToInsertPlace(editor.state);
+              if (look) editor.chain().focus().command(go).insertContent([...(space ? [textNode(space)] : []), ...dateNodes(key, look)]).unsetMark(FIELD_LOOK).run();
+              else editor.chain().focus().command(go).insertContent(textNode(space + "{{" + key + "}}")).run();
+            })
+          }
           onRepeat={(block) =>
-            insert(() =>
+            insert(() => {
               editor
                 .chain()
                 .focus()
+                .command(goToInsertPlace(editor.state).go)
                 .insertContent([paragraphNode("{{#each " + block.list + " as " + block.alias + "}}"), ...block.fields.map((field) => paragraphNode("{{" + field.key + "}}")), paragraphNode("{{/each}}")])
-                .run(),
-            )
+                .run();
+            })
           }
         />
       ) : null}
@@ -94,7 +118,8 @@ export function InsertFieldMenu({ editor, repeat = null, specs = NO_SPECS, mayIn
           repeat={repeat}
           onSave={(field, look) => {
             setMaking(null);
-            run(writeField(editor.state, field, { look, before: field.type === "currency" ? kindOfWords(making.words ?? "").before : undefined }));
+            const { space, go } = goToInsertPlace(editor.state);
+            run(writeField(editor.state, field, { look, go, before: space || (field.type === "currency" ? kindOfWords(making.words ?? "").before : undefined) }));
           }}
           onClose={() => setMaking(null)}
         />

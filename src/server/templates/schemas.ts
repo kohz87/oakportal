@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { findLibraryDocProblem } from "@/lib/templates/library/find-library-doc-problem";
 import { sectionSettingsSchema } from "@/lib/templates/library/section-settings-schema";
+import { strayLinksProblem } from "@/lib/templates/gone/stray-links-problem";
+import { PARTIAL_NAME } from "@/lib/templates/placeholder-token";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
@@ -18,7 +20,7 @@ const docSchema = z
   .transform((doc): TiptapNode => doc as TiptapNode);
 
 const templateDocSchema = docSchema.superRefine((doc, ctx) => {
-  const message = findTemplateDocProblem(doc);
+  const message = findTemplateDocProblem(doc) ?? strayLinksProblem(doc);
   if (message) ctx.addIssue({ code: "custom", message });
 });
 
@@ -55,7 +57,7 @@ export const partialInputSchema = z.object({
     .trim()
     .min(1, "Reference name is required")
     .max(100)
-    .regex(/^[a-z][a-z0-9_-]*$/, "Use lower-case letters, digits, dash or underscore, starting with a letter."),
+    .regex(PARTIAL_NAME, "Use letters, digits, dash or underscore, starting with a letter."),
   displayName: optionalText(200),
   description: optionalText(1000),
   category: z.enum(PARTIAL_CATEGORIES),

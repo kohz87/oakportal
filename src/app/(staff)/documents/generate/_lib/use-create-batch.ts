@@ -3,11 +3,13 @@
 import { useState } from "react";
 import type { SeenDraft } from "@/server/generation/drafts/claim-wizard-draft";
 import { joinNames } from "@/lib/labels/join-names";
+import { renewBatchItemAction } from "../actions/renew-batch-item-action";
 import { remakeBatchDraftAction } from "../actions/remake-batch-draft-action";
 import type { StartBatchInput } from "../actions/start-generation-batch-action";
 import { changedTemplates } from "./changed-templates";
 import type { DocumentAt } from "./document-at";
 import { documentAtKey } from "./document-at-key";
+import { dropSectionTicks } from "./drop-section-ticks";
 import { masterPayload } from "./master-payload";
 import type { DraftClash } from "./draft-clash-result";
 import { movedMessage } from "./moved-message";
@@ -15,12 +17,14 @@ import { newSendKey } from "./new-send-key";
 import { readPageSeals, type PageSeals } from "./read-page-seals";
 import { runBatchItem } from "./run-batch-item";
 import { runGenerationBatch } from "./run-generation-batch";
+import { setupInput } from "./setup-input";
 import { setupBlockers } from "./setup-blockers";
 import type { SetupDocuments } from "./use-setup-documents";
 import type { RunRow, WizardState } from "./wizard-types";
 
 export interface CreateBatchOptions {
   latest: () => WizardState;
+  change: (next: (now: WizardState) => WizardState) => WizardState;
   documents: SetupDocuments;
   /** The document on the screen. */
   at: DocumentAt | null;
@@ -42,7 +46,7 @@ export interface CreateBatchOptions {
 
 // Generate: reads what may have moved, stops with a message when something needs a look, and then makes the drafts one by one. Every document somebody opened is
 // sent as its page shows it; the server makes each again from the same answers and takes the page only as an edit of that.
-export function useCreateBatch({ latest, documents, at, draft, canSend, templateName, companyName, questionLabel, onShow, onStarted, onStopped }: CreateBatchOptions) {
+export function useCreateBatch({ latest, change, documents, at, draft, canSend, templateName, companyName, questionLabel, onShow, onStarted, onStopped }: CreateBatchOptions) {
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [batchId, setBatchId] = useState<string | null>(null);
   const [phase, setPhase] = useState<"open" | "checking" | "running" | "finished">("open");
@@ -138,11 +142,48 @@ export function useCreateBatch({ latest, documents, at, draft, canSend, template
       setRows((all) => all?.map((one) => (one.itemId === row.itemId ? { ...one, documentId: row.documentId, ...next } : one)) ?? null);
       return { ...row, ...next };
     };
-    put({ status: "GENERATING", message: "" });
+    put({ status: "GENERATING", message: "", templateNow: undefined });
     const problem = documents.opened()[row.companyId] ? await documents.read(row.companyId) : null;
     if (problem) return put({ status: "FAILED", message: problem });
     const shown = shownOf(row);
     return put(await runBatchItem({ batchId, itemId: row.itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf(row, key)));
+  };
+
+  // One draft that can't be made from the text its batch was started with: made from its template as it is now, with every answer, everybody picked and what was written. ask when what somebody wrote does not fit that text, with the sections that can't print beside it, by name: then
+  // nothing changed, and it is made without those words only when asked again with anew.
+  const renew = async (row: RunRow, anew = false): Promise<{ ask: string[] } | "done"> => {
+    const { companyId, templateId, itemId, templateNow } = row;
+    if (phase !== "finished" || !batchId || templateNow === undefined) return "done";
+    const put = (next: Partial<RunRow>) => setRows((all) => all?.map((one) => (one.itemId === itemId ? { ...one, ...next } : one)) ?? null);
+    const fail = (message: string) => (put({ status: "FAILED", message, templateNow }), "done" as const);
+    put({ status: "GENERATING", message: "" });
+    const seen = latest().versions[templateId];
+    const at = (version: number | undefined) => change((now) => ({ ...now, versions: { ...now.versions, ...(version === undefined ? {} : { [templateId]: version }) } }));
+    at(templateNow);
+    if (documents.opened()[companyId]) {
+      if (anew) documents.forget((one) => one.companyId === companyId && one.templateId === templateId);
+      let problem = await documents.read(companyId);
+      // Switches of sections the text does not have any more mean nothing now.
+      const gone = documents.opened()[companyId]?.problems.flatMap((one) => (one.sectionId && one.templateId === templateId ? [one.sectionId] : [])) ?? [];
+      if (!problem && gone.length > 0) {
+        change((now) => dropSectionTicks(now, row, gone));
+        problem = await documents.read(companyId);
+      }
+      if (problem) return fail(problem);
+      const read = documents.opened()[companyId]?.documents.find((one) => one.templateId === templateId);
+      if (read?.lost) {
+        at(seen);
+        await documents.read(companyId);
+        put({ status: "FAILED", message: row.message, templateNow });
+        return { ask: read.unprintable ?? [] };
+      }
+    }
+    const answers = { ...setupInput(latest(), companyId, documents.keysNow()), fillDefaults: true as const };
+    const renewed = await renewBatchItemAction({ batchId, itemId, answers }).catch(() => null);
+    if (!renewed?.ok) return fail(renewed?.error ?? "Oakportal could not be reached. Check your connection and try again.");
+    const shown = shownOf(row);
+    put({ templateNow: undefined, ...(await runBatchItem({ batchId, itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf(row, key))) });
+    return "done";
   };
 
   // One draft anew, in the place of one that is in the recycle bin or whose file is lost.
@@ -151,7 +192,7 @@ export function useCreateBatch({ latest, documents, at, draft, canSend, template
     return next?.ok ? retry({ ...row, documentId: next.documentId }) : { ...row, status: "FAILED", message: next?.error ?? "Oakportal could not be reached. Check your connection and try again." };
   };
 
-  return { rows, batchId, phase, error, seals, unopened, create, retry, remake };
+  return { rows, batchId, phase, error, seals, unopened, create, retry, renew, remake };
 }
 
 export type CreateBatch = ReturnType<typeof useCreateBatch>;

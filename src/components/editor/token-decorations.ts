@@ -6,6 +6,7 @@ import { EACH_CLOSE_LINE, EACH_OPEN_LINE, FIELD_TOKEN } from "@/lib/templates/pl
 import { PERSON_FIELDS } from "@/lib/templates/repeats/person-fields";
 import { REPEAT_LABELS } from "@/lib/templates/repeats/repeat-labels";
 import { OAK_SECTION, OAK_SIGNATURE, type SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { linkLabel } from "./link-label";
 import { nodeFieldLook } from "./node-field-look";
 import type { SignatureNames } from "./signature-node";
 
@@ -15,8 +16,8 @@ const CODE = { nodeName: "span", class: "tpl-token-code" };
 
 type Each = { alias: string; words: string } | null;
 
-// What stands over the {{codes}} of a template: a field under its plain name, on the green ground and in the letters it prints in, with its code in the tooltip; one that prints
-// once for each person has a dotted line under it. A repeat or a partial is no field and keeps its code, on grey. A selected field has an edge. focused: the cursor is in the text, so
+// What stands over the {{codes}} of a template: a field under its plain name, on the green ground and in the letters it prints in, and what the card beside it says of it (fields/FieldCard.tsx); one that prints
+// once for each person has a dotted line under it. A repeat is no field and keeps its code, on grey; a link to a section of the library says which (link-label.ts). A selected field has an edge. focused: the cursor is in the text, so
 // the field it touches shows its code to be changed or deleted letter by letter.
 export function tokenDecorations({ doc, selection }: Pick<EditorState, "doc" | "selection">, focused: boolean, names?: ReadonlyMap<string, string>): DecorationSet {
   const found: Decoration[] = [];
@@ -43,22 +44,26 @@ export function tokenDecorations({ doc, selection }: Pick<EditorState, "doc" | "
       const from = pos + match.index;
       const to = from + match[0].length;
       const [field] = match[0].matchAll(FIELD_TOKEN);
+      const touched = focused && selection.empty && selection.from >= from && selection.from <= to;
       if (!field) {
-        found.push(Decoration.inline(from, to, { class: "tpl-token" }));
+        const link = touched || !parent ? null : linkLabel(match[0], doc.resolve(from), parent);
+        if (!link) found.push(Decoration.inline(from, to, { class: "tpl-token" }));
+        else found.push(Decoration.inline(from, to, CODE), Decoration.inline(from, to, { nodeName: "span", class: "tpl-token tpl-token-named" + (link.stray ? " tpl-token-stray" : ""), "data-label": link.label, title: link.title }));
         continue;
       }
       const alias = field[1]!.split(".")[0]!;
       // "item." is asked about each person of the section.
       const each = alias === "item" ? section : [block, section].find((one) => one?.alias === alias);
-      const touched = focused && selection.empty && selection.from >= from && selection.from <= to;
       const selected = touched || (!selection.empty && selection.from < to && selection.to > from);
       const look = "oak-field oak-field-filled" + (each ? " tpl-token-each" : "") + (selected ? " oak-field-on" : "");
       const prints = nodeFieldLook(node.marks);
-      if (touched) found.push(Decoration.inline(from, to, { class: look }));
+      const zero = leadingZeroWords(prints);
+      const about = { "data-key": field[1]!, ...(each ? { "data-each": each.words } : {}), ...(zero ? { "data-zero": zero.replace(/^, /, "") } : {}) };
+      if (touched) found.push(Decoration.inline(from, to, { class: look, ...about }));
       else
         found.push(
           Decoration.inline(from, to, CODE),
-          Decoration.inline(from, to, { nodeName: "span", class: look + " tpl-token-named", "data-label": fieldPlaceholder(field[1]!, prints, names?.get(field[1]!)), title: match[0] + leadingZeroWords(prints) + (each ? ", for " + each.words : "") }),
+          Decoration.inline(from, to, { nodeName: "span", class: look + " tpl-token-named", "data-label": fieldPlaceholder(field[1]!, prints, names?.get(field[1]!)), ...about }),
         );
     }
   });

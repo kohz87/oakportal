@@ -38,7 +38,7 @@ beforeEach(async () => {
   await db.templatePartial.deleteMany({ where: { workspaceId: t.workspaceId } });
   const { workspaceId, userId, companyId } = JSON.parse(WRITTEN) as Rows;
   const ids = new Map([[workspaceId, t.workspaceId], [userId, t.userId], [companyId, t.company.id]]);
-  let text = WRITTEN.replace(/\bc[a-z0-9]{24}\b/g, (id) => ids.get(id) ?? ids.set(id, newId()).get(id)!);
+  let text = WRITTEN.replace(/\bc[a-z0-9]{24}(?:[a-z0-9]{3})?\b/g, (id) => ids.get(id) ?? ids.set(id, newId()).get(id)!);
   // A person's copy of a section has an id worked out from theirs.
   const copy = (officer: string) => personCopyId("each", "officer:" + officer);
   for (const { id } of (JSON.parse(WRITTEN) as Rows).rows.companyOfficer!) text = text.replaceAll(copy(id as string), copy(ids.get(id as string)!));

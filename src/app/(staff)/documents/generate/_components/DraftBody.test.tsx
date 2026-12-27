@@ -38,6 +38,15 @@ describe("the editor of a made draft", () => {
     for (const doc of [{ live: {}, stops }, { stops }, { isWord: true, html: "", stops }]) expect((await render(doc)).split("was missing when")).toHaveLength(2);
   });
 
+  it("leads to the place in the text that stops it, where the text is on the page", async () => {
+    const stops = ["“ZZ Foot” was not printed when ZZ UX TEST Letter was made: its text says “{{> zz-foot}}”."];
+    expect(await render({ live: {}, stops })).toContain("Show the place");
+    expect(await render({ stops })).toContain("Show the place");
+    expect(await render({ isWord: true, html: "", stops })).not.toContain("Show the place");
+    expect(await render({ stops: ["ZZ another reason."] })).not.toContain("Show the place");
+    expect(await render({ live: {}, stops: ["The answer to “Bank” in ZZ UX TEST Letter says “{{> zz-bank}}”, which would print as it stands. Change it in the answer."] })).toContain("Show the answer");
+  });
+
   it("is the Word editor for a Word document, with a link to its Word file", async () => {
     const html = await render({ isWord: true, html: "" });
     expect(html).toContain('href="/documents/generated/g1/docx"');

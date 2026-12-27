@@ -134,6 +134,7 @@ textarea.input.tpl-lib-name{min-height:0;resize:none}.head:has(~.tpl-lib) h1{dis
 /* The {{codes}} of a template. A field looks as in a document being filled in (.oak-field-filled above): its plain name stands before its code, which stays in the text without size and comes back when the cursor touches it. The joiners (2060)
    keep what stands against the field on its line, as they would a value. One that prints for each person has a dotted line; what is no field, a repeat or a section of the library, is grey. */
 .tpl-token{background:#EDEDF0;color:#52525B;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tpl-paper .tpl-token-stray{background:#fde68a;color:#7c2d12}
 .tpl-token-code{font-size:0;line-height:0}.tpl-paper .tpl-token-named{cursor:text}.tpl-token-named::before{content:attr(data-label) "\2060"}.tpl-token-named::after{content:"\2060"}
 .tpl-paper .tpl-token-each{border-bottom:1.5px dotted #15803D}
 .tpl-save-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
@@ -152,3 +153,25 @@ textarea.input.tpl-lib-name{min-height:0;resize:none}.head:has(~.tpl-lib) h1{dis
 /* What an older template turned into, and wording of the library that changed, before a publish. */
 .tpl-turned ul{margin:4px 0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:13.5px;overflow-wrap:anywhere}
 .tpl-changed{margin:12px 0 0;display:flex;flex-direction:column;gap:12px}.tpl-changed dt{font-weight:600;font-size:14px}.tpl-changed dd{margin:2px 0 0;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+/* Where a field goes in while the menu has the keyboard (fields/insert-marker.ts): a line that takes no room, or the words it takes the place of. */
+.tpl-insert-mark{position:relative}.tpl-insert-mark::after{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#1D4ED8;box-shadow:0 0 0 2px rgba(29,78,216,.18)}
+.tpl-insert-over{background:#BFDBFE}
+/* What a field is, beside it (fields/FieldCard.tsx). */
+.tpl-field-card{position:fixed;z-index:30;box-sizing:border-box;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--muted);box-shadow:var(--shadow),0 18px 36px -20px rgba(0,0,0,.45);font-size:13px;line-height:1.45;overflow-wrap:anywhere;pointer-events:none}.tpl-field-card b{color:var(--ink);font-size:13.5px}
+@media print{.tpl-field-card{display:none}}
+/* The size of the pages, in the bar at the foot. */
+.tpl-zoom{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}.tpl-zoom-now{min-width:58px;font-variant-numeric:tabular-nums}.tpl-save-row.stuck:has(.tpl-zoom)>.tpl-status:not(.form-error){flex:1 1 0;min-width:0}
+.tpl-zoom-row{display:flex;align-items:center;gap:12px;position:sticky;bottom:12px;z-index:20;width:fit-content;margin-left:auto;padding:10px 14px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}.tpl-zoom-row:empty{display:none}@media (max-width:900px){.tpl-zoom-row{bottom:calc(var(--dock-h) + 8px)}}
+/* The list of sections is hidden (SectionsSwitch.tsx): the paper has the whole width. */
+.tpl-two:has(>.tpl-side:empty){grid-template-columns:minmax(0,1fr)}.tpl-two>.tpl-side:empty{display:none}
+/* Where a field goes in, in words, where the menu lies over the marker. */
+.tpl-field-where{display:none;margin:0;padding:2px 10px 6px;overflow-wrap:anywhere}@media (max-width:640px){.tpl-field-where{display:block}}
+/* What is reached by the keyboard stops clear of the bar at the foot. */
+html:has(.tpl-save-row.stuck){scroll-padding-bottom:88px}@media (max-width:900px){html:has(.tpl-save-row.stuck){scroll-padding-bottom:calc(var(--dock-h) + 84px)}}
+/* At 200% zoom a window of 1440 is 720 wide: the tools still take one row. */
+@media (min-width:641px) and (max-width:820px){.tpl-toolbar-wrap{column-gap:9px;padding-inline:8px}.tpl-toolbar-wrap .tpl-group{gap:4px}.tpl-toolbar-wrap .btn.sm,.tpl-save-row.stuck .btn.sm{padding-inline:9px}.tpl-save-row.stuck{column-gap:8px}.tpl-save-row.stuck .tpl-zoom{gap:3px}.tpl-save-row.stuck .tpl-zoom-now{min-width:48px}}
+/* On a low screen, as at 200% zoom, what is under More lies over the paper and does not push it down (ShortToolbar.tsx). */
+@media (max-height:640px) and (min-width:641px){.tpl-toolbar>.tpl-toolbar-more{position:absolute;inset:calc(100% + 6px) 0 auto;padding:10px;border:0;border-radius:16px;background:var(--card);box-shadow:var(--shadow),0 24px 48px -24px rgba(0,0,0,.35)}.tpl-toolbar:has(>.tpl-toolbar-more){z-index:25}}
+/* The dialog of a field: a box that is reached stops above the buttons, and what goes on under them fades instead of being cut. On a low screen it takes the whole height. */
+.modal:has(.tpl-field-form){scroll-padding-block:16px 92px}.tpl-field-form>.acts:last-child::before{content:"";position:absolute;inset:-21px 0 auto;height:20px;background:linear-gradient(to bottom,transparent,var(--card));pointer-events:none}.tpl-field-form>.acts:last-child{margin-top:6px}
+@media (max-height:640px){.overlay:has(.tpl-field-form){padding-top:12px;padding-bottom:12px}.modal:has(.tpl-field-form){max-height:calc(100dvh - 24px);padding-top:16px}}

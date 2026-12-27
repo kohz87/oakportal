@@ -1,3 +1,4 @@
+import { nameStrayLinks } from "@/lib/templates/gone/name-stray-links";
 import { blockLine } from "@/lib/templates/block-line";
 import { PARTIAL_LINE } from "@/lib/templates/placeholder-token";
 import { readLetter } from "@/lib/templates/letter/read-letter";
@@ -10,7 +11,7 @@ export const MISSING_WORDING = "This section is no longer in the library. Remove
 export function expandWording(blocks: readonly TiptapNode[], words: ReadonlyMap<string, TiptapNode>, stack: readonly string[] = []): TiptapNode[] {
   return blocks.flatMap((block): TiptapNode[] => {
     const name = PARTIAL_LINE.exec(blockLine(block))?.[1];
-    if (name === undefined) return [stack.length === 0 ? block : structuredClone(block)];
+    if (name === undefined) return [stack.length === 0 ? block : structuredClone(nameStrayLinks(block))];
     const wording = stack.includes(name) ? undefined : words.get(name);
     if (!wording) return [{ type: "paragraph", content: [{ type: "text", text: MISSING_WORDING }] }];
     return expandWording(readLetter(wording).content ?? [], words, [...stack, name]);

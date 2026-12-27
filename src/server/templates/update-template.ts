@@ -12,6 +12,7 @@ import { readLetter } from "@/lib/templates/letter/read-letter";
 import { questionSettings } from "@/lib/templates/own-sections/question-settings";
 import { WORD_TEMPLATE_EDIT_REFUSAL } from "@/lib/templates/word-template-notes";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertLinkedPrint } from "./assert-linked-print";
 import { lockTemplate } from "./lock-template";
 import { prepareTemplateSave } from "./prepare-template-save";
 import { requirePersonWriter } from "./require-person-writer";
@@ -39,6 +40,7 @@ export async function updateTemplate(ctx: Ctx, id: string, input: unknown, seenV
     if (data.contentJson && before) await requireTemplateWords(ctx, data.contentJson, before, allSections, tx);
     const doc = data.contentJson ?? (isTiptapNode(existing.contentJson) ? readLetter(existing.contentJson) : null);
     // Without a text from the editor there is nothing to make again: the words stay as they are stored.
+    if (data.contentJson) await assertLinkedPrint(ctx, data.contentJson, tx);
     const prepared = doc && (await prepareTemplateSave(ctx, doc, tx, existing.contentJson));
     const turned = allSections && before && prepared && existing.resolutionPreset !== null ? questionSettings(before.placeholders, prepared.placeholders.map((one) => String((one as { key: unknown }).key))) : null;
     const updated = await tx.documentTemplate.update({

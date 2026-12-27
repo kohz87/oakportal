@@ -21,6 +21,8 @@ export interface FieldListProps {
   repeat: SectionRepeat | null;
   /** The selected words, which can become a field. */
   words: string | null;
+  /** Where it goes in, in words. */
+  place?: string | null;
   /** name: what was searched for without finding it. */
   onNew: (name: string) => void;
   onChange: (field: TemplateField) => void;
@@ -33,7 +35,7 @@ type Item = { id: string; label: string; note?: string; onPick: () => void; fiel
 
 // What Insert field offers: a new field first, then those of this text, then what the records fill in. The long groups open when they are pressed; a search looks through all of them. A date goes in once it is said how it
 // prints, in the same menu.
-export function FieldList({ fields, repeat, words, onNew, onChange, onPick, onRepeat }: FieldListProps) {
+export function FieldList({ fields, repeat, words, place = null, onNew, onChange, onPick, onRepeat }: FieldListProps) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [date, setDate] = useState<{ key: string; label: string } | null>(null);
@@ -64,6 +66,7 @@ export function FieldList({ fields, repeat, words, onNew, onChange, onPick, onRe
   return (
     <div key="fields" ref={keepMenuInWindow} className="pop tpl-pop-list tpl-field-pop">
       <SearchField className="tpl-field-search" placeholder="Search fields" value={search} onChange={setSearch} />
+      {place ? <p className="foot-note tpl-field-where">{place}</p> : null}
       <div role="menu" aria-label="Insert field" className="tpl-field-menu">
         <button type="button" role="menuitem" className="tpl-field-new" onClick={() => onNew(shown.length === 0 ? search.trim() : "")}>
           <Icon name="plus" size={15} />

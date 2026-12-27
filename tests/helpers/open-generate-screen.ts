@@ -11,6 +11,8 @@ import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
 import { searchPartyContacts } from "@/server/generation/people/search-party-contacts";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
 import { makeDraftOnce } from "@/server/generation/make-draft-once";
+import { newerTemplateHelps } from "@/server/generation/sections/newer-template-helps";
+import { renewBatchItem } from "@/server/generation/sections/renew-batch-item";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { pickSetupAnswer } from "@/server/generation/setup/pick-setup-answer";
 import { pickSetupPeople } from "@/server/generation/setup/pick-setup-people";
@@ -105,7 +107,13 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
       return makeBatchEnvelope(ctx(), input).catch(async (err: unknown) => ({ ...errorToForm(err, "Action failed"), ok: false, ...(await envelopeFailure(ctx(), input, err)) }));
     },
     "remake-batch-draft-action": async (input) => remakeBatchDraft(ctx(), input),
-    "generate-batch-item-action": async (input) => makeDraftOnce(ctx(), input),
+    // As the real action, a draft that isn't made says whether its template as it is now is the way on.
+    "generate-batch-item-action": async (input: { batchId: string; itemId: string }) => {
+      const result = await makeDraftOnce(ctx(), input).catch((err: unknown) => ({ ok: false, status: "FAILED", ...errorToForm(err, "Action failed") }));
+      const templateNow = result.status === "GENERATED" ? null : await newerTemplateHelps(ctx(), input);
+      return { ...result, ...(templateNow === null ? {} : { templateNow }) };
+    },
+    "renew-batch-item-action": async (input) => renewBatchItem(ctx(), input).then(() => ({})),
   };
   const ask = async (name: string, json: string) => {
     if (screen.cut) throw new Error("ZZ no connection.");

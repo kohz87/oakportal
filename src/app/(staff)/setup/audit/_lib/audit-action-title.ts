@@ -9,6 +9,7 @@ const TITLES: Record<string, string> = {
   ESIGNING_SIGN_NOW_OPENED: "Signing page opened from Oakportal",
   GENERATION_RECORD_CHANGED: "Company details changed for documents",
   GENERATION_ID_NUMBERS_INCLUDED: "ID numbers included in documents",
+  GENERATION_TEMPLATE_RENEWED: "Newer version of the template used",
 };
 
 export function auditActionTitle(action: string): string {

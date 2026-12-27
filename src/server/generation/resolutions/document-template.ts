@@ -42,11 +42,11 @@ export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplat
     const arranged = { ...composed, ...(await arrangeTemplate(ctx, composed, input.sections, tell, input.evenBinned)) };
     // Its place for resolutions may be gone by now: a document remembers where it stood.
     const made = { ...arranged, template: { ...arranged.template, resolutionsUnder: resolutionsUnder(template.contentJson) } };
-    const missing = await findMissingSections(ctx, made.template.contentJson, made.partials);
+    const missing = await findMissingSections(ctx, made.template.contentJson, made.partials, { ...Object.fromEntries(made.off.map((id) => [id, false])), ...input.ticks });
     if (missing.length === 0) return made;
     const message = missingSectionsText(template.name, missing);
     if (!tell) throw new ValidationError(message);
-    tell({ templateId: template.id, message });
+    tell({ templateId: template.id, message, text: true });
     return made;
   };
   if (!(word ? template.uses.some((use) => use.key === RESOLUTIONS_TEXT_KEY) : hasResolutionSlot(template.contentJson))) return whole({ template, partials, off: [], problems: {}, clauses: [], leftOut: [], list: null, master });

@@ -164,6 +164,8 @@ tests/integration/setup-documents.test.ts — Tests: documents before they are m
 tests/integration/setup-resolutions.test.ts — Test: the resolutions of a document before it is made, and a template's old ones as sections of its list
 tests/integration/given-resolutions.test.ts — Resolutions given for a template without a place for them are refused by name on every road
 tests/integration/template-publish-guards.test.ts — Publishing never loses words, never lets a section without words through, and names automations that would stop
+tests/integration/template-links.test.ts — Tests: a link to a section that can't print is stopped where it is written, and a batch goes on with its template as it is now
+tests/integration/template-now-browser.test.ts — Tests in Chrome: a batch with an old text offers the template as it is now and keeps answers and words
 tests/integration/setup-agreement.test.ts — Tests: which agreement a document is for, and the true reason when a template gives no document
 tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
 tests/integration/generate-sections-browser.test.ts — Tests: the Sections card in Chrome
@@ -373,6 +375,8 @@ tests/template-editor-browser.test.ts — The template editor in Chrome: how fie
 tests/integration/template-sections-joins.test.ts — Integration: Add section's refusals, headings once, old conversions and old drafts of a template that became a list of sections, and one restored from the bin
 tests/template-sections-browser.test.ts — Test in Chrome: the list of a template's sections: switch, drag, arrow keys, menu, add, undo, publish, no sideways scrolling
 tests/template-insert-publish-browser.test.ts — Test in Chrome: the Insert menu names each section once, and Publish says which field nobody knows
+tests/template-editor-view-browser.test.ts — Test in Chrome: where a field goes in, its card, the size of the pages, the folded list, one row of tools, and nothing under the bars
+tests/missing-place-browser.test.ts — Tests in Chrome: the way from a refused draft to the place in its text
 tests/template-page-truth-browser.test.ts — Test in Chrome: the template page says only what it did, undoes each step, reads the library again and keeps rows in sight
 tests/template-preview-browser.test.ts — Test in Chrome: Preview PDF sends what is on the screen, and the ticks start as the rules decide
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard

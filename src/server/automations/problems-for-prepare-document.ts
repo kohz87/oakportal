@@ -4,6 +4,8 @@ import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
 import { listTemplateProblems } from "@/server/generation/list-template-problems";
 import { findGoneTemplates } from "@/server/generation/find-gone-templates";
 import { isPersonOnlyAnswerKey } from "@/server/generation/is-person-only-answer-key";
+import { typedCodeProblem } from "@/lib/templates/gone/typed-code-problem";
+import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
 import type { AutomationTriggerName } from "./automation-kinds";
 import { parsePlaceholderSource } from "./actions/documents/parse-placeholder-source";
 import { prepareDocumentConfigSchema } from "./actions/documents/document-step-schemas";
@@ -41,6 +43,8 @@ export async function problemsForPrepareDocument(ctx: Ctx, trigger: AutomationTr
     else if (source.kind === "answer" && trigger !== "FORM_SUBMITTED") {
       problems.push("The source for " + key + " takes a form answer, which only works when a response is submitted. Choose another source.");
     } else if (source.kind === "const" && !isPersonOnlyAnswerKey(key)) {
+      const code = key === RESOLUTIONS_TEXT_KEY ? null : typedCodeProblem(source.text);
+      if (code) problems.push("The fixed text for " + key + " in the document step: " + code);
       try {
         checkAgentAnswers([key], { [key]: source.text });
       } catch {
