@@ -8,6 +8,9 @@ export const DOCUMENT_CHANGED = "DOCUMENT_CHANGED";
 export const COMPANY_DELETED = "COMPANY_DELETED";
 export const COMPANY_DELETED_MESSAGE = "The company of this envelope has been deleted. Restore the company, or choose another one, before sending.";
 
+// The problem of a signer from before who stands on the block of somebody else of their name.
+export const SIGNER_UNSURE = "SIGNER_UNSURE";
+
 export interface SendProblem {
   code: string;
   message: string;
@@ -40,6 +43,8 @@ export interface SendSnapshot {
     signingGroup: string | null;
   }[];
   fields: { recipientId: string; documentId: string; type: string }[];
+  // Who signs for whom has to be asked again (findUnsureSigners).
+  unsure?: { recipientId: string; envelopeDocumentId: string; message: string }[];
 }
 
 // The rules a draft must pass before it can be sent. Pure, so it is tested without a database.
@@ -48,6 +53,7 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
   if (snapshot.status !== "DRAFT") {
     problems.push({ code: "NOT_DRAFT", message: "Only a draft can be sent." });
   }
+  for (const one of snapshot.unsure ?? []) problems.push({ code: SIGNER_UNSURE, ...one });
   if (snapshot.companyDeleted) problems.push({ code: COMPANY_DELETED, message: COMPANY_DELETED_MESSAGE });
   if (!snapshot.expiryDays && snapshot.expiresAt && snapshot.expiresAt.getTime() <= now.getTime()) {
     problems.push({

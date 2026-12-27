@@ -1,6 +1,8 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { OakDocPeople } from "@/lib/templates/oak-doc/oak-doc-types";
+import { groupPartyRows } from "@/lib/templates/party/group-party-rows";
+import { withContactNumbers } from "@/server/contacts/with-contact-numbers";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { storedAgreementPeople } from "@/server/agreements/stored-agreement-people";
 import { findAgreementId, type AgreementOf } from "./agreement/find-agreement-id";
@@ -24,7 +26,7 @@ export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string } & 
       orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
       select: { contactId: true, relationship: true },
     }),
-    db.companyOfficer.findMany({ where: { companyId: input.companyId, ...inOfficeWhere() }, orderBy: { name: "asc" }, select: OFFICER_SELECT }),
+    db.companyOfficer.findMany({ where: { companyId: input.companyId, ...inOfficeWhere() }, orderBy: { name: "asc" }, select: { ...OFFICER_SELECT, idNumberHash: true } }),
     agreementId ? db.serviceAgreement.findFirst({ where: { id: agreementId }, select: { authorizedRepresentativeSnapshots: true, signerContactIds: true } }) : null,
   ]);
   const contacts = linkRows.length ? await db.contact.findMany({ where: { id: { in: linkRows.map((link) => link.contactId) }, deletedAt: null }, select: CONTACT_SELECT }) : [];
@@ -42,9 +44,11 @@ export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string } & 
     ...signerContacts.map((contact) => contact.id),
     ...[...officers, ...signerOfficers].flatMap((officer) => (officer.contactId ? [officer.contactId] : [])),
   ]);
+  const people = groupPartyRows((await withContactNumbers(db, officers)).map((officer) => ({ ...officer, source: "officers" as const })));
+  const personKeyOf = (id: string) => people.find(({ rows }) => rows.some((row) => row.id === id))!.key;
   return {
     contacts: links.map((link) => contactPerson(link, details)),
-    officers: officers.map((officer) => officerPerson(officer, details)),
+    officers: officers.map((officer) => ({ ...officerPerson(officer, details), personKey: personKeyOf(officer.id) })),
     signers: signerIds.flatMap((id) => [
       ...signerOfficers.filter((officer) => officer.id === id).map((officer) => officerPerson(officer, details)),
       // From the contacts: the post their link to the company says, or none.

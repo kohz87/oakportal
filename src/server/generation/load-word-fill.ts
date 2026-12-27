@@ -15,8 +15,7 @@ import { loadOakDocFill } from "./load-oak-doc-fill";
 import { findIdTargets } from "./id-numbers/find-id-targets";
 import { idKeysInFill } from "./id-numbers/id-keys-in-fill";
 import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
-import { itemPeople } from "./person-answers/item-people";
-import { itemPersonAnswers } from "./person-answers/item-person-answers";
+import { loadItemPicks } from "./people/load-item-picks";
 import { idNumberMarks } from "./signing/seal/id-number-marks";
 import { sealWordText } from "./signing/seal/seal-word-text";
 import type { ResolvedAnswers } from "./sources/resolve-company-answers";
@@ -44,6 +43,7 @@ export async function loadWordFill(ctx: Ctx, { companyId, documentId, master, te
   const scan = await scanOakDocFile(file.bytes);
   const unsupported = describeUnsupportedOakDocTags(scan.unsupportedTags);
   if (unsupported.length > 0) throw new ValidationError("This Word template uses " + unsupported.join(" and ") + ", which Oakportal can't fill in yet.");
+  const picked = await loadItemPicks(ctx, companyId, configuration);
   const fill = await loadOakDocFill(ctx, {
     companyId,
     documentId,
@@ -51,10 +51,10 @@ export async function loadWordFill(ctx: Ctx, { companyId, documentId, master, te
     askedTags: readOakDocAskedTags(template.contentJson, template.category),
     tags: scan.controlTags,
     personFields: personFieldsBySection(scan.personFields, readPersonFieldDefinitions(template.placeholders)),
-    personAnswers: scan.personFields.length > 0 ? itemPersonAnswers(configuration) : undefined,
+    personAnswers: scan.personFields.length > 0 ? picked.personAnswers : undefined,
     specs,
     answers,
-    picks: itemPeople(configuration),
+    picks: picked.people,
   });
   const typedIds = Object.fromEntries(Object.entries(answers?.typedIds ?? {}).filter(([field]) => fill.values[field] === answers?.values[field]));
   // The records' numbers the file prints in full, for a person who may have them printed.

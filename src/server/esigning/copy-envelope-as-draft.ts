@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { isRecord } from "@/lib/db/is-record";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
@@ -8,6 +9,8 @@ import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
 import { addAlwaysCc } from "./add-always-cc";
+import { assertInNoOtherDraft } from "./assert-in-no-other-draft";
+import { madeDocumentsOf } from "./made-documents-of";
 import { copyEnvelopeSource } from "./copy-envelope-source";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { generateCertificateId } from "./generate-certificate-id";
@@ -49,6 +52,7 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
     else sources.push({ document, bytes: result.bytes });
   }
   if (problems.length > 0) throw new ConflictError("Not copied. " + problems.join(" "));
+  const made = await madeDocumentsOf(scoped, documents);
   const recipients = await scoped.esigningEnvelopeRecipient.findMany({
     where: { envelopeId: source.id, removedAt: null },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -100,6 +104,7 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
                 copyCcOnCompletion: source.copyCcOnCompletion,
                 saveToSharePoint: source.saveToSharePoint,
                 status: "DRAFT",
+                ...(isRecord(source.metadata) && source.metadata.peopleBy === "record" ? { metadata: { peopleBy: "record" } } : {}),
                 certificateId: generateCertificateId(),
                 expiryDays,
               },
@@ -108,6 +113,7 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
             const documentFor = new Map<string, string>();
             // In the order every other transaction takes them, before the first row that points at one.
             await lockEnvelopeSources(tx, ctx, source.id);
+            await assertInNoOtherDraft(tx, ctx, made, null);
             for (const item of sources) {
               const row = item.document;
               const created = await tx.esigningEnvelopeDocument.create({

@@ -79,6 +79,8 @@ export interface WizardState {
   versions: Record<string, number>;
   /** People found by searching the contacts, kept so their names can be shown again. */
   pickedContacts: Record<string, Party>;
+  /** The picks above name people by the key of each record; absent for those kept from before, which the server parts when the draft is opened (partDraftPicks). */
+  peopleBy?: "record";
   /** Names this batch: the server starts one key once, so a copy of the page cannot make its documents and envelopes again. */
   sendKey?: string;
 }
@@ -99,6 +101,7 @@ export const INITIAL_WIZARD_STATE: WizardState = {
   wording: {},
   versions: {},
   pickedContacts: {},
+  peopleBy: "record",
 };
 
 export type RunStatus = "NOT_STARTED" | "GENERATING" | "GENERATED" | "FAILED";

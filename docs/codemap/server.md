@@ -3030,6 +3030,7 @@ src/server/generation/agreement/silent-date-need.test.ts — Test: a Word file i
 src/server/generation/agreement/chosen-agreements.ts — The answers for each document with the agreement it is made for
 src/server/generation/agreement/find-agreement-id.ts — The agreement of a document: the chosen one, else the one its letter belongs to
 src/server/generation/agreement/read-item-agreement.ts — The agreement a batch item was started with
+src/server/generation/agreement/list-agreement-documents.ts — The documents made for an agreement in Generate documents, for its page
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
 
@@ -3447,8 +3448,6 @@ src/server/generation/sources/resolve-company-answers.ts — What one company's 
 src/server/generation/sources/read-item-answers.ts — Reads the answers kept on a batch item
 src/server/generation/sources/picked-detail-keys.ts — The details beside the name of every person picked for a question of a batch item
 src/server/generation/sources/person-contact-select.ts — The contact columns a picked person is read from
-src/server/generation/sources/split-namesakes.ts — Parts rows that only share a name when they cannot be one person
-src/server/generation/sources/split-namesakes.test.ts — Tests for splitNamesakes
 src/server/generation/sources/changeable-record-keys.ts — The record fields each template prints that may be changed for a batch
 src/server/generation/sources/contact-detail-keys.ts — The details of a picked person that are read from the contacts
 src/server/generation/sources/hide-contact-keys.ts — The missing keys of a document as this person may be told: blank contact details are one and the same without contacts:read
@@ -3471,6 +3470,8 @@ src/server/generation/people/read-picked-people.ts — The picked people as item
 src/server/generation/people/load-company-people.ts — Everybody on a company's record, each once with their posts, for Add person
 src/server/generation/people/new-person-row.ts — The blank row of somebody typed for one document
 src/server/generation/count-listed-generated-documents.ts — how many generated documents the list filters match
+src/server/generation/listed-letter-where.ts — Leaves the unmade letter of an agreement out of every list, count and search
+src/server/generation/cancelled-letter-where.ts — The letters of agreements cancelled before they were in force, listed under Archived
 src/server/generation/generated-list-where.ts — the where clause of the generated documents list
 src/server/generation/list-generation-work.ts — One page of the list of documents with the person's unfinished generations among them, and the counts
 src/server/sharepoint/browse-library-folders.ts — Service: one page of folders inside the clients folder (companies:update)
@@ -3658,8 +3659,13 @@ src/server/esigning/anchors/find-moved-page-warnings.ts — One line for each do
 src/server/esigning/anchors/list-unassigned-blocks.ts — The signature blocks of an envelope's documents that no signer matches and no box stands on yet, for a person to assign
 src/server/esigning/anchors/load-envelope-anchors.ts — The signature blocks of an envelope's finalised generated documents, with their places in the PDF
 src/server/esigning/anchors/load-signer-matches.ts — The signer of the envelope for each person of the given signature blocks, by the person's key (anchorPersonKey); see matchSigners
-src/server/esigning/anchors/match-signers.test.ts — Tests and property tests that a signer is matched by record, then by a name only one of each has, never by guessing; and that a moved box stops belonging to its block
-src/server/esigning/anchors/match-signers.ts — Which signer each person of the signature blocks is: by the same contact or officer, then by exactly the same name when only one of each has it; everyone else is left out
+src/server/esigning/anchors/match-signers.test.ts — Tests and property tests that a signer is matched by key, post, contact or ID number, never by name; and that a moved box stops belonging to its block
+src/server/esigning/anchors/match-signers.ts — Which signer each person of the signature blocks is: the one noted for the key, else by the same post, contact or ID number; everyone else is left out
+src/server/esigning/anchors/keep-signer-keys.ts — Notes in the envelope which signer the documents mean by which key
+src/server/esigning/anchors/read-signer-keys.ts — Reads that note for one signer
+src/server/esigning/anchors/find-unsure-signers.ts — The signers of an old draft envelope who stand on the block of somebody else of their name, asked about before it is sent
+src/server/esigning/assert-in-no-other-draft.ts — Refuses a made document that is in another draft envelope, or that a half-made one was begun for
+src/server/esigning/made-documents-of.ts — The made documents among what goes in an envelope, also by their PDF in the vault
 src/server/esigning/anchors/place-anchored-fields.ts — Puts a box on each line of the signature blocks of a draft's documents for the signer who is that person, where they have no signature yet
 src/server/esigning/anchors/place-blocks-first.ts — The first step of Auto-place: boxes on the documents' own signature blocks
 src/server/esigning/anchors/box-select.ts — The columns of a box that openSignLines reads
@@ -3734,11 +3740,18 @@ src/server/generation/signing/seal/changed-since-made.ts — What somebody else 
 src/server/generation/signing/seal/letterhead-mark.ts — Stands for the letterhead a page is printed with: its text, images and margins, or none
 src/server/generation/signing/seal/id-number-marks.ts — Stands for the ID number behind each record key: a keyed mark, never the number or its hash
 src/server/generation/signing/batch-envelope-id.ts — The id of the envelope that takes one company's documents of a batch
+src/server/generation/signing/current-batch-envelope.ts — The open envelope of a company's documents of a batch, or the id of the next one once the last is closed
 src/server/generation/signing/envelope-left-by-batch.ts — Notes how the batch leaves the envelope it makes and whether it is complete, and tells whether somebody worked in it since
 src/server/generation/signing/envelope-state.ts — Names everything staff can set on a draft envelope, to see later whether somebody changed it
 src/server/generation/signing/find-batch-envelope.ts — The envelope of one company of a batch, when there is one this person may open
 src/server/generation/signing/load-batch-company.ts — One company's documents of a batch this person started, in the order of the batch
-src/server/generation/signing/load-sign-people.ts — The people the signature blocks of a company's documents name, one group for each person, with the email and the address e-signing itself would fill in for them (its own signer sources, and what this person may see)
+src/server/generation/signing/load-sign-people.ts — The people the signature blocks of a company's documents name, one group for each person (contact or ID number), with the email and the address e-signing itself would fill in for them
+src/server/generation/signing/load-key-owners.ts — Whose each key of a signature block is: its contact and ID number
+src/server/generation/signing/load-keys-in-doubt.ts — The keys of an old document that now mean two people, for whom the signer is asked again
+src/server/generation/people/load-old-picks.ts — The picks of one company from an old draft, as they are kept now
+src/server/generation/people/load-item-picks.ts — Who was picked for one document of a batch, also of one started before each record had its own key
+src/server/generation/drafts/part-draft-picks.ts — Opens an old wizard draft with the people it had
+src/server/contacts/with-contact-numbers.ts — Adds the ID number of the linked contact to records, for groupSamePerson
 src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Create envelope in e-signing"
 src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
 src/server/generation/signing/plan-signers.ts — Who signs a company's documents, read from the signature blocks they print or from who was picked, and which are only read or still need places
@@ -3753,6 +3766,8 @@ src/server/generation/drafts/find-made-from-draft.ts — The first document made
 src/server/generation/drafts/one-or-count.ts — One name, or how many there are
 src/server/generation/signing/envelope-failure.ts — What the page has to know about a company whose envelope was not made: the draft envelope it left, and why it stopped
 src/server/generation/signing/envelope-stop.ts — Why a company's envelope was not made, for the page to offer the way on: the reason, the words, and the documents it is about
+src/server/generation/signing/open-envelopes-of.ts — The envelope each document is in now: a draft, one half made, one out for signing, or the one it was signed in
+src/server/generation/signing/assert-in-no-other-envelope.ts — Refuses documents that are in another envelope already, and names it
 src/server/generation/signing/list-picked-people.ts — The people picked for the lists and questions of one document, who sign it when it has no signature block; companies are left out
 src/server/generation/signing/make-batch-envelope.ts — Makes the draft envelope of one company's documents of a batch with e-signing's own functions, once what the page showed is still so. It never sends
 src/server/generation/signing/read-setup-seal.ts — The seal of one company's documents as the page shows them now, and of who signs them

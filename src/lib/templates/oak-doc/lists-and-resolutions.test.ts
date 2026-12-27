@@ -94,7 +94,7 @@ describe("numbered resolutions", () => {
 describe("contact, officer, signer and representative lists", () => {
   const people: OakDocPeople = {
     contacts: [person("Jo Lim", "Accountant", { email: "jo@example.com", phone: "+65 6000 0000", isCorporate: false, identificationNumber: "S••••567A", idLabel: "NRIC no." }), person("Acme Pte Ltd", "Auditor", { isCorporate: true, idLabel: "UEN" })],
-    officers: [person("Mei Tan", "SECRETARY", { role: "Secretary" }), person("Mei Tan", "DIRECTOR", { role: "Director" }), person("Sam Ong", "CEO", { role: "Ceo" }), person("Alex Tan", "DIRECTOR", { role: "Director" })],
+    officers: [person("Mei Tan", "SECRETARY", { role: "Secretary", personKey: "contact:c1" }), person("Mei Tan", "DIRECTOR", { role: "Director", personKey: "contact:c1" }), person("Sam Ong", "CEO", { role: "Ceo", personKey: "officer:o3" }), person("Alex Tan", "DIRECTOR", { role: "Director", personKey: "officer:o4" }), person("Alex Tan", "DIRECTOR", { role: "Director", personKey: "officer:o5" })],
     signers: [person("Alex Tan", "DIRECTOR", { role: "Director", email: "alex@example.com" })],
     representatives: [person("Mei Tan", "SECRETARY", { role: "Secretary", email: "mei@example.com", phone: "+65 6111 1111" })],
   };
@@ -110,8 +110,9 @@ describe("contact, officer, signer and representative lists", () => {
     expect(items["repeat.contacts"]?.[1]?.values["contact.isCorporate"]).toBe("Yes");
     expect(items["repeat.contacts.corporate-secretary"]).toHaveLength(2);
   });
-  it("lists each officer once, limited to the roles in the tag", () => {
-    expect(items["repeat.officers"]?.map((item) => item.values["officer.name"])).toEqual(["Mei Tan", "Sam Ong", "Alex Tan"]);
+  // Regression (M1b): the second of two officers of one name was left out of the paper.
+  it("lists each officer once, by person and not by name, limited to the roles in the tag", () => {
+    expect(items["repeat.officers"]?.map((item) => item.values["officer.name"])).toEqual(["Mei Tan", "Sam Ong", "Alex Tan", "Alex Tan"]);
     expect(items["repeat.officers.secretary+ceo"]?.map((item) => item.values["officer.name"])).toEqual(["Mei Tan", "Sam Ong"]);
   });
   it("lists the agreement's signers and authorised representatives", () => {

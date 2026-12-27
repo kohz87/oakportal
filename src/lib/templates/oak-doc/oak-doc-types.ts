@@ -45,6 +45,8 @@ export type OakDocPerson = {
   idKey?: string;
   // The record they were read from, for somebody without an ID number here ("officer:<id>").
   recordKey?: string;
+  // Whose record it is among the officers of the company (groupPartyRows), so that one person with two posts is listed once.
+  personKey?: string;
   // Chosen from the contacts, not for a post of the company.
   fromContacts?: true;
 };

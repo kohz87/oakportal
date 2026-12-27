@@ -46,6 +46,8 @@ export async function createEnvelopeDraft(
             title: data.title,
             message: data.message,
             status: "DRAFT",
+            // Its signers are told apart by record and never by name; a draft without this is from before (findUnsureSigners).
+            metadata: { peopleBy: "record" },
             certificateId: generateCertificateId(),
           },
           select: { id: true },

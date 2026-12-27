@@ -7,6 +7,9 @@ vi.mock("@/server/communication/resolve-client-email-recipients", () => ({
   resolveClientEmailRecipients: async () => ({ recipients: [{ contactId: "k1", name: "김민준", email: "민@example.test" }] }),
 }));
 vi.mock("./load-agent-envelope-sources", () => ({ loadAgentEnvelopeSources: async () => [{ name: "Agreement", source: {} }] }));
+vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({}) }));
+vi.mock("./made-documents-of", () => ({ madeDocumentsOf: async () => [] }));
+vi.mock("./assert-in-no-other-draft", () => ({ assertInNoOtherDraft: async () => {} }));
 vi.mock("./create-envelope-draft", () => ({ createEnvelopeDraft: async () => ({ envelopeId: "11111111-1111-4111-8111-111111111111" }) }));
 vi.mock("./set-envelope-delivery", () => ({ setEnvelopeDelivery: vi.fn() }));
 vi.mock("./add-envelope-document", () => ({ addEnvelopeDocument: async () => ({ envelopeDocumentId: "d1" }) }));

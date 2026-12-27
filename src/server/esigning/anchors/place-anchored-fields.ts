@@ -26,11 +26,11 @@ export async function placeAnchoredFields(tx: ScopedTx, ctx: Ctx, envelopeId: st
   });
   const ids: string[] = [];
   const pairs = new Map<string, { recipientId: string; documentId: string }>();
-  for (const { documentId, anchors } of documents) {
+  for (const { documentId, anchors, records } of documents) {
     const here = placed.filter((field) => field.documentId === documentId);
     const signed = new Set(here.filter((field) => field.type === "SIGNATURE").map((field) => field.recipientId));
     const free = openSignLines(anchors, here).flatMap((block) => (block.untouched ? block.lines : []));
-    const signerOf = await loadSignerMatches(tx, envelopeId, anchors);
+    const signerOf = await loadSignerMatches(tx, envelopeId, { anchors, records });
     let sortOrder = Math.max(-1, ...here.map((field) => field.sortOrder));
     for (const anchor of free) {
       const recipientId = anchor.person ? signerOf.get(personRecordKey(anchor.person.key)) : undefined;

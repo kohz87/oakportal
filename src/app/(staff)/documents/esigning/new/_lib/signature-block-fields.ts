@@ -8,6 +8,8 @@ export interface WizardSignatureBlock {
   documentId: string;
   /** Who the document says signs there. */
   who: string;
+  /** Whose record it is for ("contact:<id>", "officer:<id>"); null when the document names no one. */
+  personKey: string | null;
   page: number;
   /** The lines no box stands on. */
   lines: { kind: FieldKind; label: string; page: number; rect: FieldRect }[];

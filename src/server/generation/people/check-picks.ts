@@ -34,7 +34,8 @@ export async function checkPicks(ctx: Ctx, input: { picks: PartyPicks; companyId
       if (!listed) {
         const { rows } = await loadPartyRows(ctx, companyId);
         // An agreement names people by their post, whoever they are linked to.
-        listed = { parties: mergeParties(rows), personOf: new Map(groupPartyRows(rows).flatMap((group) => partyRecordKeys(group.rows).map((record) => [record, group.key] as const))) };
+        // Somebody's own post or holding stays a pick of its own where the lists show it under the contact it belongs to (whoseRows).
+        listed = { parties: [...mergeParties(rows), ...mergeParties(rows.map((row) => ({ ...row, person: row.self })))], personOf: new Map(groupPartyRows(rows).flatMap((group) => partyRecordKeys(group.rows).map((record) => [record, group.key] as const))) };
       }
       const { parties, personOf } = listed;
       const allowedHere = (party: Party): boolean => {

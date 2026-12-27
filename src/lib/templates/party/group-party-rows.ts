@@ -1,20 +1,18 @@
+import { groupSamePerson } from "@/lib/contacts/group-same-person";
 import type { PartyRow } from "./party-types";
 
-// The rows that are one person, under the key that person is picked by: rows are grouped by contact, else by ID-number hash, else by
-// name (for unlinked rows). The key is "contact:<id>", else "officer:<id>" or "shareholder:<id>" of the first row of the group.
-export function groupPartyRows<T extends Pick<PartyRow, "id" | "source" | "contactId" | "idNumberHash" | "name">>(rows: readonly T[]): { key: string; rows: T[] }[] {
-  const groups = new Map<string, T[]>();
-  for (const row of rows) {
-    const groupKey = row.contactId
-      ? "contact:" + row.contactId
-      : row.idNumberHash
-        ? "hash:" + row.idNumberHash
-        : "name:" + row.name.trim().toLowerCase();
-    groups.set(groupKey, [...(groups.get(groupKey) ?? []), row]);
-  }
-  return [...groups.values()].map((group) => {
+type Row = Pick<PartyRow, "id" | "source" | "contactId" | "idNumberHash" | "contactIdNumberHash" | "person">;
+
+// The rows that are one person (groupSamePerson; by person where that is known, whoseRows), under the key that person is picked by: "contact:<id>", else "officer:<id>" or "shareholder:<id>" of the first row of
+// the group.
+export function groupPartyRows<T extends Row>(rows: readonly T[]): { key: string; rows: T[] }[] {
+  const known = new Map<string, T[]>();
+  for (const row of rows) if (row.person) known.set(row.person, [...(known.get(row.person) ?? []), row]);
+  const groups = known.size > 0 ? [...known.values()] : groupSamePerson(rows);
+  return groups.map((group) => {
     const first = group[0]!;
-    const key = first.contactId ? "contact:" + first.contactId : (first.source === "officers" ? "officer" : "shareholder") + ":" + first.id;
+    const contactId = group.find((row) => row.contactId)?.contactId;
+    const key = contactId ? "contact:" + contactId : (first.source === "officers" ? "officer" : "shareholder") + ":" + first.id;
     return { key, rows: group };
   });
 }

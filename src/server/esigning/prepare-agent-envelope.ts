@@ -1,4 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { assertNoSensitiveText } from "@/lib/score/assert-no-sensitive-text";
@@ -8,6 +9,8 @@ import { resolveClientEmailRecipients } from "@/server/communication/resolve-cli
 import { addEnvelopeDocument } from "./add-envelope-document";
 import { agentEnvelopeDelivery } from "./agent-envelope-delivery";
 import { agentEnvelopeTitle } from "./agent-envelope-title";
+import { assertInNoOtherDraft } from "./assert-in-no-other-draft";
+import { madeDocumentsOf } from "./made-documents-of";
 import { autoPlaceSignatureFields } from "./auto-place-signature-fields";
 import type { SendProblem } from "./find-send-problems";
 import { createEnvelopeDraft } from "./create-envelope-draft";
@@ -43,6 +46,8 @@ export async function prepareAgentEnvelope(ctx: Ctx, input: unknown): Promise<Pr
   if (data.message) assertNoSensitiveText(data.message, sensitive);
 
   const sources = await loadAgentEnvelopeSources(ctx, data.companyId, data.documents);
+  const db = getScopedDb(ctx);
+  await assertInNoOtherDraft(db, ctx, await madeDocumentsOf(db, sources.map(({ source }) => source)), null);
   const uniqueIds = [...new Set(data.signerContactIds)];
   const target = await resolveClientEmailRecipients(ctx, data.companyId, uniqueIds);
   // Two contacts with one address would get one signer row, and the second would hit a unique-email clash at save time.

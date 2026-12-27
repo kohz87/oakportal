@@ -6,7 +6,7 @@ import type { WizardDocument, WizardSigner } from "../_lib/wizard-types";
 import { SignatureBlocksCard } from "./SignatureBlocksCard";
 
 const rect = { x: 0.1, y: 0.2, width: 0.3, height: 0.05 };
-const block: WizardSignatureBlock = { key: "s|p|1", documentId: "d1", who: "ZZ Tan, Director", page: 3, lines: [{ kind: "SIGNATURE", label: "Signature", page: 3, rect }, { kind: "DATE_SIGNED", label: "Date signed", page: 4, rect }] };
+const block: WizardSignatureBlock = { key: "s|p|1", documentId: "d1", who: "ZZ Tan, Director", personKey: "contact:c1", page: 3, lines: [{ kind: "SIGNATURE", label: "Signature", page: 3, rect }, { kind: "DATE_SIGNED", label: "Date signed", page: 4, rect }] };
 const documents = [{ envelopeDocumentId: "d1", name: "ZZ Resolution" }] as WizardDocument[];
 const signers = [{ id: "s1", name: "ZZ Lim" }] as WizardSigner[];
 

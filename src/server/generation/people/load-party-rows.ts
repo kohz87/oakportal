@@ -3,9 +3,15 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { PartyRow } from "@/lib/templates/party/party-types";
+import { tellApart } from "@/lib/templates/party/tell-apart";
+import { whoseRows } from "@/lib/templates/party/whose-rows";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { loadContactDetails } from "../load-contact-details";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
 
-// The current officers and shareholders of a company, one row each, with the ID-number hash they are grouped by. Server only: rows
+const IDENTITY = { idNumberHash: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, nationality: true } as const;
+
+// The current officers and shareholders of a company, one row each, with whose it is (whoseRows) and, where two people have one name, what tells them apart. Server only: rows
 // are never returned by an action (use loadCompanyParties for the browser).
 export async function loadPartyRows(ctx: Ctx, companyId: string): Promise<{ companyName: string; rows: PartyRow[] }> {
   await requirePermission(ctx, "companies", "read");
@@ -13,29 +19,35 @@ export async function loadPartyRows(ctx: Ctx, companyId: string): Promise<{ comp
   const company = await db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { name: true } });
   if (!company) throw new NotFoundError("Company not found.");
   const [officers, holders] = await Promise.all([
-    db.companyOfficer.findMany({ where: { companyId, ...inOfficeWhere() }, orderBy: { name: "asc" }, select: { id: true, contactId: true, name: true, role: true, idNumberHash: true } }),
-    db.companyShareholder.findMany({ where: { companyId, isCurrent: true }, orderBy: { name: "asc" }, select: { id: true, contactId: true, name: true, shareholderType: true, idNumberHash: true } }),
+    db.companyOfficer.findMany({ where: { companyId, ...inOfficeWhere() }, orderBy: { name: "asc" }, select: { id: true, contactId: true, name: true, role: true, ...IDENTITY, address: true } }),
+    db.companyShareholder.findMany({ where: { companyId, isCurrent: true }, orderBy: { name: "asc" }, select: { id: true, contactId: true, name: true, shareholderType: true, ...IDENTITY, address: true } }),
   ]);
   const contactIds = [...officers, ...holders].flatMap((row) => (row.contactId ? [row.contactId] : []));
-  const companies = contactIds.length ? await db.contact.findMany({ where: { id: { in: contactIds }, contactType: "CORPORATE" }, select: { id: true } }) : [];
-  const corporate = new Set(companies.map((contact) => contact.id));
-  const officerRows: PartyRow[] = officers.map((officer) => ({
-    id: officer.id,
-    source: "officers",
-    contactId: officer.contactId,
-    idNumberHash: officer.idNumberHash,
-    name: officer.name,
-    role: officer.role,
-    corporate: corporate.has(officer.contactId ?? ""),
-  }));
-  const holderRows: PartyRow[] = holders.map((holder) => ({
-    id: holder.id,
-    source: "shareholders",
-    contactId: holder.contactId,
-    idNumberHash: holder.idNumberHash,
-    name: holder.name,
-    role: "",
-    corporate: holder.shareholderType === "CORPORATE" || corporate.has(holder.contactId ?? ""),
-  }));
-  return { companyName: company.name, rows: [...officerRows, ...holderRows] };
+  const linked = contactIds.length ? await db.contact.findMany({ where: { id: { in: contactIds } }, select: { id: true, contactType: true, ...IDENTITY, fullAddress: true } }) : [];
+  const identity = (row: (typeof officers)[number] | (typeof holders)[number]) => {
+    const contact = linked.find((one) => one.id === row.contactId);
+    const { idNumberHash, identificationType, idNumberPrefix, idNumberLast4, nationality, address, id, contactId, name } = row;
+    return { id, contactId, name, idNumberHash, identificationType, idNumberPrefix, idNumberLast4, nationality, address, contactIdNumberHash: contact?.idNumberHash ?? null, corporate: contact?.contactType === "CORPORATE", contact: contact ? { ...contact, address: contact.fullAddress } : null };
+  };
+  const rows = whoseRows([
+    ...officers.map((officer) => ({ ...identity(officer), source: "officers" as const, role: officer.role as string })),
+    ...holders.map((holder) => {
+      const own = identity(holder);
+      return { ...own, source: "shareholders" as const, role: "", corporate: own.corporate || holder.shareholderType === "CORPORATE" };
+    }),
+  ]);
+  // Read only when somebody shares a name; a contact's own email and number only for who may read contacts.
+  const hasNamesakes = tellApart(rows.map((row) => ({ ...row, email: "", contactIdNumber: null }))).size > 0;
+  const mayRead = hasNamesakes && (await hasPermission(ctx, "contacts", "read"));
+  const details = mayRead ? await loadContactDetails(ctx, contactIds) : new Map<string, { email: string }>();
+  const apart = tellApart(
+    rows.map((row) => {
+      const contact = mayRead ? linked.find((one) => one.id === row.contactId) : undefined;
+      return { ...row, contact: mayRead ? row.contact : null, email: details.get(row.contactId ?? "")?.email ?? "", contactIdNumber: contact ? { prefix: contact.idNumberPrefix, last4: contact.idNumberLast4 } : null };
+    }),
+  );
+  return {
+    companyName: company.name,
+    rows: rows.map(({ id, source, contactId, idNumberHash, contactIdNumberHash, name, role, corporate, self, person }): PartyRow => ({ id, source, contactId, idNumberHash, contactIdNumberHash, name, role, corporate, self, person, ...(apart.has(person) ? { detail: apart.get(person)! } : {}) })),
+  };
 }

@@ -6,15 +6,18 @@ import { countNoun } from "@/lib/labels/count-noun";
 import { pickedDetailKeys } from "../sources/picked-detail-keys";
 import { EnvelopeStop } from "./envelope-stop";
 
-// One company's documents of a batch, in the order of the batch. All of them must be there and made (expected: the ones the page knows): an envelope
-// is never made with one missing. madeRevision: the revision it had when it was made from what the page showed.
+// One company's documents of a batch, in the order of the batch. All of them must be there and made (expected: the ones the page takes): an envelope
+// is never made with one missing. leftOut: the ones it was told to leave. One that is in neither list was not shown to anybody, so nothing is made. madeRevision: the revision it had when it was made from what the page showed.
 // changedByOther: whoever changed it last since it was made is somebody else.
 // picked: the details in it of the people picked for a question.
-export async function loadBatchCompany(ctx: Ctx, batchId: string, companyId: string, expected: readonly string[]) {
+export async function loadBatchCompany(ctx: Ctx, batchId: string, companyId: string, expected: readonly string[], leftOut: readonly string[] = []) {
   const db = getScopedDb(ctx);
-  const items = await db.documentGenerationBatchItem.findMany({ where: { batchId, generatedDocument: { companyId } }, select: { status: true, generatedDocumentId: true, configuration: true, validationDiagnostics: true }, orderBy: [{ displayOrder: "asc" }, { id: "asc" }] });
-  const purged = expected.filter((id) => !items.some((item) => item.generatedDocumentId === id));
+  const all = await db.documentGenerationBatchItem.findMany({ where: { batchId, generatedDocument: { companyId } }, select: { status: true, generatedDocumentId: true, configuration: true, validationDiagnostics: true }, orderBy: [{ displayOrder: "asc" }, { id: "asc" }] });
+  const purged = expected.filter((id) => !all.some((item) => item.generatedDocumentId === id));
   if (purged.length > 0) throw new EnvelopeStop("purged", countNoun(purged.length, "document") + " of this company was deleted for good, or made anew in another tab, so no envelope was made.", purged);
+  const untold = all.filter((item) => !expected.includes(item.generatedDocumentId) && !leftOut.includes(item.generatedDocumentId)).map((item) => item.generatedDocumentId);
+  if (untold.length > 0) throw new EnvelopeStop("unfinished", "Not every document of this company was listed, so nothing was finalised and no envelope was made. Reload the page and try again.", untold);
+  const items = all.filter((item) => expected.includes(item.generatedDocumentId));
   if (items.length === 0) throw new NotFoundError("These drafts were not found.");
   const ids = items.map((item) => item.generatedDocumentId);
   const [rows, versions, company] = await Promise.all([

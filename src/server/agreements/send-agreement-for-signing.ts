@@ -108,6 +108,6 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
       // The list replaces every recipient, so the CC copies the draft started with are passed on.
       ...(await loadDraftCc(ctx, envelopeId)),
     ],
-  });
+  }, signers.map(({ keys }) => keys));
   return { envelopeId };
 }

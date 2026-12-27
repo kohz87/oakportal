@@ -73,14 +73,14 @@ describe("generated document page", () => {
   });
 
   // GH13: only "Send for e-signing" was there, which makes a second envelope beside the one that waits.
-  it("has Continue draft as its main button while it is in an envelope that is not sent, and says what the other does", async () => {
+  it("has Continue draft as its main button while it is in an envelope that is not sent, and no way to a second one", async () => {
     const main = (html: string) => html.match(/class="btn p"[^>]*>(?:<[^>]*>)*[^<]*/g)?.map((one) => one.split(">").at(-1));
     state.envelopes = [{ id: "e2", status: "SENT" }, { id: "e1", status: "DRAFT" }];
     const html = await render();
     expect(main(html)).toEqual(["Continue draft"]);
     expect(html).toContain('href="/documents/esigning/new?envelope=e1&amp;back=%2Fdocuments%2Fgenerated%2Fg1"');
-    expect(html).toMatch(/href="\/documents\/esigning\/new\?generated=g1[^>]*>Start another envelope</);
-    expect(html).toContain("makes a second one and leaves the draft as it is");
+    expect(html).not.toContain("esigning/new?generated=");
+    expect(html).toContain("Continue draft opens that one.");
     state.doc.signedPdf = true;
     const signed = await render();
     expect(main(signed)).toEqual(["Download signed PDF"]);
