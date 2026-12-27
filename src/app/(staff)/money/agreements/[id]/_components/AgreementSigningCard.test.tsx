@@ -21,7 +21,7 @@ const render = (deliveryMethod: string, events: AgreementEnvelopeView["events"] 
 
 // Regression: a letter made in Generate documents lay in a draft envelope, and the card said "Not sent for signing" and made a second letter and envelope.
 describe("a letter made in Generate documents", () => {
-  const made = (id: string, where: string | null, isLetter = true, lacksSigners = false): AgreementDocument => ({ id, title: "ZZ Letter " + id, status: "DRAFT", madeAt: "2026-12-27T00:00:00Z", isLetter, envelope: where === null ? null : { id: "e-" + id, where, lacksSigners } });
+  const made = (id: string, where: string | null, isLetter = true, lacksSigners = false): AgreementDocument => ({ id, title: "ZZ Letter " + id, status: "DRAFT", madeAt: "2026-12-27T00:00:00Z", isLetter, signed: null, envelope: where === null ? null : { id: "e-" + id, where, lacksSigners } });
   const card = (documents: AgreementDocument[], letterReady = false) =>
     renderToStaticMarkup(<AgreementSigningCard view={{ id: "a1", status: "DRAFT", generatedDocumentId: "own", documentTitle: "ZZ Own letter", documentMadeAt: "2026-12-26T00:00:00Z", letterReady, letterHasText: letterReady } as AgreementView} envelope={null} documents={documents} />);
 
@@ -58,6 +58,8 @@ describe("a letter made in Generate documents", () => {
     expect(other).toContain("Made in Generate documents · 27 Dec 2026 · Out for signing");
     expect(other.match(/type="radio"/g)).toHaveLength(2);
     expect(other).not.toContain("checked");
+    // Regression (third look, A): only the same-template case said it.
+    for (const html of [two, other]) expect(html).toContain("Signing a letter made in Generate documents does not activate the agreement: do that here afterwards.");
   });
 });
 

@@ -41,6 +41,7 @@ export function SendForSigningButton({ agreementId, stamp, about, ask }: { agree
           </fieldset>
         ) : null}
         <p className="foot-note">{ask ? "Opens the envelope it is in, or creates one with its signers. Nothing is sent to them yet." : about}</p>
+        {ask ? <p className="foot-note">Signing a letter made in Generate documents does not activate the agreement: do that here afterwards.</p> : null}
         <Button type="submit" variant="primary" disabled={blocked} icon="pen">
           {pending ? "Preparing…" : "Prepare for signing"}
         </Button>

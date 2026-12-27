@@ -12,7 +12,7 @@ import { loadReminderHistory } from "./public/load-reminder-history";
 export interface EnvelopeFollowUp {
   signingOrder: string;
   signers: { name: string; status: string; step: number | null }[];
-  // shared: staff share the links. The mail fields are those of the latest event (see event-mail-outcome).
+  // shared: staff share the links, or no email took the one just made. The mail fields are those of the latest event (see event-mail-outcome).
   lastActivity: { action: string; change: string | null; name: string | null; at: Date; shared?: boolean; mail?: MailKind | null; maybeSent?: boolean; notEmailed?: boolean; handedOver?: boolean; invitation?: boolean } | null;
   /** The date the list shows as Sent, Completed, Voided and so on. */
   stage: { kind: StageKind; at: Date } | null;
@@ -89,6 +89,8 @@ export async function loadEnvelopeFollowUps(
     const signers = recipients.filter((recipient) => recipient.envelopeId === envelope.id);
     const latest = latestByEnvelope.get(envelope.id);
     const mail = latest ? eventMailOutcome(latest.metadata) : null;
+    // A link was made and no email took it: email is not set up, or the signer has no address, which only passes where it is not.
+    const isUnsent = latest?.action === "SENT" && (context.mailOff || signers.some((signer) => signer.id === latest.recipientId && !signer.email));
     result.set(envelope.id, {
       signingOrder: envelope.signingOrder,
       signers: signers.map((signer) => ({ name: maskIdText(signer.name), status: signer.status, step: signer.signingOrder })),
@@ -98,7 +100,7 @@ export async function loadEnvelopeFollowUps(
             change: eventChange(latest.metadata),
             name: latest.recipientId ? (nameById.get(latest.recipientId) ?? null) : null,
             at: latest.createdAt,
-            ...(envelope.deliveryMethod === "SHARE_LINK" ? { shared: true } : {}),
+            ...(envelope.deliveryMethod === "SHARE_LINK" || isUnsent ? { shared: true } : {}),
             ...(mail?.mail ? { mail: mail.mail } : {}),
             ...(mail?.maybeSent ? { maybeSent: true } : {}),
             ...(mail?.notEmailed ? { notEmailed: true } : {}),

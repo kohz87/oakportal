@@ -4,7 +4,7 @@ import { go } from "./go.mjs";
 import { state } from "./state.mjs";
 
 // Walks the New envelope wizard from a finalised generated document to the review step, with one signer,
-// delivery by email and a plain signing link (no one-time code).
+// delivery by email (named "Links you send yourself" here, as email is not set up) and a plain signing link (no one-time code).
 export async function buildEnvelope(page, signerName, signerEmail) {
   await go(page, state.generatedPath);
   const href = await page.getByRole("link", { name: "Send for e-signing" }).getAttribute("href");
@@ -22,7 +22,7 @@ export async function buildEnvelope(page, signerName, signerEmail) {
   await clickUntil(page.getByRole("button", { name: "Next: place fields" }), documentPage);
   await documentPage.press("Enter");
   await page.getByText("1 field", { exact: true }).first().waitFor({ timeout: 20000 });
-  const email = page.getByRole("tab", { name: "Email the signers" });
+  const email = page.getByRole("tab", { name: "Links you send yourself" });
   await clickUntil(page.getByRole("button", { name: "Next: delivery and rules" }), email);
   await email.click();
   await page.locator("select").filter({ hasText: "Signing link only" }).selectOption({ label: "Signing link only" });

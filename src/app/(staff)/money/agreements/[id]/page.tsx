@@ -70,7 +70,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       {batch ? <BatchWaiting href={batch} isStarted /> : null}
       <div className="grid min-340">
         <AgreementSummaryCard view={view} people={people} />
-        <AgreementActivationCard view={view} />
+        <AgreementActivationCard view={view} documents={documents} />
       </div>
       <ScopeProblemsCard agreementId={id} problems={scopeProblems} returned={returned} canChange={canUpdate && ctx.actor !== "agent"} status={view.status} canOpen={canOpen} />
       {view.status === "DRAFT" ? <AgreementDraftEditor view={view} choices={choices} /> : <AgreementItemsCard view={view} />}

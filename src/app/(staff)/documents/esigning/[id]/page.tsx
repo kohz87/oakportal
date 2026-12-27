@@ -196,9 +196,9 @@ export default async function Page({ params, searchParams }: PageProps) {
               canUpdate={canUpdate}
             />
           ) : null}
-          <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} clientsFolder={filings.length > 0 ? await loadClientsFolderName(ctx) : undefined} />
+          <DeliveryRulesCard envelope={envelope} sendsBy={sendsBy} filings={filings} sharePointOn={sharePoint !== null} clientsFolder={filings.length > 0 ? await loadClientsFolderName(ctx) : undefined} />
           {completed ? <DistributionCard envelope={envelope} /> : null}
-          <AuditTrailCard envelope={envelope} staffNames={staffNames} staffEmails={staffEmails} />
+          <AuditTrailCard envelope={envelope} sendsBy={sendsBy} staffNames={staffNames} staffEmails={staffEmails} />
         </aside>
       </div>
     </>

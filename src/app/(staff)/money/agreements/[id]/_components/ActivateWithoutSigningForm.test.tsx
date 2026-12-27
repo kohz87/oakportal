@@ -16,4 +16,13 @@ describe("ActivateWithoutSigningForm", () => {
     expect(html).toContain("This version of the letter has not been signed.");
     expect(html).not.toContain("The letter has not been signed");
   });
+
+  it("names the letter that was signed instead, and still asks for the reason", () => {
+    const signed = "“ZZ Letter” was signed on 28 Dec 2026. Signing it did not activate the agreement: do that here.";
+    const html = renderToStaticMarkup(<ActivateWithoutSigningForm agreementId="a1" signed={signed} />).replace(/<!-- -->/g, "");
+    expect(html).toContain(signed + " Activating now starts the services");
+    expect(html).not.toContain("has not been signed");
+    expect(html).toContain("Reason for activating by hand (kept with your name in the audit log)");
+    expect(html).toContain('name="reason"');
+  });
 });

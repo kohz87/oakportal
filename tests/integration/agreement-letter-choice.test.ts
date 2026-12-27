@@ -148,6 +148,11 @@ describe("which letter of an agreement goes for signing (integration)", () => {
     await expect(send(one.agreementId)).rejects.toThrow("Choose what is to be signed");
     expect(await envelopes()).toBe(before);
     expect(await send(one.agreementId, other)).toEqual({ envelopeId });
+    // Chosen for the agreement, it counts as signed for it; one that nobody chose does not.
+    const signed = async () => (await listAgreementDocuments(t.ctx, one.agreementId))[0]!.signed;
+    expect(await signed()).toEqual(status === "COMPLETED" ? { at: expect.any(String) } : null);
+    await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { metadata: {} } });
+    expect(await signed()).toBeNull();
     expect(await lettersIn((await send(one.agreementId, one.letterId)).envelopeId)).toEqual([one.letterId]);
   });
 

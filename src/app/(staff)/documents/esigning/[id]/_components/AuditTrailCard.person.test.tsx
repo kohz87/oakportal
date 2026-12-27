@@ -36,7 +36,7 @@ const portalEnvelope = {
 
 // Renders the card, picks a person in its filter, and renders the panel again with that choice.
 const pick = (staffEmails: Map<string, string>, key: string, shown = envelope) => {
-  const panel = AuditTrailCard({ envelope: shown, staffNames, staffEmails });
+  const panel = AuditTrailCard({ envelope: shown, sendsBy: "EMAIL", staffNames, staffEmails });
   hooks.next = 0;
   const select = findElements(AuditTrailPanel(panel.props), (element) => element.props["aria-label"] === "Show activity of")[0]!;
   select.props.onChange({ target: { value: key } });
