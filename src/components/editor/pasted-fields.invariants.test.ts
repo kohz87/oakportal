@@ -41,6 +41,39 @@ const pasted = fc.array(
 ).map((all) => all.flat());
 const tokens = (words: string) => words.match(/\{\{[^{}]*\}\}/g) ?? [];
 
+// Regression: a link somebody gave a field vanished at once, and typing beside one that was stored took it off.
+describe("a link somebody gives a field", () => {
+  const TOKENS = ["{{company.name}}", "{{Company Name}}", "{{ZZ is no field}}"];
+  const HREF = "https://zz.test/kopi";
+  const linked = (editor: Editor) => {
+    const found: [string, string][] = [];
+    editor.state.doc.descendants((node) => void node.marks.filter(({ type }) => type.name === "link").forEach(({ attrs }) => found.push([node.text ?? "", String(attrs.href)])));
+    return found;
+  };
+
+  const placeOf = (editor: Editor, token: string) => {
+    let place = -1;
+    editor.state.doc.descendants((node, pos) => void (node.isTextblock && (place = pos + 1 + node.textContent.indexOf(token))));
+    return place;
+  };
+
+  it.each(TOKENS)("stays on %s, made on the whole or on a part of it, stored, and typed beside", (token) => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: token.length - 1 }), fc.integer({ min: 1, max: token.length }), (start, length) => {
+        const editor = open({ sections: true }, { type: "doc", content: [line("ZZ " + token + " at")] });
+        const from = placeOf(editor, token) + start;
+        editor.view.dispatch(editor.state.tr.addMark(from, Math.min(from + length, placeOf(editor, token) + token.length), editor.schema.marks.link!.create({ href: HREF })));
+        expect(linked(editor)).toEqual([[token, HREF]]);
+        const again = open({ sections: true }, editor.getJSON());
+        for (const beside of [token.length, 0]) again.view.dispatch(again.state.tr.insert(placeOf(again, token) + beside, again.schema.text(" ")));
+        expect(linked(again)).toEqual([[token, HREF]]);
+        editor.destroy();
+        again.destroy();
+      }),
+    );
+  });
+});
+
 describe("a field that is pasted", () => {
   // Regression: "company.name" became a web address in the braces, which printed as they were.
   it("is one field in a template, whatever was round it, and never a link", () => {

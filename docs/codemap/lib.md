@@ -991,6 +991,7 @@ src/lib/templates/word-template-option-label.ts — the text of one template in 
 src/lib/templates/word-template-option-label.test.ts — Test: the template pick-list label
 src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
 src/lib/templates/whole-tokens.ts — A text with every {{field}} in one piece again, without the web link an editor made of its name
+src/lib/templates/field-link.ts — The link somebody gave a {{field}}, not an address made from its own letters
 src/lib/templates/whole-tokens.invariants.test.ts — Property test: joining the pieces of a field changes no letter, and it prints its value
 src/lib/templates/money-text-or-null.ts — MoneyTextOrNull (renamed from money-text.ts)
 src/lib/uploads/accepted-upload-types.ts — accepted real MIME types
@@ -2446,6 +2447,8 @@ src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout 
 src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
 src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
 src/lib/templates/agreement/agreement-person-key.ts — The key of somebody an agreement names: a post of the company or a contact
+src/lib/templates/agreement/gone-people-text.ts — Says who an agreement names that is gone, and from where
+src/lib/templates/agreement/gone-people-text.test.ts — Names each once, contacts and officers apart
 src/lib/templates/agreement/needs-agreement.ts — Whether a template prints anything of a service agreement
 src/lib/templates/agreement/scope-stand-in-start.ts — How the marked blank for a scope that cannot print starts
 src/lib/templates/agreement/prints-services.ts — Whether text prints the services of an agreement with their scope of work

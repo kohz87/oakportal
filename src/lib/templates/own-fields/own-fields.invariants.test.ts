@@ -126,8 +126,8 @@ describe("fields made in a text", () => {
     expect(linkedClash(doc([amount], section("a", clauseLine("zz_loan")), section("b", clauseLine("zz_outer"))), words)).toBeNull();
   });
 
-  // Regression: it depended on what came first, and on whether the page had read the wording yet.
-  it("with one name are asked about exactly when they ask for different things, whichever comes first and wherever it stands", () => {
+  // Once the wording of both is read. That the page reads it before it asks is held by tests/own-fields-browser.test.ts ("asks the first time too").
+  it("with one name clash exactly when they ask for different things, whichever of the two texts comes first and wherever it stands", () => {
     const kind = fc.oneof(fc.constantFrom("text", "number", "currency", "date", "boolean", "person").map((type) => ({ type })), fc.constantFrom(["ZZ a", "ZZ b"], ["ZZ a"]).map((options) => ({ type: "choice", options })));
     fc.assert(
       fc.property(kind, kind, fc.boolean(), (one, other, isLinked) => {

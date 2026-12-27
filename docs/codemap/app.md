@@ -2558,6 +2558,7 @@ src/app/(staff)/money/agreements/[id]/actions/generate-letter-action.ts — Gene
 src/app/(staff)/money/agreements/[id]/actions/send-for-signing-action.ts — Send for signing server action for the agreements screen.
 src/app/(staff)/money/agreements/[id]/actions/terminate-agreement-action.ts — Terminate agreement server action for the agreements screen.
 src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.ts — Update agreement draft server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.test.ts — Saves the people of the draft, or those ticked where they are chosen again
 
 ## src/app/(staff)/money/agreements/_lib
 src/app/(staff)/money/agreements/_lib/agreement-effective-text.ts — the one effective date text the agreement page shows (set date, else activation day, else on signing)

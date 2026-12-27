@@ -11,6 +11,7 @@ import { generateEngagementLetter } from "@/server/agreements/generate-engagemen
 import { listAgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { loadAgreement } from "@/server/agreements/load-agreement";
 import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
+import { loadReplaceChoices } from "@/server/agreements/load-replace-choices";
 import { loadWhoSignsAgreement } from "@/server/agreements/load-who-signs-agreement";
 import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-signing";
 import { updateAgreementDraft } from "@/server/agreements/update-agreement-draft";
@@ -119,6 +120,56 @@ describe("the people of a service agreement (integration)", () => {
     expect(text).toMatch(/Signed by ZZ Adviser, Adviser\./);
     expect(text).toContain("Signed by ZZ Friend");
     expect(text).not.toMatch(/ZZ Friend, (Director|Contact|Signer|Officer)/i);
+  }, 60_000);
+
+  // Regression: every save was refused, even of a fee, with nowhere to choose again, and the letter was rendered without that signer and without a word.
+  it("somebody gone since stays, named as gone, while other changes are saved; they can be taken off or replaced, not put in anew, and nothing is sent before", async () => {
+    const left = await contact("ZZ Leaver");
+    const leaver = "contact:" + left;
+    const chan = await post("ZZ Chan", "DIRECTOR", await contact("ZZ Chan"));
+    const { agreementId, generatedDocumentId } = await createAgreementDraft(staff.ctx, body([ang, leaver], [chan, leaver]));
+    const other = await createAgreementDraft(staff.ctx, body([ang], [bala]));
+    const view = () => loadAgreement(staff.ctx, agreementId);
+    expect(await loadReplaceChoices(staff.ctx, await view())).toBeNull();
+    await generateEngagementLetter(staff.ctx, { agreementId });
+    await db.contact.update({ where: { id: left }, data: { deletedAt: new Date() } });
+    await db.companyOfficer.update({ where: { id: chan }, data: { isCurrent: false } });
+
+    const before = await view();
+    await updateAgreementDraft(noContacts, { ...body([ang, leaver], [chan, leaver]), termMonths: 24, agreementId });
+    const after = await view();
+    expect(after).toMatchObject({ termMonths: 24, representatives: before.representatives, signerOfficerIds: [chan, leaver] });
+
+    const letter = await generateEngagementLetter(staff.ctx, { agreementId });
+    expect(letter.people).toBe("ZZ Leaver is not in the contacts any more. ZZ Chan is not in office any more. Choose who takes their place under Edit draft.");
+    const { content } = await db.generatedDocument.findUniqueOrThrow({ where: { id: generatedDocumentId } });
+    for (const name of ["ZZ Leaver", "ZZ Chan"]) expect(content.replace(/<[^>]+>/g, " ")).toContain("Signed by " + name);
+    await expect(sendAgreementForSigning(staff.ctx, { agreementId })).rejects.toThrow();
+
+    const choices = (await loadReplaceChoices(staff.ctx, after))!;
+    expect(choices.gone.map(({ name }) => name).sort()).toEqual(["ZZ Chan", "ZZ Leaver"]);
+    expect(choices.signers.filter(({ ticked }) => ticked).map(({ id, role }) => [id, role])).toEqual([[leaver, "not in the contacts any more"], [chan, "not in office any more"]]);
+    expect(choices.representatives.filter(({ ticked }) => ticked).map(({ id }) => id)).toEqual([ang, leaver]);
+    expect(choices.signers.filter(({ ticked }) => !ticked).map(({ id }) => id).sort()).toEqual([ang, bala].sort());
+
+    // Gone is gone: not in another agreement, nor in the other list of this one.
+    await expect(updateAgreementDraft(staff.ctx, { ...body([ang], [bala, leaver]), agreementId: other.agreementId })).rejects.toThrow("not there any more");
+    await expect(updateAgreementDraft(staff.ctx, { ...body([ang, chan], [chan]), agreementId })).rejects.toThrow("current officers");
+    await updateAgreementDraft(staff.ctx, { ...body([ang], [bala, adviser]), agreementId });
+    expect(await loadReplaceChoices(staff.ctx, await view())).toBeNull();
+    expect((await generateEngagementLetter(staff.ctx, { agreementId })).people).toBe("");
+    const { envelopeId } = await sendAgreementForSigning(staff.ctx, { agreementId });
+    expect(await asked(envelopeId)).toEqual(["ZZ Adviser", "ZZ Ang", "ZZ Bala"]);
+    await db.companyOfficer.delete({ where: { id: chan } });
+  }, 60_000);
+
+  // Regression: the save failed with a fault of the program when a stored value was no list.
+  it("a draft whose stored people are no lists can still be opened and saved", async () => {
+    const { agreementId } = await createAgreementDraft(staff.ctx, body([ang], [bala]));
+    await db.serviceAgreement.update({ where: { id: agreementId }, data: { authorizedRepresentativeSnapshots: {}, signerContactIds: "zz" } });
+    expect(await loadAgreement(staff.ctx, agreementId)).toMatchObject({ representatives: [], signerOfficerIds: [] });
+    await updateAgreementDraft(staff.ctx, { ...body([ang], [bala]), agreementId });
+    expect((await loadAgreement(staff.ctx, agreementId)).signerOfficerIds).toEqual([bala]);
   }, 60_000);
 
   // Regression: "Open the letter" stood there before there was one.

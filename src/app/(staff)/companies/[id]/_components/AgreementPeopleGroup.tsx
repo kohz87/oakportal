@@ -3,14 +3,15 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import type { Party } from "@/lib/templates/party/party-types";
-import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
+import type { OfficerChoice } from "@/server/agreements/list-officer-choices";
 import { PartyContactSearch } from "../../../documents/generate/_components/PartyContactSearch";
 import { CheckGroup } from "./CheckGroup";
 
 export interface AgreementPeopleGroupProps {
   name: string;
   legend: string;
-  officers: AgreementFormOptions["officers"];
+  /** ticked: ticked from the start. */
+  officers: readonly (OfficerChoice & { ticked?: boolean })[];
   /** Whether this person may choose from the contacts too. */
   canPickContacts: boolean;
   errors?: readonly string[];
@@ -33,7 +34,7 @@ export function AgreementPeopleGroup({ name, legend, officers, canPickContacts, 
         name={name}
         legend={legend}
         options={[
-          ...officers.map((one) => ({ value: one.id, label: one.name + " · " + one.role })),
+          ...officers.map((one) => ({ value: one.id, label: one.name + " · " + one.role, ...(one.ticked ? { ticked: true as const } : {}) })),
           // Added already ticked; whoever is not wanted after all is unticked, as anybody else.
           ...added.map((one) => ({ value: one.key, label: one.name + " · from the contacts", ticked: true as const })),
         ]}

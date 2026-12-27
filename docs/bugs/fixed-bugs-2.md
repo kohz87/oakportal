@@ -568,3 +568,9 @@ Each test was seen to fail with its fix taken out.
 | A pasted {{company.name}} became a web link, printed as raw braces, and the page said "Nothing missing" | pasted-fields.invariants.test.ts, whole-tokens.invariants.test.ts |
 | For whom a section prints could not be said when it was added | tests/template-page-truth-browser.test.ts, written-sections.test.ts |
 | "Preview PDF" printed the last published version without saying so, and a new template came out blank | tests/template-preview-browser.test.ts, tests/integration/template-sections.test.ts |
+| "Preview PDF" printed the wording of any section of the library for somebody who may not read it | tests/integration/template-sections.test.ts |
+| A real web link on a field vanished at once, when typing beside it, and when a stored text was read | pasted-fields.invariants.test.ts, whole-tokens.invariants.test.ts |
+| An agreement that names a deleted contact, or somebody who left office, refused every save, and its letter left the contact out without a word | tests/integration/agreement-people.test.ts, tests/integration/agreement-replace-browser.test.ts |
+| A longer table above a table with one row for each person printed as one table with it | join-repeated-tables.test.ts |
+| A signature block showed "Role" as a blank to fill where empty details print nothing | live-people-editing.test.ts |
+| A draft agreement whose stored people were no lists could not be saved | tests/integration/agreement-people.test.ts, stored-agreement-people.test.ts |

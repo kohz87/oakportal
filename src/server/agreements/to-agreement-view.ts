@@ -1,4 +1,5 @@
 import type { AuthorizedRepresentativeSnapshot } from "./representative-types";
+import { storedAgreementPeople } from "./stored-agreement-people";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import type { PlaceholderRef } from "./variant-snapshot-types";
 import { parseTieredPricing } from "@/server/billing/tiered/parse-tiered-pricing";
@@ -68,6 +69,7 @@ export type AgreementView = {
 export function toAgreementView(row: AgreementRow): AgreementView {
   const requiredOf = (value: unknown): PlaceholderRef[] =>
     Array.isArray(value) ? (value as PlaceholderRef[]).filter((p) => p.required === true) : [];
+  const people = storedAgreementPeople(row);
   return {
     id: row.id,
     status: row.status,
@@ -86,8 +88,8 @@ export function toAgreementView(row: AgreementRow): AgreementView {
     documentStatus: row.generatedDocument.status,
     letterReady: row.generatedDocument.pdfFileId !== null,
     letterHasText: row.generatedDocument.hasText,
-    representatives: row.authorizedRepresentativeSnapshots as unknown as AuthorizedRepresentativeSnapshot[],
-    signerOfficerIds: Array.isArray(row.signerContactIds) ? (row.signerContactIds as string[]) : [],
+    representatives: people.representatives,
+    signerOfficerIds: people.signerIds,
     entities: row.entities.map((entity) => ({ companyId: entity.companyId, name: entity.nameSnapshot, uen: entity.uenSnapshot })),
     items: row.items.map((item) => ({
       id: item.id,

@@ -260,6 +260,11 @@ src/server/agreements/generate-engagement-letter.ts — Generate engagement lett
 src/server/agreements/item-data.ts — Item data (service agreements).
 src/server/agreements/item-scalar-data.ts — Item scalar data (service agreements).
 src/server/agreements/list-agreement-form-options.ts — List agreement form options (engagement-letter templates only, with the default)
+src/server/agreements/list-gone-people.ts — Those an agreement names who left office or the contacts since
+src/server/agreements/list-officer-choices.ts — The people in office an agreement can name, each once with all their posts
+src/server/agreements/load-replace-choices.ts — Whom to choose from on the agreement page while somebody it names is gone
+src/server/agreements/stored-agreement-people.ts — The representatives and signers stored with an agreement; what is no list is nobody
+src/server/agreements/stored-agreement-people.test.ts — Reads the lists, and anything else as nobody
 src/server/agreements/list-company-agreements.ts — List company agreements (service agreements).
 src/server/agreements/load-agreement-envelope.ts — The agreement letter's newest envelope, with each signer's status, link presence and the mail trail
 src/server/agreements/load-agreement-row.ts — Load agreement row (service agreements).
@@ -640,6 +645,7 @@ src/server/templates/library/assert-may-be-signed.ts — Refuses a signature blo
 src/server/templates/library/kept-wording.ts — The wording a save without one keeps, or why there is none to keep
 src/server/templates/library/list-library-sections.ts — The live sections of the library by name, with their kind and what a template starts with
 src/server/templates/library/refresh-section-wordings.ts — The wording of now of the sections a template on screen follows; one that is gone is left out
+src/server/templates/library/load-readable-partials.ts — The sections named by a text on screen, no more than the person may read
 src/server/templates/library/list-section-users.ts — where each section is used: templates and services by count, and by name for somebody who may see them
 src/server/templates/library/save-section-to-library.ts — Puts a section of a template, as it is in the editor now, in the library
 src/server/templates/library/stored-settings-json.ts — The settings column of a section, from settings given or read back

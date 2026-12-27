@@ -20,7 +20,7 @@ import { WORD_TEMPLATE_PREVIEW_REFUSAL } from "@/lib/templates/word-template-not
 import { getLetterhead } from "./get-letterhead";
 import { getTemplate } from "./get-template";
 import { letterheadPrint } from "./letterhead-print";
-import { loadPartialMap } from "./load-partial-map";
+import { loadReadablePartials } from "./library/load-readable-partials";
 import { loadPreviewSnapshot } from "./load-preview-snapshot";
 import { marginsOf } from "./margins-of";
 import { templateInputSchema } from "./schemas";
@@ -30,7 +30,7 @@ export type RenderedTemplatePdf = { bytes: Uint8Array; fileName: string };
 
 // Fills a live template with the sample company and renders it to PDF, with the letterhead when enabled. A section follows the
 // tick given for it, else its rule and default; a repeated one prints for the sample company's people, and an engagement letter for a made-up agreement. Refuses a Word template.
-// onScreen: the text and page size of the template's page, printed instead of what was last published. It is read as strictly as one that is saved, and not stored.
+// onScreen: the text and page size of the template's page, printed instead of what was last published. It is read as strictly as one that is saved, and not stored; a section of the library that may not be read is named as missing.
 export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: SectionTicks = {}, onScreen?: { contentJson: unknown; pageSize: unknown }): Promise<RenderedTemplatePdf> {
   await requirePermission(ctx, "templates", "read");
   const template = await getTemplate(ctx, templateId);
@@ -39,7 +39,7 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
   const shown = onScreen && parseOrThrow(templateInputSchema.pick({ contentJson: true, pageSize: true }).required(), onScreen);
   const doc = shown?.contentJson ?? (await templateAsSections(ctx, template)).doc;
   const [partials, snapshot, letterhead] = await Promise.all([
-    loadPartialMap(ctx, templatePartialKeys(doc)),
+    loadReadablePartials(ctx, template, templatePartialKeys(doc)),
     loadPreviewSnapshot(ctx),
     getLetterhead(ctx),
   ]);

@@ -21,6 +21,8 @@ describe("tables made in the editor that repeat", () => {
     ["one with other columns stays by itself", 2, [section("a", null, table(["ZZ", "ZZ", "ZZ"])), section("r", "directors", ROW)]],
     ["a whole table for each person does not go on under another", 2, [section("a", null, HEAD), section("r", "directors", OWN)]],
     ["two different tables of a person stay apart", 6, [section("r", "directors", OWN, table(["{{director.role}}", "ZZ"]))]],
+    // Regression: they printed as one table.
+    ["a longer table above or below that is not its head or total stays by itself", 3, [section("a", null, table(["Bank", "ZZ"], ["Currency", "ZZ"])), section("r", "directors", ROW), section("z", null, table(["Paid by", "ZZ"], ["Paid on", "ZZ"]))]],
   ])("%s, in the template's PDF as in a document", (_how, count, content) => {
     const doc: TiptapNode = { type: "doc", attrs: { letter: "now" }, content };
     for (const html of [renderTemplateHtml({ contentJson: doc, data: DATA, partials: [] }), renderLiveHtml(makeLiveExample(doc, DATA))]) {

@@ -30,6 +30,20 @@ describe("a field whose letters stand in pieces", () => {
     expect(print(doc(text("{{company.name}}", link("https://zz.test/kopi"))))).toContain('href="https://zz.test/kopi"');
   });
 
+  // Regression: every link went when the braces were split, also a real one, and one on words that are no field.
+  it("keeps a real link on any part of it, whether its words are a field or not, and drops only one made from its letters", () => {
+    fc.assert(
+      fc.property(fc.constantFrom("company.name", "Company Name", "ZZ is no field"), fc.nat(20), fc.nat(20), fc.boolean(), (name, a, b, isReal) => {
+        const token = "{{" + name + "}}";
+        // A made one is on the name; a real one is wherever somebody put it.
+        const [from, to] = isReal ? [a % (token.length - 1), token.length - (b % 2)] : [2, token.length - 2];
+        const href = isReal ? "https://zz.test/kopi" : "http://" + name.replace(/ /g, "%20") + "/";
+        const pieces = [text(token.slice(0, from)), text(token.slice(from, to), link(href)), text(token.slice(to))].filter((one) => one.text);
+        expect(wholeTokens(doc(...pieces))).toEqual(doc(text(token, ...(isReal ? [link(href)] : []))));
+      }),
+    );
+  });
+
   it("is named beside what is missing when no field has that name, in a made document", () => {
     const live = makeLiveExample(doc(text("ZZ {{"), text("Company Name", link("http://zz.test")), text("}} and {{Company Name}}")), DATA);
     expect(openPoints(live).needs).toEqual(["Write in the text what belongs where it says “{{Company Name}}”."]);

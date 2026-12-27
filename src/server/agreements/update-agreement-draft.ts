@@ -12,20 +12,22 @@ import { assertAgreementDraft } from "./assert-agreement-draft";
 import { assertMayPickContacts } from "./assert-may-pick-contacts";
 import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
+import { listGonePeople } from "./list-gone-people";
 import { loadFeesForAudit } from "./load-fees-for-audit";
 import { prepareDraftItems } from "./prepare-draft-items";
 import { assertNotOutForSigning } from "@/server/generation/assert-not-out-for-signing";
 import { lockGeneratedDocument } from "@/server/generation/versions/lock-generated-document";
 import { revertLetterToDraft } from "./revert-letter-to-draft";
 import { resolveAgreementEntities } from "./resolve-agreement-entities";
-import type { AuthorizedRepresentativeSnapshot } from "./representative-types";
 import { resolveRepresentatives } from "./resolve-representatives";
 import { updateAgreementDraftSchema } from "./schemas";
+import { storedAgreementPeople } from "./stored-agreement-people";
 import { writeAgreementEntities } from "./write-agreement-entities";
 import { writeAgreementItems } from "./write-agreement-items";
 
 // Saves the draft's dates, people, companies, services, field values and fee lines. The letter's batch values are
 // updated too, so the next render of the letter uses them. Refused once the letter is out for signing. A finalised letter (left over from a voided envelope) goes back to draft.
+// Somebody it names who is gone since (list-gone-people.ts) stays as they are stored until they are taken off, so that everything else can still be saved; nobody who is gone can be put in anew.
 export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ agreementId: string }> {
   const data = parseOrThrow(updateAgreementDraftSchema, input);
   await requirePermission(ctx, "billing", "update");
@@ -40,9 +42,14 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
   await assertNoLiveEnvelope(ctx, agreement.generatedDocumentId);
 
   const entities = await resolveAgreementEntities(ctx, agreement.primaryCompanyId, data.relatedCompanyIds);
-  const known = [...(agreement.authorizedRepresentativeSnapshots as AuthorizedRepresentativeSnapshot[]).map(({ id }) => id), ...(agreement.signerContactIds as string[])];
-  await assertMayPickContacts(ctx, [...data.representativeOfficerIds, ...data.signerOfficerIds], known);
-  const people = await resolveRepresentatives(ctx, agreement.primaryCompanyId, data.representativeOfficerIds, data.signerOfficerIds);
+  const stored = storedAgreementPeople(agreement);
+  await assertMayPickContacts(ctx, [...data.representativeOfficerIds, ...data.signerOfficerIds], [...stored.representatives.map(({ id }) => id), ...stored.signerIds]);
+  const gone = await listGonePeople(ctx, agreement.primaryCompanyId, stored);
+  const isGone = (id: string) => gone.some((one) => one.id === id);
+  const goneReps = stored.representatives.filter(({ id }) => isGone(id));
+  const staysGone = (id: string) => isGone(id) && stored.signerIds.includes(id);
+  const people = await resolveRepresentatives(ctx, agreement.primaryCompanyId, data.representativeOfficerIds.filter((id) => !goneReps.some((one) => one.id === id)), data.signerOfficerIds.filter((id) => !staysGone(id)));
+  const representatives = data.representativeOfficerIds.map((id) => [...people.representatives, ...goneReps].find((one) => one.id === id)!);
   const prepared = await prepareDraftItems(ctx, data.items, entities.map((entity) => entity.companyId));
   const letter = await findLetterBatchItem(ctx, agreement.generatedDocumentId);
 
@@ -54,8 +61,8 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
     await tx.serviceAgreement.update({
       where: { id: agreement.id },
       data: {
-        authorizedRepresentativeSnapshots: asJson(people.representatives),
-        signerContactIds: asJson(people.signers.map((signer) => signer.id)),
+        authorizedRepresentativeSnapshots: asJson(representatives),
+        signerContactIds: asJson(data.signerOfficerIds),
         agreementDate: new Date(data.agreementDate + "T00:00:00.000Z"),
         effectiveDate: data.effectiveDate ? new Date(data.effectiveDate + "T00:00:00.000Z") : null,
         termMonths: data.termMonths,
