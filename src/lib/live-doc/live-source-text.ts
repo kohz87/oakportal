@@ -17,7 +17,7 @@ export function liveSourceText({ source, note, name }: { source: LiveSource; not
     case "service":
       return "The company's services";
     case "agreement":
-      return "The agreement";
+      return note ? "The agreement, " + note : "The agreement";
     case "form":
       return "A form";
     case "date":

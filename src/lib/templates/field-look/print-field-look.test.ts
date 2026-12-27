@@ -23,6 +23,10 @@ describe("printFieldLook", () => {
     expect(printFieldLook("1 Dec 2026", { ...look, date: "d MMMM yyyy", letterCase: "upper" })).toBe("1 DECEMBER 2026");
   });
 
+  it("prints the words of an effective date as they stand in a sentence, in every date pattern", () => {
+    for (const date of FIELD_DATE_PATTERNS) expect("on " + printFieldLook("the date of signing", { ...look, date }, " (the Effective Date)") + " (the Effective Date)").toBe("on the date of signing (the Effective Date)");
+  });
+
   it("does not double a full stop", () => {
     expect(printFieldLook("ZZ Kopi Pte. Ltd.", { ...look, letterCase: "upper" }, ". Next")).toBe("ZZ KOPI PTE. LTD");
     expect(printFieldLook("ZZ Kopi Pte. Ltd.", null, ", which")).toBe("ZZ Kopi Pte. Ltd.");

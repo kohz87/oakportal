@@ -13,6 +13,7 @@ import { getDocumentFiling } from "@/server/sharepoint/filing/get-document-filin
 import { listDocumentEnvelopes } from "@/server/generation/list-document-envelopes";
 import { loadDeleteBlockers } from "@/server/generation/load-delete-blockers";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { wizardResumeHref } from "../../esigning/new/_lib/wizard-resume-href";
 import { LetterNotMade } from "../../_lib/LetterNotMade";
 import { AddCommentForm } from "./_components/AddCommentForm";
 import { ArchiveToggleForm } from "./_components/ArchiveToggleForm";
@@ -30,7 +31,7 @@ export const metadata: Metadata = { title: "Generated document · Oakportal" };
 
 // A draft opens at the last step of Generate documents instead (DraftWorkflow); its comments (?comments=1) are here, and so is a draft for somebody who may only read.
 // One generated document: preview, comments, edit, finalise and unlock, download, send for e-signing and delete. Each status has one main
-// button: Edit for a draft, Send for e-signing once finalised, Download signed PDF once signed (sending again is in the "…" menu), Unarchive once archived.
+// button: Edit for a draft, Send for e-signing once finalised (Continue draft when it is in an envelope that is not sent yet), Download signed PDF once signed (sending again is in the "…" menu), Unarchive once archived.
 export default async function Page(props: {
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -60,6 +61,10 @@ export default async function Page(props: {
   const letterOf = isDraft && !doc.hasPdf && !doc.wordFile ? await findLetterAgreement(ctx, id) : null;
   const isSigned = isFinal && doc.signedPdf;
   const sendHref = "/documents/esigning/new?generated=" + doc.id + "&back=" + encodeURIComponent("/documents/generated/" + doc.id);
+  // What the wizard needs to open: as in the list of envelopes.
+  const mayContinue = async () => (await Promise.all([hasPermission(ctx, "esigning", "update"), hasPermission(ctx, "vault", "read")])).every(Boolean);
+  const unsent = isFinal ? envelopes?.find((envelope) => envelope.status === "DRAFT") : undefined;
+  const draftEnvelope = unsent && (await mayContinue()) ? { id: unsent.id, href: wizardResumeHref(unsent.id, "/documents/generated/" + doc.id) } : null;
   const outForSigning = envelopes?.find((envelope) => envelope.status === "SENT" || envelope.status === "IN_PROGRESS") ?? null;
   const finalizedNote = doc.finalizedAt
     ? "Finalised " + formatRelativeDateTime(doc.finalizedAt) + (doc.finalizedByName ? " by " + doc.finalizedByName : "")
@@ -85,11 +90,17 @@ export default async function Page(props: {
               <a className={buttonClasses({ variant: "primary" })} href={"/documents/generated/" + doc.id + "/file"} download>
                 Download signed PDF
               </a>
-            ) : isFinal ? (
+            ) : isFinal && !draftEnvelope ? (
               <ButtonLink href={sendHref} variant="primary" icon="pen">
                 Send for e-signing
               </ButtonLink>
             ) : null}
+            {draftEnvelope ? (
+              <ButtonLink href={draftEnvelope.href} variant={isSigned ? undefined : "primary"} icon="pen">
+                Continue draft
+              </ButtonLink>
+            ) : null}
+            {draftEnvelope && !isSigned ? <ButtonLink href={sendHref}>Start another envelope</ButtonLink> : null}
             {isFinal ? <UnlockButton documentId={doc.id} outForSigning={outForSigning} /> : null}
             {isDraft ? (
               <Button icon="pen" reason="Finalise it first">
@@ -120,6 +131,7 @@ export default async function Page(props: {
         }
       />
       {isArchived ? <p className="gen-caption">Archived. Unarchive it to edit or send it.</p> : null}
+      {draftEnvelope && !isSigned ? <p className="gen-caption">It is in an envelope that is not sent yet: Continue draft opens that one. Start another envelope makes a second one and leaves the draft as it is.</p> : null}
       <div className="row">
         <section className="grow gen-main">
           <section className="card gen-stage">
@@ -148,7 +160,7 @@ export default async function Page(props: {
           <Card title="Details">
             <KeyValue pairs={documentDetailPairs(doc, doc.signedAt, filing ? sharePointFilingValue(filing) : null)} />
           </Card>
-          <DocumentEnvelopesCard envelopes={envelopes} />
+          <DocumentEnvelopesCard envelopes={envelopes} draft={draftEnvelope} />
         </aside>
       </div>
     </>

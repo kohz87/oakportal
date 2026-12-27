@@ -17,7 +17,7 @@ const styles = readFileSync("src/styles/esigning.css", "utf8");
 const signer = { id: "s1", name: "Mei Ling Tan", role: "Signer", email: "", group: "A" } as unknown as WizardSigner;
 const list = (order: "Parallel" | "Sequential") =>
   renderToStaticMarkup(
-    <SignerList signers={[signer]} order={order} onGroup={() => undefined} onMove={() => undefined} onEdit={() => undefined} onRemove={() => undefined} onPending={() => undefined} edit={() => ({ companyId: null, myEmail: "", person: null, loading: false, canSaveContact: false, canUpdateContact: false, canLinkOfficer: false, canReadContacts: false, signerContactIds: [], onSaved: () => undefined })} />,
+    <SignerList signers={[signer]} order={order} onGroup={() => undefined} onMove={() => undefined} onEdit={() => undefined} onRemove={() => undefined} onPending={() => undefined} edit={() => ({ companyId: null, myEmail: "", person: null, loading: false, listFailed: false, canSaveContact: false, canUpdateContact: false, canLinkOfficer: false, canReadContacts: false, signerContactIds: [], onSaved: () => undefined })} />,
   );
 
 describe("signers step layout", () => {

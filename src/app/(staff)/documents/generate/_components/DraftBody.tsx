@@ -24,7 +24,7 @@ export async function DraftBody({ ctx, doc }: { ctx: Ctx; doc: Awaited<ReturnTyp
     return (
       <>
         {stops}
-        <LiveEditor key={doc.id} documentId={doc.id} revision={doc.revision} live={doc.live} repaired={doc.repaired} stops={doc.stops} userId={ctx.userId} {...beside} />
+        <LiveEditor key={doc.id} documentId={doc.id} revision={doc.revision} live={doc.live} mended={doc.mended} dateNotice={doc.dateNotice} stops={doc.stops} userId={ctx.userId} {...beside} />
       </>
     );
   }

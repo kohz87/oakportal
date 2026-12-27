@@ -2091,7 +2091,7 @@ src/app/(staff)/documents/esigning/new/_lib/blocks-nobody-signs.test.ts — Test
 src/app/(staff)/documents/esigning/new/_lib/auto-place-about.ts — How the signature fields are placed and what goes to the AI connector, said before it happens
 src/app/(staff)/documents/esigning/new/actions/place-waiting-fields-action.ts — Places the fields of an envelope that waited for its signers, once, and returns the fields and the result line
 src/app/(staff)/documents/generate/_components/WizardNav.test.tsx — Tests the batch bar: order, reasons, short labels, saved note
-src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.tsx — Discard draft button of the batch bar; asks before deleting; an already gone draft counts as discarded
+src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.tsx — Discard draft button of the batch bar, or in the menu of a row of the list; asks before deleting; an already gone draft counts as discarded
 src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.test.tsx — Tests for DiscardBatchDraftButton
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — Step 1: pick templates and presets, 20 templates a page in one line each, with the chosen ones beside the list
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.test.tsx — Tests template paging, the one line of a template and the chosen ones beside the list
@@ -2230,8 +2230,8 @@ src/app/(staff)/documents/generated/[id]/_components/CommentList.tsx — comment
 src/app/(staff)/documents/generated/[id]/_components/DeleteDocumentDialog.test.tsx — Tests the delete dialog: names the document; a blocked one links what stops it and has no Delete
 src/app/(staff)/documents/generated/[id]/_components/DeleteDocumentDialog.tsx — Confirms moving a generated document to the recycle bin, with a reason, or says why it cannot be deleted
 src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — Text editor in document mode with sticky save row, Ctrl/Cmd+S and unsaved warning
-src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.test.tsx — Tests the spelling of the empty envelopes card
-src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — card renamed "E-signing envelopes"
+src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.test.tsx — Tests the empty envelopes card, the documents it names and a draft that is not sent
+src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — The envelopes a document is in, with every document in each, and which are not sent
 src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.test.tsx — Tests the three save states of the editor save row
 src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.tsx — Sticky row under the editor: unsaved, saving, saved or why a save was refused, Save, and what follows on it
 src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — Finalise button form; secondary where Edit is the main action
@@ -2287,6 +2287,7 @@ src/app/(staff)/documents/generated/[id]/edit/_components/LiveEditor.tsx — The
 src/app/(staff)/documents/generated/[id]/edit/actions/pick-live-answer-action.ts — The values a picked person or fee gives this document
 src/app/(staff)/documents/generated/[id]/edit/actions/pick-live-people-action.ts — One person of the company's records to add to a list of a live document; saves nothing
 src/app/(staff)/documents/generated/[id]/edit/actions/save-live-document-action.ts — Saves the text, values and sections of a draft with live fields, and prints its PDF again. json is the document as text, because the editor's own objects cannot be sent
+src/app/(staff)/documents/generated/[id]/edit/actions/give-effective-date-action.ts — Puts the effective date typed in a document into its agreement, at a press
 src/app/(staff)/documents/generated/[id]/edit/actions/pick-live-sections-action.ts — Sections of the library or in own words, made for this draft and signed; saves nothing
 
 ## src/app/(staff)/documents/generated/[id]/editor-file
@@ -2298,13 +2299,14 @@ src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline pre
 ## src/app/(staff)/documents/generated/_components
 src/app/(staff)/documents/generated/_components/BulkResultDialog.test.tsx — Tests that the bulk result lists only the documents not done, with links, and how many more were left out
 src/app/(staff)/documents/generated/_components/BulkResultDialog.tsx — What a bulk action did not do, per document, with why and a link to what stops it
+src/app/(staff)/documents/generated/_components/DraftBatchDetails.tsx — An unfinished batch opened in its row: its companies, documents and how far each is
 src/app/(staff)/documents/generated/_components/GeneratedBulkBar.actions.test.tsx — Tests bulk action failures, the Finalise count, Send visibility and opening the wizard, and zip reasons
 src/app/(staff)/documents/generated/_components/GeneratedBulkBar.test.tsx — Tests which bulk actions show for the ticked documents and permissions
 src/app/(staff)/documents/generated/_components/GeneratedBulkBar.tsx — Bulk actions for ticked documents: finalise, archive, unarchive, delete, download zip, send for e-signing
 src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx — "Select all on this page" box above the generated documents table
 src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
 src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests the Signed on column, the tick boxes and what each row opens
-src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table with tick boxes and the bulk action bar; a generation that has made nothing yet says its step and can be discarded
+src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table with tick boxes and the bulk action bar; a generation that has made nothing yet says its step, has Discard in a menu, and opens in place to its documents
 
 ## src/app/(staff)/documents/generated/_lib
 src/app/(staff)/documents/generated/_lib/bulk-result-text.test.ts — Tests the one-line summary of a bulk action
@@ -2320,6 +2322,7 @@ src/app/(staff)/documents/generated/_lib/listed-row-href.ts — Where a row of t
 ## src/app/(staff)/documents/generated/actions
 src/app/(staff)/documents/generated/actions/bulk-generated-action.ts — Server action: one bulk action over ticked documents, one outcome per document
 src/app/(staff)/documents/generated/actions/discard-drafts-action.ts — Server action: discards the ticked drafts that have made nothing yet, one outcome per draft
+src/app/(staff)/documents/generated/actions/load-draft-documents-action.ts — Server action: the documents of one of the person's unfinished batches
 src/app/(staff)/documents/generated/actions/send-generated-for-signing-action.ts — Server action: start a draft envelope from ticked documents and return its id
 
 ## src/app/(staff)/documents/generated/download
@@ -3426,6 +3429,7 @@ src/app/(staff)/companies/[id]/audit/export/route.ts — GET download of the com
 src/app/(staff)/contacts/[id]/audit/export/route.ts — GET download of the contact audit CSV
 src/app/(staff)/documents/generate/_components/FieldInput.test.tsx — Tests for FieldInput: the control drawn for each type, and its problem message inside the field and linked to it
 src/app/(staff)/documents/generate/_components/FieldInput.tsx — One value control from its field type: date, time, number, S$ amount, textarea, dropdown (a choice, yes or no) or text
+src/app/(staff)/documents/generate/_components/EffectiveDateInput.tsx — When an agreement takes effect: a date box, or the words "the date of signing"
 src/app/(staff)/documents/generate/_components/GenerateWizard.test.tsx — Tests the steps, the bar, old drafts at their new step, and too many companies
 src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx — Search any contact (at least 2 characters) and tick them for a people list
 src/app/(staff)/documents/generate/_components/PartyPicker.tsx — Choose the source of a people list (officers, shareholders, any contact), then the people
@@ -3968,6 +3972,8 @@ src/app/(staff)/documents/_live/_components/BlankStepper.tsx — The line above 
 src/app/(staff)/documents/_live/_components/FieldPopover.tsx — What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only here as the person's own words
 src/app/(staff)/documents/_live/_components/PersonDateBox.tsx — A date, a number or an amount of a listed person, in the box of its kind
 src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
+src/app/(staff)/documents/_live/_components/AgreementDateNote.tsx — Beside a typed effective date the agreement does not have: only in this document, with the press that puts it there too
+src/app/(staff)/documents/_live/_components/LiveAnswer.test.tsx — Test: an effective date nobody answered shows what the agreement says, and one typed here that it stands in this document alone
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
 src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the short toolbar at the left, its people, sections and questions at the right; on a phone one of the two
 src/app/(staff)/documents/_live/_components/LiveDetails.tsx — The values Oakportal read from its records, folded away because most are right. It starts open while one of them is missing

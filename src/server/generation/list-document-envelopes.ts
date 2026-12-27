@@ -12,6 +12,8 @@ export interface DocumentEnvelopeRow {
   status: string;
   createdAt: Date;
   completedAt: Date | null;
+  /** Every document in it, in its order; isThis marks the one asked about. */
+  documents: { id: string; name: string; isThis: boolean }[];
 }
 
 // The e-signing envelopes made from this generated document, newest first. Needs generation read and e-signing read.
@@ -28,10 +30,16 @@ export async function listDocumentEnvelopes(ctx: Ctx, input: unknown): Promise<D
   const ids = [...new Set(links.map((link) => link.envelopeId))];
   if (ids.length === 0) return [];
   const now = new Date();
+  const inside = await scoped.esigningEnvelopeDocument.findMany({
+    where: { envelopeId: { in: ids } },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    select: { id: true, envelopeId: true, fileName: true, generatedDocumentId: true },
+  });
+  const documentsOf = (envelopeId: string) => inside.filter((one) => one.envelopeId === envelopeId).map((one) => ({ id: one.id, name: one.fileName.replace(/\.pdf$/i, ""), isThis: one.generatedDocumentId === documentId }));
   const rows = await scoped.esigningEnvelope.findMany({
     where: { id: { in: ids }, deletedAt: null },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { id: true, title: true, status: true, expiresAt: true, createdAt: true, completedAt: true },
   });
-  return rows.map(({ expiresAt, ...row }) => ({ ...row, status: effectiveEnvelopeStatus({ status: row.status, expiresAt }, now) }));
+  return rows.map(({ expiresAt, ...row }) => ({ ...row, documents: documentsOf(row.id), status: effectiveEnvelopeStatus({ status: row.status, expiresAt }, now) }));
 }

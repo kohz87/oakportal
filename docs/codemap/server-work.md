@@ -291,6 +291,8 @@ src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreemen
 src/server/agreements/terminate-agreement.ts — Terminate an effective agreement or cancel a draft (service agreements), each with its own audit wording.
 src/server/agreements/to-agreement-view.ts — To agreement view (service agreements).
 src/server/agreements/update-agreement-draft.ts — Update agreement draft (service agreements).
+src/server/agreements/give-effective-date.ts — Puts the effective date typed in a document into its draft agreement, checked and recorded
+src/server/agreements/may-give-effective-date.ts — Whether this person may do that now
 src/server/agreements/variant-snapshot-types.ts — Variant snapshot types (service agreements).
 src/server/agreements/write-agreement-entities.ts — Write agreement entities (service agreements).
 src/server/agreements/write-agreement-items.ts — Write agreement items (service agreements).

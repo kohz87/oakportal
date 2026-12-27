@@ -48,6 +48,12 @@
 - A signature block for each director prints the post they hold, such as Nominee director. Documents already made stay as they are.
 - "Nothing missing" and "Ready to send" no longer stand beside something worth a look. The list of documents shows whole titles, and its red button is only for Delete.
 - The list of documents: every row can be ticked, also unfinished drafts, which "Discard drafts" throws away together. Each row ends in one button under "Action", as in the e-signing list.
+- An agreement without an effective date takes effect on signing, and its documents no longer print the agreement date in its place. They ask: type a date, or choose the words "the date of signing". Once the agreement is active, its day of activation is filled in when you open a draft or make it again, and the field says where the date comes from. A date taken from the agreement changes or goes with it; a date somebody typed stays. When a draft shows another date than it printed last, a line says why and leads to the date, the PDF and Word files show the same as the page, and the draft can't be finalised until somebody saved it. While the agreement has a date, a blank or "the date of signing" can't be saved: the field says so, and Save puts the agreement's date in and tells you. Finalised documents stay as they are.
+- A date typed in a document whose agreement has none stands "Only in this document". Who may edit the agreement can press "Put it into the agreement too". When that unlocks a finalised letter, it asks first and names the letter.
+- A zip of PDFs says when a draft was left out because it changed since it was last saved, and that saving it helps.
+- The list of documents: Continue is the button of every draft, also of a batch you saved before generating. Discard is in the "…" menu beside it. "Show 4 documents" opens the batch in place, with its companies, documents and how far each is.
+- The page of a document names every document in its envelopes and says when one is not sent. "Continue draft" is then the main button, and "Start another envelope" makes a second one.
+- E-signing: Enter in the form of a signer while the officer list is still loading is kept, and saved once when the list is here.
 
 ### Earlier changes
 

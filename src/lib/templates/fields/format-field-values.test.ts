@@ -26,6 +26,11 @@ describe("formatFieldValues", () => {
     expect(result.dates).toEqual({});
   });
 
+  it("prints the date of signing in the same letters however it was typed, and only as an effective date", () => {
+    const typed = " The Date Of SIGNING ";
+    expect(formatFieldValues({ "agreement.effectiveDate": typed, "custom.venue": typed }, []).values).toEqual({ "agreement.effectiveDate": "the date of signing", "custom.venue": typed });
+  });
+
   it("groups a number only when its key counts something", () => {
     const specs = ["custom.year", "custom.new_shares", "custom.page_count"].map((key) => ({ key, label: key, type: "number" as const, choices: [], source: "stored" as const }));
     const result = formatFieldValues({ "custom.year": "2026", "custom.new_shares": "12000", "custom.page_count": "1500" }, specs);

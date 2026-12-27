@@ -23,6 +23,12 @@ describe("fieldValueProblem", () => {
     expect(fieldValueProblem(spec("choice", "set", [{ value: "A", label: "A" }]), "A")).toBeNull();
   });
 
+  it("takes the words for the date an agreement takes effect, and for no other date", () => {
+    expect(fieldValueProblem({ ...spec("date"), key: "agreement.effectiveDate" }, " The date of signing ")).toBeNull();
+    expect(fieldValueProblem({ ...spec("date"), key: "agreement.effectiveDate" }, "soon")).toBe("Enter a date like 1 Dec 2026.");
+    expect(fieldValueProblem(spec("date"), "the date of signing")).toBe("Enter a date like 1 Dec 2026.");
+  });
+
   it("passes a blank value", () => {
     expect(fieldValueProblem(spec("date"), "  ")).toBeNull();
   });

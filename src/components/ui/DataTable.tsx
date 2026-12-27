@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cellContent } from "./cell-content";
 import { EmptyState } from "./EmptyState";
 import { columnClass } from "./column-class";
@@ -49,6 +49,8 @@ export interface DataTableProps<T> {
   visibleKeys?: readonly string[];
   /** Buttons for the last cell of each row, such as Edit. */
   rowActions?: (row: T) => ReactNode;
+  /** What is open under a row, over the whole width of the table; null for a closed one. */
+  rowDetail?: (row: T) => ReactNode;
   /** The bold title of the empty table. */
   emptyText?: string;
   /** The line under the title, for example "Change the filters or the company selector to see more." */
@@ -85,6 +87,7 @@ export function DataTable<T>({
   linkKey,
   visibleKeys,
   rowActions,
+  rowDetail,
   emptyText = "Nothing here",
   emptyHint,
   emptyAction,
@@ -153,8 +156,10 @@ export function DataTable<T>({
         ) : (
           shown.map((row, index) => {
             const href = rowHref ? rowHref(row) : undefined;
+            const detail = rowDetail?.(row);
             return (
-              <tr key={rowKey ? rowKey(row, index) : String(index)} data-row-id={rowKey ? rowKey(row, index) : undefined} className={cx(href && "click")}>
+              <Fragment key={rowKey ? rowKey(row, index) : String(index)}>
+              <tr data-row-id={rowKey ? rowKey(row, index) : undefined} className={cx(href && "click")}>
                 {columns.map((column, cellIndex) => {
                   const content = cellContent(row, column);
                   const sub = column.sub ? column.sub(row) : null;
@@ -190,6 +195,12 @@ export function DataTable<T>({
                 })}
                 {rowActions ? <td className="num act fx">{rowActions(row)}</td> : null}
               </tr>
+              {detail ? (
+                <tr className="t-detail">
+                  <td colSpan={span}>{detail}</td>
+                </tr>
+              ) : null}
+              </Fragment>
             );
           })
         )}

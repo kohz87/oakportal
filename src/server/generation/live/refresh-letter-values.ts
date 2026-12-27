@@ -18,6 +18,8 @@ import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { sameJson } from "@/lib/live-doc/same-json";
 import { setField } from "@/lib/live-doc/set-field";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
+import { withEffectiveDate } from "@/lib/live-doc/with-effective-date";
+import { EFFECTIVE_DATE_KEY } from "@/lib/templates/agreement/is-signing-words";
 import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
 import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
@@ -26,6 +28,7 @@ import { lookupPath } from "@/lib/templates/lookup-path";
 import { deadRefsText } from "@/lib/templates/numbering/dead-refs-text";
 import { findDeadRefs } from "@/lib/templates/numbering/find-dead-refs";
 import { assertDraftDocument } from "../assert-draft-document";
+import { loadEffectiveDates } from "../agreement/load-effective-dates";
 import { letterFieldValues } from "../agreement/letter-field-values";
 import { readItemAgreement } from "../agreement/read-item-agreement";
 import { withChosenAgreement } from "../agreement/with-chosen-agreement";
@@ -70,7 +73,8 @@ export async function refreshLetterValues(ctx: Ctx, documentId: string, { addJoi
     let { state } = live;
     for (const key of state.fieldOrder) {
       const field = state.fields[key]!;
-      if (isCompanyDerivedKey(key) !== derived || field.source === "person" || kept.has(key)) continue;
+      // The effective date has a reading of its own (dated).
+      if (field.source === "person" || isCompanyDerivedKey(key) !== derived || kept.has(key) || key === EFFECTIVE_DATE_KEY) continue;
       const value = formatTokenValue(lookupPath({ data, aliases: {} }, key)) ?? "";
       const idKey = Object.hasOwn(answers.idKeys, key) && (value === "" || isMaskedId(value)) ? answers.idKeys[key]! : null;
       if ((field.value === value && field.idKey === idKey) || (field.idKey && value !== "" && known[field.idKey] === value)) continue;
@@ -80,7 +84,8 @@ export async function refreshLetterValues(ctx: Ctx, documentId: string, { addJoi
   };
   // The answers first: they decide the sections, and these say which question holds the financial year of the fees.
   const master = await withChosenAgreement(ctx, { ...((batch.masterFieldValues ?? {}) as Record<string, string>), ...readOwnValues(item.configuration) }, readItemAgreement(item.configuration));
-  const answered = applyLiveRules(read(before, { ...formatFieldValues(master, specs).values, ...letterFieldValues(ctx, master), ...answers.values, ...answers.typedIds }, false)).live;
+  const dated = withEffectiveDate(before, (await loadEffectiveDates(ctx, [documentId])).get(documentId));
+  const answered = applyLiveRules(read(dated, { ...formatFieldValues(master, specs).values, ...letterFieldValues(ctx, master), ...answers.values, ...answers.typedIds }, false)).live;
   const loaded = await loadPrintData(ctx, companyId, { idFields: [], idKeys: {}, mayPrint: false, secrets: new Set(), documentYearEnd: liveYearEnd(answered) });
   // Its own signers or representatives, chosen in the letter or before it was made, stay whoever the agreement names.
   const own = new Set(Object.keys(before.state.people).filter((list) => ownsAgreementList(before.state, list, itemPeople(item.configuration))));

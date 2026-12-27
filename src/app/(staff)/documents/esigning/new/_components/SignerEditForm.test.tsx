@@ -31,6 +31,7 @@ describe("SignerEditForm", () => {
     myEmail: "staff@example.com",
     person: null,
     loading: false,
+    listFailed: false,
     canSaveContact: true,
     canUpdateContact: true,
     canLinkOfficer: true,
@@ -139,9 +140,59 @@ describe("SignerEditForm", () => {
     }
   });
 
-  it("waits for the officer list before a contact-less officer can be saved", () => {
+  // GH21: Enter did nothing while the officer list was on its way.
+  describe("saved while the officer list loads", () => {
     const officerSigner = { ...signer, contactId: null, officerId: "o1" };
-    expect(find(render(officerSigner, { loading: true }), Button)[1]).toMatchObject({ disabled: true });
+    const said = (tree: ReactElement) => findElements(tree, (element) => element.props.role === "status").length;
+
+    it("is kept, says so, and is carried out once when the list is here", async () => {
+      expect(find(render(officerSigner, { loading: true }), Button)[1]).toMatchObject({ disabled: false });
+      type(0, "ZZ UX TEST Mei Two", officerSigner);
+      for (let press = 0; press < 3; press += 1) await submit(officerSigner, { loading: true });
+      const tree = render(officerSigner, { loading: true });
+      expect(said(tree)).toBe(1);
+      expect(find(tree, TextInput).every((input) => input.readOnly)).toBe(true);
+      expect(find(tree, Button).map((button) => Boolean(button.disabled))).toEqual([false, true]);
+      expect(saveSignerContactAction).not.toHaveBeenCalled();
+      for (let draw = 0; draw < 3; draw += 1) {
+        render(officerSigner, { person: officer });
+        await settle();
+      }
+      expect(saveSignerContactAction).toHaveBeenCalledOnce();
+      expect(saveSignerContactAction).toHaveBeenCalledWith(expect.objectContaining({ officerId: "o1", name: "ZZ UX TEST Mei Two" }));
+      expect(onSave).toHaveBeenCalledOnce();
+      expect(said(render(officerSigner, { person: officer }))).toBe(0);
+    });
+
+    it("saves nothing when nobody pressed Enter, and says a mistake at once instead of waiting with it", async () => {
+      type(1, "not an address", officerSigner);
+      render(officerSigner, { person: officer });
+      expect(onSave).not.toHaveBeenCalled();
+      await submit(officerSigner, { loading: true });
+      expect(alert(render(officerSigner, { loading: true }))).toBe("Enter a valid email address.");
+      render(officerSigner, { person: officer });
+      await settle();
+      expect(onSave).not.toHaveBeenCalled();
+    });
+
+    it("says that the list could not be read, and saves for this envelope at the next press", async () => {
+      await submit(officerSigner, { loading: true });
+      render(officerSigner, { listFailed: true });
+      await settle();
+      expect(onSave).not.toHaveBeenCalled();
+      expect(alert(render(officerSigner, { listFailed: true }))).toBe("The officer list could not be read, so nothing is saved yet. Press Save signer to change this envelope only.");
+      await submit(officerSigner);
+      expect(saveSignerContactAction).not.toHaveBeenCalled();
+      expect(onSave).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("tells a list that was read without the officer in it from one that could not be read", async () => {
+    const officerSigner = { ...signer, contactId: null, officerId: "o1" };
+    await submit(officerSigner, { loading: true });
+    render(officerSigner);
+    await settle();
+    expect(alert(render(officerSigner))).toBe("This officer is no longer in the company's list, so nothing is saved yet. Press Save signer to change this envelope only.");
   });
 
   it("opens the linked contact in a new tab, only when there is one the person may read", () => {

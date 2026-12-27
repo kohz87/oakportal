@@ -13,7 +13,7 @@ const CODE = `
   import { ToastProvider } from "@/components/ui/Toast";
   import { GeneratedTable } from "@/app/(staff)/documents/generated/_components/GeneratedTable";
   const rows = ${JSON.stringify(TITLES)}.map((title, at) => ({ id: "g" + at, title, status: at ? "FINALIZED" : "DRAFT", companyName: "ZZ UX TEST Lantern Holdings Pte. Ltd.", templateName: "ZZ Letter", createdByName: "ZZ Marcus Tan", finalizedAt: null, signedAt: null, updatedAt: new Date("2026-12-27T04:00:00Z") }));
-  createRoot(document.getElementById("app")).render(<AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {}, prefetch() {} }}><ToastProvider><GeneratedTable rows={rows} sort={{ baseHref: "/documents/generated", presorted: true }} toolbar={null} statusFilter="all" searchText="" /></ToastProvider></AppRouterContext.Provider>);
+  createRoot(document.getElementById("app")).render(<AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {}, prefetch() {} }}><ToastProvider><GeneratedTable canCreate rows={rows} sort={{ baseHref: "/documents/generated", presorted: true }} toolbar={null} statusFilter="all" searchText="" /></ToastProvider></AppRouterContext.Provider>);
 `;
 
 describe.skipIf(!existsSync(chromePath()))("the generated documents list in Chrome", () => {
@@ -46,5 +46,45 @@ describe.skipIf(!existsSync(chromePath()))("the generated documents list in Chro
       expect(seen.narrow, width + " px").toBeGreaterThan(200);
       if (process.env.ZZ_SHOT) await page.screenshot({ path: process.env.ZZ_SHOT + "/list-" + width + ".png" });
     }
+  }, 60_000);
+
+  // GH12: a saved batch had Discard as its only button, and nothing said what is in it.
+  it("opens a batch in its row, with its companies, documents and their states, and has Discard in a menu that is whole", async () => {
+    const batchPage = await browser.newPage();
+    const documents = (states: string[]) => states.map((state, at) => ({ id: "t" + at, name: ["ZZ UX TEST Directors’ resolution", "ZZ UX TEST Consent to act as director"][at], state }));
+    const draft = { total: 4, started: 2, more: 0, companies: [{ id: "c1", name: "ZZ UX TEST Lantern Holdings Pte. Ltd.", documents: documents(["edited", "open"]) }, { id: "c2", name: "ZZ UX TEST Kite Pte. Ltd.", documents: documents(["answered", "open"]) }] };
+    const row = '{ id: "d1", title: "ZZ UX TEST Directors’ resolution and 1 more", status: "DRAFT", step: 3, documentCount: 4, companyName: "2 companies", templateName: "2 templates", createdByName: "ZZ Marcus Tan", finalizedAt: null, signedAt: null, updatedAt: new Date("2026-12-27T04:00:00Z") }';
+    const code = CODE.replace("rows={rows}", "rows={[" + row + ", ...rows]}");
+    const action = (name: string) => "export const " + name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()) + " = async () => (" + (name.startsWith("load-draft") ? JSON.stringify({ ok: true, draft }) : "{ ok: true }") + ");";
+    const load = await showScreenCode(batchPage, { code, action, address: "/documents/generated" });
+    for (const width of [1920, 1440, 720, 390]) {
+      await batchPage.setViewport({ width, height: 900 });
+      await load();
+      await batchPage.waitForSelector(".name-whole");
+      await batchPage.click('.t button.live-link');
+      await batchPage.waitForSelector(".gen-batch-companies");
+      await batchPage.click('[aria-label^="More for"]');
+      await batchPage.evaluate(() => new Promise((done) => setTimeout(done, 250)));
+      const seen = await batchPage.evaluate(() => {
+        const pop = document.querySelector<HTMLElement>(".t .pop")!;
+        const item = pop.querySelector("button")!.getBoundingClientRect();
+        return {
+          text: document.querySelector<HTMLElement>(".gen-batch")!.innerText.replace(/\s+/g, " "),
+          action: document.querySelector<HTMLElement>('tr[data-row-id="d1"] .esg-act')!.innerText,
+          menu: pop.innerText.trim(),
+          isWhole: pop.contains(document.elementFromPoint(item.left + 4, item.top + 4)) && pop.contains(document.elementFromPoint(item.right - 4, item.bottom - 4)),
+          sideways: [...document.querySelectorAll<HTMLElement>("html, .t-scroll")].filter((box) => box.scrollWidth > box.clientWidth + 1).length,
+        };
+      });
+      if (process.env.ZZ_SHOT) {
+        for (const theme of ["light", "dark"]) {
+          await batchPage.evaluate((name) => { document.documentElement.dataset.theme = name; document.documentElement.style.colorScheme = name; }, theme);
+          await batchPage.screenshot({ path: process.env.ZZ_SHOT + "/batch-" + width + "-" + theme + ".png" });
+        }
+      }
+      expect(seen, width + " px").toMatchObject({ action: "Continue", menu: "Discard draft", isWhole: true, sideways: 0 });
+      expect(seen.text).toBe("2 of 4 documents have saved work. ZZ UX TEST Lantern Holdings Pte. Ltd. ZZ UX TEST Directors’ resolution Text edited ZZ UX TEST Consent to act as director No answers yet ZZ UX TEST Kite Pte. Ltd. ZZ UX TEST Directors’ resolution Answers saved ZZ UX TEST Consent to act as director No answers yet");
+    }
+    await batchPage.close();
   }, 60_000);
 });

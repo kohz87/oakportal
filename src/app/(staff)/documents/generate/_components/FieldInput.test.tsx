@@ -36,6 +36,16 @@ describe("FieldInput", () => {
     expect(html.indexOf("Choose…")).toBeLessThan(html.indexOf("Hall"));
   });
 
+  // GH15: an agreement without an effective date takes effect on signing, which no date box could say.
+  it("takes a date or the words for an effective date, and keeps the date box alone for any other date", () => {
+    const effective: FieldSpec = { ...spec("date"), key: "agreement.effectiveDate" };
+    expect(render(effective)).toMatch(/placeholder="e\.g\. 1 Dec 2026"[\s\S]*Print “the date of signing” instead/);
+    const inWords = render(effective, "the date of signing");
+    expect(inWords).toMatch(/<input[^>]*readOnly=""[^>]*value="the date of signing"/);
+    expect(inWords).toContain("Choose a date instead");
+    expect(render(spec("date"))).not.toContain("the date of signing");
+  });
+
   it("shows S$ before an amount", () => {
     expect(render(spec("currency"))).toContain("S$");
   });

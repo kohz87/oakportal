@@ -15,7 +15,7 @@ export function buildOakDocDates(input: {
     if (iso) dates[tag] = iso;
   }
   const agreement = isoFromText(input.master?.["agreement.date"]);
-  const effective = isoFromText(input.master?.["agreement.effectiveDate"]) ?? agreement;
+  const effective = isoFromText(input.master?.["agreement.effectiveDate"]);
   const resolution = isoFromText(input.master?.["resolution.date"]);
   if (resolution) dates["resolution.date"] = resolution;
   if (agreement) dates["agreement.agreementDate"] = agreement;

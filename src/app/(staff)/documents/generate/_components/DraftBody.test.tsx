@@ -7,17 +7,19 @@ const letter = vi.hoisted(() => ({ of: null as { id: string; canOpen: boolean } 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("@/server/agreements/find-letter-agreement", () => ({ findLetterAgreement: async () => letter.of }));
 vi.mock("@/server/generation/live/load-live-editor", () => ({ loadLiveEditor: async () => ({ number: 7 }) }));
-vi.mock("../../generated/[id]/edit/_components/LiveEditor", () => ({ LiveEditor: ({ number, repaired }: { number: number; repaired: boolean }) => "LIVE EDITOR " + number + (repaired ? " MENDED" : "") }));
+vi.mock("../../generated/[id]/edit/_components/LiveEditor", () => ({ LiveEditor: ({ number, mended, dateNotice }: { number: number; mended: boolean; dateNotice: string | null }) => "LIVE EDITOR " + number + (mended ? " MENDED" : "") + (dateNotice ? " " + dateNotice : "") }));
 vi.mock("../../generated/[id]/_components/DocumentEditor", () => ({ DocumentEditor: () => "HTML EDITOR" }));
 vi.mock("../../generated/[id]/_components/WordDocumentEditorLoader", () => ({ WordDocumentEditorLoader: () => "WORD EDITOR" }));
 
-const base = { id: "g1", title: "ZZ UX TEST Letter", revision: 3, html: "<p>ZZ UX TEST text</p>", isWord: false, companyId: "c1", live: null as object | null, repaired: false, stops: [] as string[] };
+const base = { id: "g1", title: "ZZ UX TEST Letter", revision: 3, html: "<p>ZZ UX TEST text</p>", isWord: false, companyId: "c1", live: null as object | null, mended: false, dateNotice: null as string | null, stops: [] as string[] };
 const render = async (doc: Partial<typeof base>) => renderToStaticMarkup(await DraftBody({ ctx: { userId: "u" } as never, doc: { ...base, ...doc } as never }));
 
 describe("the editor of a made draft", () => {
   it("is the one its text needs", async () => {
     expect(await render({ live: {} })).toBe("LIVE EDITOR 7");
-    expect(await render({ live: {}, repaired: true })).toBe("LIVE EDITOR 7 MENDED");
+    expect(await render({ live: {}, mended: true })).toBe("LIVE EDITOR 7 MENDED");
+    // M1: another date was told as a mistake of the template.
+    expect(await render({ live: {}, dateNotice: "ZZ date" })).toBe("LIVE EDITOR 7 ZZ date");
     expect(await render({})).toBe("HTML EDITOR");
     expect(await render({ html: "<p></p>" })).toContain("Nothing to edit yet");
   });

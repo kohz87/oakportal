@@ -1,3 +1,4 @@
+import { EFFECTIVE_DATE_KEY, isSigningWords } from "@/lib/templates/agreement/is-signing-words";
 import { isoFromText } from "@/lib/templates/oak-doc/iso-from-text";
 import { parseTimeInput } from "@/lib/time/parse-time-input";
 import { TIME_MESSAGE } from "@/lib/time/time-message";
@@ -8,7 +9,7 @@ import type { FieldSpec } from "./field-spec";
 export function fieldValueProblem(spec: FieldSpec, value: string): string | null {
   const typed = value.trim();
   if (!typed || spec.source === "inferred") return null;
-  if (spec.type === "date") return isoFromText(typed) ? null : "Enter a date like 1 Dec 2026.";
+  if (spec.type === "date") return isoFromText(typed) || (spec.key === EFFECTIVE_DATE_KEY && isSigningWords(typed)) ? null : "Enter a date like 1 Dec 2026.";
   if (spec.type === "time") return parseTimeInput(typed) ? null : TIME_MESSAGE;
   if (spec.type === "number" || spec.type === "currency" || spec.type === "fee") {
     const body = typed.replace(/^S\$/i, "").replace(/,/g, "").trim();

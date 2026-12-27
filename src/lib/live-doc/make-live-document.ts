@@ -4,6 +4,7 @@ import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { fieldLabel } from "@/lib/labels/field-label";
 import { storeFieldChoices } from "@/lib/templates/fields/store-field-choices";
 import { formatTokenValue } from "@/lib/templates/format-token-value";
+import { EFFECTIVE_DATE_KEY, EFFECTIVE_SAYS_KEY, TYPED_FOR_IT } from "@/lib/templates/agreement/is-signing-words";
 import { isMaskedId } from "@/lib/templates/is-masked-id";
 import type { OakDocAgreement } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
 import { lookupPath } from "@/lib/templates/lookup-path";
@@ -118,14 +119,15 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     const spec = input.specs.find((one) => one.key === key);
     const value = formatTokenValue(lookupPath(root, key)) ?? "";
     const idKey = Object.hasOwn(input.idKeys, key) && (value === "" || isMaskedId(value)) ? input.idKeys[key]! : null;
-    const source = idKey ? "company" : input.changed?.has(key) ? "batch" : fieldSource(key);
+    const says = key === EFFECTIVE_DATE_KEY ? formatTokenValue(lookupPath(root, EFFECTIVE_SAYS_KEY)) || null : null;
+    const source = idKey ? "company" : input.changed?.has(key) || says === TYPED_FOR_IT ? "batch" : fieldSource(key);
     return {
       value,
       type: spec?.type ?? (value.includes("\n") ? "textarea" : "text"),
       label: (spec?.label ?? PLACEHOLDER_CATALOGUE.find((one) => one.key === key)?.label ?? fieldLabel(key)).slice(0, 300),
       options: storeFieldChoices((spec?.choices ?? []).slice(0, 200).map(({ value, label }) => ({ value: value.slice(0, 200), label: label.slice(0, 200) }))),
       source,
-      sourceNote: source === "company" ? input.companyName : null,
+      sourceNote: source === "company" ? input.companyName : source === "agreement" ? says : null,
       idKey,
       at: input.at,
       byId: input.byId,

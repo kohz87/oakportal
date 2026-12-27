@@ -6,11 +6,14 @@ import { fieldInputValue } from "@/lib/live-doc/field-input-value";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { printFieldValue } from "@/lib/live-doc/print-field-value";
 import type { CompanyAnswer, CompanyQuestion, CompanySource } from "@/lib/templates/company-answers/company-answer-types";
+import { EFFECTIVE_DATE_KEY, isSigningWords, ON_SIGNING } from "@/lib/templates/agreement/is-signing-words";
+import { isoFromText } from "@/lib/templates/oak-doc/iso-from-text";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { Party } from "@/lib/templates/party/party-types";
 import { FeeQuestion } from "../../generate/_components/FeeQuestion";
 import { FieldInput } from "../../generate/_components/FieldInput";
 import { PersonQuestion } from "../../generate/_components/PersonQuestion";
+import { AgreementDateNote } from "./AgreementDateNote";
 import type { AnswerMark } from "../_lib/answer-mark";
 import type { DeskAsks } from "../_lib/desk-types";
 import { liveAnswerNow } from "../_lib/live-answer-now";
@@ -45,13 +48,29 @@ export function LiveAnswer({ asks, state, spec, question, name, hint, markOf, on
   const latest = useRef(0);
   const mine = draft?.value === value ? draft : null;
 
+  const { source, sourceNote } = state.fields[spec.key]!;
+  const isEffectiveDate = spec.key === EFFECTIVE_DATE_KEY;
+  // The agreement names no day. Still so while something else is typed, and said again once the box is blank.
+  const isOnSigning = isEffectiveDate && sourceNote === ON_SIGNING;
+  // The agreement gives a day, which leaves no room for a blank or the words: Save puts it in (save-live-document.ts).
+  const instead = isEffectiveDate && asks.dateInstead && (value === "" || (asks.dateInstead.forWords && isSigningWords(value))) ? asks.dateInstead.text + ". Save puts that in." : null;
+  const says = instead ?? (isOnSigning && value === "" ? "The agreement says: " + ON_SIGNING : null);
+  const day = isEffectiveDate && (source === "person" || source === "batch") ? isoFromText(value) : null;
+
   if (!question) {
     const type = (text: string) => {
       const printed = printFieldValue(spec, text).trim() === "" ? "" : printFieldValue(spec, text);
       setDraft({ text, value: printed });
-      if (printed !== value) onChange({ [spec.key]: typedValue(printed) });
+      if (printed !== value) onChange({ [spec.key]: { ...typedValue(printed), sourceNote: isOnSigning ? ON_SIGNING : null } });
     };
-    return <FieldInput spec={spec} name={name} value={mine?.text ?? fieldInputValue(value, spec.type)} problem={ownValue(asks.problems, spec.key)} hint={hint} mark={markOf?.(spec.key)} onChange={type} />;
+    const box = <FieldInput spec={spec} name={name} value={mine?.text ?? fieldInputValue(value, spec.type)} problem={ownValue(asks.problems, spec.key)} hint={says ? <><span className="live-help">{says}</span>{hint}</> : hint} mark={markOf?.(spec.key)} onChange={type} />;
+    if (!day || !asks.agreementDate) return box;
+    return (
+      <>
+        {box}
+        <AgreementDateNote day={day} agreement={asks.agreementDate} />
+      </>
+    );
   }
 
   const answerWith = async (answer: CompanyAnswer, party?: Party) => {

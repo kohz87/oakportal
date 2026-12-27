@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ doc: {} as Record<string, unknown>, menu: {} as Record<string, unknown>, mayUpdate: true, letterOf: null as { id: string; canOpen: boolean } | null }));
+const state = vi.hoisted(() => ({ doc: {} as Record<string, unknown>, menu: {} as Record<string, unknown>, mayUpdate: true, mayEnvelope: true, envelopes: [] as object[], letterOf: null as { id: string; canOpen: boolean } | null }));
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -20,7 +20,7 @@ vi.mock("@/server/generation/get-generated-document", () => ({
   getGeneratedDocument: async () => ({ document: state.doc, comments: [] }),
 }));
 vi.mock("@/server/agreements/find-letter-agreement", () => ({ findLetterAgreement: async () => state.letterOf }));
-vi.mock("@/server/generation/list-document-envelopes", () => ({ listDocumentEnvelopes: async () => [] }));
+vi.mock("@/server/generation/list-document-envelopes", () => ({ listDocumentEnvelopes: async () => state.envelopes }));
 vi.mock("@/server/sharepoint/filing/get-document-filing", () => ({ getDocumentFiling: async () => null }));
 vi.mock("./_lib/document-detail-pairs", () => ({ documentDetailPairs: () => [] }));
 vi.mock("./_components/AddCommentForm", () => ({ AddCommentForm: () => null }));
@@ -36,7 +36,7 @@ vi.mock("./_components/FinaliseForm", () => ({ FinaliseForm: () => null }));
 vi.mock("./_components/GeneratedPdfPreview", () => ({ GeneratedPdfPreview: () => null }));
 vi.mock("./_components/UnlockButton", () => ({ UnlockButton: () => "UNLOCK BUTTON" }));
 vi.mock("./_components/ArchiveToggleForm", () => ({ ArchiveToggleForm: () => "UNARCHIVE BUTTON" }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action !== "update" || state.mayUpdate }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, resource: string, action: string) => (resource === "esigning" ? state.mayEnvelope : action !== "update" || state.mayUpdate) }));
 vi.mock("@/server/generation/load-delete-blockers", () => ({
   loadDeleteBlockers: async () => new Map([["g1", { reason: "Used by an envelope, which is sent.", link: null }]]),
 }));
@@ -47,6 +47,8 @@ async function render(query: Record<string, string> = {}) {
 
 beforeEach(() => {
   state.mayUpdate = true;
+  state.mayEnvelope = true;
+  state.envelopes = [];
   state.doc = {
     id: "g1",
     title: "Loan agreement",
@@ -68,6 +70,27 @@ describe("generated document page", () => {
     const html = await render();
     const href = /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Send for e-signing/.exec(html)?.[1];
     expect(href).toBe("/documents/esigning/new?generated=g1&amp;back=%2Fdocuments%2Fgenerated%2Fg1");
+  });
+
+  // GH13: only "Send for e-signing" was there, which makes a second envelope beside the one that waits.
+  it("has Continue draft as its main button while it is in an envelope that is not sent, and says what the other does", async () => {
+    const main = (html: string) => html.match(/class="btn p"[^>]*>(?:<[^>]*>)*[^<]*/g)?.map((one) => one.split(">").at(-1));
+    state.envelopes = [{ id: "e2", status: "SENT" }, { id: "e1", status: "DRAFT" }];
+    const html = await render();
+    expect(main(html)).toEqual(["Continue draft"]);
+    expect(html).toContain('href="/documents/esigning/new?envelope=e1&amp;back=%2Fdocuments%2Fgenerated%2Fg1"');
+    expect(html).toMatch(/href="\/documents\/esigning\/new\?generated=g1[^>]*>Start another envelope</);
+    expect(html).toContain("makes a second one and leaves the draft as it is");
+    state.doc.signedPdf = true;
+    const signed = await render();
+    expect(main(signed)).toEqual(["Download signed PDF"]);
+    expect(signed).toContain("Continue draft");
+    state.doc.signedPdf = false;
+    state.mayEnvelope = false;
+    expect(main(await render())).toEqual(["Send for e-signing"]);
+    state.mayEnvelope = true;
+    state.envelopes = [{ id: "e2", status: "SENT" }];
+    expect(main(await render())).toEqual(["Send for e-signing"]);
   });
 
   const editLink = /<a class="btn p" href="\/documents\/generate\?document=g1"/;

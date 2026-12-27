@@ -2168,7 +2168,7 @@ src/server/forms/response-answer-text.test.ts — Tests for responseAnswerText
 src/server/generation/rename-generated-document.ts — Renames a generated document (generation update, audited)
 src/server/generation/archive-generated-document.ts — Archives a draft or finalised document and remembers its earlier status in metadata
 src/server/generation/unarchive-generated-document.ts — Restores an archived document to the status it had before
-src/server/generation/list-document-envelopes.ts — envelope rows now include `completedAt`
+src/server/generation/list-document-envelopes.ts — The envelopes a generated document is in, with every document in each
 src/server/generation/status-before-archive.test.ts — Tests for statusBeforeArchive
 src/server/generation/status-before-archive.ts — The status an archived document had
 tests/integration/clients-mockup-services.test.ts — integration tests for the new services and officer search
@@ -2697,6 +2697,10 @@ src/server/generation/drafts/discard-wizard-drafts.ts — Discards several own d
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
 src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
+src/server/generation/drafts/load-draft-documents.ts — The companies and documents of one unfinished batch, with how far each is, for its row in the list
+src/server/generation/drafts/draft-document-state.ts — Whether somebody wrote in, or answered for, one document of a saved batch
+src/server/generation/drafts/draft-document-state.test.ts — Property test: an answer counts for its own document or company alone
+src/server/generation/drafts/has-answer.ts — True when anything was given in a part of what a draft keeps
 src/server/generation/drafts/wizard-draft-limit.ts — How many of the person's unfinished drafts the list of documents shows
 src/server/generation/drafts/has-older-wizard-drafts.ts — Whether the person has more saved drafts than the list shows
 src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, over nothing another window saved, audited
@@ -3016,6 +3020,10 @@ src/server/generation/agreement/load-agreement-people.ts — The signers and aut
 src/server/generation/agreement/load-letter-agreement.ts — The agreement an Oakportal template prints; refuses a document without one
 src/server/generation/agreement/pick-agreement.ts — Which of the company's agreements a document is for: the chosen one, else the only one, else why there is none
 src/server/generation/agreement/with-chosen-agreement.ts — The typed values of a document with the dates and term of its agreement
+src/server/generation/agreement/silent-date-need.ts — What to look at in a draft without live fields that prints an effective date its agreement does not give
+src/server/generation/agreement/load-effective-dates.ts — What can give each of many documents its effective date, read together
+src/server/generation/agreement/agreement-date-texts.ts — An agreement's own effective date and its day of activation, as they print
+src/server/generation/agreement/silent-date-need.test.ts — Test: a Word file is asked about only when it has the field, a text only when it shows the day
 src/server/generation/agreement/chosen-agreements.ts — The answers for each document with the agreement it is made for
 src/server/generation/agreement/find-agreement-id.ts — The agreement of a document: the chosen one, else the one its letter belongs to
 src/server/generation/agreement/read-item-agreement.ts — The agreement a batch item was started with
@@ -3383,9 +3391,10 @@ src/server/generation/live/make-live-item.ts — The live document of one batch 
 src/server/generation/live/pick-live-answer.ts — The values a picked person or fee gives a live document; saves nothing
 src/server/generation/live/pick-live-people.ts — One person to add to a list of a live draft; saves nothing
 src/server/generation/live/print-live-html.ts — The printable page of a live document
+src/server/generation/live/print-opened-draft.ts — A file of a draft that opens otherwise than it was printed last, made as it opens
 src/server/generation/live/read-stored-live.ts — The live text and values of a stored document or version, checked; null for one that is not live (an older document, a Word file)
-src/server/generation/live/read-draft-live.ts — The live text of a draft, without the mistakes of an old conversion, and whether it had any
-src/server/generation/live/unseen-repair-problem.ts — Why a draft whose repair changes what prints may not be finalised before somebody opened and saved it
+src/server/generation/live/read-draft-live.ts — The live text of a draft as it opens: without the mistakes of an old conversion, with today's effective date, and what that changed
+src/server/generation/live/unseen-repair-problem.ts — Why a draft that opens otherwise than it was printed last may not be finalised before somebody opened and saved it
 src/server/generation/live/repair-draft.ts — A made document and its library sections without the mistakes of an old conversion, when it is made and when it is opened
 src/server/generation/live/refresh-letter-values.ts — Reads the values of a live engagement letter again, from its agreement and the company's records, into the letter's own text
 src/server/generation/live/refresh-live-people.ts — A live document with everybody as the records have them now, and who has left

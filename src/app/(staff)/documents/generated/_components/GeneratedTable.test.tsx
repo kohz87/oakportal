@@ -27,9 +27,9 @@ const row = {
   updatedAt: new Date("2020-01-01T04:00:00Z"),
 };
 
-function render(rowOverride: Record<string, unknown>) {
+function render(rowOverride: Record<string, unknown>, canCreate = true) {
   return renderToStaticMarkup(
-    <GeneratedTable rows={[{ ...row, ...rowOverride } as never]} sort={{ baseHref: "/documents/generated", presorted: true }} toolbar={null} statusFilter="all" searchText="" />,
+    <GeneratedTable rows={[{ ...row, ...rowOverride } as never]} sort={{ baseHref: "/documents/generated", presorted: true }} toolbar={null} statusFilter="all" searchText="" canCreate={canCreate} />,
   );
 }
 
@@ -62,7 +62,7 @@ describe("what a row of the list opens", () => {
     expect(html).toContain('href="/documents/generate?draft=d1"');
     expect(html).toContain("Not generated yet, step 2 of 3");
     expect(html).toContain('aria-label="Select Engagement letter"');
-    expect(html).toContain('aria-label="Discard the draft Engagement letter"');
+    expect(html).toContain('aria-label="More for Engagement letter"');
   });
   it("a made draft, at the last step; a finalised or archived document, on its own page", () => {
     expect(render({ status: "DRAFT" })).toContain('href="/documents/generate?document=g1"');
@@ -74,7 +74,8 @@ describe("what a row of the list opens", () => {
 // GF4: Discard stood under an empty heading, looked unlike the e-signing list's buttons, and the drafts had no tick box.
 describe("the button of a row", () => {
   it.each([
-    ["Discard", { id: "d1", status: "DRAFT", step: 2 }],
+    // GH12: a batch that has made nothing yet had Discard here, and no way to go on with it to be seen.
+    ["Continue", { id: "d1", status: "DRAFT", step: 2, documentCount: 4 }],
     ["Continue", { status: "DRAFT" }],
     ["View", { status: "FINALIZED" }],
     ["View", { status: "ARCHIVED" }],
@@ -84,6 +85,19 @@ describe("the button of a row", () => {
     const cell = html.split('data-col="action"').at(-1)!;
     expect(cell).toMatch(/class="(btn sm esg-act|[^"]*\bsm\b[^"]*\besg-act\b[^"]*)"/);
     expect(cell).toContain(">" + text + "<");
+  });
+  it("keeps Discard of an unfinished draft in the menu beside it, closed, and gives no menu to any other row", () => {
+    const html = render({ id: "d1", status: "DRAFT", step: 2 });
+    expect(html).not.toContain("Discard");
+    expect(html).toContain('aria-label="More for Engagement letter"');
+    for (const status of ["DRAFT", "FINALIZED", "ARCHIVED"]) expect(render({ status })).not.toContain("More for");
+    // Only who may make documents may throw one away (delete-wizard-draft.ts).
+    expect(render({ id: "d1", status: "DRAFT", step: 2 }, false)).not.toContain("More for");
+  });
+  it("offers to show the documents of an unfinished batch in place, and not of a single one, which its columns name", () => {
+    expect(render({ id: "d1", status: "DRAFT", step: 2, documentCount: 4 })).toMatch(/<button type="button" class="live-link">Show 4 documents<span class="sr-only"> of Engagement letter<\/span>/);
+    expect(render({ id: "d1", status: "DRAFT", step: 2, documentCount: 1 })).not.toContain("Show ");
+    expect(render({ status: "DRAFT" })).not.toContain("Show ");
   });
   it("counts drafts in Select all", () => {
     expect(render({ id: "d1", status: "DRAFT", step: 1 })).toContain("Select all 1 on this page");

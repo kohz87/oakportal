@@ -975,6 +975,8 @@ src/lib/templates/template-field-refs.ts — The field keys a person fills in: t
 src/lib/templates/template-page-css.ts — Print styles for a template page. Page size and margins are set by the PDF renderer
 src/lib/templates/page-styles.ts — All the styles of a printed page, for the PDF and for the sheets on the screen
 src/lib/templates/sheets/sheet-box.ts — A printed page in pixels, rounded as Chrome does for a PDF
+src/lib/templates/shows-date.ts — Whether a page shows a day, in any way a field prints one
+src/lib/templates/shows-date.test.ts — Property test of that
 src/lib/templates/sheets/printed-text-width.ts — How wide the text of a printed page is, in millimetres
 src/lib/templates/sheets/band-room-mm.ts — How much of the page a letterhead band needs
 src/lib/templates/sheets/place-property.ts — The style that carries a block's place in the editor, on the ruler's copy only
@@ -1764,6 +1766,10 @@ src/lib/live-doc/role-field.ts — The field a {{key}} in a signature block stan
 src/lib/live-doc/same-json.ts — True when two JSON values say the same
 src/lib/live-doc/section-place.ts — Where a section that is switched on goes among the sections of the text: before the first one that comes later in the document's own order
 src/lib/live-doc/set-field.ts — Gives one field a new value everywhere it stands
+src/lib/live-doc/with-effective-date.ts — A live document with the effective date its agreement or a person gives today
+src/lib/live-doc/with-effective-date.test.ts — Property test: only what a person typed or the agreement says now prints
+src/lib/live-doc/effective-date-change-text.ts — Why a draft shows another effective date than it printed last, in a sentence
+src/lib/live-doc/date-instead-text.ts — Where the effective date comes from that Save puts in the place of a blank, in words
 src/lib/live-doc/settle-alias-roles.ts — Fills what a signature block inside an {{#each}} signs as when the document is made
 src/lib/live-doc/stamp-live-changes.ts — The edited document with who and when written on each value that changed; the others keep what was stored
 src/lib/live-doc/text-section-ids.ts — The ids of the sections that stand in the text, in order
@@ -2451,6 +2457,8 @@ src/lib/templates/agreement/fill-layout.ts — A copy of a piece of layout with 
 src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout of an agreement block cannot be printed, or null
 src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
 src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
+src/lib/templates/agreement/is-signing-words.ts — The field of an effective date, and its answer in words, "the date of signing"
+src/lib/templates/agreement/say-effective-date.ts — The effective date of a document and who gave it: a person, the agreement, or its day of activation
 src/lib/templates/agreement/agreement-person-key.ts — The key of somebody an agreement names: a post of the company or a contact
 src/lib/templates/agreement/gone-people-text.ts — Says who an agreement names that is gone, and from where
 src/lib/templates/agreement/gone-people-text.test.ts — Names each once, contacts and officers apart

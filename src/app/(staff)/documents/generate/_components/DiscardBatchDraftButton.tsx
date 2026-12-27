@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ConfirmDialog } from "@/components/ui";
+import { Button, ConfirmDialog, MoreMenu } from "@/components/ui";
 import { actionFailureText } from "../../../_shared/action-failure-text";
 import { deleteWizardDraftAction } from "../actions/delete-wizard-draft-action";
 import { isDraftGone } from "../_lib/is-draft-gone";
@@ -10,7 +10,7 @@ export interface DiscardBatchDraftButtonProps {
   draftId: string;
   disabled?: boolean;
   onDiscarded: () => void;
-  /** In a list: the draft's name, for a small button. */
+  /** In a list: the draft's name. The button is then in the row's "…" menu, away from Continue. */
   title?: string;
 }
 
@@ -51,9 +51,19 @@ export function DiscardBatchDraftButton({ draftId, disabled = false, onDiscarded
           <span className="floatbar-short">Discard</span>
         </Button>
       ) : (
-        <Button size="sm" className="esg-act" aria-label={"Discard the draft " + title} onClick={() => setOpen(true)}>
-          Discard
-        </Button>
+        <MoreMenu label={"More for " + title}>
+          {(closeMenu) => (
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                setOpen(true);
+              }}
+            >
+              Discard draft
+            </button>
+          )}
+        </MoreMenu>
       )}
       <ConfirmDialog
         open={open}
