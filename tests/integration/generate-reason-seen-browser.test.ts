@@ -143,6 +143,30 @@ describe.skipIf(!existsSync(chromePath()))("The reason and the state of each doc
     expect(kit.failures).toEqual([]);
   }, 180_000);
 
+  // Regression: the saved trace held the record itself, so a change nobody can see stopped Generate after a reload.
+  it("a record changed under a value typed over it, and somebody new on record who is not listed, change nothing after a reload", async () => {
+    const id = now.t.companies[0]!.id;
+    const signed = await make("ZZ UX TEST Signed", [line("Of {{company.name}}."), { type: "oakSection", attrs: { ...newSectionAttrs("who", "ZZ who", "required"), repeat: "directors" }, content: [line("{{director.name}} signs.")] }]);
+    await start([now.t.letter, signed]);
+    await doc("Signed");
+    await quiet();
+    await now.page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>("details.live-details").forEach((one) => (one.open = true)));
+    await fill("company.name", "ZZ Typed Name");
+    await quiet();
+    expect(await kit.paper()).toContain("Of ZZ Typed Name.");
+    const before = await kit.paper();
+    await wait(2500);
+    await db.company.update({ where: { id }, data: { name: "ZZ UX TEST Kopi Street Pte. Ltd." } });
+    await db.companyOfficer.create({ data: { workspaceId: now.t.ws.id, companyId: id, role: "SECRETARY", name: "ZZ New Secretary" } });
+    await reload();
+    // The first document is on the screen, so the signed one is known by its trace alone.
+    expect(await said()).not.toMatch(/changed since you looked/i);
+    await kit.create();
+    const made = (await kit.made()).find(({ content }) => content!.includes("signs."))!;
+    expect(made.content!.replace(/<[^>]*>/g, "")).toContain("ZZ Typed Name");
+    expect(before).toContain("ZZ Tan Siti signs.");
+  }, 180_000);
+
   // Regression: a company's name of 110 letters pushed Show out of its line and the page sideways.
   it("a long company name stays in its box, and Show in the line of the heading", async () => {
     const long = await now.t.company("ZZ UX TEST " + "Kopi Lane Harbour Trading ".repeat(4).trim() + " Pte. Ltd.");

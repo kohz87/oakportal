@@ -14,6 +14,7 @@ import { documentAtKey } from "./document-at-key";
 import { documentOfKey } from "./document-of-key";
 import { documentTrace } from "./document-trace";
 import { documentView, type DocumentView, type DrawnDocument } from "./document-view";
+import { isMovedSince } from "./is-moved-since";
 import { keepChange } from "./keep-change";
 import { keptWording } from "./kept-wording";
 import { ownAnswers } from "./own-answers";
@@ -83,7 +84,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   const drew = useCallback((at: DocumentAt, one: OpenedDocument, stamp: string) => {
     const before = ownValue(onScreen.current, documentAtKey(at));
     onScreen.current = { ...onScreen.current, [documentAtKey(at)]: { one, stamp } };
-    if (!before || documentTrace(before.one) !== documentTrace(one)) setLooks((count) => count + 1);
+    // Typing alone is saved by itself, and leaves what was read (made) as it is.
+    if (before?.one.made !== one.made) setLooks((count) => count + 1);
   }, []);
   const drawn = useCallback(() => onScreen.current, []);
   // What was seen of a document that was read, of those on the screen until now, or until before; of one that was not, what its draft remembers.
@@ -93,7 +95,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
     if (!one) return { view: "new", what: [] };
     const drawn = before[documentAtKey(at)];
     const trace = drawn ? undefined : ownValue(ownValue(latest().seen, at.companyId), at.templateId);
-    if (trace !== undefined) return { view: trace === "" || trace === documentTrace(one) ? "seen" : "moved", what: [] };
+    if (trace !== undefined) return { view: isMovedSince(trace, documentTrace(one)) ? "moved" : "seen", what: [] };
     return documentView(drawn, { one, stamp: company!.stamp });
   }, [opened, latest]);
 
