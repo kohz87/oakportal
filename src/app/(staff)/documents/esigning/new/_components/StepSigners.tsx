@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Card, ConfirmDialog } from "@/components/ui";
+import { SamePersonQuestions } from "@/app/(staff)/_shared/SamePersonQuestions";
+import { isSameName } from "@/lib/contacts/is-same-name";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { SignerInput } from "../_lib/add-signer";
 import type { SignerEditContext } from "../_lib/signer-edit-context";
@@ -23,6 +25,7 @@ import { PinToggle } from "./PinToggle";
 import { SelfSignerButton } from "./SelfSignerButton";
 import { SignerList } from "./SignerList";
 import { SignerOrderControl } from "./SignerOrderControl";
+import { useSameSigners } from "./use-same-signers";
 import { useOfficerPeople } from "./use-officer-people";
 import { usePinnedSigners } from "./use-pinned-signers";
 import { WizardColumns } from "./WizardColumns";
@@ -49,6 +52,10 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
     ctl.addSigners(fresh);
     return skipped;
   };
+  const { same, note } = useSameSigners(ctl, () => {
+    officers.reload();
+    pins.reload();
+  });
   const signerContactIds = state.signers.flatMap((signer) => (signer.contactId ? [signer.contactId] : []));
   const fieldCount = (signerId: string) => state.fields.filter((field) => field.signerId === signerId).length;
   // The fields go on screen at once; the server drops them when the signers are saved.
@@ -94,6 +101,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
       officers.reload();
       pins.reload();
     },
+    askSame: same.known?.questions.some(({ name }) => isSameName(name, signer.name)) ? <SamePersonQuestions same={same} names={[signer.name]} /> : null,
   });
   const count = removing ? fieldCount(removing.id) : 0;
   const unsigned = blocksNobodySigns(ctl.blocks ?? [], state.documents, state.signers);
@@ -106,6 +114,12 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
         </p>
       ) : null}
       {state.placesWaiting ? <p className="foot-note">Next suggests where each person signs. {autoPlaceAbout({ aiOn: ctl.pickers.aiOn === true, aiNeedsDefault: ctl.pickers.aiNeedsDefault, canSetUpConnectors: ctl.pickers.canSetUpConnectors })}.</p> : null}
+      <SamePersonQuestions same={same} names={[...state.signers, ...officers.people].map(({ name }) => name)} />
+      {note ? (
+        <p className="foot-note esg-amber" role="status">
+          {note}
+        </p>
+      ) : null}
       <SignerOrderControl value={state.order} onChange={(order) => ctl.update({ order })} />
       <SelfSignerButton
         me={ctl.pickers.me ?? null}

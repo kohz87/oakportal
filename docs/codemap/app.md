@@ -1495,6 +1495,7 @@ src/app/(staff)/documents/esigning/new/_components/use-field-history.test.ts —
 src/app/(staff)/documents/esigning/new/_components/use-near-view.ts — true once an element has come near the screen
 src/app/(staff)/documents/esigning/new/_components/use-officer-people.test.ts — Tests loading the company's people and reloading them after a contact changed
 src/app/(staff)/documents/esigning/new/_components/use-officer-people.ts — loads the company's people for step 2, and reloads them after a contact changed
+src/app/(staff)/documents/esigning/new/_components/use-same-signers.ts — the question "Same person?" on step 2: a yes makes two signers one, Undo makes them two again
 src/app/(staff)/documents/esigning/new/_components/use-near-view.test.ts — Tests use near view
 src/app/(staff)/documents/esigning/new/_components/use-wizard-controls-send.test.tsx — Tests sending once, a failed send, undo and redo (also after Auto-place), and that Auto-place saves the fields first, through the wizard controls
 
@@ -1596,6 +1597,11 @@ src/app/(staff)/documents/esigning/new/_lib/restore-deleted-field.ts — the Und
 src/app/(staff)/documents/esigning/new/_lib/restore-field.test.ts — Tests for restore field
 src/app/(staff)/documents/esigning/new/_lib/restore-field.ts — puts a deleted field back (Undo)
 src/app/(staff)/documents/esigning/new/_lib/remove-signer.ts — removes a signer and their fields
+src/app/(staff)/documents/esigning/new/_lib/merge-same-signers.ts — two signers who are one person become one, who signs for both
+src/app/(staff)/documents/esigning/new/_lib/merge-same-signers.test.ts — property test of merging two signers and of its Undo
+src/app/(staff)/documents/esigning/new/_lib/part-same-signers.ts — Undo of merge-same-signers, on the signers and fields as they are by now
+src/app/(staff)/documents/esigning/new/_lib/without-block-fields.ts — the fields without those on the lines of one signature block
+src/app/(staff)/documents/esigning/new/_lib/without-block-fields.test.ts — Tests whose fields go when somebody else is chosen for a block
 src/app/(staff)/documents/esigning/new/_lib/replace-field.ts — changes one field
 src/app/(staff)/documents/esigning/new/_lib/resize-rect.test.ts — Tests for resize rect
 src/app/(staff)/documents/esigning/new/_lib/resize-rect.ts — resizes a field by dragging one corner
@@ -4073,6 +4079,7 @@ src/app/(staff)/documents/_live/_lib/live-answer-now.test.ts — Tests which lis
 src/app/(staff)/documents/_live/_lib/live-answer-now.ts — The answer a person or fee question shows for the value the document has
 src/app/(staff)/documents/_live/_lib/live-people-lists.test.ts — Tests the rows, order, notes and titles of the people cards
 src/app/(staff)/documents/_live/_lib/live-people-lists.ts — The lists of people a live document prints, each with whoever is in it and whoever could be
+src/app/(staff)/documents/_live/_lib/live-people-names.ts — The names of everybody in a document's lists of people
 src/app/(staff)/documents/_live/_lib/moved-sections-text.ts — Which sections a changed value switched: "“Nominee director” is now on, by its rule."
 src/app/(staff)/documents/_live/_lib/open-questions.ts — The questions the page counts a blank for, so that boxes, page and counts always say the same
 src/app/(staff)/documents/_live/_lib/record-value.ts — What the records say for a value somebody changed, to go back to: as the document was made with it, else as the page read it (record). Null when it is not known, and for a field that still has it

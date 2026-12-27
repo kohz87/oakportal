@@ -4,7 +4,9 @@ import type { PartyRow } from "./party-types";
 // Whose each post and holding of a company is (groupSamePerson). self: by its own record alone, its contact, else its ID number, else only itself. person: the same, but one without a contact also belongs to the contact with its
 // number. A contact who has shares already gets no more this way, because each holding prints a line of its own. Nothing is written, and no row is lost.
 export function whoseRows<T extends PartyRow>(rows: readonly T[]): (T & { self: string; person: string })[] {
-  const selfOf = (row: T) => (row.contactId ? "contact:" + row.contactId : row.idNumberHash ? "number:" + row.idNumberHash : row.source + ":" + row.id);
+  const alone = groupSamePerson(rows.map((row) => ({ row, contactId: row.contactId, name: row.name, numberKey: row.contactId ? null : row.numberKey })));
+  const selves = new Map(alone.flatMap((group) => group.map(({ row }) => [row, row.contactId ? "contact:" + row.contactId : group[0]!.row.source + ":" + group[0]!.row.id] as const)));
+  const selfOf = (row: T) => selves.get(row)!;
   const holds = (person: string) => rows.some((row) => row.source === "shareholders" && selfOf(row) === person);
   const owner = new Map(groupSamePerson(rows).flatMap((group) => {
     const contact = group.find(({ contactId }) => contactId);

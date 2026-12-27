@@ -190,6 +190,15 @@ src/server/companies/get-screening-summary.ts — possible-match companies, high
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
 src/server/companies/in-office-where.ts — The database filter for officers in office on a day (today by default); the same rule as isInOffice
 src/server/companies/link-officer-contact.ts — Links an officer with no contact to one, inside the caller's transaction, audited for both
+src/server/companies/same-person/load-same-person.ts — What a company's pages ask about its people, who was said to be one lately, and what this person may do
+src/server/companies/same-person/load-person-entries.ts — The posts and holdings of a company as the question "Same person?" reads them
+src/server/companies/same-person/join-same-person.ts — "Yes, one person": links all entries of two people to one contact, checked again under the company's lock, with its history
+src/server/companies/same-person/undo-same-person.ts — Takes a join back from its history entry, with the contact that was made for it
+src/server/companies/same-person/joined-schema.ts — What the history keeps of a join, so that it can be undone
+src/server/companies/same-person/list-people-joined.ts — The joins of the last 30 days that still stand
+src/server/companies/same-person/contact-for-person.ts — The contact of a person whose entries have none: found by number and name, else made
+src/server/companies/same-person/is-contact-unused.ts — Whether nothing holds a contact and nobody worked on it since it was made
+src/server/companies/same-person/lock-company-people.ts — The lock everybody takes who links a company's posts and holdings to contacts
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
 src/server/companies/load-acra-prefill.ts — Reads the local ACRA mirror (no network) to prefill a new company, only for a caller with acra:read
 src/server/companies/load-company-verification.ts — Whether an ACRA record (with ACRA's own status) or a saved BizFile backs a company, with dates; marks an unreadable source not checked and an empty ACRA copy
@@ -225,6 +234,9 @@ src/server/companies/write-share-capital.ts — Creates or updates a share capit
 src/server/contacts/add-contact-company-detail.ts — adds an email or phone used for one company; contacts update and companies read, audited
 src/server/contacts/add-contact-detail.ts — Service: adds an email, phone, website or other detail to a contact
 src/server/contacts/canonical-text.ts — Lower-cases and strips accents and punctuation for name matching
+src/server/contacts/id-number-key.ts — What a stored ID number is compared by: its stored hash, where the last four characters show a number; nothing is decrypted
+src/server/contacts/id-number-key.test.ts — Tests and a property test for idNumberKey
+src/server/contacts/with-person-keys.ts — Adds what groupSamePerson compares: number, and the name and number of the linked contact
 src/server/contacts/collect-duplicate-pairs.test.ts — Tests for collectDuplicatePairs
 src/server/contacts/collect-duplicate-pairs.ts — Pure: finds duplicate contact pairs from loaded rows
 src/server/contacts/count-contacts.ts — live contact count for the Companies and Contacts subtitles
@@ -3668,6 +3680,11 @@ src/server/esigning/anchors/match-signers.ts — Which signer each person of the
 src/server/esigning/anchors/keep-signer-keys.ts — Notes in the envelope which signer the documents mean by which key
 src/server/esigning/anchors/read-signer-keys.ts — Reads that note for one signer
 src/server/esigning/anchors/find-unsure-signers.ts — The signers of an old draft envelope who stand on the block of somebody else of their name, asked about before it is sent
+src/server/esigning/anchors/block-who.ts — Whom a signature block is for, in words
+src/server/esigning/anchors/chosen-line.ts — The line of a block somebody chose the signer for, as it is kept
+src/server/esigning/anchors/chosen-signers.ts — The lines of an envelope whose signer somebody chose by hand
+src/server/esigning/anchors/keep-chosen-signers.ts — Keeps which lines somebody chose the signer for when the fields are saved
+src/server/esigning/anchors/signer-unsure-message.ts — What is said when a signer stands on the block of somebody else of their name
 src/server/esigning/assert-in-no-other-draft.ts — Refuses a made document that is in another draft envelope, or that a half-made one was begun for
 src/server/esigning/made-documents-of.ts — The made documents among what goes in an envelope, also by their PDF in the vault
 src/server/esigning/anchors/place-anchored-fields.ts — Puts a box on each line of the signature blocks of a draft's documents for the signer who is that person, where they have no signature yet
@@ -3755,7 +3772,6 @@ src/server/generation/signing/load-keys-in-doubt.ts — The keys of an old docum
 src/server/generation/people/load-old-picks.ts — The picks of one company from an old draft, as they are kept now
 src/server/generation/people/load-item-picks.ts — Who was picked for one document of a batch, also of one started before each record had its own key
 src/server/generation/drafts/part-draft-picks.ts — Opens an old wizard draft with the people it had
-src/server/contacts/with-contact-numbers.ts — Adds the ID number of the linked contact to records, for groupSamePerson
 src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Create envelope in e-signing"
 src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
 src/server/generation/signing/plan-signers.ts — Who signs a company's documents, read from the signature blocks they print or from who was picked, and which are only read or still need places
@@ -3771,6 +3787,7 @@ src/server/generation/drafts/one-or-count.ts — One name, or how many there are
 src/server/generation/signing/envelope-failure.ts — What the page has to know about a company whose envelope was not made: the draft envelope it left, and why it stopped
 src/server/generation/signing/envelope-stop.ts — Why a company's envelope was not made, for the page to offer the way on: the reason, the words, and the documents it is about
 src/server/generation/signing/open-envelopes-of.ts — The envelope each document is in now: a draft, one half made, one out for signing, or the one it was signed in
+src/server/generation/signing/half-made-drafts.ts — The documents each half-made draft envelope was begun for, over one connection
 src/server/generation/signing/assert-in-no-other-envelope.ts — Refuses documents that are in another envelope already, and names it
 src/server/generation/signing/list-picked-people.ts — The people picked for the lists and questions of one document, who sign it when it has no signature block; companies are left out
 src/server/generation/signing/make-batch-envelope.ts — Makes the draft envelope of one company's documents of a batch with e-signing's own functions, once what the page showed is still so. It never sends

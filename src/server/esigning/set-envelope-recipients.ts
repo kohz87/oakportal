@@ -116,7 +116,7 @@ export async function setEnvelopeRecipients(
     });
   } catch (err) {
     if ((err as { code?: string }).code === "P2002") {
-      throw new ConflictError("Two recipients cannot share the same email address.");
+      throw new ConflictError("Two recipients cannot share the same email address. An envelope is sent once to each address, so one of the two would never be asked.");
     }
     throw err;
   }

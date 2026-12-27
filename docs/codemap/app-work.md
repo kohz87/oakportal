@@ -80,6 +80,13 @@ src/app/(staff)/_shared/load-company-names.ts — Id-to-name map for the compani
 src/app/(staff)/_shared/search-company-options-action.ts — Server action for the company picker's type-ahead search
 src/app/(staff)/_shared/search-link-contacts-action.test.ts — Tests for searchLinkContactsAction
 src/app/(staff)/_shared/search-link-contacts-action.ts — Contact search action for the contact picker
+src/app/(staff)/_shared/SamePersonAsk.tsx — The questions "Same person?" of a company, for a page that reads its people again after an answer
+src/app/(staff)/_shared/SamePersonQuestions.tsx — Two entries of one name, asked about beside the people: the button that says they are one, Undo, or who may say so
+src/app/(staff)/_shared/SamePersonQuestions.test.tsx — Tests what is asked, without the right, for two contacts, and by the names on the page
+src/app/(staff)/_shared/use-same-person.ts — The questions "Same person?" of a company on one screen, the answers given there, and Undo
+src/app/(staff)/_shared/actions/join-same-person-action.ts — "Yes, one person" beside two entries of a company
+src/app/(staff)/_shared/actions/load-same-person-action.ts — What a company's pages ask about two of its people with one name
+src/app/(staff)/_shared/actions/undo-same-person-action.ts — Takes back "Yes, one person"
 src/app/(staff)/_shared/company-picker-key-action.test.ts — Tests for it
 src/app/(staff)/_shared/company-picker-key-action.ts — What the picker does with a key (Enter only picks while open)
 src/app/(staff)/_shared/contact-search-view.test.ts — Tests what the contact picker shows while it searches, with hits and with none

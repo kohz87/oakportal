@@ -4,7 +4,7 @@ import { addedPick } from "./added-pick";
 import { partOldPicks } from "./part-old-picks";
 import type { PartyRow } from "./party-types";
 
-const row = (source: "officers" | "shareholders", id: string, name: string, more: Partial<PartyRow> = {}) => ({ id, source, name, role: source === "officers" ? "DIRECTOR" : "", contactId: null, idNumberHash: null, ...more }) as unknown as PartyRow;
+const row = (source: "officers" | "shareholders", id: string, name: string, more: Partial<PartyRow> = {}) => ({ id, source, name, role: source === "officers" ? "DIRECTOR" : "", contactId: null, numberKey: null, ...more }) as unknown as PartyRow;
 
 describe("partOldPicks", () => {
   // The key of the director stood for their shares too, which were only typed with the name.
@@ -19,17 +19,17 @@ describe("partOldPicks", () => {
   });
 
   it("whatever the names: a pick of somebody with a contact or a number stays, and never comes to stand for another", () => {
-    const record = fc.record({ source: fc.constantFrom("officers" as const, "shareholders" as const), name: fc.constantFrom("ZZ Tan", "zz tan", "ZZ Lim"), contactId: fc.constantFrom(null, null, "c1"), idNumberHash: fc.constantFrom(null, null, "x1") });
+    const record = fc.record({ source: fc.constantFrom("officers" as const, "shareholders" as const), name: fc.constantFrom("ZZ Tan", "zz tan", "ZZ Lim"), contactId: fc.constantFrom(null, null, "c1"), numberKey: fc.constantFrom(null, null, "x1") });
     fc.assert(
       fc.property(fc.array(record, { maxLength: 5 }), fc.constantFrom("repeat.shareholders", "repeat.directors", "repeat.contacts"), (all, tag) => {
         const rows = all.map(({ source, name, ...more }, at) => row(source, "r" + at, name, more));
         const keyOf = (one: PartyRow) => (one.source === "officers" ? "officer:" : "shareholder:") + one.id;
         for (const one of rows) {
           const now = partOldPicks(rows, { people: { [tag]: [keyOf(one)] }, personAnswers: {} }).people[tag]!;
-          if (one.contactId || one.idNumberHash) expect(now).toEqual([keyOf(one)]);
+          if (one.contactId || one.numberKey) expect(now).toEqual([keyOf(one)]);
           for (const key of now) {
             const other = rows.find((each) => keyOf(each) === key)!;
-            if (key !== keyOf(one)) expect([other.contactId, other.idNumberHash, other.name.toLowerCase()]).toEqual([null, null, one.name.toLowerCase()]);
+            if (key !== keyOf(one)) expect([other.contactId, other.numberKey, other.name.toLowerCase()]).toEqual([null, null, one.name.toLowerCase()]);
           }
           expect(new Set(now).size).toBe(now.length);
         }

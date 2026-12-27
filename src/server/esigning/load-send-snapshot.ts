@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { findUnsureSigners } from "./anchors/find-unsure-signers";
+import { signerUnsureMessage } from "./anchors/signer-unsure-message";
 import { checkGeneratedSources, type EnvelopeSource } from "./check-generated-sources";
 import type { SendSnapshot } from "./find-send-problems";
 
@@ -45,6 +46,6 @@ export async function loadSendSnapshot(
     documents,
     recipients,
     fields,
-    unsure,
+    unsure: unsure.map(({ recipientId, block }) => ({ recipientId, envelopeDocumentId: block.documentId, message: signerUnsureMessage(block) })),
   };
 }

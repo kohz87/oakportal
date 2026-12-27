@@ -47,7 +47,7 @@ export async function prepareAgentEnvelope(ctx: Ctx, input: unknown): Promise<Pr
 
   const sources = await loadAgentEnvelopeSources(ctx, data.companyId, data.documents);
   const db = getScopedDb(ctx);
-  await assertInNoOtherDraft(db, ctx, await madeDocumentsOf(db, sources.map(({ source }) => source)), null);
+  await assertInNoOtherDraft(db, await madeDocumentsOf(db, sources.map(({ source }) => source)), null);
   const uniqueIds = [...new Set(data.signerContactIds)];
   const target = await resolveClientEmailRecipients(ctx, data.companyId, uniqueIds);
   // Two contacts with one address would get one signer row, and the second would hit a unique-email clash at save time.

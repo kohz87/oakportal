@@ -6,6 +6,6 @@ import type { WizardDocument, WizardSigner } from "./wizard-types";
 export function blocksNobodySigns(blocks: readonly WizardSignatureBlock[], documents: readonly Pick<WizardDocument, "envelopeDocumentId" | "name">[], signers: readonly Pick<WizardSigner, "contactId" | "officerId">[]): string[] {
   const keys = signers.flatMap(({ contactId, officerId }) => [...(contactId ? ["contact:" + contactId] : []), ...(officerId ? ["officer:" + officerId] : [])]);
   return blocks
-    .filter(({ personKey }) => personKey === null || !keys.includes(personKey))
+    .filter(({ personKey, again }) => !again && (personKey === null || !keys.includes(personKey)))
     .map(({ who, documentId, page }) => who + " (" + (documents.find((one) => one.envelopeDocumentId === documentId)?.name ?? "document") + ", page " + page + ")");
 }

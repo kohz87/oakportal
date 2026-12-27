@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
+vi.mock("@/lib/db/client", () => ({ db: {} }));
+vi.mock("@/server/companies/same-person/load-same-person", () => ({ loadSamePerson: async () => ({ questions: [], joined: [], mayJoin: true, mayMakeContact: true, mayReadContacts: true }) }));
 vi.mock("./load-overview-data", () => ({ loadOverviewData: vi.fn() }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: vi.fn(async () => true) }));
 

@@ -6,6 +6,9 @@ import type { MakeBatchEnvelopeInput } from "@/app/(staff)/documents/generate/ac
 import type { StartBatchInput } from "@/app/(staff)/documents/generate/actions/start-generation-batch-action";
 import type { Ctx } from "@/lib/ctx/types";
 import { errorToForm } from "@/lib/error-to-form";
+import { joinSamePerson } from "@/server/companies/same-person/join-same-person";
+import { loadSamePerson } from "@/server/companies/same-person/load-same-person";
+import { undoSamePerson } from "@/server/companies/same-person/undo-same-person";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
 import { searchPartyContacts } from "@/server/generation/people/search-party-contacts";
@@ -105,6 +108,9 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx, isFramed = 
     "load-section-picks-action": async () => ({ sections: (await listLibrarySections(ctx())).map(({ name, label, kind, first, stop }) => ({ name, label, kind, first, ...(stop ? { stop } : {}) })) }),
     "pick-setup-answer-action": async (input) => ({ values: await pickSetupAnswer(ctx(), input) }),
     "pick-setup-people-action": async (input) => ({ people: await pickSetupPeople(ctx(), input) }),
+    "load-same-person-action": async (input) => ({ known: await loadSamePerson(ctx(), input) }),
+    "join-same-person-action": async (input) => ({ joined: await joinSamePerson(ctx(), input) }),
+    "undo-same-person-action": async (input) => undoSamePerson(ctx(), input),
     "search-party-contacts-action": async (input) => ({ parties: await searchPartyContacts(ctx(), input) }),
     "load-company-summaries-action": async (input) => ({ values: await loadCompanySummaries(ctx(), input) }),
     "save-wizard-draft-action": async (input) => {

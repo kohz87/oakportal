@@ -94,6 +94,8 @@ const fieldInput = z
     type: z.enum(FIELD_TYPES),
     required: z.boolean().default(true),
     label: optionalText(100),
+    // A person said that this recipient signs there.
+    chosen: z.literal(true).optional(),
   })
   .refine((field) => field.x + field.width <= 1.0001 && field.y + field.height <= 1.0001, "A field must stay inside its page.");
 

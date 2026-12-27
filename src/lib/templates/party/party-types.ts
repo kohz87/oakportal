@@ -13,6 +13,6 @@ export type PartyRule = { namespace: string; sources: PartySource[]; single: boo
 // Picked people by company, then by section tag: the party keys picked, in pick order.
 export type PartyPicks = Record<string /*companyId*/, Record<string /*tag*/, string[] /*keys*/>>;
 
-// One row of a company's people as the database holds them (officer, shareholder or contact link). Server only: idNumberHash and the
+// One row of a company's people as the database holds them (officer, shareholder or contact link). Server only: numberKey and the
 // contact's own stay on the server and never reach the browser. person and self: whose it is (whoseRows). detail: what tells the person from another of the same name.
-export type PartyRow = { id: string; source: PartySource; contactId: string | null; idNumberHash: string | null; contactIdNumberHash?: string | null; name: string; role: string; corporate: boolean; self?: string; person?: string; detail?: string };
+export type PartyRow = { id: string; source: PartySource; contactId: string | null; numberKey: string | null; contactName?: string | null; contactNumberKey?: string | null; name: string; role: string; corporate: boolean; self?: string; person?: string; detail?: string };

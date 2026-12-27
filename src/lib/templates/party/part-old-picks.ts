@@ -8,7 +8,7 @@ export type PickedLists = { people: Record<string, string[]>; personAnswers: Oak
 // The picks of a draft from before people were told apart by contact and ID number only. A key of somebody with neither stood for every post and holding of their name in the company (rows); it now names one, so each is picked by its own
 // key, in the same place: all the shareholdings a list of shareholders printed, else the one record another list read. What was answered about the old key goes with each. The document prints what it did.
 export function partOldPicks(rows: readonly PartyRow[], { people, personAnswers }: PickedLists): PickedLists {
-  const nameOnly = rows.filter((row) => !row.contactId && !row.idNumberHash);
+  const nameOnly = rows.filter((row) => !row.contactId && !row.numberKey);
   const keyOf = (row: PartyRow) => (row.source === "officers" ? "officer:" : "shareholder:") + row.id;
   const nameOf = (row: PartyRow) => row.name.trim().toLowerCase();
   const parted: PickedLists = { people: {}, personAnswers: { ...personAnswers } };

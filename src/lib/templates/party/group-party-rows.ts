@@ -1,7 +1,7 @@
 import { groupSamePerson } from "@/lib/contacts/group-same-person";
 import type { PartyRow } from "./party-types";
 
-type Row = Pick<PartyRow, "id" | "source" | "contactId" | "idNumberHash" | "contactIdNumberHash" | "person">;
+type Row = Pick<PartyRow, "id" | "source" | "contactId" | "name" | "numberKey" | "contactName" | "contactNumberKey" | "person">;
 
 // The rows that are one person (groupSamePerson; by person where that is known, whoseRows), under the key that person is picked by: "contact:<id>", else "officer:<id>" or "shareholder:<id>" of the first row of
 // the group.

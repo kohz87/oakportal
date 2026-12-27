@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
 import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { lockGeneratedDocument } from "@/server/generation/versions/lock-generated-document";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
 import { addAlwaysCc } from "./add-always-cc";
 import { assertInNoOtherDraft } from "./assert-in-no-other-draft";
@@ -15,7 +16,6 @@ import { copyEnvelopeSource } from "./copy-envelope-source";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { generateCertificateId } from "./generate-certificate-id";
 import { loadEnvelope } from "./load-envelope";
-import { lockEnvelopeSources } from "./lock-envelope-sources";
 import { personUserId } from "./person-user-id";
 import { envelopeOnlySchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
@@ -85,6 +85,9 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
       try {
         return await scoped.$transaction(
           async (tx) => {
+            // The documents before the envelope and in id order, as every transaction takes them; also one that came as its PDF from the vault.
+            for (const id of made) await lockGeneratedDocument(tx, ctx.workspaceId, id);
+            await assertInNoOtherDraft(tx, made, null);
             const envelope = await tx.esigningEnvelope.create({
               data: {
                 workspaceId: ctx.workspaceId,
@@ -111,9 +114,6 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
               select: { id: true },
             });
             const documentFor = new Map<string, string>();
-            // In the order every other transaction takes them, before the first row that points at one.
-            await lockEnvelopeSources(tx, ctx, source.id);
-            await assertInNoOtherDraft(tx, ctx, made, null);
             for (const item of sources) {
               const row = item.document;
               const created = await tx.esigningEnvelopeDocument.create({

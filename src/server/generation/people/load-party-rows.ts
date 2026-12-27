@@ -8,6 +8,7 @@ import { whoseRows } from "@/lib/templates/party/whose-rows";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadContactDetails } from "../load-contact-details";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
+import { idNumberKey } from "@/server/contacts/id-number-key";
 
 const IDENTITY = { idNumberHash: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, nationality: true } as const;
 
@@ -23,11 +24,11 @@ export async function loadPartyRows(ctx: Ctx, companyId: string): Promise<{ comp
     db.companyShareholder.findMany({ where: { companyId, isCurrent: true }, orderBy: { name: "asc" }, select: { id: true, contactId: true, name: true, shareholderType: true, ...IDENTITY, address: true } }),
   ]);
   const contactIds = [...officers, ...holders].flatMap((row) => (row.contactId ? [row.contactId] : []));
-  const linked = contactIds.length ? await db.contact.findMany({ where: { id: { in: contactIds } }, select: { id: true, contactType: true, ...IDENTITY, fullAddress: true } }) : [];
+  const linked = contactIds.length ? await db.contact.findMany({ where: { id: { in: contactIds } }, select: { id: true, fullName: true, contactType: true, ...IDENTITY, fullAddress: true } }) : [];
   const identity = (row: (typeof officers)[number] | (typeof holders)[number]) => {
     const contact = linked.find((one) => one.id === row.contactId);
-    const { idNumberHash, identificationType, idNumberPrefix, idNumberLast4, nationality, address, id, contactId, name } = row;
-    return { id, contactId, name, idNumberHash, identificationType, idNumberPrefix, idNumberLast4, nationality, address, contactIdNumberHash: contact?.idNumberHash ?? null, corporate: contact?.contactType === "CORPORATE", contact: contact ? { ...contact, address: contact.fullAddress } : null };
+    const { identificationType, idNumberPrefix, idNumberLast4, nationality, address, id, contactId, name } = row;
+    return { id, contactId, name, numberKey: idNumberKey(row), identificationType, idNumberPrefix, idNumberLast4, nationality, address, contactName: contact?.fullName ?? null, contactNumberKey: idNumberKey(contact), corporate: contact?.contactType === "CORPORATE", contact: contact ? { identificationType: contact.identificationType, nationality: contact.nationality, address: contact.fullAddress } : null };
   };
   const rows = whoseRows([
     ...officers.map((officer) => ({ ...identity(officer), source: "officers" as const, role: officer.role as string })),
@@ -48,6 +49,6 @@ export async function loadPartyRows(ctx: Ctx, companyId: string): Promise<{ comp
   );
   return {
     companyName: company.name,
-    rows: rows.map(({ id, source, contactId, idNumberHash, contactIdNumberHash, name, role, corporate, self, person }): PartyRow => ({ id, source, contactId, idNumberHash, contactIdNumberHash, name, role, corporate, self, person, ...(apart.has(person) ? { detail: apart.get(person)! } : {}) })),
+    rows: rows.map(({ id, source, contactId, numberKey, contactName, contactNumberKey, name, role, corporate, self, person }): PartyRow => ({ id, source, contactId, numberKey, contactName, contactNumberKey, name, role, corporate, self, person, ...(apart.has(person) ? { detail: apart.get(person)! } : {}) })),
   };
 }

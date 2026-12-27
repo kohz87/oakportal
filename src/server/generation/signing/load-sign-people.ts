@@ -28,8 +28,8 @@ export async function loadSignPeople(ctx: Ctx, companyId: string, named: readonl
   ]);
   const people = named.map(({ key, name }) => {
     const officer = officers.find(({ id }) => key === "officer:" + id) ?? null;
-    const { contactId, idNumberHash, contactIdNumberHash } = owners.find((one) => one.key === key)!;
-    return { key, name, officer, officerId: officer?.id ?? null, contactId, idNumberHash, contactIdNumberHash };
+    const { contactId, numberKey, contactName, contactNumberKey } = owners.find((one) => one.key === key)!;
+    return { key, name, officer, officerId: officer?.id ?? null, contactId, numberKey, contactName, contactNumberKey };
   });
   const known = people.filter(({ key }) => !doubted.has(key));
   const asked = people.filter(({ key }) => doubted.has(key)).map((one) => [{ ...one, officer: null, officerId: null, contactId: null }]);

@@ -5,6 +5,8 @@ import { ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { anchorKeyAt } from "./anchors/anchor-key-at";
+import { chosenLine } from "./anchors/chosen-line";
+import { keepChosenSigners } from "./anchors/keep-chosen-signers";
 import { loadEnvelopeAnchors } from "./anchors/load-envelope-anchors";
 import { assertDocumentsSeen } from "./assert-documents-seen";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
@@ -17,7 +19,7 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Replaces every field of a draft. Each field must sit on a page of its document and belong to a signer of the envelope.
 // Who signs which document follows from the fields (see syncSignerDocuments). A field that stands exactly on a line of a signature block belongs to
-// that line (anchorKey); one put anywhere else is the person's own. A field that did not change keeps the date it was placed. A page says which
+// that line (anchorKey); one put anywhere else is the person's own. Whom a person chose for a line (chosen) is noted. A field that did not change keeps the date it was placed. A page says which
 // documents it showed (seen), and is refused when they are others now.
 export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ count: number }> {
   const data = parseOrThrow(setEnvelopeFieldsSchema, input);
@@ -54,6 +56,7 @@ export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ cou
       [field.documentId, field.pageNumber, ...[field.xPercent, field.yPercent, field.widthPercent, field.heightPercent].map((side) => side.toFixed(4))].join("|");
     const placedAt = new Map(before.map((field) => [placeOf(field), field.createdAt]));
     await tx.esigningDocumentFieldDefinition.deleteMany({ where: { envelopeId: envelope.id } });
+    const chosen: Record<string, string> = {};
     if (data.fields.length > 0) {
       await tx.esigningDocumentFieldDefinition.createMany({
         data: data.fields.map((field, index) => {
@@ -66,6 +69,8 @@ export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ cou
             widthPercent: field.width,
             heightPercent: field.height,
           };
+          const anchorKey = anchorKeyAt(anchors.get(field.envelopeDocumentId) ?? [], box);
+          if (field.chosen && anchorKey !== null) chosen[chosenLine(field.envelopeDocumentId, anchorKey)] = field.recipientId;
           return {
             ...box,
             workspaceId: ctx.workspaceId,
@@ -74,12 +79,13 @@ export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ cou
             required: field.required,
             label: field.label,
             sortOrder: index,
-            anchorKey: anchorKeyAt(anchors.get(field.envelopeDocumentId) ?? [], box),
+            anchorKey,
             createdAt: placedAt.get(placeOf(box)),
           };
         }),
       });
     }
+    await keepChosenSigners(tx, envelope.id, chosen);
     await syncSignerDocuments(tx, ctx, envelope.id);
     await writeAudit(tx, ctx, {
       action: "ESIGNING_FIELDS_SET",

@@ -3,7 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { formatOfficerRole } from "@/lib/templates/format-officer-role";
 import { groupPartyRows } from "@/lib/templates/party/group-party-rows";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
-import { withContactNumbers } from "@/server/contacts/with-contact-numbers";
+import { withPersonKeys } from "@/server/contacts/with-person-keys";
 
 export type OfficerChoice = { id: string; key: string; name: string; role: string };
 
@@ -12,10 +12,10 @@ export type OfficerChoice = { id: string; key: string; name: string; role: strin
 export async function listOfficerChoices(ctx: Ctx, companyId: string, chosen: readonly string[] = []): Promise<OfficerChoice[]> {
   const posts = await getScopedDb(ctx).companyOfficer.findMany({
     where: { companyId, ...inOfficeWhere() },
-    select: { id: true, name: true, role: true, contactId: true, idNumberHash: true },
+    select: { id: true, name: true, role: true, contactId: true, idNumberHash: true, idNumberLast4: true },
     orderBy: [{ name: "asc" }, { id: "asc" }],
   });
-  const known = await withContactNumbers(getScopedDb(ctx), posts);
+  const known = await withPersonKeys(getScopedDb(ctx), posts);
   return groupPartyRows(known.map((post) => ({ ...post, source: "officers" as const }))).map(({ key, rows }) => {
     const held = [...rows].sort((a, b) => Number(b.role.includes("DIRECTOR")) - Number(a.role.includes("DIRECTOR")));
     const by = held.find(({ id }) => chosen.includes(id)) ?? held[0]!;

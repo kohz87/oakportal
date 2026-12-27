@@ -2,7 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { OakDocPeople } from "@/lib/templates/oak-doc/oak-doc-types";
 import { groupPartyRows } from "@/lib/templates/party/group-party-rows";
-import { withContactNumbers } from "@/server/contacts/with-contact-numbers";
+import { withPersonKeys } from "@/server/contacts/with-person-keys";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { storedAgreementPeople } from "@/server/agreements/stored-agreement-people";
 import { findAgreementId, type AgreementOf } from "./agreement/find-agreement-id";
@@ -44,7 +44,7 @@ export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string } & 
     ...signerContacts.map((contact) => contact.id),
     ...[...officers, ...signerOfficers].flatMap((officer) => (officer.contactId ? [officer.contactId] : [])),
   ]);
-  const people = groupPartyRows((await withContactNumbers(db, officers)).map((officer) => ({ ...officer, source: "officers" as const })));
+  const people = groupPartyRows((await withPersonKeys(db, officers)).map((officer) => ({ ...officer, source: "officers" as const })));
   const personKeyOf = (id: string) => people.find(({ rows }) => rows.some((row) => row.id === id))!.key;
   return {
     contacts: links.map((link) => contactPerson(link, details)),

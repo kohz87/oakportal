@@ -14,6 +14,7 @@ import { keepFieldKeys } from "../_lib/keep-field-keys";
 import { restoreDeletedField } from "../_lib/restore-deleted-field";
 import { signatureBlockFields, type WizardSignatureBlock } from "../_lib/signature-block-fields";
 import type { WizardField, WizardState } from "../_lib/wizard-types";
+import { withoutBlockFields } from "../_lib/without-block-fields";
 import { useFieldHistory } from "./use-field-history";
 import type { WizardStore } from "./wizard-store";
 
@@ -78,10 +79,10 @@ export function useStepFields(store: WizardStore) {
     if (save && store.state.envelopeId) void persistFields(store.state.envelopeId, fields);
   }
 
-  // A person says who signs a block without a box: its fields are placed on its free lines, as one undo step.
+  // A person says who signs a block: its fields are placed on its lines, in place of any that are there, as one undo step.
   function assignBlock(block: WizardSignatureBlock, signerId: string) {
     setBlocks((previous) => previous.filter((one) => one !== block));
-    setFields([...store.latest.current.fields, ...signatureBlockFields(block, signerId)], true);
+    setFields([...withoutBlockFields(store.latest.current.fields, block), ...signatureBlockFields(block, signerId)], true);
   }
 
   // Undo after Delete: restores from the newest state, and only while the field still makes sense (see restoreDeletedField).

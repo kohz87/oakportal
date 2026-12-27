@@ -22,7 +22,7 @@ export function tellApart(rows: readonly TellingRow[]): Map<string, string> {
     });
     const first = (of: (row: TellingRow) => string | null | undefined) => own.map(of).find((text) => text?.trim())?.trim();
     const address = first((row) => row.address ?? row.contact?.address);
-    const isNameOnly = own.every((row) => !row.contactId && !row.idNumberHash);
+    const isNameOnly = own.every((row) => !row.contactId && !row.numberKey);
     said.set(person, ids[0] ?? (isNameOnly ? "recorded by name only" + (address ? ", " + address : "") : first((row) => row.email) || address || first((row) => row.nationality ?? row.contact?.nationality) || "in the contacts"));
   }
   return said;

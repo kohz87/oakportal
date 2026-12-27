@@ -7,6 +7,9 @@ import { db } from "@/lib/db/client";
 import { chromePath } from "@/lib/pdf/chrome-path";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { loadSignatureBlocks } from "@/app/(staff)/documents/esigning/new/_data/load-signature-blocks";
+import { idNumberFields } from "@/server/companies/id-number-fields";
+import { setEnvelopeFields } from "@/server/esigning/set-envelope-fields";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
 import { refreshLetterValues } from "@/server/generation/live/refresh-letter-values";
@@ -73,32 +76,65 @@ describe.skipIf(!existsSync(chromePath()))("drafts and documents from before tha
     expect(envelope.recipients.filter(({ type }) => type === "SIGNER").map(({ name, email, contactId }) => [name, email ?? "", contactId])).toEqual([[NAME, "", null]]);
   }, 120_000);
 
-  it("a draft envelope from before keeps its boxes, and is sent only once it is known who signs for the shares", async () => {
-    const { made, id } = await madeBefore("zz-old-key-3");
+  // An envelope of a document from before, as it was made then: one signer for the block, and nothing noted about how people were told apart.
+  async function draftBefore(sendKey: string, signer: { contactId?: string | null; officerId?: string | null }, blockKey = director) {
+    const { made, id } = await madeBefore(sendKey);
+    if (blockKey !== director) {
+      const doc = await row(id);
+      const older = (value: unknown) => JSON.parse(JSON.stringify(value).replaceAll(director, blockKey).replaceAll(shares, blockKey)) as Prisma.InputJsonObject;
+      await db.generatedDocument.update({ where: { id }, data: { liveState: older(doc.liveState), contentJson: older(doc.contentJson), signAnchors: older(doc.signAnchors) } });
+    }
     const first = await makeBatchEnvelope(t.sender, driver.input(made, 0, t.companies));
     if (first.status === "changed") await makeBatchEnvelope(t.sender, driver.input(made, 0, t.companies, { seal: first.seal }));
     const mine = async () => (await driver.envelopes()).find(({ documents }) => documents.some(({ generatedDocumentId }) => generatedDocumentId === id))!;
-    const { id: envelopeId, recipients, fieldDefinitions, metadata } = await mine();
+    const { id: envelopeId, recipients, metadata } = await mine();
     expect(metadata).toMatchObject({ peopleBy: "record" });
-    // As it was made then: the director of that name, with their email.
-    const contactId = director.slice("contact:".length);
-    const signer = recipients.find(({ type }) => type === "SIGNER")!;
-    await db.esigningEnvelopeRecipient.update({ where: { id: signer.id }, data: { contactId, email: "zz.tan.siti@example.com" } });
+    const recipientId = recipients.find(({ type }) => type === "SIGNER")!.id;
+    await db.esigningEnvelopeRecipient.update({ where: { id: recipientId }, data: { contactId: null, officerId: null, email: "zz.tan.siti@example.com", ...signer } });
     await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { metadata: { madeByBatch: true } } });
-    const asked = async () => (await validateEnvelopeForSend(t.sender, { envelopeId })).problems.filter(({ code }) => code === "SIGNER_UNSURE").map(({ recipientId }) => recipientId);
-    expect(await asked()).toEqual([signer.id]);
-    expect((await mine()).fieldDefinitions).toEqual(fieldDefinitions);
-    await expect(sendEnvelope(t.sender, { envelopeId })).rejects.toThrow("only the name is the same");
-    expect((await mine()).status).toBe("DRAFT");
-    // Both are linked to one contact, so the key means one person: nothing is asked.
+    const problems = async () => (await validateEnvelopeForSend(t.sender, { envelopeId })).problems.map((one) => [one.code, one.recipientId]);
+    return { envelopeId, recipientId, mine, problems };
+  }
+  const post = async (role: "DIRECTOR" | "SECRETARY") => (await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId, name: NAME, role } })).id;
+
+  // Counterexamples found (review): these three were refused, though the records say nothing against the signer, and no page could clear it.
+  it("a draft from before whose signer only has the name in common is sent: a director's shares, a signer from the contacts, another post", async () => {
+    const contactId = director.slice("contact:".length);
+    const [one, two] = [await post("DIRECTOR"), await post("SECRETARY")];
+    const drafts = [
+      await draftBefore("zz-old-key-4", { contactId }),
+      await draftBefore("zz-old-key-5", { contactId }, "officer:" + one),
+      await draftBefore("zz-old-key-6", { officerId: two }, "officer:" + one),
+    ];
+    for (const { envelopeId, problems, mine } of drafts) {
+      expect(await problems()).toEqual([]);
+      await sendEnvelope(t.sender, { envelopeId });
+      expect((await mine()).status).not.toBe("DRAFT");
+    }
+    await db.companyOfficer.updateMany({ where: { id: { in: [one, two] } }, data: { isCurrent: false, cessationDate: new Date("2020-01-01") } });
+  }, 180_000);
+
+  it("one whose signer is another person by the records keeps its boxes, and is sent once somebody chose the signer for the block", async () => {
+    const { envelopeId, recipientId, mine, problems } = await draftBefore("zz-old-key-7", { contactId: director.slice("contact:".length) });
     const holding = shares.slice("shareholder:".length);
-    await db.companyShareholder.update({ where: { id: holding }, data: { contactId } });
-    expect(await asked()).toEqual([]);
-    await db.companyShareholder.update({ where: { id: holding }, data: { contactId: null } });
-    // Somebody without a contact signs there.
-    await db.esigningEnvelopeRecipient.update({ where: { id: signer.id }, data: { contactId: null } });
-    expect(await asked()).toEqual([]);
-  }, 120_000);
+    const { fieldDefinitions } = await mine();
+    await db.companyShareholder.update({ where: { id: holding }, data: idNumberFields("T7654321Z") });
+    expect(await problems()).toEqual([["SIGNER_UNSURE", recipientId]]);
+    expect((await mine()).fieldDefinitions).toEqual(fieldDefinitions);
+    await expect(sendEnvelope(t.sender, { envelopeId })).rejects.toThrow("the company’s record has two people");
+    // The page asks for that block, and saving its boxes as they were answers nothing.
+    const [block] = await loadSignatureBlocks(t.sender, envelopeId);
+    expect(block).toMatchObject({ who: NAME + ", Shareholder", again: true });
+    const save = (chosen?: true) => setEnvelopeFields(t.sender, { envelopeId, fields: block!.lines.map(({ kind, label, page, rect }) => ({ envelopeDocumentId: block!.documentId, recipientId, page, ...rect, type: kind, label, required: true, chosen })) });
+    await save();
+    expect(await problems()).toEqual([["SIGNER_UNSURE", recipientId]]);
+    await save(true);
+    expect([await problems(), await loadSignatureBlocks(t.sender, envelopeId)]).toEqual([[], []]);
+    await save();
+    expect(await problems()).toEqual([]);
+    await sendEnvelope(t.sender, { envelopeId });
+    await db.companyShareholder.update({ where: { id: holding }, data: idNumberFields(null) });
+  }, 180_000);
 
   it("a wizard draft and a batch from before open with the shares the list printed, and those of today are left as they are", async () => {
     const people = { "repeat.shareholders": [director], "repeat.contacts": [director] };

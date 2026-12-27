@@ -21,13 +21,14 @@ export async function loadSignerMatches(db: Db, envelopeId: string, { anchors, r
   const recordOf = ({ contactId, officerId }: (typeof signers)[number]) => (officerId ? "officer:" + officerId : contactId ? "contact:" + contactId : null);
   const owners = await loadKeyOwners(db, [...keys, ...signers.flatMap((signer) => recordOf(signer) ?? []), ...signers.flatMap(({ contactId }) => (contactId ? ["contact:" + contactId] : []))]);
   const ownerOf = (key: string | null) => owners.find((one) => one.key === key);
-  const people = keys.map((key) => (doubted.has(key) ? { key, officerId: null, contactId: null, idNumberHash: null } : { ...ownerOf(key)!, officerId: key.startsWith("officer:") ? key.slice("officer:".length) : null }));
+  const people = keys.map((key) => (doubted.has(key) ? { key, officerId: null, contactId: null, name: "", numberKey: null } : { ...ownerOf(key)!, officerId: key.startsWith("officer:") ? key.slice("officer:".length) : null }));
   return matchSigners(
     people,
     signers.map((signer) => {
       const post = ownerOf(recordOf(signer));
       const contactId = signer.contactId ?? post?.contactId ?? null;
-      return { id: signer.id, officerId: signer.officerId, contactId, idNumberHash: post?.idNumberHash ?? null, contactIdNumberHash: ownerOf("contact:" + contactId)?.contactIdNumberHash ?? post?.contactIdNumberHash ?? null, keys: readSignerKeys(metadata, signer) };
+      const contact = ownerOf("contact:" + contactId) ?? post;
+      return { id: signer.id, officerId: signer.officerId, name: post?.name || signer.name, contactId, numberKey: post?.numberKey ?? null, contactName: contact?.contactName ?? null, contactNumberKey: contact?.contactNumberKey ?? null, keys: readSignerKeys(metadata, signer) };
     }),
   );
 }
