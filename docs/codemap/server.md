@@ -726,6 +726,7 @@ src/server/esigning/person-user-id.ts — Writes that change envelopes need a si
 src/server/esigning/prepare-agent-envelope-schema.ts — Input for prepare_envelope: documents and signer contact ids only, never an address
 src/server/esigning/prepare-agent-envelope.ts — Starts a draft envelope for an agent, keeping its always-CC copies, never sends it, and returns its send problems and warnings
 src/server/esigning/prepare-agent-envelope.test.ts — Tests that an agent gets the print warnings without email addresses
+src/server/esigning/put-envelope-document.ts — Writes a document that was read and checked into a draft envelope, with its boxes, in the caller's transaction
 src/server/esigning/read-page-count.ts — Page count of a PDF
 src/server/esigning/recipient-placement.ts — E-signing: recipient placement
 src/server/esigning/remove-envelope-document.ts — Takes a document out of a draft

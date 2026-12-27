@@ -14,7 +14,7 @@ describe("what a company's page asks about two of its people", () => {
     expect(asked(entry("officer:1", { numberKey: "n1" }), entry("shareholder:1", { name: "TAN, Mei ZZ" }))).toEqual(["The name ZZ Mei Tan is here twice: Director, ID ending 567D; Shareholder, no ID number."]);
     expect(asked(entry("officer:1"), entry("shareholder:1"))).toEqual(["The name ZZ Mei Tan is here twice: Director, no ID number; Shareholder, no ID number."]);
     const short = { numbers: [{ hash: "a", said: "an ID number that can't be compared" }] };
-    expect(asked(entry("officer:1", short), entry("shareholder:1", short))).toEqual(["The name ZZ Mei Tan is here twice: Director, an ID number that can't be compared; Shareholder, an ID number that can't be compared."]);
+    expect(asked(entry("officer:1", short), entry("shareholder:1", short))).toEqual(["The name ZZ Mei Tan is here twice: Director; Shareholder, both with the same ID number."]);
     expect(asked(entry("officer:1", { contactId: "c1" }), entry("shareholder:1", { contactId: "c2" }))).toEqual(["The name ZZ Mei Tan is here twice: Director, no ID number; Shareholder, no ID number. MERGE"]);
   });
 

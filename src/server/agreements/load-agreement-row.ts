@@ -20,7 +20,7 @@ export type AgreementRow = {
   authorizedRepresentativeSnapshots: unknown;
   signerContactIds: unknown;
   primaryCompany: { id: string; name: string; uen: string };
-  generatedDocument: { id: string; title: string; status: string; pdfFileId: string | null; hasText: boolean };
+  generatedDocument: { id: string; title: string; status: string; madeAt: Date; pdfFileId: string | null; hasText: boolean };
   entities: { id: string; companyId: string; nameSnapshot: string; uenSnapshot: string; displayOrder: number }[];
   items: AgreementRowItem[];
   clientServices: { id: string; status: string; serviceName: string }[];
@@ -68,7 +68,7 @@ export async function loadAgreementRow(ctx: Ctx, agreementId: string): Promise<A
     scoped.company.findFirst({ where: { id: agreement.primaryCompanyId }, select: { id: true, name: true, uen: true } }),
     scoped.generatedDocument.findFirst({
       where: { id: agreement.generatedDocumentId },
-      select: { id: true, title: true, status: true, pdfFileId: true },
+      select: { id: true, title: true, status: true, createdAt: true, pdfFileId: true },
     }),
     scoped.generatedDocument.count({ where: { id: agreement.generatedDocumentId, content: { not: "" } } }),
     scoped.serviceAgreementEntity.findMany({
@@ -119,7 +119,7 @@ export async function loadAgreementRow(ctx: Ctx, agreementId: string): Promise<A
     authorizedRepresentativeSnapshots: agreement.authorizedRepresentativeSnapshots,
     signerContactIds: agreement.signerContactIds,
     primaryCompany,
-    generatedDocument: { ...letter, hasText: written > 0 },
+    generatedDocument: { ...letter, madeAt: letter.createdAt, hasText: written > 0 },
     entities,
     clientServices,
     items: items.map((item) => ({

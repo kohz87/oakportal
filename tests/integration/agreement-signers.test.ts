@@ -203,8 +203,8 @@ describe.skipIf(!existsSync(chromePath()))("who is asked to sign a service agree
     expect((await finalOf(generatedDocumentId)).content).toBe("");
 
     const second = await make();
-    await expect(sendAgreementForSigning(staff.ctx, { agreementId })).rejects.toThrow("more than one letter");
-    await expect(sendAgreementForSigning(staff.ctx, { agreementId, letterId: "zz-none" })).rejects.toThrow("more than one letter");
+    await expect(sendAgreementForSigning(staff.ctx, { agreementId })).rejects.toThrow("Choose what is to be signed");
+    await expect(sendAgreementForSigning(staff.ctx, { agreementId, letterId: "zz-none" })).rejects.toThrow("Choose what is to be signed");
     expect(await sendAgreementForSigning(staff.ctx, { agreementId, letterId: first })).toEqual({ envelopeId });
     const other = await sendAgreementForSigning(staff.ctx, { agreementId, letterId: second });
     expect(other.envelopeId).not.toBe(envelopeId);

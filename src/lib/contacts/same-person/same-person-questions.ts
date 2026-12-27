@@ -11,12 +11,15 @@ export function samePersonQuestions(entries: readonly PersonEntry[]): SamePerson
   const hasNumber = (one: readonly PersonEntry[]) => one.some(({ numberKey, contactNumberKey }) => numberKey || contactNumberKey);
   const mayBe = (a: number, b: number) => [null, "contacts"].includes(whyNotOnePerson(people[a]!, people[b]!)) && !(hasNumber(people[a]!) && hasNumber(people[b]!));
   const listed = (words: readonly string[]) => [...new Set(words)].join(" and ");
-  const saysOf = (one: readonly PersonEntry[]) => listed(one.map(({ what }) => what)) + ", " + (listed(one.flatMap(({ numbers }) => numbers.map(({ said }) => said))) || "no ID number");
+  const whatOf = (one: readonly PersonEntry[]) => listed(one.map(({ what }) => what));
+  const saysOf = (one: readonly PersonEntry[]) => whatOf(one) + ", " + (listed(one.flatMap(({ numbers }) => numbers.map(({ said }) => said))) || "no ID number");
   return people.flatMap((two, at) =>
     people.slice(0, at).flatMap((one, before): SamePersonQuestion[] => {
       if (!mayBe(before, at) || people.slice(0, before).some((_, first) => mayBe(first, before) && mayBe(first, at))) return [];
       const all = [...one, ...two];
-      const text = "The name " + one[0]!.name + " is here twice: " + saysOf(one) + "; " + saysOf(two) + ".";
+      // The same number, too short to say by itself that they are one.
+      const isSameNumber = one.some(({ numbers }) => numbers.some(({ hash }) => two.some((other) => other.numbers.some((number) => number.hash === hash))));
+      const text = "The name " + one[0]!.name + " is here twice: " + (isSameNumber ? whatOf(one) + "; " + whatOf(two) + ", both with the same ID number." : saysOf(one) + "; " + saysOf(two) + ".");
       return [{ keys: [one[0]!.key, two[0]!.key], name: one[0]!.name, text, isCompany: all.some(({ kind }) => kind === "company"), hasContact: all.some(({ contactId }) => contactId), mergeOnly: whyNotOnePerson(one, two) === "contacts" }];
     }),
   );

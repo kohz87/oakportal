@@ -109,6 +109,13 @@ describe("one name twice on a company's record", () => {
     expect(await said(editor)).toContain("Director, an ID number that can't be compared; Shareholder, no ID number.");
   });
 
+  // Counterexample found (review, S15): the two were compared and are the same, and the page said twice that they can't be.
+  it("says that a short number is the same on both, and asks", async () => {
+    await director({ number: "E1234567" });
+    await holder({ number: "E1234567" });
+    expect((await asked())[0]!.text).toBe("The name " + NAME + " is here twice: Director; Shareholder, both with the same ID number.");
+  });
+
   // Counterexample found (review, S10): the contact was looked for by the exact order of the name, and its number was "under another name".
   it("finds the contact that has the number under the same name in another order", async () => {
     await director({ number: "S2345678H" });

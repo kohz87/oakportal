@@ -73,7 +73,7 @@ describe("the letters of agreements in the list of documents (integration)", () 
     const item = await db.documentGenerationBatchItem.findUniqueOrThrow({ where: { id: items[0]!.itemId } });
     await db.documentGenerationBatchItem.update({ where: { id: item.id }, data: { configuration: { ...(item.configuration as object), agreementId: mine.agreementId } } });
     const made = await db.generatedDocument.findUniqueOrThrow({ where: { id: items[0]!.documentId } });
-    expect(await listAgreementDocuments(t.full, mine.agreementId!)).toEqual([{ id: made.id, title: made.title, status: "DRAFT", isLetter: false, envelope: null }]);
+    expect(await listAgreementDocuments(t.full, mine.agreementId!)).toEqual([{ id: made.id, title: made.title, status: "DRAFT", madeAt: made.createdAt.toISOString(), isLetter: false, envelope: null }]);
     expect(await listAgreementDocuments(t.full, other.agreementId!)).toEqual([]);
     const role = await makeRole(t.ws.id, [["billing", "READ"]]);
     expect(await listAgreementDocuments(personCtx(t.full.userId!, t.ws.id, role.id), mine.agreementId!)).toEqual([]);

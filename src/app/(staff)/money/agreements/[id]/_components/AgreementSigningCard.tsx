@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { AgreementDocument } from "@/server/generation/agreement/list-agreement-documents";
 import { envelopeHref } from "@/lib/links/envelope-href";
 import { Card, EmptyState, Pill } from "@/components/ui";
+import { dateText } from "@/lib/labels/date-text";
 import { statusLabel } from "@/components/ui/statusLabel";
 import type { AgreementView } from "@/server/agreements/to-agreement-view";
 import type { AgreementEnvelopeView } from "@/server/agreements/load-agreement-envelope";
@@ -10,7 +11,7 @@ import { signerStatusKey } from "../../../../documents/esigning/[id]/_lib/signer
 import { draftStamp } from "../_lib/draft-stamp";
 import { SendForSigningButton } from "./SendForSigningButton";
 
-// The signing envelope for the letter: who signs and where it stands. A letter made in Generate documents counts as the agreement's, so one that is in an envelope is not asked for again. Sending itself happens in the e-signing wizard.
+// The signing envelope for the letter: who signs and where it stands. A letter made in Generate documents from the same template counts as the agreement's, so one that is in an envelope is not asked for again; any other document made for it is offered. Sending itself happens in the e-signing wizard.
 export function AgreementSigningCard({ view, envelope, documents }: { view: AgreementView; envelope: AgreementEnvelopeView | null; documents: AgreementDocument[] }) {
   if (!envelope) {
     const made = documents.filter(({ isLetter }) => isLetter);
@@ -27,11 +28,23 @@ export function AgreementSigningCard({ view, envelope, documents }: { view: Agre
         </Card>
       );
     }
-    const letters = [...(hasOwn ? [{ id: view.generatedDocumentId, title: view.documentTitle, isMade: false, where: "Not sent for signing" }] : []), ...made.map((one) => ({ id: one.id, title: one.title, isMade: true, where: one.envelope?.where ?? "Not sent for signing" }))];
+    const counted = made.length + (hasOwn ? 1 : 0);
+    const note = (where: string, madeAt: string, stands = "Not sent for signing") => where + " · " + dateText(madeAt) + " · " + stands;
+    const ask =
+      counted === 1 || documents.length === 0
+        ? null
+        : {
+            question: hasOwn ? "Which document is to be signed?" : "Use one of these, or make the agreement's letter?",
+            letters: [
+              ...(hasOwn ? [{ id: view.generatedDocumentId, title: view.documentTitle, note: note("Made here", view.documentMadeAt) }] : []),
+              ...documents.map((one) => ({ id: one.id, title: one.title, note: note("Made in Generate documents", one.madeAt, one.envelope?.where) })),
+              ...(hasOwn ? [] : [{ id: view.generatedDocumentId, title: "Make the agreement's letter", note: "A new one, from the agreement as it is now" }]),
+            ],
+          };
     return (
-      <Card title="Signing" subtitle={letters.length > 1 ? "There are " + letters.length + " letters" : "Not sent for signing"}>
+      <Card title="Signing" subtitle={ask ? "Choose what is to be signed" : "Not sent for signing"}>
         {view.status === "DRAFT" ? (
-          <SendForSigningButton agreementId={view.id} stamp={draftStamp(view)} letters={letters} />
+          <SendForSigningButton agreementId={view.id} stamp={draftStamp(view)} ask={ask} about={"Creates a signing envelope with the letter " + (only ? "made in Generate documents " : "") + "and the signers. Nothing is sent to them yet."} />
         ) : (
           <EmptyState title="No signing record" description="This agreement was not signed through the portal." />
         )}
@@ -52,6 +65,7 @@ export function AgreementSigningCard({ view, envelope, documents }: { view: Agre
           </li>
         ))}
       </ul>
+      {envelope.isLost ? <SendForSigningButton agreementId={view.id} stamp={draftStamp(view)} ask={null} about="Signing this envelope would not activate the agreement yet. Prepare it again: nothing is made twice." /> : null}
     </Card>
   );
 }
