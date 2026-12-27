@@ -22,7 +22,7 @@ export async function createEnvelopeDraft(
   ctx: Ctx,
   input: unknown,
   options: { id?: string; instead?: (tx: ScopedTx) => Promise<string | null>; fill?: (tx: ScopedTx, envelopeId: string) => Promise<void> } = {},
-): Promise<{ envelopeId: string; isNew: boolean }> {
+): Promise<{ envelopeId: string }> {
   const data = parseOrThrow(createEnvelopeDraftSchema, input);
   // The prepare_envelope act ctx carries the token creator's id, so the draft is theirs.
   const userId = agentActPasses(ctx, "prepare_envelope") && ctx.userId !== null ? ctx.userId : personUserId(ctx, "create envelopes");
@@ -40,7 +40,7 @@ export async function createEnvelopeDraft(
     try {
       return await scoped.$transaction(async (tx) => {
         const there = await options.instead?.(tx);
-        if (there) return { envelopeId: there, isNew: false };
+        if (there) return { envelopeId: there };
         const row = await tx.esigningEnvelope.create({
           data: {
             ...(options.id ? { id: options.id } : {}),
@@ -65,7 +65,7 @@ export async function createEnvelopeDraft(
         });
         await writeEnvelopeEvent(tx, ctx, { envelopeId: row.id, action: "CREATED" });
         await options.fill?.(tx, row.id);
-        return { envelopeId: row.id, isNew: true };
+        return { envelopeId: row.id };
       });
     } catch (err) {
       const code = (err as { code?: string }).code;

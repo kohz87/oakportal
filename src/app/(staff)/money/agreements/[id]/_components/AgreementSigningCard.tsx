@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { AgreementDocument } from "@/server/generation/agreement/list-agreement-documents";
+import { onlyLetter } from "@/lib/agreements/only-letter";
 import { envelopeHref } from "@/lib/links/envelope-href";
 import { Card, EmptyState, Pill } from "@/components/ui";
 import { dateText } from "@/lib/labels/date-text";
@@ -11,12 +12,14 @@ import { signerStatusKey } from "../../../../documents/esigning/[id]/_lib/signer
 import { draftStamp } from "../_lib/draft-stamp";
 import { SendForSigningButton } from "./SendForSigningButton";
 
-// The signing envelope for the letter: who signs and where it stands. A letter made in Generate documents from the same template counts as the agreement's, so one that is in an envelope is not asked for again; any other document made for it is offered. Sending itself happens in the e-signing wizard.
+const NO_SIGNERS = "This envelope has no signers yet. Prepare it again to add them: nothing is made twice.";
+
+// The signing envelope for the letter: who signs and where it stands. A letter made in Generate documents from the same template counts as the agreement's, so one that is in an envelope is not asked for again; any other document made for it is offered, and asked about once it is in an envelope. Sending itself happens in the e-signing wizard.
 export function AgreementSigningCard({ view, envelope, documents }: { view: AgreementView; envelope: AgreementEnvelopeView | null; documents: AgreementDocument[] }) {
   if (!envelope) {
-    const made = documents.filter(({ isLetter }) => isLetter);
     const hasOwn = view.letterReady || view.letterHasText;
-    const only = !hasOwn && made.length === 1 ? made[0]! : null;
+    const goes = onlyLetter(view, documents);
+    const only = documents.find(({ id }) => id === goes);
     if (only?.envelope) {
       return (
         <Card title="Signing" subtitle={only.title}>
@@ -25,13 +28,13 @@ export function AgreementSigningCard({ view, envelope, documents }: { view: Agre
             <Link href={envelopeHref(only.envelope.id)}>Open the envelope</Link>
           </div>
           {view.status === "DRAFT" ? <p className="foot-note">This letter was made in Generate documents. Signing it does not activate the agreement: do that here afterwards.</p> : null}
+          {view.status === "DRAFT" && only.envelope.lacksSigners ? <SendForSigningButton agreementId={view.id} stamp={draftStamp(view)} ask={null} about={NO_SIGNERS} /> : null}
         </Card>
       );
     }
-    const counted = made.length + (hasOwn ? 1 : 0);
     const note = (where: string, madeAt: string, stands = "Not sent for signing") => where + " · " + dateText(madeAt) + " · " + stands;
     const ask =
-      counted === 1 || documents.length === 0
+      goes !== null
         ? null
         : {
             question: hasOwn ? "Which document is to be signed?" : "Use one of these, or make the agreement's letter?",
@@ -65,7 +68,7 @@ export function AgreementSigningCard({ view, envelope, documents }: { view: Agre
           </li>
         ))}
       </ul>
-      {envelope.isLost ? <SendForSigningButton agreementId={view.id} stamp={draftStamp(view)} ask={null} about="Signing this envelope would not activate the agreement yet. Prepare it again: nothing is made twice." /> : null}
+      {envelope.repair ? <SendForSigningButton agreementId={view.id} stamp={draftStamp(view)} ask={null} about={envelope.repair === "signers" ? NO_SIGNERS : "Signing this envelope would not activate the agreement yet. Prepare it again: nothing is made twice."} /> : null}
     </Card>
   );
 }

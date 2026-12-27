@@ -60,7 +60,7 @@ describe.skipIf(!existsSync(chromePath()))("what the cards of a draft agreement 
     expect(await text()).not.toContain("Missing letter detail");
     // Several letters: each is named whole, with where it stands, inside the card.
     const title = "ZZ UX TEST Engagement letter for corporate secretarial services - ZZ UX TEST Lantern Holdings Pte. Ltd.";
-    await show({ letterReady: true, letterHasText: true, letters: [{ id: "g1", title, status: "FINALIZED", madeAt: "2026-12-28T00:00:00Z", isLetter: true, envelope: { id: "e1", where: "Out for signing" } }, { id: "g2", title, status: "DRAFT", madeAt: "2026-12-28T00:00:00Z", isLetter: true, envelope: null }] });
+    await show({ letterReady: true, letterHasText: true, letters: [{ id: "g1", title, status: "FINALIZED", madeAt: "2026-12-28T00:00:00Z", isLetter: true, envelope: { id: "e1", where: "Out for signing", lacksSigners: false } }, { id: "g2", title, status: "DRAFT", madeAt: "2026-12-28T00:00:00Z", isLetter: true, envelope: null }] });
     expect(await text()).toContain("Made in Generate documents · 28 Dec 2026 · Out for signing");
     expect(await page.$$eval(".agreement-picks .a > *", (all) => all.map((one) => one.scrollHeight <= one.clientHeight + 1 && one.getBoundingClientRect().right <= one.closest(".card")!.getBoundingClientRect().right - 19))).toEqual(Array(6).fill(true));
     if (process.env.ZZ_SHOT) await page.screenshot({ path: process.env.ZZ_SHOT + "/letters-" + width + ".png", fullPage: true });

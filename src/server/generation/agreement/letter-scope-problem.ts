@@ -20,7 +20,7 @@ const BLANK = 'class="tpl-missing"';
 export async function letterScopeProblem(ctx: Ctx, letter: Letter, agreementId?: string): Promise<string | null> {
   // What came from Oakcloud as a Word file is as it was sent there.
   if (isImportedWordDocument(letter)) return null;
-  const next = agreementId ? " Press Render letter to make the agreement's own letter, read it, and send that one." : (letter.status === "FINALIZED" ? " Unlock it, make" : " Make") + " it again from its agreement in Money › Agreements, and read it before it goes out.";
+  const next = agreementId ? " On the agreement's page in Money › Agreements, press Render letter, read that letter, and send it instead." : (letter.status === "FINALIZED" ? " Unlock it, make" : " Make") + " it again from its agreement in Money › Agreements, and read it before it goes out.";
   const noticed = letter.title + " has a note about a Word file where a scope of work belongs." + next;
   // The page of a Word document only stands in for its file, which has the wording.
   if (isOakDocTemplate(letter.contentJson)) {
