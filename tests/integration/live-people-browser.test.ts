@@ -56,7 +56,7 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
   });
 
   it("asks whether two entries of one name are one person, reads the company's people again after a yes, and keeps what was typed", async () => {
-    const question = { keys: ["officer:a", "shareholder:s"] as [string, string], name: "ZZ Tan", text: "ZZ Tan is here twice: Director, and Shareholder recorded by name only.", isCompany: false, hasContact: true, mergeOnly: false };
+    const question = { keys: ["officer:a", "shareholder:s"] as [string, string], name: "ZZ Tan", text: "ZZ Tan is here twice: Director, and Shareholder recorded by name only.", isCompany: false, hasContact: true, mergeOnly: false, notSame: false };
     const other = { ...question, keys: ["officer:x", "shareholder:x"] as [string, string], name: "ZZ Nobody here", text: "ZZ Nobody here is here twice." };
     await show({ live: LIVE, made: LIVE, source: null, lists: LISTS, companyId: "c", same: { questions: [question, other], joined: [], mayJoin: true, mayMakeContact: true, mayReadContacts: true } });
     await page.waitForSelector(".same-person button");

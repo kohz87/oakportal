@@ -54,9 +54,9 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
   const contactOf = new Map(contacts.map((contact) => [contact.id, contact]));
   const linked = links.filter((link, index) => contactOf.has(link.contactId) && links.findIndex((other) => other.contactId === link.contactId) === index);
   const rows = [
-    ...officers.map((row) => ({ id: row.id, source: "officers" as const, contactId: row.contactId, numberKey: idNumberKey(row), name: row.name, role: row.role as string, address: row.address })),
-    ...holders.map((row) => ({ id: row.id, source: "shareholders" as const, contactId: row.contactId, numberKey: idNumberKey(row), name: row.name, role: row.shareClass, address: row.address })),
-    ...linked.map((link) => ({ id: link.contactId, source: "contacts" as const, contactId: link.contactId, numberKey: null, name: contactOf.get(link.contactId)!.fullName, role: "", address: null })),
+    ...officers.map((row) => ({ id: row.id, source: "officers" as const, contactId: row.contactId, numberKey: idNumberKey(row), hasNumber: row.idNumberHash !== null, name: row.name, role: row.role as string, address: row.address })),
+    ...holders.map((row) => ({ id: row.id, source: "shareholders" as const, contactId: row.contactId, numberKey: idNumberKey(row), hasNumber: row.idNumberHash !== null, name: row.name, role: row.shareClass, address: row.address })),
+    ...linked.map((link) => ({ id: link.contactId, source: "contacts" as const, contactId: link.contactId, numberKey: null, hasNumber: false, name: contactOf.get(link.contactId)!.fullName, role: "", address: null })),
   ].map((row) => ({ ...row, contactName: contactOf.get(row.contactId ?? "")?.fullName ?? null, contactNumberKey: idNumberKey(contactOf.get(row.contactId ?? "")) }));
   const people = groupPartyRows(rows)
     .map(({ key, rows: group }): CompanyPersonRecord => {
@@ -77,7 +77,7 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
       const own = [...officers, ...holders].find((row) => group.some((item) => item.id === row.id) && row.idNumberLast4) ?? (contactsHidden ? undefined : contact);
       const numbered = own ? maskedId(own.idNumberPrefix, own.idNumberLast4) : null;
       const address = shown.find((person) => person.address)?.address ?? "";
-      const isNameOnly = group.every((row) => !row.contactId && !row.numberKey);
+      const isNameOnly = group.every((row) => !row.contactId && !row.hasNumber);
       return {
         key,
         recordKeys: group.flatMap(({ source, id }) => (source === "contacts" ? [] : [(source === "officers" ? "officer:" : "shareholder:") + id])),
@@ -85,7 +85,7 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
         headings: Object.keys(records) as PersonHeading[],
         corporate: corporateContact !== undefined || known.some((person) => person.isCorporate),
         // An ID number, e-mail or address that only the contact holds is contacts data.
-        detail: numbered ?? (isNameOnly ? "recorded by name only" + (address ? ", " + address : "") : (!contactsHidden && known.find((person) => person.email)?.email) || address),
+        detail: numbered ?? (isNameOnly ? "recorded by name only" + (address ? ", " + address : "") : (!contactsHidden && known.find((person) => person.email)?.email) || address || (group.some((row) => row.contactId) ? "" : "recorded with an ID number")),
         records,
       };
     })

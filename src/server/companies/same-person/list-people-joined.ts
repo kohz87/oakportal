@@ -1,14 +1,12 @@
 import type { ScopedTx } from "@/lib/db/scoped-types";
-import { joinedSchema, PERSON_JOINED, PERSON_PARTED } from "./joined-schema";
+import { joinedSchema, PERSON_JOINED, PERSON_PARTED, UNDO_DAYS } from "./joined-schema";
 
 export type JoinedPerson = { joinId: string; name: string };
-
-const DAYS = 30;
 
 // Who was said to be one person at a company in the last days and still is, the newest first: what can be undone.
 export async function listPeopleJoined(db: Pick<ScopedTx, "auditLog" | "companyOfficer" | "companyShareholder">, companyId: string): Promise<JoinedPerson[]> {
   const entries = await db.auditLog.findMany({
-    where: { resource: "companies", resourceId: companyId, action: { in: [PERSON_JOINED, PERSON_PARTED] }, at: { gte: new Date(Date.now() - DAYS * 86_400_000) } },
+    where: { resource: "companies", resourceId: companyId, action: { in: [PERSON_JOINED, PERSON_PARTED] }, at: { gte: new Date(Date.now() - UNDO_DAYS * 86_400_000) } },
     orderBy: [{ at: "desc" }, { id: "desc" }],
     select: { action: true, before: true, after: true },
   });

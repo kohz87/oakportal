@@ -12,7 +12,7 @@ export type OfficerChoice = { id: string; key: string; name: string; role: strin
 export async function listOfficerChoices(ctx: Ctx, companyId: string, chosen: readonly string[] = []): Promise<OfficerChoice[]> {
   const posts = await getScopedDb(ctx).companyOfficer.findMany({
     where: { companyId, ...inOfficeWhere() },
-    select: { id: true, name: true, role: true, contactId: true, idNumberHash: true, idNumberLast4: true },
+    select: { id: true, name: true, role: true, contactId: true, idNumberHash: true, idNumberPrefix: true, idNumberLast4: true },
     orderBy: [{ name: "asc" }, { id: "asc" }],
   });
   const known = await withPersonKeys(getScopedDb(ctx), posts);

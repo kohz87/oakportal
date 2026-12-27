@@ -110,7 +110,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx, isFramed = 
     "pick-setup-people-action": async (input) => ({ people: await pickSetupPeople(ctx(), input) }),
     "load-same-person-action": async (input) => ({ known: await loadSamePerson(ctx(), input) }),
     "join-same-person-action": async (input) => ({ joined: await joinSamePerson(ctx(), input) }),
-    "undo-same-person-action": async (input) => undoSamePerson(ctx(), input),
+    "undo-same-person-action": async (input) => ({ parted: await undoSamePerson(ctx(), input) }),
     "search-party-contacts-action": async (input) => ({ parties: await searchPartyContacts(ctx(), input) }),
     "load-company-summaries-action": async (input) => ({ values: await loadCompanySummaries(ctx(), input) }),
     "save-wizard-draft-action": async (input) => {

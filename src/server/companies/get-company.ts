@@ -73,14 +73,14 @@ export async function getCompany(ctx: Ctx, input: unknown) {
   // isCurrent as it is today, by the dates (isInOffice), for every page and tool that reads this.
   const today = sgToday();
   // Whose each post and holding is: the same key for one person only (groupPartyRows).
-  const people = groupPartyRows(await withPersonKeys(db, [...officers.map(({ id, contactId, name, idNumberHash, idNumberLast4 }) => ({ id, contactId, name, idNumberHash, idNumberLast4, source: "officers" as const })), ...shareholders.map(({ id, contactId, name, idNumberHash, idNumberLast4 }) => ({ id, contactId, name, idNumberHash, idNumberLast4, source: "shareholders" as const }))]));
+  const people = groupPartyRows(await withPersonKeys(db, [...officers.map(({ id, contactId, name, idNumberHash, idNumberPrefix, idNumberLast4 }) => ({ id, contactId, name, idNumberHash, idNumberPrefix, idNumberLast4, source: "officers" as const })), ...shareholders.map(({ id, contactId, name, idNumberHash, idNumberPrefix, idNumberLast4 }) => ({ id, contactId, name, idNumberHash, idNumberPrefix, idNumberLast4, source: "shareholders" as const }))]));
   const personKey = (id: string) => people.find(({ rows }) => rows.some((row) => row.id === id))!.key;
   const register = officers.map((officer) => ({ ...withoutIdSecrets(officer), isCurrent: isInOffice(officer, today), personKey: personKey(officer.id) })).sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent));
 
   return toPlain({
     company: { ...company, currentOfficerCount: register.filter((officer) => officer.isCurrent).length, ownerName: company.ownerUserId ? (owners.get(company.ownerUserId) ?? null) : null },
     officers: register,
-    shareholders: shareholders.map((holder) => ({ ...withoutIdSecrets(holder), personKey: personKey(holder.id) })),
+    shareholders: shareholders.map((holder) => ({ ...withoutIdSecrets(holder), hasIdNumber: holder.idNumberHash !== null, personKey: personKey(holder.id) })),
     shareCapital,
     addresses,
     formerNames,

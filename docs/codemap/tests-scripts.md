@@ -225,6 +225,7 @@ tests/integration/agreement-letters-listed.test.ts — Property test: which lett
 tests/integration/person-once-in-lists.test.ts — Two entries are one person only by contact, or by ID number and name: lists, print, e-mails and signers (property test)
 tests/integration/one-person-by-number.test.ts — One person by number and name in every list: placeholders and one number under two names join nobody
 tests/integration/same-person-question.test.ts — "Same person?" on the server: joined, undone, refused, once at the same moment, by right
+tests/integration/same-person-envelopes.test.ts — Drafts made while two entries were one: Undo names them, and sending asks who signs the second block
 tests/integration/same-person-browser.test.ts — The whole way of "Same person?" in Chrome: Generate documents, then an envelope whose two signers become one, and Undo
 tests/integration/old-people-keys.test.ts — Drafts, batches and documents from before with a key that stood for two entries
 tests/integration/never-two-drafts.test.ts — A made document is in one draft envelope at most

@@ -28,7 +28,7 @@ export async function loadPartyRows(ctx: Ctx, companyId: string): Promise<{ comp
   const identity = (row: (typeof officers)[number] | (typeof holders)[number]) => {
     const contact = linked.find((one) => one.id === row.contactId);
     const { identificationType, idNumberPrefix, idNumberLast4, nationality, address, id, contactId, name } = row;
-    return { id, contactId, name, numberKey: idNumberKey(row), identificationType, idNumberPrefix, idNumberLast4, nationality, address, contactName: contact?.fullName ?? null, contactNumberKey: idNumberKey(contact), corporate: contact?.contactType === "CORPORATE", contact: contact ? { identificationType: contact.identificationType, nationality: contact.nationality, address: contact.fullAddress } : null };
+    return { id, contactId, name, numberKey: idNumberKey(row), hasNumber: row.idNumberHash !== null, identificationType, idNumberPrefix, idNumberLast4, nationality, address, contactName: contact?.fullName ?? null, contactNumberKey: idNumberKey(contact), corporate: contact?.contactType === "CORPORATE", contact: contact ? { identificationType: contact.identificationType, nationality: contact.nationality, address: contact.fullAddress } : null };
   };
   const rows = whoseRows([
     ...officers.map((officer) => ({ ...identity(officer), source: "officers" as const, role: officer.role as string })),

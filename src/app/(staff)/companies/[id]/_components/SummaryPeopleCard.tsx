@@ -18,7 +18,7 @@ export function SummaryPeopleCard({ companyId, view, same }: SummaryPeopleCardPr
   const officers = view.officers.filter((o) => o.isCurrent);
   const holders = view.shareholders.filter((h) => h.isCurrent);
   const href = "/companies/" + companyId + "?tab=profile";
-  const nameOnly = (h: (typeof holders)[number]) => (!h.contactId && !h.idNumberLast4 && officers.some((o) => isSameName(o.name, h.name)) ? " · recorded by name only" : "");
+  const nameOnly = (h: (typeof holders)[number]) => (!h.contactId && !h.hasIdNumber && officers.some((o) => isSameName(o.name, h.name)) ? " · recorded by name only" : "");
   const rows = [
     ...officers.map((o) => {
       const held = holders.find((h) => h.personKey === o.personKey);

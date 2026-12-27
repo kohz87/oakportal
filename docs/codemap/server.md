@@ -3679,6 +3679,8 @@ src/server/esigning/anchors/match-signers.test.ts — Tests and property tests t
 src/server/esigning/anchors/match-signers.ts — Which signer each person of the signature blocks is: the one noted for the key, else by the same post, contact or ID number; everyone else is left out
 src/server/esigning/anchors/keep-signer-keys.ts — Notes in the envelope which signer the documents mean by which key
 src/server/esigning/anchors/read-signer-keys.ts — Reads that note for one signer
+src/server/esigning/anchors/ask-parted-signers.ts — After Undo of "Same person?": the drafts with one signer for both, whose second block is asked again
+src/server/esigning/anchors/parted-lines.ts — Reads which lines of a draft have to be asked again after two entries were taken apart
 src/server/esigning/anchors/find-unsure-signers.ts — The signers of an old draft envelope who stand on the block of somebody else of their name, asked about before it is sent
 src/server/esigning/anchors/block-who.ts — Whom a signature block is for, in words
 src/server/esigning/anchors/chosen-line.ts — The line of a block somebody chose the signer for, as it is kept
