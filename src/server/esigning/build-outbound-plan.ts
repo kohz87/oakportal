@@ -55,6 +55,8 @@ export interface OutboundPlanInput {
   senderPerson: { name: string; email: string } | null;
   /** No public address is set up, so files too large to attach cannot be linked. */
   linksUnavailable: boolean;
+  /** Email is not set up here: signers are given links by hand, and nobody is mailed a copy. */
+  mailOff?: boolean;
   /** The way mail leaves, which sets how much can be attached. */
   transport: MailTransportName;
 }
@@ -65,9 +67,9 @@ const PLACEHOLDER_CHECK = "[certificate check page]";
 // Who gets what, and when, for the review step. It asks the same rules the sending code uses (the first signers, the completion
 // copy plan and the mail builders), so the list cannot drift from what is sent. Writes nothing.
 export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
-  const { envelope, sender, linksUnavailable } = input;
+  const { envelope, sender, linksUnavailable, mailOff = false } = input;
   const active = input.recipients.filter((recipient) => !recipient.removedAt);
-  const emailed = envelope.deliveryMethod === "EMAIL";
+  const emailed = envelope.deliveryMethod === "EMAIL" && !mailOff;
   const firstIds = new Set(firstActiveSignerIds(envelope.signingOrder, active));
   const copies = planCompletionCopies({
     notifySignersOnCompletion: envelope.notifySignersOnCompletion,
@@ -115,6 +117,7 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     return !mailAttachmentsFit(input.transport, message, files.map((file) => file.size));
   };
   const completionLines = (copy: CompletionCopy | undefined): OutboundLine[] => {
+    if (mailOff) return [{ text: copy?.isSender ? "Every signed document, on the page of this envelope" : "No copy by email when everyone has signed" }];
     if (!copy) return [{ text: "Nothing on completion" }];
     const lines: OutboundLine[] = [];
     const names = namesOf(copy.documentIds);
@@ -142,7 +145,7 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     const receives: OutboundLine[] = [];
     if (emailed && hasEmail) receives.push({ text: now ? "Invitation email now" : "Invitation email when it is their turn" });
     else if (!emailed) receives.push({ text: now ? "Manual link, now" : "Manual link, when it is their turn" });
-    if (recipient.requiresAccessCode && hasEmail) receives.push({ text: "One-time code by email when they open the link" });
+    if (recipient.requiresAccessCode && hasEmail && !mailOff) receives.push({ text: "One-time code by email when they open the link" });
     const signs = namesOf(input.assignments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId));
     if (signs.length > 0) receives.push({ text: "Signs", documents: signs });
     return receives;
@@ -165,7 +168,7 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     const copy = copyFor(main.email);
     const lines = [...signing, ...completionLines(copy)];
     const names = copy?.names ?? [];
-    if (names.length > 1) {
+    if (names.length > 1 && !mailOff) {
       const joined = names.length === 2 ? names.join(" and ") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
       lines.push({ text: "One email for " + joined + (names.length === 2 ? ", with both sets of documents" : ", with all of their documents") });
     }

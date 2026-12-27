@@ -1165,6 +1165,8 @@ src/app/(staff)/documents/esigning/[id]/_components/EnvelopeDocuments.tsx — Th
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.test.ts — Tests for envelope event label
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed, possibly sent and not emailed (email not set up) told apart, completion emails (with or without download links, or no sender to mail), decline notices (and why one was not sent) and links only given to staff; names signer events that came through Oakportal
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-types.ts — Envelope types
+src/app/(staff)/documents/esigning/[id]/_lib/code-without-email.ts — What the page of a sent envelope says when its signers need a one-time code and email is not set up
+src/app/(staff)/documents/esigning/[id]/_lib/code-without-email.test.ts — Tests who is named, and when nothing is said
 src/app/(staff)/documents/esigning/[id]/_lib/copy-signer-link.ts — Fetches and copies one signer's link; says copied only when the clipboard accepted it
 src/app/(staff)/documents/esigning/[id]/_lib/copy-signer-link.test.ts — Tests for copying and the refused-clipboard fallback
 src/app/(staff)/documents/esigning/[id]/_lib/fix-email-effect-text.ts — What the fix-email dialog says before confirming
@@ -2241,6 +2243,7 @@ src/app/(staff)/documents/generate/_lib/state-counts.ts — How many documents o
 src/app/(staff)/documents/generate/_lib/batch-state-of.ts — How any document of the batch stands, for everything on the page that says so
 src/app/(staff)/documents/generate/_lib/template-version-text.ts — Which version of a template it is, and since when
 src/app/(staff)/documents/generate/_lib/template-version-text.test.ts — Tests for templateVersionText
+src/app/(staff)/documents/generate/_lib/use-stays-put.ts — Whether the page must not jump to the document, because somebody uses what is above it
 src/app/(staff)/documents/generate/_lib/use-look-again.ts — Reads the companies without a needed service agreement again when somebody comes back to the window, one round at a time
 src/app/(staff)/documents/generate/_lib/use-read-ahead.ts — Reads the companies nobody opened yet, one at a time, while nothing else is read
 src/app/(staff)/documents/generate/_lib/use-told-stop.ts — What the last press of Generate was answered with, gone once the batch or the step is another

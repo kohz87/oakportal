@@ -60,7 +60,7 @@ export function DeliveryMethodCard({ delivery, signers, copyCount, senderMailed,
             </div>
           )}
         </>
-      ) : (
+      ) : mailOff ? null : (
         <>
           <p className="foot-note">Every signer needs an email address.</p>
           {signersWithoutEmail.length > 0 ? (
@@ -68,16 +68,12 @@ export function DeliveryMethodCard({ delivery, signers, copyCount, senderMailed,
               {endSentence("No email for " + signersWithoutEmail.join(", ")) + " Add it on the signers step before sending."}
             </p>
           ) : null}
-          {mailOff ? null : (
-            <>
-              <Field label="Subject">
-                <TextInput value={delivery.subject} onChange={(event) => onChange({ subject: event.target.value })} />
-              </Field>
-              <Field label="Message">
-                <TextArea rows={6} value={delivery.message} onChange={(event) => onChange({ message: event.target.value })} />
-              </Field>
-            </>
-          )}
+          <Field label="Subject">
+            <TextInput value={delivery.subject} onChange={(event) => onChange({ subject: event.target.value })} />
+          </Field>
+          <Field label="Message">
+            <TextArea rows={6} value={delivery.message} onChange={(event) => onChange({ message: event.target.value })} />
+          </Field>
         </>
       )}
     </Card>

@@ -25,6 +25,41 @@ describe.skipIf(!existsSync(chromePath()))("the menu of a table row in Chrome", 
   }, 60_000);
   afterAll(() => browser?.close());
 
+  // Regression (GJ, S3): on a touch screen the entries are higher, and the last one was cut off by the box that scrolls sideways. Only the page is scrolled here, as a finger does.
+  it("is whole on touch too, with six entries, in the last rows of a table that scrolls sideways", async () => {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1024, height: 900, hasTouch: true, isMobile: true });
+    const load = await showScreenCode(page, { code: CODE, action: (name) => "export const " + name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()) + " = async () => ({ ok: true });", address: "/setup/templates" });
+    await load();
+    await page.waitForSelector(".t .colsel button");
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    for (const row of [0, 1, 4, 7, 8]) {
+      const seen = await page.evaluate(async (at) => {
+        const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+        const scroll = document.querySelector<HTMLElement>(".t-scroll")!;
+        const button = document.querySelectorAll<HTMLElement>(".t .colsel > button")[at]!;
+        scroll.dataset.over = "";
+        button.click();
+        await pause(60);
+        scroll.dataset.over = "";
+        const pop = document.querySelector<HTMLElement>(".t .pop")!;
+        const entries = () => [...pop.querySelectorAll<HTMLElement>("a, button")];
+        while (entries().length < 6) entries().at(-1)!.after(entries().at(-1)!.cloneNode(true));
+        await pause(60);
+        const wrong = entries().flatMap((item) => {
+          window.scrollBy(0, item.getBoundingClientRect().top - innerHeight / 2);
+          const { left, right, top, bottom } = item.getBoundingClientRect();
+          return [[left + 4, top + 4], [right - 4, bottom - 4]].filter(([x, y]) => !pop.contains(document.elementFromPoint(x!, y!))).map(() => item.innerText);
+        });
+        const result = { entries: entries().length, high: entries().every((one) => one.getBoundingClientRect().height >= 44), wrong, hidden: Math.max(0, Math.round(pop.getBoundingClientRect().bottom - scroll.getBoundingClientRect().bottom)), inner: scroll.scrollHeight - scroll.clientHeight, moved: scroll.scrollTop };
+        return result;
+      }, row);
+      expect(seen, "row " + row).toEqual({ entries: 6, high: true, wrong: [], hidden: 0, inner: 0, moved: 0 });
+      await load();
+      await page.waitForSelector(".t .colsel button");
+    }
+  }, 60_000);
+
   // Regression (GI, D): the buttons of the rows below lay over the menu's right side, because every row's action cell is its own layer. box: the table in its plain state, and pinned as when it is wider than its box.
   it("lies over the rows below it, whole, at every width and in every row", async () => {
     const load = await showScreenCode(page, { code: CODE, action: (name) => "export const " + name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()) + " = async () => ({ ok: true });", address: "/setup/templates" });

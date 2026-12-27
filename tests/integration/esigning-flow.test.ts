@@ -34,6 +34,7 @@ import { setEnvelopeDocumentVisibility } from "@/server/esigning/set-envelope-do
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { updateEnvelopeDraft } from "@/server/esigning/update-envelope-draft";
 import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for-send";
+import { askForCode } from "./helpers/ask-for-code";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { keepFieldsOff } from "./helpers/keep-fields-off";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -249,12 +250,13 @@ describe("e-signing flow, from send to certificate check", () => {
       const { recipients } = await setEnvelopeRecipients(staff.ctx, {
         envelopeId,
         signingOrder: "PARALLEL",
-        recipients: [{ name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", requiresAccessCode: true, documentIds: [doc] }],
+        recipients: [{ name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", documentIds: [doc] }],
       });
       const id = recipients[0]!.id;
       await autoPlaceSignatureFields(staff.ctx, { envelopeId });
       await delivery(staff, envelopeId);
       await sendEnvelope(staff.ctx, { envelopeId });
+      await askForCode(id);
       await db.esigningEnvelopeRecipient.update({
         where: { id },
         data: { accessCodeHash: hashAccessCode("123456", id), accessCodeExpiresAt: new Date(Date.now() + 600000), accessCodeAttempts: 0 },
@@ -396,7 +398,7 @@ describe("e-signing flow, from send to certificate check", () => {
         envelopeId,
         signingOrder: "PARALLEL",
         recipients: [
-          { name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", requiresAccessCode: true, documentIds: [doc] },
+          { name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", documentIds: [doc] },
           { name: "Ravi Kumar", email: "ravi.kumar@kopi.example", type: "SIGNER", documentIds: [other] },
         ],
       });
@@ -412,6 +414,7 @@ describe("e-signing flow, from send to certificate check", () => {
       });
       await delivery(staff, envelopeId);
       const sent = await sendEnvelope(staff.ctx, { envelopeId });
+      await askForCode(meiId);
       const token = tokenFrom(sent.links.find((l) => l.recipientId === meiId)!.url);
       const link = (await resolveSigningToken(token))!;
       const ctx = publicSigningCtx(link.workspaceId, "Mei Ling Tan", meiId);

@@ -65,6 +65,7 @@ export async function loadOutboundPlan(
     sender,
     senderPerson,
     linksUnavailable: !linksOn,
+    mailOff: transport === "outbox",
     transport,
   });
   return { mailOff: transport === "outbox", senderMailed: senderPerson !== null, linksOn, people };

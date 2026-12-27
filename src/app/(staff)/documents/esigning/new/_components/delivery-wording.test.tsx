@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { defaultWording } from "../_lib/default-wording";
 import { initialWizardState } from "../_lib/initial-wizard-state";
 import type { WizardDelivery } from "../_lib/wizard-types";
+import { AccessExpiryCard } from "./AccessExpiryCard";
 import { CompletionCard } from "./CompletionCard";
 import { DeliveryMethodCard } from "./DeliveryMethodCard";
 import { ProblemsList } from "./ProblemsList";
@@ -53,6 +54,30 @@ describe("delivery wording", () => {
     expect(check).toContain(said);
     expect(check).not.toContain("Ready to send");
     expect(method({ method: "email" })).not.toContain("not set up");
+  });
+
+  // Regression (GJ, M1 and S1): the code could be chosen, an address was asked for, and reminders and copies were promised.
+  it("asks and promises nothing that needs email where it is not set up", () => {
+    const emailed = { ...delivery, method: "email" as const, remindersOn: true };
+    expect(renderToStaticMarkup(<DeliveryMethodCard delivery={emailed} signers={signers} copyCount={0} senderMailed mailOff onChange={() => {}} />)).not.toMatch(/needs an email address|No email for/);
+    expect(renderToStaticMarkup(<RemindersCard delivery={emailed} mailOff onChange={() => {}} />)).toBe("");
+    const completion = (mailOff: boolean) => renderToStaticMarkup(<CompletionCard delivery={emailed} copyTo={cc} destination={{ kind: "none" } as never} sharePointOn={false} senderMailed linksOn mailOff={mailOff} onChange={() => {}} cc="ZZ CC list" />);
+    expect(completion(true)).toContain("no signed copies are emailed");
+    for (const promised of ["Send signed copies to signers", "You always get a copy as the sender", "ZZ CC list"]) {
+      expect(completion(true)).not.toContain(promised);
+      expect(completion(false)).toContain(promised);
+    }
+    expect(renderToStaticMarkup(<ReviewSummaryCard state={{ ...state, copyTo: cc, delivery: emailed }} sharePointOn={false} mailOff />)).not.toContain("Accounts");
+  });
+
+  it("greys out the one-time code there, with the reason beside it, and says what to choose in a draft that has it", () => {
+    const access = (choice: "link" | "code", mailOff: boolean) => renderToStaticMarkup(<AccessExpiryCard delivery={{ ...delivery, access: choice }} mailOff={mailOff} onChange={() => {}} />);
+    const reason = "A one-time code goes by email, and email is not set up here.";
+    expect(access("link", true)).toMatch(/<option value="code" disabled="">/);
+    expect(access("link", true)).toContain(reason);
+    expect(access("link", true)).not.toContain("Choose “Signing link only”");
+    expect(access("code", true)).toContain(reason + " Choose “Signing link only”.");
+    expect(access("code", false)).not.toMatch(/disabled=""|not set up/);
   });
 
   it("says no email goes out when there is none to list, and no copy to a sender with no usable address", () => {

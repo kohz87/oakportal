@@ -183,6 +183,7 @@ tests/integration/draft-sections.invariants.test.ts — Property tests: sections
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/ask-for-code.ts — Makes a signer of a sent envelope enter a one-time code
 tests/integration/helpers/applied-boxes.ts — the posted "on" answers for every signature and initials box of one signer
 tests/integration/helpers/keep-fields-off.ts — takes one signer's fields off one document, so that signer does not sign it
 tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off, default or not (made-up secret)

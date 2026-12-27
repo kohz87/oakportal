@@ -13,12 +13,22 @@ export interface EmailDeliverySectionProps {
   senderMailed: boolean;
   /** Download links are available (a public base URL is set), so large files can be sent as links. */
   linksOn: boolean;
+  /** Email is not set up here: nobody is mailed a copy, so there is nothing to choose. */
+  mailOff?: boolean;
   /** The CC list, shown under its switch when it is on or has people in it. */
   cc: ReactNode;
 }
 
 // The email part of the completion card: the signers' and CC switches, the CC list, and the line about what every copy holds.
-export function EmailDeliverySection({ delivery, copyCount, senderMailed, linksOn, onChange, cc }: EmailDeliverySectionProps) {
+export function EmailDeliverySection({ delivery, copyCount, senderMailed, linksOn, mailOff = false, onChange, cc }: EmailDeliverySectionProps) {
+  if (mailOff) {
+    return (
+      <div className="stack">
+        <SectionLabel>Email delivery</SectionLabel>
+        <p className="foot-note">Email is not set up here, so no signed copies are emailed. Download them from the page of the envelope and send them yourself.</p>
+      </div>
+    );
+  }
   return (
     <div className="stack">
       <SectionLabel>Email delivery</SectionLabel>

@@ -20,8 +20,8 @@ export function StepDelivery({ ctl }: { ctl: WizardControls }) {
     <div className="row">
       <div className="grow esg-col">
         <DeliveryMethodCard delivery={delivery} signers={state.signers} copyCount={state.copyTo.length} senderMailed={pickers.senderMailed} mailOff={pickers.mailOff} onChange={change} />
-        <AccessExpiryCard delivery={delivery} onChange={change} />
-        <RemindersCard delivery={delivery} onChange={change} />
+        <AccessExpiryCard delivery={delivery} mailOff={pickers.mailOff} onChange={change} />
+        <RemindersCard delivery={delivery} mailOff={pickers.mailOff} onChange={change} />
         <DocumentCopiesCard documents={state.documents} busy={ctl.busy !== null} onVisibility={(documentId, visibility) => void ctl.setVisibility(documentId, visibility)} />
       </div>
       {/* Not sticky: the CC list can be longer than the screen. */}
@@ -33,6 +33,7 @@ export function StepDelivery({ ctl }: { ctl: WizardControls }) {
           sharePointOn={pickers.sharePointOn}
           senderMailed={pickers.senderMailed}
           linksOn={pickers.linksOn}
+          mailOff={pickers.mailOff}
           onChange={change}
           cc={
             <CcRecipients

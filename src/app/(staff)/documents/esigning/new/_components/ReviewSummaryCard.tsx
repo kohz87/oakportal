@@ -29,7 +29,7 @@ export function ReviewSummaryCard({ state, sharePointOn, mailOff = false }: { st
           ["Access", d.access === "code" ? "Signing link with a one-time code" : "Signing link only"],
           ["Expires", <span key="expires" suppressHydrationWarning>{expires}</span>],
           ["Automatic reminders", reminders],
-          ...(cc ? [["CC when done", cc] as [string, string]] : []),
+          ...(cc ? [["CC when done", mailOff && cc !== "Off" ? "None: email is not set up here" : cc] as [string, string]] : []),
           ["Save to", sharePointOn ? "Vault, and SharePoint" : "Vault only (SharePoint is switched off)"],
         ]}
       />
