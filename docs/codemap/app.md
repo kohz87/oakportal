@@ -2550,6 +2550,7 @@ src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.test.ts
 
 ## src/app/(staff)/money/agreements/[id]/_lib
 src/app/(staff)/money/agreements/[id]/_lib/draft-state-from-view.ts — Draft state from view helper for the agreements screen.
+src/app/(staff)/money/agreements/[id]/_lib/draft-stamp.ts — What an agreement says, as Save draft stores it, in one text: another text means it was changed
 
 ## src/app/(staff)/money/agreements/[id]/actions
 src/app/(staff)/money/agreements/[id]/actions/activate-agreement-action.ts — Activate agreement server action for the agreements screen.
@@ -2559,6 +2560,7 @@ src/app/(staff)/money/agreements/[id]/actions/send-for-signing-action.ts — Sen
 src/app/(staff)/money/agreements/[id]/actions/terminate-agreement-action.ts — Terminate agreement server action for the agreements screen.
 src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.ts — Update agreement draft server action for the agreements screen.
 src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.test.ts — Saves the people of the draft, or those ticked where they are chosen again
+src/app/(staff)/money/agreements/[id]/actions/generate-letter-action.test.ts — What is empty in the letter is named in words, a field nobody knows as it was typed
 
 ## src/app/(staff)/money/agreements/_lib
 src/app/(staff)/money/agreements/_lib/agreement-effective-text.ts — the one effective date text the agreement page shows (set date, else activation day, else on signing)
@@ -3196,6 +3198,8 @@ src/app/(staff)/setup/templates/[id]/_lib/split-section.ts — The sections a se
 src/app/(staff)/setup/templates/[id]/_lib/save-queue.invariants.test.ts — Property test: one page never conflicts with itself, and a failed save holds up none
 src/app/(staff)/setup/templates/[id]/_lib/save-status-text.ts — The line beside Publish: publishing, "Publishing makes version 5", or which one is published
 src/app/(staff)/setup/templates/[id]/_lib/save-status-text.test.ts — Tests for it
+src/app/(staff)/setup/templates/[id]/_lib/unknown-fields-note.ts — The line beside Publish about braces that hold no field anybody knows
+src/app/(staff)/setup/templates/[id]/_lib/unknown-fields-note.test.ts — Tests for it
 src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.test.ts — Tests that an unchanged option keeps the value behind it
 src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.ts — The options typed one per line, each with the value behind it
 
@@ -3630,6 +3634,7 @@ src/app/(staff)/_shared/hides-in-text.test.ts — Tests for hides-in-text
 src/app/(staff)/_shared/reveal-announcement.ts — Screen reader text for ID numbers shown or hidden
 src/app/(staff)/_shared/reveal-announcement.test.ts — Tests for reveal-announcement
 src/app/(staff)/_shared/use-kept-form.ts — The one shared way a staff form submits: keeps everything typed after an error, no browser pop-ups, focus on the first field with a message, each message goes (and the count follows) as the field is corrected
+src/app/(staff)/_shared/use-result-until.ts — The result of a press until what it was about changes, so that no message outlives what it says
 src/app/(staff)/_shared/submitter-has-own-action.ts — True when the button that sent a form has its own formAction (so the shared form handler leaves it alone)
 src/app/(staff)/_shared/submitter-has-own-action.test.ts — Tests for submitterHasOwnAction
 src/app/(staff)/_shared/FormSummary.tsx — The summary at the top of a form after a failed save; shows "All fixed" in green once every wrong field is corrected

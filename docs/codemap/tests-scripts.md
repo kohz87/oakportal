@@ -90,6 +90,7 @@ tests/integration/agreement-signers.test.ts — Who is asked to sign a service a
 tests/integration/agreement-people.test.ts — The agreement page names whom sending asks to sign; each person once in the form; somebody from the contacts; no letter before it is made
 tests/integration/agreement-form-browser.test.ts — The New agreement form in a real Chrome: somebody added from the contacts
 tests/integration/agreement-replace-browser.test.ts — The Edit draft card in a real Chrome: somebody the agreement names is gone, and is replaced
+tests/integration/agreement-messages-browser.test.ts — Test in Chrome: what the letter and signing cards say, under buttons that keep their height, until the draft changes
 tests/integration/generated-list-browser.test.ts — The list of generated documents in a real Chrome: the whole title with its date at every width
 tests/integration/agreement-lists-browser.test.ts — The same two cards in a real Chrome, and a table that repeats a row without gaps on the page, in print and in Word
 tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
@@ -371,6 +372,7 @@ tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today bu
 tests/template-editor-browser.test.ts — The template editor in Chrome: how fields look, the same line breaks as the made page, the toolbar's rows, and the Details card
 tests/integration/template-sections-joins.test.ts — Integration: Add section's refusals, headings once, old conversions and old drafts of a template that became a list of sections, and one restored from the bin
 tests/template-sections-browser.test.ts — Test in Chrome: the list of a template's sections: switch, drag, arrow keys, menu, add, undo, publish, no sideways scrolling
+tests/template-insert-publish-browser.test.ts — Test in Chrome: the Insert menu names each section once, and Publish says which field nobody knows
 tests/template-page-truth-browser.test.ts — Test in Chrome: the template page says only what it did, undoes each step, reads the library again and keeps rows in sight
 tests/template-preview-browser.test.ts — Test in Chrome: Preview PDF sends what is on the screen, and the ticks start as the rules decide
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
@@ -872,6 +874,7 @@ scripts/e2e/lib/sign-as-client.mjs — signs a link in a fresh browser session w
 scripts/e2e/lib/sign-in.mjs — staff sign-in from CHECK_EMAIL and CHECK_PASSWORD
 scripts/e2e/lib/sign-form-question.mjs — signs a public form's signature question by typing a name in its dialog
 scripts/e2e/flows/f20-setup-to-signed.mjs — E2E: a batch from the first choice to the check page: "Today", own wording, its envelope in e-signing, sent, signed, certificate and signature ID
+tests/scripts/build-types.test.ts — Tests that a build type-checks the whole app and none of its tests
 tests/scripts/clear-old-build-types.test.ts — Tests that a build starts without the type files of older builds and touches nothing else
 tests/scripts/e2e-sign-form-question.test.ts — Tests that the browser flows' signing step matches the words on screen
 tests/integration/forms-id-reason.test.ts — Test: a refused ID number says why and is never shown back
@@ -1482,6 +1485,7 @@ tests/helpers/as-old-conversion.ts — Turns a converted text into what the firs
 tests/integration/document-fonts.test.ts — An edited document keeps its fonts in its page, Word file and history; a template is stored with its font and refused with another
 tests/integration/date-pick-heard-browser.test.ts — In Chrome: a calendar pick reaches a parent's React onChange, and the form closing card warns and asks
 tests/integration/letter-controls-browser.test.ts — The font and size controls in a real Chrome: Undo, mixed selections, pasting from Word, the keyboard, a phone (skipped without Chrome)
+tests/integration/finalised-keeps-its-paper.test.ts — A finalised or sent document from before keeps its stored PDF, text and Word file
 tests/integration/older-documents-print.invariants.test.ts — Property tests against the code of before: documents and templates from before fonts print the same, also after an edit elsewhere
 tests/integration/converted-before-exact-print.invariants.test.ts — Templates converted before their tables printed to the point print the same page, Word file and PDF as with the code of then
 tests/integration/older-documents-stored.test.ts — Stored documents from before fonts keep their look when edited, compared, restored and downloaded as Word

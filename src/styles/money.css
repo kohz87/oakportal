@@ -4,6 +4,8 @@
 .money-form-sm { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .money-flat { margin: 0; }
 .money-send { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+/* A long message under a button never presses it flat. */
+.money-send, .money-send > * { flex-shrink: 0; }
 .money-nocharge { align-self: end; min-height: 42px; }
 .money-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .money-row-gap { gap: 12px; }

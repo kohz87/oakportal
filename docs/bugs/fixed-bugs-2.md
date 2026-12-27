@@ -558,6 +558,7 @@ Each test was seen to fail with its fix taken out.
 | Nothing said that the name of a numbered section prints as its heading | heading-note.test.ts |
 | Opening a draft that had words of its own saved it again, so the window it was being typed in was told another had changed it | same-wording.test.ts, tests/integration/generate-again-browser.test.ts |
 | An install that was built before could not build an update that takes a page away: the older build of the public program still named it | tests/scripts/clear-old-build-types.test.ts |
+| A build checked the types of the tests too and could run out of the 4 GB Node gives it | tests/scripts/build-types.test.ts |
 
 ## Fields and templates looked at together, 27 Dec 2026
 
@@ -574,3 +575,11 @@ Each test was seen to fail with its fix taken out.
 | A longer table above a table with one row for each person printed as one table with it | join-repeated-tables.test.ts |
 | A signature block showed "Role" as a blank to fill where empty details print nothing | live-people-editing.test.ts |
 | A draft agreement whose stored people were no lists could not be saved | tests/integration/agreement-people.test.ts, stored-agreement-people.test.ts |
+| In Word, a line that ends in a line break was stretched over the page in a justified paragraph | src/lib/docx/letter-print.test.ts |
+| The letterhead of the Word file was in the font of the text, not in its own | src/server/generation/render-document-docx.test.ts, build-docx.test.ts |
+| "Prepare for signing" was pressed flat by the message under it, and old messages stayed after Save draft | tests/integration/agreement-messages-browser.test.ts |
+| An agreement's page named empty details by their code ("director.role") | generate-letter-action.test.ts, is-unknown-field.test.ts, tests/integration/agreement-people.test.ts |
+| "Reference to" listed a numbered resolution twice when it prints for each person, and Publish said nothing of a field nobody knows | tests/template-insert-publish-browser.test.ts, unknown-fields-note.test.ts |
+| Somebody replaced in an agreement stayed in its letter, switched off | set-listed-people.test.ts, tests/integration/agreement-people.test.ts |
+| A draft printed {{director.role}} under the signature of somebody without a post | src/lib/live-doc/blank-role.test.ts |
+| The boxes of a contact search stood beside those of the list above them | tests/integration/agreement-form-browser.test.ts |

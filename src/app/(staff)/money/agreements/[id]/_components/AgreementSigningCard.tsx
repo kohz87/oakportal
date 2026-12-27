@@ -6,6 +6,7 @@ import type { AgreementView } from "@/server/agreements/to-agreement-view";
 import type { AgreementEnvelopeView } from "@/server/agreements/load-agreement-envelope";
 import { notEmailedIds } from "../../../../documents/esigning/[id]/_lib/not-emailed-ids";
 import { signerStatusKey } from "../../../../documents/esigning/[id]/_lib/signer-status-key";
+import { draftStamp } from "../_lib/draft-stamp";
 import { SendForSigningButton } from "./SendForSigningButton";
 
 // The signing envelope for the letter: who signs and where it stands. Sending itself happens in the e-signing wizard.
@@ -14,7 +15,7 @@ export function AgreementSigningCard({ view, envelope }: { view: AgreementView; 
     return (
       <Card title="Signing" subtitle="Not sent for signing">
         {view.status === "DRAFT" ? (
-          <SendForSigningButton agreementId={view.id} />
+          <SendForSigningButton agreementId={view.id} stamp={draftStamp(view)} />
         ) : (
           <EmptyState title="No signing record" description="This agreement was not signed through the portal." />
         )}

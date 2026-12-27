@@ -2,6 +2,7 @@ import Link from "next/link";
 import { generatedDocumentHref } from "@/lib/links/generated-document-href";
 import { Card, Pill } from "@/components/ui";
 import type { LoadedAgreementView } from "@/server/agreements/load-agreement";
+import { draftStamp } from "../_lib/draft-stamp";
 import { GenerateLetterButton } from "./GenerateLetterButton";
 
 // The engagement letter: the generated document behind the agreement. A draft letter can be rendered again. It names the scopes of work with a line to sign that nobody would be given.
@@ -26,7 +27,7 @@ export function AgreementLetterCard({ view }: { view: LoadedAgreementView }) {
       ) : null}
       {isDraft ? (
         <div className="money-after">
-          <GenerateLetterButton agreementId={view.id} label={view.letterReady ? "Render letter again" : "Render letter"} />
+          <GenerateLetterButton agreementId={view.id} label={view.letterReady ? "Render letter again" : "Render letter"} stamp={draftStamp(view)} />
         </div>
       ) : null}
     </Card>

@@ -22,6 +22,7 @@ import type { LibrarySection } from "@/server/templates/library/list-library-sec
 import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_LABELS } from "../../../_lib/template-options";
 import { TemplateMoreMenu } from "../../_components/TemplateMoreMenu";
 import { saveStatusText } from "../_lib/save-status-text";
+import { unknownFieldsNote } from "../_lib/unknown-fields-note";
 import { useLibraryWords } from "../_lib/use-library-words";
 import { useTemplatePage } from "../_lib/use-template-page";
 import { PublishQuestions, type PublishQuestion } from "./PublishQuestions";
@@ -97,6 +98,8 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
     const now = (editor?.getJSON() as TiptapNode | undefined) ?? doc;
     return { doc: now, pageSize: values.pageSize, names: new Map(specsNow(now, words, specs).map(({ key, label }) => [key, label])) };
   };
+  const published = can.update && !page.pending && !page.canPublish ? ((editor?.getJSON() as TiptapNode | undefined) ?? doc) : null;
+  const toKnow = [state.note, published && unknownFieldsNote(published, words, specsNow(published, words, specs))].filter(Boolean).join(" ");
   const letter = pageLetterOf(editor?.state.doc.toJSON() ?? doc) ?? DEFAULT_LETTER;
   const about = [TEMPLATE_CATEGORY_LABELS[values.category] ?? values.category, PAGE_SIZE_OPTIONS.find((one) => one.value === values.pageSize)?.label, DOCUMENT_FONTS[letter.font].label + " " + letter.sizePt].join(", ");
   const entry = (label: string, what: "details" | "types", close: () => void) => (
@@ -158,7 +161,7 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
           {state.ok === false && !page.pending ? (
             <FormError state={state} />
           ) : (
-            <p className="tpl-status" role="status">{saveStatusText({ pending: page.pending || checking, unpublished: page.canPublish, version: page.version, note: state.note })}</p>
+            <p className="tpl-status" role="status">{saveStatusText({ pending: page.pending || checking, unpublished: page.canPublish, version: page.version, note: toKnow || undefined })}</p>
           )}
           <Button variant="primary" disabled={page.pending || checking || !page.canPublish} onClick={() => void publish()}>Publish</Button>
         </div>

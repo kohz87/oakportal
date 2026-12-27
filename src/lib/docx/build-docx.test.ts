@@ -66,6 +66,17 @@ describe("buildDocx", () => {
     expect(await read("word/document.xml")).toContain('w:w="12240"');
   });
 
+  // Regression: the letterhead was in the font of the text, while the PDF and the screen have it in its own (band-font.ts).
+  it("puts the letterhead in its own font when it has one, and nothing else", async () => {
+    const parts = async (bandFont?: "arial" | null) => {
+      const { zip, read } = await unzip(await buildDocx({ title: "ZZ", bodyHtml: "<p>ZZ body</p>", pageSize: "A4", margins: { top: 25, bottom: 25, left: 20, right: 20 }, headerHtml: "<p><strong>ZZ head</strong></p>", footerHtml: "<p>ZZ foot</p>", bandFont }));
+      return Promise.all([/header\d*\.xml$/, /footer\d*\.xml$/, /word\/document\.xml$/].map(async (name) => (await read(Object.keys(zip.files).find((one) => name.test(one))!)).match(/w:ascii="[^"]*"/g)));
+    };
+    expect(await parts("arial")).toEqual([['w:ascii="Arial"'], ['w:ascii="Arial"'], null]);
+    expect(await parts(null)).toEqual([null, null, null]);
+    expect(await parts()).toEqual([null, null, null]);
+  });
+
   it("makes an empty document openable", async () => {
     const bytes = await buildDocx({ title: "Empty", bodyHtml: "", pageSize: "A4", margins: { top: 25, bottom: 25, left: 20, right: 20 }, headerHtml: "", footerHtml: "" });
     expect(await (await unzip(bytes)).read("word/document.xml")).toContain("<w:body>");

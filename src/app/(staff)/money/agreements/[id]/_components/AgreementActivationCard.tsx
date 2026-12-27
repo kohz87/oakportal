@@ -3,6 +3,7 @@ import { dateText } from "@/lib/labels/date-text";
 import { agreementEffectiveSentence } from "../../_lib/agreement-effective-sentence";
 import { agreementStatusView } from "../../_lib/agreement-status-view";
 import type { LoadedAgreementView } from "@/server/agreements/load-agreement";
+import { draftStamp } from "../_lib/draft-stamp";
 import { ActivateAgreementButton } from "./ActivateAgreementButton";
 import { ActivateWithoutSigningForm } from "./ActivateWithoutSigningForm";
 import { TerminateAgreementForm } from "./TerminateAgreementForm";
@@ -38,7 +39,7 @@ export function AgreementActivationCard({ view }: { view: LoadedAgreementView })
         </p>
       ) : null}
       <div className="money-row money-row-gap">
-        {view.letterSigned ? <ActivateAgreementButton agreementId={view.id} /> : <ActivateWithoutSigningForm agreementId={view.id} />}
+        {view.letterSigned ? <ActivateAgreementButton agreementId={view.id} stamp={draftStamp(view)} /> : <ActivateWithoutSigningForm agreementId={view.id} />}
       </div>
       <TerminateAgreementForm agreementId={view.id} effective={false} liveServiceNames={[]} />
     </Card>

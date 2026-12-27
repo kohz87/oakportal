@@ -3,6 +3,7 @@ import { ConflictError, PermissionError, ValidationError } from "@/lib/errors";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { missingFieldName } from "@/lib/templates/fields/missing-field-name";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { letterScopeProblem } from "@/server/generation/agreement/letter-scope-problem";
@@ -58,7 +59,7 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
     const rendered = await generateEngagementLetter(ctx, { agreementId: view.id });
     if (rendered.status === "FAILED" || rendered.missing.length > 0) {
       throw new ValidationError((rendered.people ? rendered.people + " " : "") + "The engagement letter still has blanks. Open the letter and fill them in, then send it again.", {
-        agreement: rendered.missing.map((key) => "Missing letter detail: " + key),
+        agreement: rendered.missing.map((key) => "Missing letter detail: " + missingFieldName(key, rendered.names)),
       });
     }
     // Nobody sends it without having been told who came or went. The letter is saved without whoever left, so sending again goes on; who joined is
