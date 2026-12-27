@@ -3,8 +3,8 @@ import { blockLookOf } from "./block-look-of";
 import type { CellLook, TableLook } from "./block-look-types";
 
 // The blocks of a document as they print, one after the other, with the tables that were cut in pieces (look.cut) joined again: only the first piece that prints has the top line of the table and only the last one its
-// bottom line, and each other piece goes over the line of the one above it (seam). Which pieces print is known only now: a row may come and go or be there for each person. Changes the nodes it is given.
-export function settleCutTables(blocks: readonly TiptapNode[]): void {
+// bottom line, and each other piece goes over the line of the one above it (seam). Which pieces print is known only now: a row may come and go or be there for each person. goesOn: the pieces that print as rows of the one above (cut-table-goes-on.ts), which need no seam. Changes the nodes it is given.
+export function settleCutTables(blocks: readonly TiptapNode[], goesOn: ReadonlySet<TiptapNode> = new Set()): void {
   const cutOf = (node: TiptapNode | undefined): number | null => {
     const own = node?.type === "table" ? blockLookOf(node) : null;
     return own?.kind === "table" ? (own.look.cut ?? null) : null;
@@ -29,7 +29,7 @@ export function settleCutTables(blocks: readonly TiptapNode[]): void {
         cell.attrs = { ...cell.attrs, look: { ...look, lines } };
       }
     });
-    seams.set(table, !isFirst && thickest > 0 ? thickest : 0);
+    seams.set(table, !isFirst && !goesOn.has(table) && thickest > 0 ? thickest : 0);
   });
   for (const [table, seam] of seams) {
     const look = { ...(table.attrs!.look as TableLook), ...(seam > 0 ? { seam } : {}) };

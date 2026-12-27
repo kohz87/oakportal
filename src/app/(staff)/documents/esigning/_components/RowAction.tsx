@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { EnvelopeListRow } from "./envelope-list-row";
 import { envelopeHref } from "../_lib/envelope-href";
+import { RowActionLink } from "../../_lib/RowActionLink";
 import { RemindButton } from "./RemindButton";
 
 // The one button of a row, as decided by the row's action: Continue (a draft), Remind (an open envelope someone can be reminded on)
@@ -20,15 +20,5 @@ export function RowAction({
     );
   }
   const text = row.action === "continue" ? "Continue" : "View";
-  return (
-    <span className="esg-tip">
-      <Link
-        className="btn sm esg-act"
-        href={envelopeHref(row, listHref)}
-        aria-label={text + " " + row.title}
-      >
-        {text}
-      </Link>
-    </span>
-  );
+  return <RowActionLink href={envelopeHref(row, listHref)} text={text} title={row.title} />;
 }

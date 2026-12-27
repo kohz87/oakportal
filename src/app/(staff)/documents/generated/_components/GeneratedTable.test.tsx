@@ -57,17 +57,36 @@ describe("the generated documents table's tick boxes", () => {
 });
 
 describe("what a row of the list opens", () => {
-  it("a generation that has made nothing yet, where it was left; it has no tick box, and can be thrown away", () => {
+  it("a generation that has made nothing yet, where it was left; it has a tick box, and can be thrown away", () => {
     const html = render({ id: "d1", status: "DRAFT", step: 2 });
     expect(html).toContain('href="/documents/generate?draft=d1"');
     expect(html).toContain("Not generated yet, step 2 of 3");
-    expect(html).not.toContain('type="checkbox"');
+    expect(html).toContain('aria-label="Select Engagement letter"');
     expect(html).toContain('aria-label="Discard the draft Engagement letter"');
   });
   it("a made draft, at the last step; a finalised or archived document, on its own page", () => {
     expect(render({ status: "DRAFT" })).toContain('href="/documents/generate?document=g1"');
     for (const status of ["FINALIZED", "ARCHIVED"]) expect(render({ status })).toContain('href="/documents/generated/g1"');
     expect(render({ status: "DRAFT" })).not.toContain("Discard");
+  });
+});
+
+// GF4: Discard stood under an empty heading, looked unlike the e-signing list's buttons, and the drafts had no tick box.
+describe("the button of a row", () => {
+  it.each([
+    ["Discard", { id: "d1", status: "DRAFT", step: 2 }],
+    ["Continue", { status: "DRAFT" }],
+    ["View", { status: "FINALIZED" }],
+    ["View", { status: "ARCHIVED" }],
+  ])("is %s for %o, under the heading Action, in the look of the e-signing list", (text, over) => {
+    const html = render(over);
+    expect(html).toMatch(/<th[^>]*data-col="action"[^>]*>Action<\/th>/);
+    const cell = html.split('data-col="action"').at(-1)!;
+    expect(cell).toMatch(/class="(btn sm esg-act|[^"]*\bsm\b[^"]*\besg-act\b[^"]*)"/);
+    expect(cell).toContain(">" + text + "<");
+  });
+  it("counts drafts in Select all", () => {
+    expect(render({ id: "d1", status: "DRAFT", step: 1 })).toContain("Select all 1 on this page");
   });
 });
 

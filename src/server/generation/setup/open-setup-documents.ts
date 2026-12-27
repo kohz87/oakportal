@@ -46,6 +46,7 @@ import { workspaceMargins } from "@/server/templates/workspace-margins";
 import { prepareBatch } from "./prepare-batch";
 import { sealReading } from "./seal-reading";
 import { settleAnswers, type SettledAnswers } from "./settle-answers";
+import { withPeopleOrder } from "@/lib/live-doc/people/with-people-order";
 import { tellProblem, type SetupProblem } from "./tell-problem";
 import { wordQuestionsTemplate } from "./word-questions-template";
 
@@ -77,8 +78,8 @@ export type OpenedSetup = {
   specs: FieldSpec[];
   source: CompanySource | null;
   lists: PersonQuestionSection[];
-  // Everybody on the company's record, for Add person.
-  everyone: Party[];
+  // Everybody on the company's record, for Add person; null when that is not known.
+  everyone: Party[] | null;
   // This company's answers with the defaults filled in and without whoever is gone, to be kept with the batch.
   settled: SettledAnswers;
   // The version each template has now.
@@ -136,7 +137,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
       seal: word ? await loadWordFill(ctx, { companyId, documentId: "", master, template: source, specs: parts.specs, answers: parts.answers, configuration }).then(({ seal }) => seal, (err: unknown) => { if (err instanceof ValidationError) return null; throw err; }) : null,
       ids: {},
       word,
-      live: mayReadContacts ? made.whole : hideContactValues(made.whole, picked, held),
+      live: withPeopleOrder(mayReadContacts ? made.whole : hideContactValues(made.whole, picked, held), one.order),
       record,
       asks: fieldsInUse(source.uses, parts.decisions).asked.filter((key) => shared.has(key) && !Object.hasOwn(made.whole.state.fields, key)),
       held,

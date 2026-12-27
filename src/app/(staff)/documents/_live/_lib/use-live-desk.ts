@@ -16,10 +16,15 @@ import { dropOtherYearFees } from "@/lib/live-doc/drop-other-year-fees";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { LivePerson, LiveState } from "@/lib/live-doc/live-state-schema";
 import { addPerson } from "@/lib/live-doc/people/add-person";
+import { arrangePeople } from "@/lib/live-doc/people/arrange-people";
+import { peopleOrder } from "@/lib/live-doc/people/people-order";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { removePerson } from "@/lib/live-doc/people/remove-person";
 import { replacePerson } from "@/lib/live-doc/people/replace-person";
 import { textSectionIds } from "@/lib/live-doc/text-section-ids";
+import { forgetPerson } from "@/lib/live-doc/people/forget-person";
+import { isFromCompany } from "@/lib/live-doc/people/is-from-company";
+import { isNewPerson } from "@/lib/templates/party/is-new-person";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { newSignatureId } from "@/lib/templates/signatures/new-signature-id";
@@ -104,28 +109,43 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
     return true;
   };
   const sections = useDeskSections({ editor, live, put, decide: (next) => decide(next).live, held });
-  const setPerson = async (list: string, key: string, name: string, on: boolean) => {
+  // chosen: somebody added them from the contacts, rather than switching them on again. Whoever has left the company since is then read as the contact they are now, a person of their own.
+  const setPerson = async (list: string, key: string, name: string, on: boolean, chosen = false) => {
     if (!editor) return;
     const isTheirs = (one: LivePerson) => personRecordKey(one.key) === key;
     let now = readLiveEditor(editor.state.doc);
     let adding = (now.state.removedPeople[list] ?? []).filter(isTheirs);
-    const back = adding.length > 0;
-    if (on && !back) {
+    let back = adding.length > 0;
+    if (on && (!back || (chosen && adding.some(isFromCompany)))) {
       setPicking(key);
       const result = await reader.person(list, key).catch(() => null);
       setPicking(null);
       if (!result?.ok) return toast(result?.error ?? "Oakportal could not be reached. Check your connection and try again.", { key: "live-document" });
-      adding = result.people.map((person) => ({ ...person, parked: {} }));
       // The page may be gone, or more may have been typed meanwhile.
       if (editor.isDestroyed) return;
       now = readLiveEditor(editor.state.doc);
+      if (!back || !result.people.some(isFromCompany)) {
+        now = adding.reduce((live, old) => forgetPerson(live, list, old.key), now);
+        adding = result.people.map((person) => ({ ...person, ...(isNewPerson(key) ? { fields: { ...person.fields, name: { value: name, source: "person" as const } } } : {}), parked: {} }));
+        back = false;
+      }
     }
-    const next = on
-      ? adding.reduce((live, { key: added, idKey, fields }) => addPerson(live, list, { key: added, idKey, fields }), now)
-      : (now.state.people[list] ?? []).filter(isTheirs).reduce((live, person) => removePerson(live, list, person.key), now);
+    // Whoever goes keeps their place for when they come back; whoever is new comes last.
+    const order = peopleOrder(now.state, list);
+    const next = arrangePeople(
+      on
+        ? adding.reduce((live, { key: added, idKey, fields }) => addPerson(live, list, { key: added, idKey, fields }), now)
+        : (now.state.people[list] ?? []).filter(isTheirs).reduce((live, person) => removePerson(live, list, person.key), now),
+      list,
+      order.includes(key) ? order : [...order, key],
+    );
     if (!next.doc.content?.length) return toast("A document needs some text, so the last one stays.", { key: "live-document" });
     put(next);
     toast(on ? name + (back ? " is back, with any edits their part had." : " is added.") : name + " is taken out. Their text and edits are kept.", { key: "live-document" });
+  };
+  // Puts the people of a list in this order, as one step of its own.
+  const arrange = (list: string, order: readonly string[]) => {
+    if (editor) put(arrangePeople(readLiveEditor(editor.state.doc), list, order), closeHistory);
   };
   // Shows the document as it was read again: no step for Undo, and nobody's change. Undo cannot cross other sections or people than it knows, so then it starts anew. step: somebody just added sections, which came
   // with this reading, so it is their step: Undo takes them out again.
@@ -170,7 +190,7 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
   useEffect(() => {
     showLatest.current = showRead;
   });
-  return { editor, doc, live, popAt, setPopAt, picking, change, sections, setPerson, showLatest, markPlace, placeAt, placeOf, goTo, nextBlank };
+  return { editor, doc, live, popAt, setPopAt, picking, change, sections, setPerson, arrange, showLatest, markPlace, placeAt, placeOf, goTo, nextBlank };
 }
 
 export type LiveDeskState = ReturnType<typeof useLiveDesk>;

@@ -7,6 +7,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { letterScopeProblem } from "@/server/generation/agreement/letter-scope-problem";
 import { loadLiveDocument } from "@/server/generation/load-live-document";
+import { assertSignersStand } from "@/server/generation/signing/assert-signers-stand";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { loadDraftCc } from "@/server/esigning/load-draft-cc";
@@ -16,15 +17,14 @@ import { assertAgreementDraft } from "./assert-agreement-draft";
 import { generateEngagementLetter } from "./generate-engagement-letter";
 import { liveAgreementEnvelopeWhere } from "./live-agreement-envelope-where";
 import { loadAgreement } from "./load-agreement";
-import { resolveRepresentatives } from "./resolve-representatives";
+import { planLetterSigners } from "./plan-letter-signers";
 import { agreementRefSchema } from "./schemas";
-import { assertDistinctSignerEmails } from "./assert-distinct-signer-emails";
 
 // withoutJoined: who joined the company since the letter was made and is left out of it on purpose, by the names the person was shown.
 const sendSchema = agreementRefSchema.extend({ withoutJoined: z.array(z.string().max(20_000)).max(500).default([]) });
 
 // Prepares the signing envelope for an agreement: re-renders and finalises the letter, then creates a draft envelope
-// with the letter and the signers (current officers) pre-filled. The envelope is not sent; the e-signing wizard does
+// with the letter and whoever signs in it pre-filled (plan-letter-signers.ts). The envelope is not sent; the e-signing wizard does
 // that. The new envelope's id is stored on the agreement: only that envelope can activate it. Returns the existing
 // envelope when one is already out (idempotent). Needs a signed-in person.
 export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise<{ envelopeId: string }> {
@@ -57,7 +57,7 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
   if (view.documentStatus === "DRAFT") {
     const rendered = await generateEngagementLetter(ctx, { agreementId: view.id });
     if (rendered.status === "FAILED" || rendered.missing.length > 0) {
-      throw new ValidationError((rendered.people ? rendered.people + " " : "") + "The engagement letter is missing details. Fix the agreement and try again.", {
+      throw new ValidationError((rendered.people ? rendered.people + " " : "") + "The engagement letter still has blanks. Open the letter and fill them in, then send it again.", {
         agreement: rendered.missing.map((key) => "Missing letter detail: " + key),
       });
     }
@@ -70,10 +70,12 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
     await finaliseGeneratedDocument(ctx, { documentId: view.generatedDocumentId }, { queueSharePointFiling: false });
   }
   // Before an envelope is made for it: a letter that was final already is not rendered again, so it may say something else than the agreement now.
-  const problem = await letterScopeProblem(ctx, await loadLiveDocument(ctx, view.generatedDocumentId));
+  const letter = await loadLiveDocument(ctx, view.generatedDocumentId);
+  const problem = await letterScopeProblem(ctx, letter);
   if (problem) throw new ConflictError(problem);
-  const people = await resolveRepresentatives(ctx, view.primaryCompanyId, view.representatives.map((rep) => rep.id), view.signerOfficerIds);
-  assertDistinctSignerEmails(people.signers);
+  await assertSignersStand(ctx, letter);
+  const signers = await planLetterSigners(ctx, view, letter);
+  if (signers.length === 0) throw new ValidationError("Nobody signs this letter. Open it, choose who signs for the client, then send it again.");
   const { envelopeId } = await createEnvelopeDraft(ctx, {
     title: "Services agreement - " + view.primaryCompanyName,
     companyId: view.primaryCompanyId,
@@ -89,7 +91,7 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
     envelopeId,
     signingOrder: "PARALLEL",
     recipients: [
-      ...people.signers.map((signer) => ({
+      ...signers.map((signer) => ({
         name: signer.name,
         email: signer.email,
         role: signer.role,

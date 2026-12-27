@@ -48,6 +48,8 @@ A value that is changed from a short list (the client stage and the relationship
 - Answer columns come from the form's own table settings and the column chooser (`useColumnVisibility`); the fixed columns are respondent, company, submitted, status, tags, files and flagged.
 - Paging uses the shared `Pager` in link mode, which includes "Go to page". The foot note says "Showing N of total".
 - Ticking rows opens the shared `BulkBar` (export, delete, clear). Deleting asks for a reason in a `ConfirmDialog`. Selection is pruned when the filter changes.
+- When rows of two kinds can be ticked, each action takes only the rows it is for. The bar says so in one line, and the result says how many were left out.
+- The buttons of rows in the documents and e-signing lists stand in a column headed "Action", one for each row, in the look of `.esg-act` (`RowActionLink`).
 - An empty result names the filters that are on (`describeEmpty`); a form with no responses says so plainly.
 - Review state is one `SegmentedControl` that saves at once, with Undo and a "set by" line. Tags show as pills with an Edit dialog.
 
@@ -255,6 +257,8 @@ A repeating section is the questions between a start and an end marker. On the p
 - Two columns (`.live-two`): the document with its toolbar at the left; section switches, people, the questions the sections that are on need and the folded "Record details" at the right. The page scrolls once and nothing in it by itself, at every width. The right column stays in sight only while all of it fits (`useSideInSight`, `data-fits`); a longer one goes with the page. Below 860px a switch, Paper / People and sections, shows one of the two. `keepBoxClear` moves a box one enters out from under the bars; a box that is clicked stays under the mouse, and the page shows its place once something is typed. The bar has Save, or "Generate" for documents not made yet.
 - An added section whose library section can't be read any more has a notice above the document: its words are kept and come back with it. "Keep my words" makes it a section of this document alone; "Leave it out" asks first.
 - A list of people (`LivePeople`) has a switch for everybody in it, whatever their posts, and "Add person" (`AddPerson`): the company's own people first, then a search in the contacts. Under somebody added by hand stand the details the document prints (role, typed or chosen; ID number). It is for this document only.
+- The people of a list stand as they print and as they sign. They move as rows of sections do (`MoveGrip`, `MoveItems`): by the handle, or with Move up and Move down in the row's menu, which is the way on a phone. Under a name stands the post that prints; other posts only in a list that isn't for a post.
+- An agreement's letter has two such lists, "Signs for the client" and "Authorised representatives". One never changes the other. "Add person" there also takes somebody new, typed for this document only. Whoever is in the list already is shown ticked with "Already in the list". The handle, switch, name and menu of a person stand on the same lines as those of the Sections card.
 - The line above the page says "No blanks" only when nothing else is needed; else "Not complete" and "Still needed: …" with the first thing in words.
 - From a box, Escape goes to its place on the page; the field menu's button goes from the page to its box.
 - Every change (an answer, a tick, typing) is one step of the text editor, so Undo takes back any of them, and nothing is stored before Save. One answer's letters are one step.

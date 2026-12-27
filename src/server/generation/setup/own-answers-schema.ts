@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { resolutionListSchema } from "@/lib/templates/resolutions/resolution-list-schema";
 import { documentSectionsSchema } from "@/lib/templates/sections/document-sections-schema";
+import { personKeySchema } from "@/lib/templates/sections/oak-node-schemas";
 import { personAnswersSchema } from "../person-answers/person-answers-schema";
 import { companyAnswersSchema } from "@/lib/templates/company-answers/company-answers-schema";
 
@@ -22,6 +23,8 @@ export const ownAnswersSchema = z.record(
       // Which of the company's agreements it is made for, for a template that prints one.
       agreementId: z.string().min(1).max(64).optional(),
       people: z.record(z.string().max(120), z.array(z.string().max(80)).max(200)).optional(),
+      // Where everybody of a list stands, also whoever is switched off, once somebody moved or switched one: it says nothing of who is listed.
+      peopleOrder: z.record(z.string().max(120), z.array(personKeySchema).max(2_000)).optional(),
       // What was answered about each of those people.
       personAnswers: personAnswersSchema.optional(),
     }),

@@ -8,12 +8,13 @@ import type { BulkOutcome } from "@/server/generation/run-bulk-generated-documen
 import { bulkResultText } from "../_lib/bulk-result-text";
 import { downloadGeneratedZip } from "../_lib/download-generated-zip";
 import { bulkGeneratedAction } from "../actions/bulk-generated-action";
+import { discardDraftsAction } from "../actions/discard-drafts-action";
 import { sendGeneratedForSigningAction } from "../actions/send-generated-for-signing-action";
 import { BulkResultDialog } from "./BulkResultDialog";
 import type { GeneratedRow } from "./GeneratedTable";
 
 export interface GeneratedBulkBarProps {
-  /** The ticked rows. */
+  /** The ticked rows: made documents, and generations that have made nothing yet, which can only be discarded. */
   rows: readonly GeneratedRow[];
   canUpdate: boolean;
   canDelete: boolean;
@@ -24,24 +25,27 @@ export interface GeneratedBulkBarProps {
   onClear: () => void;
 }
 
-type Busy = BulkGeneratedAction | "download" | "send" | null;
+type Busy = BulkGeneratedAction | "discard" | "download" | "send" | null;
 const BUSY_LABEL: Record<NonNullable<Busy>, string> = {
   finalise: "Finalising...",
   archive: "Archiving...",
   unarchive: "Unarchiving...",
   delete: "Deleting...",
+  discard: "Discarding...",
   download: "Downloading...",
   send: "Starting...",
 };
 const MIN_REASON = 3;
 const UNREACHABLE = "Couldn't reach the server. Try again.";
 
-// The actions for the ticked documents. Each action says what it did to each document (the result dialog lists the ones left alone or refused).
-export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, onClear }: GeneratedBulkBarProps) {
+// The actions for the ticked rows. A generation that has made nothing yet has nothing to finalise, archive, download, send or delete: it is left out of those and only discarded, and the bar says so. Each action says what it did to each document (the result dialog lists the ones left alone or refused).
+export function GeneratedBulkBar({ rows: ticked, canUpdate, canDelete, canSend, onDone, onClear }: GeneratedBulkBarProps) {
   const toast = useToast().toast;
   const router = useRouter();
+  const rows = ticked.filter((row) => row.step === undefined);
+  const unmade = ticked.filter((row) => row.step !== undefined);
   const [busy, setBusy] = useState<Busy>(null);
-  const [confirm, setConfirm] = useState<"finalise" | "delete" | null>(null);
+  const [confirm, setConfirm] = useState<"finalise" | "delete" | "discard" | null>(null);
   const [reason, setReason] = useState("");
   const [result, setResult] = useState<{ summary: string; outcomes: BulkOutcome[]; refresh: boolean; more?: number } | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -51,17 +55,17 @@ export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, 
   const drafts = rows.filter((row) => bulkSkipReason("finalise", row.status) === null).length;
   const sendable = rows.some((row) => row.status === "FINALIZED");
 
-  async function run(action: BulkGeneratedAction, reasonText?: string) {
+  async function run(action: BulkGeneratedAction | "discard", reasonText?: string) {
     setBusy(action);
     setConfirm(null);
     try {
       const documentIds = rows.map((row) => row.id);
-      const outcome = await bulkGeneratedAction({ action, documentIds, reason: reasonText });
+      const outcome = action === "discard" ? await discardDraftsAction(unmade.map((row) => row.id)) : await bulkGeneratedAction({ action, documentIds, reason: reasonText });
       if (!outcome.ok) {
         toast(outcome.error);
         return;
       }
-      const summary = bulkResultText(action, outcome.outcomes);
+      const summary = bulkResultText(action, outcome.outcomes, action === "discard" ? count : unmade.length);
       toast(summary);
       if (outcome.outcomes.some((row) => row.outcome !== "done")) setResult({ summary, outcomes: outcome.outcomes, refresh: true });
       else onDone();
@@ -83,8 +87,8 @@ export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, 
       return;
     }
     const why = new Map(zip.skipped.map((row) => [row.id, row.reason]));
-    const leftOut = why.size + zip.more;
-    const summary = ids.length - leftOut + " downloaded" + (leftOut > 0 ? ", " + leftOut + " left out" : "");
+    const leftOut = why.size + zip.more + unmade.length;
+    const summary = ticked.length - leftOut + " downloaded" + (leftOut > 0 ? ", " + leftOut + " left out" : "");
     toast(summary);
     if (why.size > 0) {
       const outcomes = rows
@@ -113,8 +117,8 @@ export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, 
 
   return (
     <>
-      {count > 0 ? (
-        <BulkBar count={count} label="Actions for the selected documents">
+      {ticked.length > 0 ? (
+        <BulkBar count={ticked.length} label="Actions for the selected documents">
           {canUpdate && can("finalise") ? (
             <Button size="sm" disabled={busy !== null} onClick={() => setConfirm("finalise")}>
               {busy === "finalise" ? BUSY_LABEL.finalise : "Finalise"}
@@ -130,9 +134,11 @@ export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, 
               {busy === "unarchive" ? BUSY_LABEL.unarchive : "Unarchive"}
             </Button>
           ) : null}
-          <Button size="sm" disabled={busy !== null} onClick={download}>
-            {busy === "download" ? BUSY_LABEL.download : "Download"}
-          </Button>
+          {count > 0 ? (
+            <Button size="sm" disabled={busy !== null} onClick={download}>
+              {busy === "download" ? BUSY_LABEL.download : "Download"}
+            </Button>
+          ) : null}
           {canSend && sendable ? (
             <Button size="sm" disabled={busy !== null} onClick={send}>
               {busy === "send" ? BUSY_LABEL.send : "Send for e-signing"}
@@ -146,9 +152,15 @@ export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, 
               {busy === "delete" ? BUSY_LABEL.delete : "Delete"}
             </Button>
           ) : null}
+          {unmade.length > 0 ? (
+            <Button size="sm" variant="danger" disabled={busy !== null} onClick={() => setConfirm("discard")}>
+              {busy === "discard" ? BUSY_LABEL.discard : unmade.length === 1 ? "Discard draft" : "Discard drafts"}
+            </Button>
+          ) : null}
           <Button size="sm" variant="ghost" disabled={busy !== null} onClick={onClear}>
             Clear
           </Button>
+          {count > 0 && unmade.length > 0 ? <span className="foot-note">{unmade.length + " not generated yet: can only be discarded"}</span> : null}
         </BulkBar>
       ) : null}
       <ConfirmDialog
@@ -181,6 +193,22 @@ export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, 
         </Field>
         <p className="foot-note">The reason needs at least {MIN_REASON} characters.</p>
         <p>They move to the recycle bin, where an administrator can restore them. Copies already filed in the company vault or SharePoint stay.</p>
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={confirm === "discard"}
+        title={"Discard " + unmade.length + " " + (unmade.length === 1 ? "draft" : "drafts") + "?"}
+        confirmLabel={unmade.length === 1 ? "Discard draft" : "Discard drafts"}
+        danger
+        pending={busy !== null}
+        onConfirm={() => run("discard")}
+        onCancel={() => setConfirm(null)}
+      >
+        <ul className="bulk-list">
+          {unmade.map((row) => (
+            <li key={row.id}>{row.title}</li>
+          ))}
+        </ul>
+        <p>The saved drafts and the choices in them are removed and cannot be recovered. Documents already made are not affected.</p>
       </ConfirmDialog>
       <Dialog open={sendError !== null} onClose={() => setSendError(null)} label="Can't send for e-signing">
         <h2>Can&apos;t send for e-signing</h2>

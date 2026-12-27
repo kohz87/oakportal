@@ -2692,6 +2692,7 @@ src/server/csv-export/schemas.ts — Export caps and zod schemas (history, ACRA)
 src/server/generation/drafts/build-draft-title.test.ts — Tests for the title builder
 src/server/generation/drafts/build-draft-title.ts — Makes a draft's title from template names and counts
 src/server/generation/drafts/delete-wizard-draft.ts — Deletes an own draft (by hand or after generating), audited
+src/server/generation/drafts/discard-wizard-drafts.ts — Discards several own drafts, one at a time, with what happened to each
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
 src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
@@ -3393,6 +3394,7 @@ src/server/generation/live/keep-typed-ids.ts — Adds the ID numbers typed for a
 src/server/generation/live/refresh-live-agreement.ts — A live letter with the services, fees, companies and people its agreement has now
 src/server/generation/live/accept-shown-live.ts — The document as its page showed it, taken only as an edit of the one made here from the same answers: whatever stands in the page without anybody having typed it must read as the server reads it now, or nothing is made and the person is told what moved
 src/server/generation/live/check-edited-live.ts — What a person made of a live document, as it may be stored: only a change the editor can make, people and ID numbers read from the records and never taken from the browser, a typed ID number masked, and who changed which value written here
+src/server/generation/live/assert-nobody-doubled.ts — Refuses an edit that puts one person into a list a second time
 src/server/generation/live/picked-answer.ts — A person or fee picked for the question key
 src/server/generation/live/with-removed-people.ts — The made document with whoever was taken out on the page, so that what was written about them comes back with them
 
@@ -3443,12 +3445,14 @@ src/server/generation/sources/write-record-change-audits.ts — One audit entry 
 src/server/generation/people/check-picks.ts — Refuses picks the company does not offer
 src/server/generation/people/load-company-parties.ts — A company's officers and shareholders, one per person, without ID numbers
 src/server/generation/people/load-party-rows.ts — Officer and shareholder rows with the hash they are grouped by (server only)
+src/server/generation/people/load-person-of.ts — Whose record a key of a post, holding or contact is, in one company
 src/server/generation/people/load-picked-people.ts — The picked people as Word template items
 src/server/generation/people/search-party-contacts.ts — Contacts matching a search for a people list, each with an e-mail or company to tell them apart (never by ID number)
 src/server/generation/people/shareholder-person.ts — A shareholder as a person in a list
 src/server/generation/people/stale-pick-error.ts — The refusal, by name, of a picked person the company no longer lists
 src/server/generation/people/read-picked-people.ts — The picked people as items, and the keys of those who are gone; the company is read once
 src/server/generation/people/load-company-people.ts — Everybody on a company's record, each once with their posts, for Add person
+src/server/generation/people/new-person-row.ts — The blank row of somebody typed for one document
 src/server/generation/count-listed-generated-documents.ts — how many generated documents the list filters match
 src/server/generation/generated-list-where.ts — the where clause of the generated documents list
 src/server/generation/list-generation-work.ts — One page of the list of documents with the person's unfinished generations among them, and the counts
@@ -3661,6 +3665,7 @@ src/server/generation/person-answers/pick-problems.ts — A section the template
 ## src/server/generation/repeats
 src/server/generation/repeats/default-people.ts — Whom a list prints when nobody chose (an agent or an automation made the document): every current director or shareholder, and for a list of contacts all of the company's contacts, as in a Word template
 src/server/generation/repeats/load-repeat-people.ts — The people of every list the repeated sections print for one company, picked or by default, with their answers
+src/server/generation/repeats/choose-agreement-people.ts — The signers or representatives one document chose itself, from the agreement's copy, the records or typed
 src/server/generation/repeats/empty-person-fields.ts — The fields about a person that this document prints without a value: those that have to be filled, and those that are only told
 src/server/generation/repeats/people-to-print.ts — The people as they are printed: each known full ID number in place of the masked one
 src/server/generation/repeats/printed-person-ids.ts — The ID-number fields the repeated sections of this document print, and whose each is: only the people a section really prints, so nobody else's number is read
@@ -3719,6 +3724,8 @@ src/server/generation/signing/load-sign-people.ts — The people the signature b
 src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Create envelope in e-signing"
 src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
 src/server/generation/signing/plan-signers.ts — Who signs a company's documents, read from the signature blocks they print or from who was picked, and which are only read or still need places
+src/server/generation/signing/assert-signers-stand.ts — Refuses to send a letter one of whose own signers has left the company
+src/server/generation/signing/typed-people.ts — The email and post typed in a letter about its signers and representatives
 src/server/generation/signing/read-started-batch.ts — A batch this person started before, beside what they ask for now
 src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to make a batch and its envelopes in e-signing
 src/server/generation/signing/set-aside-batch.ts — Takes away a batch none of whose documents was made or touched yet, with its empty drafts

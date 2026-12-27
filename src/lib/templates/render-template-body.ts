@@ -1,3 +1,5 @@
+import { cutTableGoesOn } from "./block-look/cut-table-goes-on";
+import { joinCutTables } from "./block-look/join-cut-tables";
 import { settleCutTables } from "./block-look/settle-cut-tables";
 import { settleMeetings } from "./block-look/settle-meetings";
 import { hidesEmptyDetails } from "./empty-details/hides-empty-details";
@@ -51,11 +53,11 @@ export function renderTemplateBody(
     ...(agreement && !source ? { agreement } : {}),
     namesBlanks,
   };
-  const print = (blocks: readonly ExpandedBlock[], numbered: RenderContext) =>
-    blocks.map(({ node, scope: own, follows = isNow }) => {
+  const print = (blocks: readonly ExpandedBlock[], numbered: RenderContext, goesOn: ReadonlySet<TiptapNode> = new Set()) =>
+    joinCutTables(blocks.map(({ node, scope: own, follows = isNow }) => {
       const html = renderNode(node, own, { ...numbered, follows });
-      return follows && !source ? followLetter(html) : html;
-    }).join("\n");
+      return { node, html: follows && !source ? followLetter(html) : html };
+    }), goesOn, numbered.pageBreaks);
   if (source) return print(listPieces(doc).flatMap((piece) => piece.blocks.map((node) => ({ node, scope }))), ctx);
   // A repeat, a copy for a person or a shared clause gives the same node more than once; each place gets a node of its own, because numbers
   // and signature blocks go by the node.
@@ -64,9 +66,11 @@ export function renderTemplateBody(
     row,
     expanded: expandBlocks(blocks, row ? { data, aliases: nestedValues(row.values), ...(hidesEmptyDetails(doc) ? { emptyDetails: true as const } : {}) } : scope, ctx).map((block) => ({ ...block, node: structuredClone(block.node) })),
   }));
-  settleCutTables(parts.flatMap(({ expanded }) => expanded.map((block) => block.node)));
-  settleMeetings(parts.flatMap(({ expanded }) => expanded.map((block) => block.node)));
+  const all = parts.flatMap(({ expanded }) => expanded.map((block) => block.node));
+  const goesOn = cutTableGoesOn(all);
+  settleCutTables(all, goesOn);
+  settleMeetings(all);
   const numbers = numberDocument(parts.map(({ section, expanded }) => ({ id: section?.id ?? null, numbered: section?.numbered === true, numberStop: section?.numberStop, blocks: expanded.map((block) => block.node) })));
   const pageBreaks = new Set(parts.flatMap(({ section, expanded }) => (section?.pageBreakBefore ? (firstPrintedBlock(expanded, numbers) ?? []) : [])));
-  return print(parts.flatMap((part) => part.expanded), { ...ctx, numbers, pageBreaks, signatures: placeSignatures(parts) });
+  return print(parts.flatMap((part) => part.expanded), { ...ctx, numbers, pageBreaks, signatures: placeSignatures(parts) }, goesOn);
 }

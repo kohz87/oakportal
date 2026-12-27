@@ -795,6 +795,8 @@ src/lib/templates/block-look/rewrite-look-styles.ts — Cleaned HTML with the CS
 src/lib/templates/block-look/round-points.ts — A length in points in the steps Word stores, a twentieth of a point
 src/lib/templates/block-look/settle-cut-tables.test.ts — Which piece of a cut table has the frame
 src/lib/templates/block-look/settle-cut-tables.ts — Joins the pieces of a table that was cut at rows that come and go: the frame goes to the first and last piece that print
+src/lib/templates/block-look/cut-table-goes-on.ts — Which pieces of a cut table without widths print as rows of the one above
+src/lib/templates/block-look/join-cut-tables.ts — Puts the rows of those pieces in the table above, in the printed HTML
 src/lib/templates/block-look/settle-meetings.test.ts — What two paragraphs do to each other where they meet: one style, older files, the same lines, the end of a list
 src/lib/templates/block-look/settle-meetings.ts — The space and lines between two paragraphs that meet when a document prints, as Word sets them
 src/lib/templates/block-look/tab-stop-limits.ts — Where a tab stop can stand and how many a paragraph can have
@@ -1719,6 +1721,9 @@ src/lib/live-doc/list-printed-ids.ts — The ID numbers the text prints: whose e
 src/lib/live-doc/live-change-summary.ts — What an edit changed, for the audit and History: counts, field keys and section ids, never a value, a name or the wording
 src/lib/live-doc/live-doc.invariants.test.ts — Property tests: a live document prints as its template did, a section off and on is the same, values print as typed
 src/lib/live-doc/live-document.ts — Type LiveDocument: the text and its values
+src/lib/live-doc/live-pieces.ts — What a live document prints, piece by piece, each with whose copy it is
+src/lib/live-doc/live-block-owner.ts — Who stands in the key of a signature block when the listed person was replaced
+src/lib/live-doc/live-sign-places.ts — The lines to fill in of a live document's signature blocks and whose they are, as its paper marks them
 src/lib/live-doc/live-field-specs.ts — The questions of a live document as the field boxes and the person and fee pickers take them
 src/lib/live-doc/live-field-texts.ts — What each field under a node prints, by the node itself
 src/lib/live-doc/live-node-types.ts — The node and mark types a live document may hold
@@ -1868,6 +1873,10 @@ src/lib/templates/party/merge-parties.test.ts — Tests for merge-parties
 src/lib/templates/party/merge-parties.ts — One line per person across officers and shareholders
 src/lib/templates/party/party-rule.test.ts — Tests for party-rule
 src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
+src/lib/templates/party/document-list-rule.ts — The same for a list of one document, which may choose anybody as signer or representative of an agreement
+src/lib/templates/party/new-person-mark.ts — How the key of somebody typed for one document starts
+src/lib/templates/party/is-new-person.ts — Whether a key is of somebody typed for one document
+src/lib/templates/oak-doc/phone-after-email.ts — A phone number as it stands right after an email
 src/lib/templates/party/party-types.ts — Types: people offered, picking rules and picks
 src/lib/templates/party/party-record-keys.ts — Every key a person's records can be picked by
 src/lib/templates/party/pick-tags-of.ts — The lists and single pickers a Word file asks people for
@@ -2258,6 +2267,20 @@ src/lib/live-doc/people/same-listed-person.ts — Whether two rows of a company'
 src/lib/live-doc/people/drop-listed-person.ts — Takes a person out of a list an {{#each}} wrote out, line by line
 src/lib/live-doc/people/entry-field.ts — The field {{director.name}} is in one person's copy; null when it is not about the entry
 src/lib/live-doc/people/follow-people.ts — The stored document with its people changed as in the edited one, for comparing the rest
+src/lib/live-doc/people/people-order.ts — The order of the people of one list, whoever is switched off in their old place
+src/lib/live-doc/people/arrange-people.ts — Moves the people of one list, and what was typed for them, to an order
+src/lib/live-doc/people/place-people.ts — The same people of a list in another order, each with their words; nothing else changes place
+src/lib/live-doc/people/owns-agreement-list.ts — Whether a document has its own signers or representatives in place of its agreement's
+src/lib/live-doc/people/in-people-order.ts — The picks of a list in the order somebody gave its people, whoever joined since last
+src/lib/live-doc/people/with-people-order.ts — A document before it is made with the order its answers keep
+src/lib/live-doc/people/lacks-contact.ts — Whether a representative has neither an email nor a phone number
+src/lib/live-doc/people/lacks-contact.test.ts — Tests for lacks-contact
+src/lib/live-doc/people/is-from-company.ts — Whether an entry of a list was read from the company's record
+src/lib/live-doc/people/was-read-anew.ts — Whether an entry is somebody who left and was added again from the contacts
+src/lib/live-doc/people/forget-person.ts — Takes an entry out of a list without keeping it as switched off
+src/lib/live-doc/people/doubled-people.ts — Who stands twice in a list, by record or by a typed email
+src/lib/live-doc/people/doubled-people.test.ts — Tests for doubled-people
+src/lib/live-doc/people/doubled-people-needs.ts — The same in words, for what is still open in a document
 src/lib/live-doc/people/list-repeat.ts — What a list of a live document repeats for, from its name; null for a list an {{#each}} wrote out
 src/lib/live-doc/people/live-list-name.ts — The name liveState.people keeps a repeated section's list under: "repeat.directors", or "repeat.contacts.zz_agents" for the contacts of a section of that name
 src/lib/live-doc/people/live-people-print.invariants.test.ts — Property tests: copies print as the template does, and the server accepts any adding and removing
@@ -2449,6 +2472,7 @@ src/lib/templates/signatures/signature-lines.ts — The lines of a signature blo
 src/lib/templates/signatures/signature-lines.test.ts — Property test: the editor draws the lines that print
 src/lib/templates/signatures/sign-mark.ts — What one line of a printed signature block is for
 src/lib/templates/signatures/sign-place.ts — Where a signature block stands: its section ("-" outside one), its person ("-" without one) and which block of theirs it is, counted from 1. A resolution is not a person, so a block in one is for nobody in particular
+src/lib/templates/signatures/who-signs.ts — Who is asked to sign a document: whoever has a line to sign on in it. The page, the planner and the sender ask here
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
 src/lib/templates/signatures/signs-as.ts — What a new signature block says somebody signs as, by the list of its section
 src/lib/templates/signatures/count-typed-lines.ts — How many lines of a printed document are typed to sign on ("____")

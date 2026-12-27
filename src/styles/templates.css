@@ -47,8 +47,7 @@
 .tpl-side{display:flex;flex-direction:column;gap:22px;min-width:0}.tpl-side .seg{align-self:flex-start}
 .tpl-sec-names{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .tpl-paper .tpl-sec{border-radius:8px;scroll-margin:calc(var(--top-h,0px) + 80px) 0 calc(var(--dock-h) + 96px)}
-.tpl-paper .tpl-sec+.tpl-sec{margin-top:22px}
-/* What is chosen or under the mouse, in the list and on the paper. One that is off is not on the paper, unless it is chosen; wording of the library stands in the place of its line, to read only. */
+.tpl-paper .tpl-sec+.tpl-sec{margin-top:22px}.tpl-paper .tpl-sec+.tpl-sec.tpl-sec-joined{margin-top:0}/* What is chosen or under the mouse, in the list and on the paper. One that is off is not on the paper, unless it is chosen; wording of the library stands in the place of its line, to read only. */
 .tpl-paper .tpl-sec-hot{background:#F4F4F6;box-shadow:0 0 0 10px #F4F4F6}.tpl-paper .tpl-sec-on{background:#F1F5FE;box-shadow:0 0 0 10px #F1F5FE}.tpl-paper .tpl-sec-out,.tpl-paper .tpl-link-line{display:none}
 .tpl-paper .tpl-sec-off::before{content:"Off. Shown only while it is chosen.";display:block;margin-bottom:4px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#5F5F66}
 .tpl-paper .tpl-linked{cursor:default}.tpl-paper .tpl-linked .oak-field{cursor:default}.tpl-paper .tpl-linked-gone{background:#fde68a;color:#7c2d12;border-radius:3px;padding:2px 6px}.tpl-paper .tpl-linked-gone p{margin:0}
@@ -85,9 +84,12 @@
 .live-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}.live-details>summary::-webkit-details-marker{display:none}.live-details>summary h2{margin:0}.live-details>summary::after{content:"Show";font-size:13.5px;font-weight:600;color:var(--blue)}.live-details[open]>summary::after{content:"Hide"}.live-details[open]>summary{margin-bottom:18px}
 /* A box reached by keyboard stops clear of the bar on top and the bar at the foot. */
 .live-side :is(input,select,textarea,button,summary){scroll-margin-block:calc(var(--top-h,0px) + 16px) calc(var(--dock-h,0px) + var(--fab-h,0px) + 96px)}
-.live-switch{display:flex;flex-direction:column;border-bottom:1px solid var(--hair)}.live-switch:last-child{border-bottom:0}.live-switch>.live-links{margin:-6px 0 10px 46px}.live-switch>.field{margin:2px 0 14px 46px}
+/* The people of a list, moved as sections are and on the same lines as the rows of the Sections card (.secs, .secs-row, .secs-grip in sections.css): handle, switch, name, menu. A list of one has room for the handle too. What is asked under a person starts under the name. */
+.live-people-rows{list-style:none;margin:0;padding:0}.live-person{margin:0 -12px}.live-person-row>.tgl{flex:1;min-width:0;border:0}.live-person-row>.tgl>.tpill{gap:8px;padding:2px 0}.live-people-rows .live-person-row>.tgl:first-child{margin-left:28px}.live-switch>:is(.live-links,.field,.person-details){margin-left:64px}
+@media (max-width:767px){.live-people-rows .live-person-row>.tgl:first-child{margin-left:0}.live-switch>:is(.live-links,.field,.person-details){margin-left:42px}}
+.live-switch{display:flex;flex-direction:column;border-bottom:1px solid var(--hair)}.live-switch:last-child{border-bottom:0}.live-switch>.live-links{margin-top:-2px;margin-bottom:10px}.live-switch>.field{margin-top:2px;margin-bottom:14px}
 /* Somebody added to a list by hand: what the document prints about them, under their switch, and the way to add another. */
-.person-details{display:flex;flex-direction:column;gap:12px;margin:2px 0 14px 46px}.add-person{padding-top:14px}.add-person-open{display:flex;flex-direction:column;gap:8px}.add-person-open>b{font-size:13.5px}.add-person .check-row{flex-wrap:wrap;row-gap:2px}.add-person .check-row>.sub{flex:1 0 100%;margin:0;padding-left:26px;overflow-wrap:anywhere}.add-person-open>.sub,.add-person-open>.acts{margin:0}
+.person-details{display:flex;flex-direction:column;gap:12px;margin-top:2px;margin-bottom:14px}.add-person{padding-top:14px}.add-person-open{display:flex;flex-direction:column;gap:8px}.add-person-open>b{font-size:13.5px}.add-person .check-row{flex-wrap:wrap;row-gap:2px}.add-person .check-row>.sub{flex:1 0 100%;margin:0;padding-left:26px;overflow-wrap:anywhere}.add-person-open>.sub,.add-person-open>.acts{margin:0}.add-person-new{display:flex;gap:8px;align-items:center}.add-person-new>.input{flex:1;min-width:0}
 /* A document that cannot be made yet, with what decides it beside it: two cards of one height. */
 .fill-panel>.doc-panel,.doc-panel+.live-side{align-self:stretch}.doc-panel+.live-side>.card{flex:1 1 auto}
 /* How a question stands, beside the page: a dot, the edge of its box and, in the line under it, the words. */

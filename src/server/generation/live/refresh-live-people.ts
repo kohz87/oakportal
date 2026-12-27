@@ -18,7 +18,8 @@ import { updatePerson } from "@/lib/live-doc/people/update-person";
 import { sameAddedPerson } from "@/lib/live-doc/people/same-added-person";
 import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
 import { addedPick } from "@/lib/templates/party/added-pick";
-import { partyRule } from "@/lib/templates/party/party-rule";
+import { documentListRule } from "@/lib/templates/party/document-list-rule";
+import { isNewPerson } from "@/lib/templates/party/is-new-person";
 import { assertPersonRulesDecided } from "@/lib/templates/repeats/assert-person-rules-decided";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import { toRepeatRows } from "@/lib/templates/repeats/to-repeat-rows";
@@ -30,13 +31,13 @@ import { listNewPeople } from "./list-new-people";
 // out. Whoever has left is taken out: from a repeated section with their copy kept, from an {{#each}} line by line, without what somebody wrote
 // (made is the document as it was made; without it every line counts as written on). Whoever joined since is named, and put in only with
 // addJoined. What somebody typed about a person who is still there stays, and so does somebody typed in a listed person's place. An agreement's signers
-// and representatives are its own choice (refresh-live-agreement.ts).
+// and representatives are its own choice (refresh-live-agreement.ts), unless the document has a list of its own (own).
 export async function refreshLivePeople(
   ctx: Ctx,
-  input: { live: LiveDocument; made: LiveDocument | null; companyId: string; listed: Readonly<Record<string, readonly LivePerson[]>>; addJoined: boolean; at: string; byId: string | null },
+  input: { live: LiveDocument; made: LiveDocument | null; companyId: string; listed: Readonly<Record<string, readonly LivePerson[]>>; own?: ReadonlySet<string>; addJoined: boolean; at: string; byId: string | null },
 ): Promise<{ live: LiveDocument; moved: MovedPeople }> {
   let { live } = input;
-  const { companyId, listed, addJoined, at, byId } = input;
+  const { companyId, listed, own, addJoined, at, byId } = input;
   const moved: MovedPeople = { left: [], joined: [], added: [] };
   const words = input.made ? madeLineWords(input.made) : new Set<string>();
   const nameOf = (person: LivePerson) => person.fields.name?.value || "Somebody";
@@ -48,12 +49,12 @@ export async function refreshLivePeople(
   };
   for (const [list, people] of Object.entries(live.state.people)) {
     const repeat = listRepeat(list);
-    if (repeat === "resolutions" || isAgreementRepeat(repeat)) continue;
+    if (repeat === "resolutions" || (isAgreementRepeat(repeat) && !own?.has(list))) continue;
     const known = [...people, ...(live.state.removedPeople[list] ?? [])];
     const patterns = repeat ? repeatedSections(live.state, list) : [];
     const shown = patterns.some(({ attrs }) => live.state.sections[attrs.id]!.on);
     const inText = new Set(listOwnedNodes(live.doc).filter((one) => one.list === list).map((one) => one.key));
-    const rule = patterns[0] && partyRule(repeatListTag(patterns[0].attrs) ?? "");
+    const rule = patterns[0] && documentListRule(repeatListTag(patterns[0].attrs) ?? "");
     let now = listed[list] ?? [];
     if (repeat) {
       if (!rule) continue;
@@ -71,8 +72,8 @@ export async function refreshLivePeople(
       for (const person of now) if (!known.some((one) => sameListedPerson(one, person))) join(person, () => addListedPerson(live, list, person, words, newSignatureId));
     }
     for (const person of people) {
-      // A row without whose record it is cannot be found again, so it stays as it is.
-      if (person.other || (!repeat && !person.idKey)) continue;
+      // A row without whose record it is cannot be found again, and somebody typed here has none, so it stays as it is.
+      if (person.other || isNewPerson(person.key) || (!repeat && !person.idKey)) continue;
       const found = now.find((one) => (repeat ? one.key === person.key : one.idKey === person.idKey));
       const sources = (one: LivePerson) => Object.values(one.fields).map((field) => field.source);
       // In a list that takes any contact, a director who left is still a contact; they were not picked as one.

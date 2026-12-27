@@ -51,7 +51,7 @@ export function DiscardBatchDraftButton({ draftId, disabled = false, onDiscarded
           <span className="floatbar-short">Discard</span>
         </Button>
       ) : (
-        <Button variant="ghost" size="sm" aria-label={"Discard the draft " + title} onClick={() => setOpen(true)}>
+        <Button size="sm" className="esg-act" aria-label={"Discard the draft " + title} onClick={() => setOpen(true)}>
           Discard
         </Button>
       )}

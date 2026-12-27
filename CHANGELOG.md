@@ -32,6 +32,10 @@
 - When a section in the library loses or gains a question, a saved draft keeps everything you typed. Answers to a question that is gone stay in the text as words, and a notice names them.
 - "Insert field" has dates to ask for: pick Resolution date, Meeting date or Letter date, then how it prints, such as "23 day of December, 2026".
 - The settings of a numbered section say that its name is printed as its heading.
+- The people of a document can be put in order: drag a name, or use Move up and Move down. That order prints, and is the order of the signers in e-signing. Under a name stands the post that counts for that list.
+- A service agreement has two lists of its own: who signs for the client, and the authorised representatives in its table. Each can be switched, ordered and added to, also with somebody new; an email or phone number that is missing is orange and can be typed there, but the letter can go without. A representative who signs a specimen signature is asked to sign too, and somebody who has left the company is named before the letter is sent. In a letter already made, open it to change them (unlock a finalised one first); the agreement itself stays as it is.
+- A table with a row for each person stands as one table while you edit, as it prints, and in the PDF its columns stand under each other, as wide as their words need, also when the Word file gave them no widths.
+- The list of documents: every row can be ticked, also unfinished drafts, which "Discard drafts" throws away together. Each row ends in one button under "Action", as in the e-signing list.
 
 ### Earlier changes
 

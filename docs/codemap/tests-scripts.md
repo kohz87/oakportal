@@ -83,6 +83,9 @@ tests/integration/list-company-scope-pages.test.ts — Integration: those four p
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
 tests/integration/live-people-browser.test.ts — The people cards and signature blocks of a live document in a real Chrome
+tests/integration/agreement-lists.test.ts — The two lists of an agreement's letter from setup to e-signing, and that one never changes the other
+tests/integration/agreement-signers.test.ts — Who is asked to sign a service agreement: with and without specimens, somebody who left, somebody twice, a representative without an email
+tests/integration/agreement-lists-browser.test.ts — The same two cards in a real Chrome, and a table that repeats a row without gaps on the page, in print and in Word
 tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
 tests/integration/left-blank-details.test.ts — What documents of a converted template tell of the empty details of people, when made, edited and restored, and when a condition on one refuses them
 tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows and who may Retry them
@@ -1474,6 +1477,7 @@ tests/integration/intake-agent-plain-words.test.ts — integration tests: an age
 tests/integration/generation-list-and-drafts.test.ts — Tests unfinished generations in the list, its pages and sorts, and the workflow of a made draft
 tests/integration/resolution-word-print.test.ts — Tests that a Word resolution prints the same in PDF and Word, converted now or before, and that drafts are mended and finalised documents are not
 tests/integration/setup-people.test.ts — Tests picking anybody for a list of people of one document
+tests/integration/setup-people-browser.test.ts — The order of people before a document is made, kept in its draft, and the rows on the lines of the sections, in a real Chrome
 tests/integration/finalise-stops.test.ts — A missing section, a scope of work and old dates stop a draft in the same words for Finalise, envelope, automation, count and page
 tests/integration/repaired-sections.test.ts — Dates in parts inside library sections and scopes of work, in new documents and older drafts
 tests/integration/drafts-and-a-clearing.test.ts — A draft before, during and after a clearing, its Undo and the purge

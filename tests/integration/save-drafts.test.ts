@@ -5,6 +5,7 @@ import type { ScopedTx } from "@/lib/db/scoped-types";
 import { NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
 import { claimWizardDraft } from "@/server/generation/drafts/claim-wizard-draft";
 import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draft";
+import { discardWizardDrafts } from "@/server/generation/drafts/discard-wizard-drafts";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { listWizardDrafts } from "@/server/generation/drafts/list-wizard-drafts";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
@@ -55,6 +56,22 @@ describe("generate wizard drafts (integration)", () => {
     await deleteWizardDraft(user.ctx, saved.id);
     await expect(getWizardDraft(user.ctx, saved.id)).rejects.toBeInstanceOf(NotFoundError);
     expect(await auditActions(user.workspaceId, "generation")).toEqual(["WIZARD_DRAFT_SAVED", "WIZARD_DRAFT_UPDATED", "WIZARD_DRAFT_DELETED"]);
+  });
+
+  it("discards several drafts at once: only the person's own, each told apart", async () => {
+    const user = await makeVaultUser("wizard-draft-bulk", GRANTS);
+    const other = await makeUser({ name: "ZZ UX TEST Other" });
+    const otherRole = await makeRole(user.workspaceId, GRANTS);
+    await makeMembership(other.id, user.workspaceId, otherRole.id);
+    const state = { step: 1, templateIds: ["zz"], companyIds: [user.company.id], category: "All", query: "", masterValues: {} };
+    const [a, b, kept] = [await saveWizardDraft(user.ctx, { state }), await saveWizardDraft(user.ctx, { state }), await saveWizardDraft(user.ctx, { state })];
+    const theirs = await saveWizardDraft(personCtx(other.id, user.workspaceId, otherRole.id), { state });
+    const outcomes = await discardWizardDrafts(user.ctx, [a.id, theirs.id, b.id, a.id]);
+    expect(outcomes.map(({ id, outcome, reason }) => [id, outcome, reason])).toEqual([[a.id, "done", null], [theirs.id, "skipped", "already gone"], [b.id, "done", null]]);
+    expect(outcomes[1]!.title).toBe("Unknown draft");
+    const left = await db.generationWizardDraft.findMany({ where: { workspaceId: user.workspaceId }, select: { id: true } });
+    expect(left.map((row) => row.id).sort()).toEqual([kept.id, theirs.id].sort());
+    await expect(discardWizardDrafts(user.ctx, [])).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("two windows on one draft: the one that is behind may not write over the other", async () => {

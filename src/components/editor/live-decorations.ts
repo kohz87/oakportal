@@ -2,6 +2,7 @@ import type { Node as ProseNode } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { refTarget } from "@/lib/live-doc/ref-target";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
+import { lacksContact } from "@/lib/live-doc/people/lacks-contact";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { printFieldLook } from "@/lib/templates/field-look/print-field-look";
 import { deadRefText } from "@/lib/templates/numbering/dead-ref-text";
@@ -34,13 +35,17 @@ export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null
     const add = (attrs: Record<string, string>, spec?: FieldShown | SignatureShown) => found.push(Decoration.node(pos, pos + node.nodeSize, attrs, spec));
     const type = node.type.name;
     if (type === OAK_FIELD) {
+      const { key, person } = node.attrs as FieldAttrs;
       const field = readLiveField(state, node.attrs as FieldAttrs);
-      const blank = !field?.value.trim() && !field?.mayBeBlank;
+      const listed = person && (key === "email" || key === "phone") ? state.people[person.list]?.find((one) => one.key === person.key) : undefined;
+      // A representative nobody can reach is pointed out here, though the letter may go so.
+      const isUnreached = listed !== undefined && lacksContact(person!.list, listed);
+      const blank = isUnreached || (!field?.value.trim() && !field?.mayBeBlank);
       const label = field?.label ?? String(node.attrs.key);
       const next = parent?.maybeChild(index + 1)?.text ?? "";
       // A detail that is empty and prints nothing is neither to fill in nor filled in.
       const mark = blank ? " oak-field-blank" : field!.value.trim() ? " oak-field-filled" : "";
-      add({ class: "oak-field" + mark, title: label }, { fieldText: blank ? label : printFieldLook(field!.value, nodeFieldLook(node.marks), next) });
+      add({ class: "oak-field" + mark, title: isUnreached ? label + ": nothing prints here without one" : label }, { fieldText: blank ? label : printFieldLook(field!.value, nodeFieldLook(node.marks), next) });
     } else if (type === OAK_REF) {
       const id = String(node.attrs.sectionId);
       const target = targets.get(id);

@@ -14,6 +14,7 @@ import { countNoun } from "@/lib/labels/count-noun";
 import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveQuestions } from "@/lib/live-doc/live-questions";
+import { liveSignPlaces } from "@/lib/live-doc/live-sign-places";
 import { openPoints } from "@/lib/live-doc/open-points";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import { noResolutionNeed } from "@/lib/live-doc/sections/no-resolution-need";
@@ -25,6 +26,7 @@ import type { Paper } from "@/lib/templates/margins/paper";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
 import type { Party } from "@/lib/templates/party/party-types";
+import { whoSigns } from "@/lib/templates/signatures/who-signs";
 import { leftBlankText } from "../../generate/_lib/left-blank-text";
 import { chosenField } from "../_lib/chosen-field";
 import { countFieldPlaces } from "../_lib/count-field-places";
@@ -51,8 +53,8 @@ export interface LiveDeskProps {
   paper: Paper;
   /** Whom the company lists today for each of the document's lists of people. */
   lists: Readonly<Record<string, readonly Party[]>>;
-  /** Everybody on the company's record, for Add person. */
-  everyone?: readonly Party[];
+  /** Everybody on the company's record, for Add person; null when that is not known. */
+  everyone?: readonly Party[] | null;
   /** Puts new sections in this document. */
   onAdd: AddSections;
   /** The text for its resolutions is not asked beside the document, and the blank one is not listed as one of them. */
@@ -75,11 +77,10 @@ export interface LiveDeskProps {
 }
 
 const NOTHING = {};
-const NOBODY: readonly Party[] = [];
 
 // The screen of a live document: its page with the formatting bar at the left, its people, sections and questions at the right, in that order. The whole scrolls as one page; on a phone one of the two shows at a time, with
 // a switch above them. Escape goes from a box to its place in the text, and a field in the text to its box.
-export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, onNextDocument = null }: LiveDeskProps) {
+export function LiveDesk({ desk, asks, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, onNextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
   const { editor, doc, live, popAt, setPopAt, change } = desk;
   const { state } = live;
@@ -92,7 +93,7 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, on
   useSideInSight(side);
   const pressed = useRef(false);
   const page = pageLetterOf(live.doc);
-  const shown = useMemo(() => ({ ...liveQuestions(live), ...openPoints(live), open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live)), noResolution: noResolutionNeed(live) }), [live]);
+  const shown = useMemo(() => ({ ...liveQuestions(live), ...openPoints(live), open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live)), noResolution: noResolutionNeed(live), signs: whoSigns(liveSignPlaces(live)) }), [live]);
   // What was chosen in the list is brought into sight.
   const [sought, setSought] = useState(0);
   useEffect(() => {
@@ -204,8 +205,10 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, on
           withoutResolutions={resolutionsInText}
           offered={lists}
           everyone={everyone}
+          signs={shown.signs}
           busy={desk.picking}
           onPerson={(...picked) => void desk.setPerson(...picked)}
+          onOrder={desk.arrange}
           onAdded={(party) => party.sources.includes("contacts") && asks.onFound?.(party)}
           onDetail={(list, key, name, value) => void change({ [name]: typedValue(value) }, { list, key })}
           asked={underPerson}

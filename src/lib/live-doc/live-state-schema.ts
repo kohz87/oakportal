@@ -97,6 +97,8 @@ export const liveStateSchema = storableJsonSchema.pipe(
       sectionOrder: z.array(sectionIdSchema),
       people: z.record(personListSchema, z.array(livePersonSchema)),
       removedPeople: z.record(personListSchema, z.array(removedPersonSchema)),
+      // Where everybody of a list stands, also whoever is switched off, once somebody moved or switched one (people/people-order.ts).
+      peopleOrder: z.record(personListSchema, z.array(personKeySchema).max(2_000)).optional(),
       // Only in an engagement letter.
       agreement: liveAgreementSchema.optional(),
       // Its template says that a detail a listed person does not have prints nothing (templates/empty-details/).

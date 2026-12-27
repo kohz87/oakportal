@@ -523,6 +523,7 @@ src/components/editor/read-field-look.ts — How a copied field prints, from the
 src/components/editor/read-typed-margin.ts — A typed page margin in millimetres to a hundredth ("25.4", "25,4 mm"), or null for anything that is none
 src/components/editor/read-typed-stops.ts — The tab stops somebody typed, in points ("144, 283.5"), from the left to the right and each once; an empty list for an empty box, null when anything in it is no place on the page
 src/components/editor/cut-table-upkeep.ts — Editor extension that keeps a pasted table cut in pieces apart from the one it was copied from
+src/components/editor/cut-table-decorations.ts — Draws the pieces of a cut table as the one table they print as
 src/components/editor/renew-pasted-cuts.ts — What is pasted, with numbers of their own for its tables that were cut in pieces
 src/components/editor/renew-pasted-cuts.test.ts — A copied table that was cut in pieces stays a table of its own, pasted or in a composed template
 src/components/editor/typed-boxes.test.tsx — In a real browser: tab stops, spaces and margins typed in a box are kept when the menu closes, dropped with Escape, and refused with a message
@@ -821,6 +822,8 @@ src/components/editor/use-side-height.ts — Keeps the height of a column on it 
 ## src/components/sections (the list of sections, for a template and a document)
 src/components/sections/SectionRows.tsx — The list in the order of print: choose, switch, move, add between two, more in the menu; holds no sections itself
 src/components/sections/SectionRow.tsx — One row of it
+src/components/sections/MoveGrip.tsx — The handle to drag a row of a list of sections or people
+src/components/sections/MoveItems.tsx — Move up and Move down in the menu of such a row
 src/components/sections/section-row-data.ts — What a row needs to know
 src/components/sections/use-section-drag.ts — Dragging a row by its handle
 src/components/sections/drop-place.ts — Where a dragged row goes
