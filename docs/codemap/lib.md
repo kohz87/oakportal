@@ -757,6 +757,8 @@ src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML t
 src/lib/pdf/convert-docx-to-pdf.test.ts — Tests for convertDocxToPdf
 src/lib/pdf/convert-docx-to-pdf.ts — Turns a Word file into a PDF with LibreOffice (OAK_SOFFICE overrides the "soffice" command). "unavailable" means LibreOffice is not installed, which is not an error: the document stays Word-only. A conversion that was started and failed throws.
 src/lib/pdf/hold-cell-ends.ts — Runs in the printing browser: keeps the space under the last line of a table row on the page of that line, as Word does
+src/lib/pdf/keep-headings.ts — Runs in the printing browser and on the sheets: keeps each heading on the page of the first lines after it
+src/lib/pdf/set-headings.ts — Does that for a printable page before it prints, but for one from before the bundled font
 src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates, in line with the text, or where it stood on older documents
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
@@ -797,6 +799,8 @@ src/lib/templates/block-look/settle-cut-tables.test.ts — Which piece of a cut 
 src/lib/templates/block-look/settle-cut-tables.ts — Joins the pieces of a table that was cut at rows that come and go: the frame goes to the first and last piece that print
 src/lib/templates/block-look/cut-table-goes-on.ts — Which pieces of a cut table without widths print as rows of the one above
 src/lib/templates/block-look/join-cut-tables.ts — Puts the rows of those pieces in the table above, in the printed HTML
+src/lib/templates/block-look/join-repeated-tables.ts — Marks the tables made in the editor that a repeated section prints as more rows of the table above
+src/lib/templates/block-look/join-repeated-tables.test.ts — Which of them join and which stay apart, in a template as in a document
 src/lib/templates/block-look/settle-meetings.test.ts — What two paragraphs do to each other where they meet: one style, older files, the same lines, the end of a list
 src/lib/templates/block-look/settle-meetings.ts — The space and lines between two paragraphs that meet when a document prints, as Word sets them
 src/lib/templates/block-look/tab-stop-limits.ts — Where a tab stop can stand and how many a paragraph can have
@@ -2463,6 +2467,7 @@ src/lib/templates/letter/change-letter-marks.ts — Stored JSON with a change ma
 src/lib/templates/letter/clean-font-family.ts — A style attribute with each font written as Oakportal's own list, or left out when it is none of them
 src/lib/templates/letter/describe-page-letter.ts — The font and spacing of a page in words, for the history
 src/lib/templates/letter/document-fonts.ts — The fonts a document can be set in, with their bundled files, and the sizes to pick from
+src/lib/templates/letter/band-font.ts — The font of the letterhead, on the screen as in the PDF
 src/lib/templates/letter/find-letter-problem.ts — Why the fonts, sizes and colours of editor JSON cannot be saved, or null
 src/lib/templates/letter/follow-letter.ts — Gives a paragraph, heading or list item the font and size all its words share, so its number and line height follow
 src/lib/templates/letter/follow-letter.test.ts — Tests for it

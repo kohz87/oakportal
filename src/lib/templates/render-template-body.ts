@@ -1,5 +1,6 @@
 import { cutTableGoesOn } from "./block-look/cut-table-goes-on";
 import { joinCutTables } from "./block-look/join-cut-tables";
+import { joinRepeatedTables } from "./block-look/join-repeated-tables";
 import { settleCutTables } from "./block-look/settle-cut-tables";
 import { settleMeetings } from "./block-look/settle-meetings";
 import { hidesEmptyDetails } from "./empty-details/hides-empty-details";
@@ -66,8 +67,9 @@ export function renderTemplateBody(
   const parts = copies.map(({ section, row, blocks }) => ({
     section,
     row,
-    expanded: expandBlocks(blocks, row ? { data, aliases: nestedValues(row.values), ...(hidesEmptyDetails(doc) ? { emptyDetails: true as const } : {}) } : scope, ctx).map((block) => ({ ...block, node: ownPostRoles(structuredClone(block.node), section?.repeat) })),
+    expanded: expandBlocks(blocks, row ? { data, aliases: nestedValues(row.values), ...(hidesEmptyDetails(doc) ? { emptyDetails: true as const } : {}) } : scope, ctx).map((block) => ({ ...block, of: block.node, node: ownPostRoles(structuredClone(block.node), section?.repeat) })),
   }));
+  joinRepeatedTables(parts.flatMap(({ row, expanded }) => expanded.map(({ node, of }) => ({ node, of, owner: row }))));
   const all = parts.flatMap(({ expanded }) => expanded.map((block) => block.node));
   const goesOn = cutTableGoesOn(all);
   settleCutTables(all, goesOn);

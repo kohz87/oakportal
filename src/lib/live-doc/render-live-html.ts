@@ -1,5 +1,6 @@
 import { cutTableGoesOn } from "@/lib/templates/block-look/cut-table-goes-on";
 import { joinCutTables } from "@/lib/templates/block-look/join-cut-tables";
+import { joinRepeatedTables } from "@/lib/templates/block-look/join-repeated-tables";
 import { settleCutTables } from "@/lib/templates/block-look/settle-cut-tables";
 import { settleMeetings } from "@/lib/templates/block-look/settle-meetings";
 import { firstPrintedBlock } from "@/lib/templates/first-printed-block";
@@ -25,6 +26,7 @@ export function renderLiveHtml({ doc, state }: LiveDocument, idNumbers: IdNumber
   const own = JSON.parse(JSON.stringify(doc)) as TiptapNode;
   const pieces = livePieces({ doc, state }, own, idNumbers);
   const blocks = pieces.flatMap(({ expanded }) => expanded.map(({ node }) => node));
+  joinRepeatedTables(pieces.flatMap(({ copy, expanded }) => expanded.map(({ node }, index) => ({ node, owner: copy?.person ?? null, of: copy && copy.section + ":" + index }))));
   const goesOn = cutTableGoesOn(blocks);
   settleCutTables(blocks, goesOn);
   settleMeetings(blocks);

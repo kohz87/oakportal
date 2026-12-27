@@ -238,12 +238,16 @@ describe.each([["fields and blocks had looks", BEFORE_LOOKS], ["pages had margin
   it.runIf(existsSync(chromePath()))("is the very same PDF from Chrome, with a letterhead, justified words and a tab typed in the text", async () => {
     const long = "ZZ words of a letter\tthat go on for more than one line of the page, so that breaking lines is seen as well. ".repeat(4);
     const wordsOf = (text: string) => [{ look: null, bold: false, text }] as never;
-    const old = docOf([{ numbered: true, pageBreakBefore: false, repeat: null, lines: [{ kind: "paragraph", align: "justify", words: wordsOf(long) }, { kind: "wideTable", align: null, words: wordsOf("ZZ cell") }, { kind: "bulletList", align: null, words: wordsOf(long) }] }], { font: "gelasio", sizePt: 10, lineHeight: 1.15, afterPt: 6 });
-    const html = renderTemplateHtml({ contentJson: old, data: DATA, partials: [] });
-    const input = { ...PAGE, html, header: BAND.headerHtml, footer: BAND.footerHtml };
-    // Without the time it was made, which is in every PDF.
-    const bytesOf = (pdf: Uint8Array) => Buffer.from(pdf).toString("latin1").replace(/\/(CreationDate|ModDate) ?\([^)]*\)/g, "").replace(/\/ID ?\[[^\]]*\]/g, "");
-    const [now, then] = await Promise.all([htmlToPdf(input), was.htmlToPdf(input)]);
-    expect(bytesOf(now) === bytesOf(then)).toBe(true);
+    // The letterhead of a page without a font of its own is Arial since INVARIANTS.md 302, so that one is held without it.
+    const pages = [[{ font: "times", sizePt: 10, lineHeight: 1.15, afterPt: 6 }, { header: BAND.headerHtml, footer: BAND.footerHtml }], [null, {}]] as const;
+    for (const [page, band] of pages) {
+      const old = docOf([{ numbered: true, pageBreakBefore: false, repeat: null, lines: [{ kind: "paragraph", align: "justify", words: wordsOf(long) }, { kind: "wideTable", align: null, words: wordsOf("ZZ cell") }, { kind: "bulletList", align: null, words: wordsOf(long) }] }], page);
+      const html = renderTemplateHtml({ contentJson: old, data: DATA, partials: [] });
+      const input = { ...PAGE, html, ...band };
+      // Without the time it was made, which is in every PDF.
+      const bytesOf = (pdf: Uint8Array) => Buffer.from(pdf).toString("latin1").replace(/\/(CreationDate|ModDate) ?\([^)]*\)/g, "").replace(/\/ID ?\[[^\]]*\]/g, "");
+      const [now, then] = await Promise.all([htmlToPdf(input), was.htmlToPdf(input)]);
+      expect(bytesOf(now) === bytesOf(then)).toBe(true);
+    }
   }, 60_000);
 });

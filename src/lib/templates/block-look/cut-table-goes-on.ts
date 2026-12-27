@@ -2,7 +2,7 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { blockLookOf } from "./block-look-of";
 
 // The pieces of tables cut at the rows that come and go (look.cut) that print as more rows of the table above them (join-cut-tables.ts): those of a table in which a cell has no width of its own, whose columns are as wide as all its words make them.
-// A piece of a table whose every width is known stands under the one above by itself (settle-cut-tables.ts). blocks: the document as it prints, not settled yet.
+// So do the copies of a table made in the editor (join-repeated-tables.ts). A piece of a table whose every width is known stands under the one above by itself (settle-cut-tables.ts). blocks: the document as it prints, not settled yet.
 export function cutTableGoesOn(blocks: readonly TiptapNode[]): Set<TiptapNode> {
   const cutOf = (node: TiptapNode): number | null => {
     const own = node.type === "table" ? blockLookOf(node) : null;
@@ -16,6 +16,7 @@ export function cutTableGoesOn(blocks: readonly TiptapNode[]): Set<TiptapNode> {
     run = [];
   };
   for (const node of blocks) {
+    if (node.attrs?.goesOn === true) found.add(node);
     const cut = cutOf(node);
     if (cut === null || (run[0] && cutOf(run[0]) !== cut)) end();
     if (cut !== null) run.push(node);
