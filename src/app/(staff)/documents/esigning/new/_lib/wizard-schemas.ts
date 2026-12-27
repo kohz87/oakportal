@@ -60,6 +60,7 @@ export const fieldSchema = z.object({
   height: z.number().min(0).max(1),
   required: z.boolean(),
   label: z.string().max(100),
+  chosen: z.literal(true).optional(),
 });
 
 const seenSchema = z.record(idSchema, z.string().max(64));

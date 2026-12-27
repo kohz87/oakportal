@@ -66,7 +66,7 @@ export async function addEnvelopeDocument(
     return await getScopedDb(ctx).$transaction(async (tx) => {
       for (const id of made) await lockGeneratedDocument(tx, ctx.workspaceId, id);
       await holdDraftEnvelope(tx, ctx.workspaceId, envelope.id);
-      await assertInNoOtherDraft(tx, ctx, made, envelope.id);
+      await assertInNoOtherDraft(tx, made, envelope.id);
       const last = await tx.esigningEnvelopeDocument.aggregate({
         where: { envelopeId: envelope.id },
         _max: { sortOrder: true },

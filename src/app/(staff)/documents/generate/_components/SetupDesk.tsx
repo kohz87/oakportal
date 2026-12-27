@@ -12,9 +12,11 @@ import { formatPersonAnswer } from "@/lib/templates/oak-doc/format-person-answer
 import { offeredTo } from "@/lib/templates/party/offered-to";
 import type { Party } from "@/lib/templates/party/party-types";
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
+import { SamePersonAsk } from "../../../_shared/SamePersonAsk";
 import { LiveDesk } from "../../_live/_components/LiveDesk";
 import type { DeskAsks } from "../../_live/_lib/desk-types";
 import { openQuestions } from "../../_live/_lib/open-questions";
+import { livePeopleNames } from "../../_live/_lib/live-people-names";
 import { typedValue } from "../../_live/_lib/typed-value";
 import { useLiveDesk } from "../../_live/_lib/use-live-desk";
 import { addedOrder } from "../_lib/added-order";
@@ -158,6 +160,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       record={one.record}
       underList={underList}
       underPerson={underPerson}
+      above={<SamePersonAsk companyId={companyId} names={livePeopleNames(desk.live.state)} onChanged={() => void documents.read(companyId)} />}
       needs={documentOpen(state, company, at)?.needs.filter((need) => !toldElsewhere.includes(need))}
       stopped={toldElsewhere.length > 0}
       sought={place}

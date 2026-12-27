@@ -92,7 +92,7 @@ export async function makeBatchEnvelope(ctx: Ctx, input: unknown): Promise<MadeE
   return withSendGuard(batchEnvelopeId(ctx, args.batchId, args.companyId), async () => {
     const { envelopeId, known } = await currentBatchEnvelope(ctx, { batchId: args.batchId, companyId: args.companyId, part: args.leftOut.length > 0 ? args.documentIds : [] });
     const ready = (notice = ""): MadeEnvelope => ({ envelopeId, status: "ready", notice, changed: [], signersChanged: [], seal: null });
-    const left = envelopeLeftByBatch(ctx, envelopeId, args.documentIds);
+    const left = envelopeLeftByBatch(getScopedDb(ctx), envelopeId, args.documentIds);
     if (known && known.status !== "DRAFT") return ready("This envelope is not a draft any more. Its status is: " + envelopeStatusLabel(known.status) + ".");
     if (known && (await left.finished())) return ready();
     if (known && !(await left.untouched())) return ready("This envelope is not complete yet. Check in e-signing that every document is in it.");

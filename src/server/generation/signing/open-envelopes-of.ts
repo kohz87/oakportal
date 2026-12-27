@@ -2,7 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { effectiveStatusWhere } from "@/server/esigning/effective-status-where";
 import { loadCurrentSignings } from "../load-current-signings";
-import { envelopeLeftByBatch } from "./envelope-left-by-batch";
+import { halfMadeDrafts } from "./half-made-drafts";
 
 // half: the batch began it and was stopped, and nobody changed it since, so making it again for the same documents goes on with it.
 export type OpenEnvelope = { envelopeId: string; half: boolean };
@@ -18,13 +18,7 @@ export async function openEnvelopesOf(ctx: Ctx, documentIds: readonly string[]):
     db.esigningEnvelopeDocument.findMany({ where: { generatedDocumentId: { in: ids }, envelope: open }, orderBy: { createdAt: "asc" }, select: { generatedDocumentId: true, envelopeId: true } }),
     db.generatedDocument.findMany({ where: { id: { in: ids } }, select: { id: true, unfinalizedAt: true } }),
   ]);
-  const begun = await db.esigningEnvelope.findMany({ where: { deletedAt: null, status: "DRAFT", metadata: { path: ["madeByBatch"], equals: false } }, select: { id: true } });
-  const half = new Map<string, string[]>();
-  for (const { id } of begun) {
-    const left = envelopeLeftByBatch(ctx, id);
-    const own = [...new Set([...(await left.intended()), ...links.filter(({ envelopeId }) => envelopeId === id).flatMap(({ generatedDocumentId }) => generatedDocumentId ?? [])])].filter((one) => ids.includes(one));
-    if (own.length > 0 && (await left.untouched())) half.set(id, own);
-  }
+  const half = await halfMadeDrafts(db, ids);
   const signed = await loadCurrentSignings(ctx, documents);
   return new Map([
     ...[...half].flatMap(([envelopeId, own]) => own.map((id) => [id, { envelopeId, half: true }] as const)),

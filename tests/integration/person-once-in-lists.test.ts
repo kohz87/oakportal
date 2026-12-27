@@ -7,6 +7,7 @@ import { addedPick } from "@/lib/templates/party/added-pick";
 import { offeredParties } from "@/lib/templates/party/offered-parties";
 import { offeredTo } from "@/lib/templates/party/offered-to";
 import { partyRule } from "@/lib/templates/party/party-rule";
+import { idNumberFields } from "@/server/companies/id-number-fields";
 import { checkPicks } from "@/server/generation/people/check-picks";
 import { loadCompanyParties } from "@/server/generation/people/load-company-parties";
 import { loadCompanyPeople } from "@/server/generation/people/load-company-people";
@@ -29,7 +30,7 @@ afterAll(async () => deleteTestWorkspace(db, t.ws.id));
 it("shares typed by name stand by themselves and say why, and neither print nor ask the director of that name", async () => {
   const companyId = t.companies[0]!.id;
   const contact = await makeRecordContact(t.ws.id, { name: NAME, email: "zz.two@example.com" });
-  await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId, contactId: contact.id, name: NAME, role: "DIRECTOR", idNumberHash: "zz-hash" } });
+  await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId, contactId: contact.id, name: NAME, role: "DIRECTOR", ...idNumberFields("T7654321Z") } });
   const holding = await db.companyShareholder.create({ data: { workspaceId: t.ws.id, companyId, name: NAME, shareholderType: "INDIVIDUAL", shareClass: "ORDINARY", numberOfShares: 10, address: "1 ZZ Road" } });
   const [asDirector, asHolder] = ["contact:" + contact.id, "shareholder:" + holding.id];
   const { officers, shareholders } = await loadCompanyParties(t.full, companyId);
@@ -63,7 +64,7 @@ it("a director and a shareholder of one name with other details stay two, told a
   expect(asked.map(({ people, source }) => [people.map(({ key }) => key), source.email])).toEqual([[["contact:" + contact.id], "zz.one@example.com"], [["shareholder:" + holding.id], ""]]);
 }, 60_000);
 
-// The rule of the whole app: one person only by the same contact or the same ID number.
+// The rule of the whole app: one person only by the same contact, or by the same ID number under the same name.
 it("two entries with other contacts and other ID numbers, or none, never mix: not in a list, nor on paper, nor in an email, nor as one signer", async () => {
   const companyId = t.companies[1]!.id;
   const own = { a: await makeRecordContact(t.ws.id, { name: NAME, email: "zz.a@example.com" }), b: await makeRecordContact(t.ws.id, { name: NAME, email: "zz.b@example.com" }) };
@@ -76,7 +77,7 @@ it("two entries with other contacts and other ID numbers, or none, never mix: no
       await db.companyShareholder.deleteMany({ where: { companyId } });
       const entries = [];
       for (const one of pair) {
-        const data = { workspaceId: t.ws.id, companyId, name: one.name, contactId: one.contact ? own[one.at].id : null, idNumberHash: one.hash ? "zz-" + one.at : null, nationality: one.nationality, address: one.address };
+        const data = { workspaceId: t.ws.id, companyId, name: one.name, contactId: one.contact ? own[one.at].id : null, ...idNumberFields(one.hash ? { a: "S1234567D", b: "S7654321Z" }[one.at] : null), nationality: one.nationality, address: one.address };
         const record = one.post === "SHARES" ? "shareholder:" + (await db.companyShareholder.create({ data: { ...data, shareholderType: "INDIVIDUAL", numberOfShares: 10 } })).id : "officer:" + (await db.companyOfficer.create({ data: { ...data, role: one.post as "DIRECTOR" } })).id;
         entries.push({ record, key: one.contact ? "contact:" + own[one.at].id : record, email: one.contact ? "zz." + one.at + "@example.com" : "", tag: one.post === "SHARES" ? "repeat.shareholders" : "repeat.contacts" });
       }

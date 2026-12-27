@@ -68,6 +68,8 @@ export interface LiveDeskProps {
   /** What the page adds under a list of people and under a listed person. */
   underList?: (list: string) => ReactNode;
   underPerson?: (list: string, key: string) => ReactNode;
+  /** Said above its lists of people. */
+  above?: ReactNode;
   /** More cards beside the document. */
   extra?: ReactNode;
   /** Shown in place of the page, for a document that has none here. */
@@ -88,7 +90,7 @@ const NO_MORE: readonly unknown[] = [];
 
 // The screen of a live document: its page with the formatting bar at the left, its people, sections and questions at the right, in that order. The whole scrolls as one page; on a phone one of the two shows at a time, with
 // a switch above them. Escape goes from a box to its place in the text, and a field in the text to its box.
-export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, sought: wanted = null, nextDocument = null }: LiveDeskProps) {
+export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, above, extra, instead, needs, stopped, sought: wanted = null, nextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
   const { editor, doc, live, popAt, setPopAt, change } = desk;
   const { state } = live;
@@ -236,6 +238,7 @@ export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = nul
         </div>
       </div>
       <div className="live-side" ref={side} role="region" aria-label="People, sections and questions of this document" onKeyDown={onKey}>
+        {above}
         <LivePeople
           state={state}
           withoutResolutions={resolutionsInText}

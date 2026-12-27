@@ -3,7 +3,7 @@ import { mergeParties } from "./merge-parties";
 import type { PartyRow } from "./party-types";
 
 function row(patch: Partial<PartyRow> & Pick<PartyRow, "id" | "name">): PartyRow {
-  return { source: "officers", contactId: null, idNumberHash: null, role: "", corporate: false, ...patch };
+  return { source: "officers", contactId: null, numberKey: null, role: "", corporate: false, ...patch };
 }
 
 describe("mergeParties", () => {
@@ -26,8 +26,8 @@ describe("mergeParties", () => {
 
   it("groups unlinked rows with the same ID-number hash", () => {
     const parties = mergeParties([
-      row({ id: "o1", name: "ZZ UX TEST Cy", idNumberHash: "h1", role: "Director" }),
-      row({ id: "s1", name: "ZZ UX TEST Cy", idNumberHash: "h1", source: "shareholders" }),
+      row({ id: "o1", name: "ZZ UX TEST Cy", numberKey: "h1", role: "Director" }),
+      row({ id: "s1", name: "ZZ UX TEST Cy", numberKey: "h1", source: "shareholders" }),
     ]);
     expect(parties).toHaveLength(1);
     expect(parties[0]?.key).toBe("officer:o1");
@@ -42,7 +42,7 @@ describe("mergeParties", () => {
   });
 
   it("never returns the ID-number hash", () => {
-    const parties = mergeParties([row({ id: "o1", name: "ZZ UX TEST Ed", idNumberHash: "secret-hash-value" })]);
+    const parties = mergeParties([row({ id: "o1", name: "ZZ UX TEST Ed", numberKey: "secret-hash-value" })]);
     expect(JSON.stringify(parties)).not.toContain("secret-hash-value");
   });
 });

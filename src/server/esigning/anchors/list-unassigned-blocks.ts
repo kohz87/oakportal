@@ -4,6 +4,7 @@ import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { loadKeysInDoubt } from "@/server/generation/signing/load-keys-in-doubt";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { anchorBox, type AnchorBox } from "./anchor-box";
+import { blockWho } from "./block-who";
 import { loadEnvelopeAnchors } from "./load-envelope-anchors";
 import { BOX_SELECT } from "./box-select";
 import { openSignLines } from "./open-sign-lines";
@@ -33,8 +34,8 @@ export async function listUnassignedBlocks(ctx: Ctx, envelopeId: string): Promis
   const doubted = await Promise.all(documents.map(({ records }) => loadKeysInDoubt(db, records)));
   return documents.flatMap(({ documentId, fileName, anchors }, at) =>
     openSignLines(anchors, placed.filter((field) => field.documentId === documentId)).map(({ key, lines }): UnassignedBlock => {
-      const { person, role, page } = lines[0]!;
-      return { key, documentId, fileName, who: [person?.name ?? "", role].filter((part) => part !== "").join(", ") || "A signature block", personKey: person && !doubted[at]!.has(personRecordKey(person.key)) ? personRecordKey(person.key) : null, page, boxes: lines.map(anchorBox) };
+      const { person, page } = lines[0]!;
+      return { key, documentId, fileName, who: blockWho(lines[0]!), personKey: person && !doubted[at]!.has(personRecordKey(person.key)) ? personRecordKey(person.key) : null, page, boxes: lines.map(anchorBox) };
     }),
   );
 }

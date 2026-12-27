@@ -2,6 +2,7 @@ import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { loadSignerSourcesAction } from "@/app/(staff)/documents/esigning/new/actions/load-signer-sources-action";
 import { db } from "@/lib/db/client";
+import { idNumberFields } from "@/server/companies/id-number-fields";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
 
@@ -59,8 +60,8 @@ describe("the company's people on the Signers step", () => {
     expect(listed).toHaveLength(2);
   });
 
-  it("lists a person with several posts once, with the posts in officer order and no ID hash", async () => {
-    const base = { workspaceId: reader.workspaceId, companyId: reader.company.id, name: "ZZ UX TEST Many Posts", idNumberHash: "zz-hash-many" };
+  it("lists a person with several posts once, with the posts in officer order and no ID number or hash", async () => {
+    const base = { workspaceId: reader.workspaceId, companyId: reader.company.id, name: "ZZ UX TEST Many Posts", ...idNumberFields("S1234567D") };
     // Made out of order, so the order shown is the officer order and not the order of the records.
     const ceo = await db.companyOfficer.create({ data: { ...base, role: "CEO" } });
     const managing = await db.companyOfficer.create({ data: { ...base, role: "MANAGING_DIRECTOR" } });
@@ -68,6 +69,6 @@ describe("the company's people on the Signers step", () => {
     const listed = (await officers(reader)).filter((row) => row.name === base.name);
     expect(listed).toHaveLength(1);
     expect(listed[0]).toMatchObject({ role: "Director", posts: "Director, Managing director, CEO", officerIds: [director.id, managing.id, ceo.id] });
-    expect(JSON.stringify(listed)).not.toContain("zz-hash-many");
+    for (const secret of [base.idNumberHash!, base.idNumberEncrypted!, "S1234567D"]) expect(JSON.stringify(listed)).not.toContain(secret);
   });
 });

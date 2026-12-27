@@ -55,6 +55,21 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
     expect(await page.$$(".tpl-paper .tpl-sign .oak-field-blank")).toHaveLength(1);
   });
 
+  it("asks whether two entries of one name are one person, reads the company's people again after a yes, and keeps what was typed", async () => {
+    const question = { keys: ["officer:a", "shareholder:s"] as [string, string], name: "ZZ Tan", text: "ZZ Tan is here twice: Director, and Shareholder recorded by name only.", isCompany: false, hasContact: true, mergeOnly: false };
+    const other = { ...question, keys: ["officer:x", "shareholder:x"] as [string, string], name: "ZZ Nobody here", text: "ZZ Nobody here is here twice." };
+    await show({ live: LIVE, made: LIVE, source: null, lists: LISTS, companyId: "c", same: { questions: [question, other], joined: [], mayJoin: true, mayMakeContact: true, mayReadContacts: true } });
+    await page.waitForSelector(".same-person button");
+    expect(await page.$$eval(".same-person b", (all) => all.map((one) => one.textContent))).toEqual([question.text + " Same person?"]);
+    await page.click(".tpl-paper .ProseMirror p");
+    await page.keyboard.type("ZZ typed ");
+    await page.click(".same-person button");
+    await page.waitForFunction(() => document.querySelector(".same-person")?.textContent?.includes("are one now."));
+    const seen = await page.evaluate(() => { const { asked, went } = window as unknown as { asked: unknown[]; went: string[] }; return { asked, went }; });
+    expect(seen).toEqual({ asked: [["officer:a", "shareholder:s"]], went: ["refresh"] });
+    expect(await paper()).toContain("ZZ typed");
+  });
+
   it("a ticked person gets a copy, an unticked one takes theirs along and brings it back as it was, and what is saved can be accepted", async () => {
     await tick("ZZ Ong");
     expect(await paper()).toContain("I agree, ZZ Ong.");

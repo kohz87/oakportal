@@ -27,6 +27,8 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx": 2,
   "src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx": 1,
   "src/app/(staff)/documents/generate/_components/PartySourceList.tsx": 1,
+  // The documents that go into one envelope: several picks from a list.
+  "src/app/(staff)/documents/generate/_components/EnvelopeDialog.tsx": 1,
   "src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx": 1,
   "src/app/(staff)/documents/vault/_components/financial/FinancialReviewForm.tsx": 1,
   "src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx": 1,

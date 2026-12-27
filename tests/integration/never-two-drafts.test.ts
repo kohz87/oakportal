@@ -101,4 +101,35 @@ describe.skipIf(!existsSync(chromePath()))("a document and its draft envelopes",
     const drafts = await db.esigningEnvelopeDocument.findMany({ where: { generatedDocumentId, envelope: { status: "DRAFT" } } });
     expect(drafts.map((one) => one.envelopeId)).toEqual([envelopeId]);
   }, 120_000);
+
+  // Regression (S8): each add read what a half-made one holds through a second connection while it held one, so 8 at once took all there are and all failed. This runs with 8 connections; the app has 10.
+  it("any number at once: one gets it, the rest are told, and nobody waits for a connection", async () => {
+    const made = await make([t.papers], [t.companies[0]!], "zz-two-drafts-" + ++run);
+    const generatedDocumentId = made.drafts[0]!.id;
+    await finaliseGeneratedDocument(t.sender, { documentId: generatedDocumentId });
+    const drafts = [];
+    for (let one = 0; one < 12; one += 1) drafts.push((await createEnvelopeDraft(t.sender, { title: "ZZ UX TEST Many", companyId: t.companies[0]!.id })).envelopeId);
+    // As a signed-in person has it: the history needs no look at who they are.
+    const sender = { ...t.sender, actorName: "ZZ UX TEST Sender" };
+    const tries = await Promise.allSettled(drafts.map((envelopeId) => addEnvelopeDocument(sender, { envelopeId, source: { kind: "GENERATED", generatedDocumentId } })));
+    expect(tries.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+    for (const one of tries) if (one.status === "rejected") expect(String(one.reason)).toContain("already");
+  }, 120_000);
+
+  // Regression (S7): a copy locked only what came in as a made document, not as its PDF from the vault.
+  it("an old envelope with the PDF from the vault, copied twice at the same moment, gives one draft", async () => {
+    const made = await make([t.papers], [t.companies[0]!], "zz-two-drafts-" + ++run);
+    const generatedDocumentId = made.drafts[0]!.id;
+    await finaliseGeneratedDocument(t.sender, { documentId: generatedDocumentId });
+    const { metadata } = await db.generatedDocument.findUniqueOrThrow({ where: { id: generatedDocumentId } });
+    const { vaultDocumentId } = metadata as { vaultDocumentId: string };
+    await wizard({ kind: "VAULT", vaultDocumentId });
+    const { envelopeId } = await db.esigningEnvelopeDocument.findFirstOrThrow({ where: { workspaceId: t.ws.id, vaultDocumentId } });
+    await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "VOIDED" } });
+    for (let round = 0; round < 3; round += 1) {
+      const tries = await Promise.allSettled([1, 2, 3].map(() => copyEnvelopeAsDraft(t.sender, { envelopeId })));
+      expect(tries.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+      await db.esigningEnvelope.updateMany({ where: { workspaceId: t.ws.id, status: "DRAFT" }, data: { status: "VOIDED" } });
+    }
+  }, 120_000);
 });

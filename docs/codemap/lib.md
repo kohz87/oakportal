@@ -125,8 +125,18 @@ src/lib/contacts/countries.ts — the countries offered for nationality and coun
 src/lib/contacts/country-aliases.ts — nationality words and short forms that stand for a country, for the cleanup
 src/lib/contacts/format-phone.test.ts — Tests for format-phone
 src/lib/contacts/format-phone.ts — shows a phone number in one format (+65 8849 5113)
-src/lib/contacts/group-same-person.test.ts — Tests and a property test: one person only by contact or ID number, never by name
-src/lib/contacts/group-same-person.ts — groupSamePerson(): THE rule of who is one person, for lists, print, e-mail and signers: the same contact or the same ID number, never a name
+src/lib/contacts/group-same-person.test.ts — Tests and a property test: one person only by contact, or by ID number and name
+src/lib/contacts/group-same-person.ts — groupSamePerson(): THE rule of who is one person, for lists, print, e-mail and signers: the same contact, or the same ID number under the same name
+src/lib/contacts/name-keys.ts — What a name is compared by: letters run together, and its words in order of the alphabet
+src/lib/contacts/is-same-name.ts — isSameName(): whether two names are one, case, spaces, order of words and punctuation aside
+src/lib/contacts/is-same-name.test.ts — Tests for isSameName
+src/lib/contacts/are-two-people.ts — Whether two groups of records are known to be two people: other contacts, or other ID numbers
+src/lib/contacts/are-two-people.test.ts — Tests for areTwoPeople
+src/lib/contacts/have-other-numbers.ts — Whether the ID numbers recorded of two people are known to differ
+src/lib/contacts/same-person/person-entry.ts — A post or holding of a company as the question "Same person?" reads it
+src/lib/contacts/same-person/why-not-one-person.ts — Why nobody can say of two people that they are one: another name, number, nationality or kind, or two contacts
+src/lib/contacts/same-person/same-person-questions.ts — What a company's page asks about its people: each pair of one name that nothing decides
+src/lib/contacts/same-person/same-person-questions.test.ts — Tests and a property test of the questions: a yes to each comes to an end
 src/lib/contacts/map-nationality-to-country.test.ts — Tests for map-nationality-to-country
 src/lib/contacts/map-nationality-to-country.ts — the country a free-text nationality stands for, or null
 src/lib/contacts/order-for-company.test.ts — Tests that order
@@ -2350,6 +2360,8 @@ src/lib/live-doc/people/live-people.invariants.test.ts — Property tests: every
 src/lib/live-doc/people/live-person-row.ts — A person of a live document as a printed section reads them ({{director.name}}): the way back from toLivePerson
 src/lib/live-doc/people/make-pattern-copy.ts — What a copy of a repeated section says for anybody, for telling what was rewritten
 src/lib/live-doc/people/make-person-copy.ts — One person's own copy of a repeated section, from its pattern: a section of its own that no longer repeats, whose fields about the person are tied to them
+src/lib/live-doc/people/follow-person-keys.ts — A document with the keys its listed people have now, after they were linked to a contact or parted from one: their words stay theirs
+src/lib/live-doc/people/follow-person-keys.test.ts — Property test: nothing written is lost and nobody is listed twice
 src/lib/live-doc/people/person-copy-id.ts — The id of one person's copy of a repeated section
 src/lib/live-doc/people/person-field-key.ts — A listed person's value by the name a template gives it
 src/lib/live-doc/people/person-field-name.ts — The name a person's value is kept under in liveState.people: "name" for {{director.name}}, the whole key for an answer ("item.shares")

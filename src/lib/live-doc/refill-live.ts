@@ -5,16 +5,18 @@ import { isPageOnlyValue } from "./is-page-only-value";
 import type { LiveDocument } from "./live-document";
 import type { LivePerson } from "./live-state-schema";
 import { copyOwner } from "./people/copy-owner";
+import { followPersonKeys } from "./people/follow-person-keys";
 import { repeatedSections } from "./people/repeated-sections";
 import { setListedPeople } from "./people/set-listed-people";
 import { sameJson } from "./same-json";
 import { toggleSection } from "./toggle-section";
 import { writeOutGoneFields, type GoneField } from "./write-out-gone-fields";
 
-// The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are
-// off, is mine; its people, sections, their order and its values are fresh. What was typed over a listed person or over a value no batch may change stays too.
+// The document made from the answers as they are now (fresh), with the words somebody wrote in it before (written): the text, also of the sections that are
+// off, is as written; its people, sections, their order and its values are fresh. What was typed over a listed person or over a value no batch may change stays too.
 // Null when the two were not made from the same text: the template or its people's rows changed meanwhile, and the page says so. onGone: told of each question whose place in these words is not asked any more.
-export function refillLive(fresh: LiveDocument, mine: LiveDocument, onGone?: (gone: GoneField) => void): LiveDocument | null {
+export function refillLive(fresh: LiveDocument, written: LiveDocument, onGone?: (gone: GoneField) => void): LiveDocument | null {
+  const mine = followPersonKeys(written, fresh);
   let live = followParts(mine, fresh);
   const by = { at: new Date(0).toISOString(), byId: null };
   for (const [list, people] of Object.entries(fresh.state.people)) if (repeatedSections(live.state, list).length > 0) live = setListedPeople(live, list, people, by);

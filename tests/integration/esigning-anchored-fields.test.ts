@@ -8,6 +8,7 @@ import { chromePath } from "@/lib/pdf/chrome-path";
 import type { SignAnchors } from "@/lib/pdf/sign-anchor-schema";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import { idNumberFields } from "@/server/companies/id-number-fields";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { listUnassignedBlocks } from "@/server/esigning/anchors/list-unassigned-blocks";
 import { copyEnvelopeAsDraft } from "@/server/esigning/copy-envelope-as-draft";
@@ -76,7 +77,7 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
     mocks.ctx = staff.ctx;
     // Two directors of one name, with ID numbers of their own.
     for (const [index, name] of ["ZZ Tan", "ZZ Tan", "ZZ Lim"].entries()) {
-      officers.push(await db.companyOfficer.create({ data: { workspaceId: staff.workspaceId, companyId: staff.company.id, role: "DIRECTOR", name, idNumberHash: staff.workspaceId + index } }));
+      officers.push(await db.companyOfficer.create({ data: { workspaceId: staff.workspaceId, companyId: staff.company.id, role: "DIRECTOR", name, ...idNumberFields("S123456" + index + "D") } }));
     }
     const templateId = (await createTemplate(staff.ctx, { name: "ZZ UX TEST Resolution", category: "RESOLUTION", pageSize: "A4", contentJson: { type: "doc", content } })).value.id;
     const started = await startGenerationBatch(staff.ctx, { templateIds: [templateId], companyIds: [staff.company.id], masterValues: {} } as Parameters<typeof startGenerationBatch>[1]);

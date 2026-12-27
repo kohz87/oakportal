@@ -108,7 +108,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
         summary={fieldSummary(selected.kind, signers, selected.signerId)}
         signerId={selected.signerId}
         signers={signers}
-        onSigner={(signerId) => edits.patchSelected({ signerId }, true)}
+        onSigner={(signerId) => edits.patchSelected({ signerId, chosen: true }, true)}
         onDelete={deleteSelected}
         onDuplicate={edits.duplicate}
         onDone={deselect}
@@ -210,7 +210,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
             <SelectedFieldCard
               field={selected}
               signers={signers}
-              onSigner={(signerId) => edits.patchSelected({ signerId }, true)}
+              onSigner={(signerId) => edits.patchSelected({ signerId, chosen: true }, true)}
               onKind={(kind) => edits.patchSelected(changeFieldKind(selected, kind), true)}
               onName={(label) => edits.patchSelected({ label }, false)}
               onNameCommit={() => ctl.setFields(ctl.latestFields(), true)}

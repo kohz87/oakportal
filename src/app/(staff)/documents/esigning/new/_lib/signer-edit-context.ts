@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SignerSource } from "./signer-source-types";
 
 // What the signer edit form needs from the step: the company, the officer list row for the signer, what the staff member may do, and the
@@ -18,6 +19,8 @@ export interface SignerEditContext {
   canReadContacts: boolean;
   /** The contact ids of the other signers. */
   signerContactIds: string[];
+  /** Asks whether this signer and another entry of the name are one person, where the company's record leaves it open. */
+  askSame?: ReactNode;
   /** A contact changed: reload the officers and the pinned signers. */
   onSaved: () => void;
 }

@@ -8,6 +8,7 @@ import { maskedId } from "@/lib/templates/masked-id";
 import type { OakDocPerson } from "@/lib/templates/oak-doc/oak-doc-types";
 import { groupPartyRows } from "@/lib/templates/party/group-party-rows";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
+import { idNumberKey } from "@/server/contacts/id-number-key";
 import { contactPerson } from "../contact-person";
 import { loadContactDetails } from "../load-contact-details";
 import { officerPerson } from "../officer-person";
@@ -53,10 +54,10 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
   const contactOf = new Map(contacts.map((contact) => [contact.id, contact]));
   const linked = links.filter((link, index) => contactOf.has(link.contactId) && links.findIndex((other) => other.contactId === link.contactId) === index);
   const rows = [
-    ...officers.map((row) => ({ id: row.id, source: "officers" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: row.role as string, address: row.address })),
-    ...holders.map((row) => ({ id: row.id, source: "shareholders" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: row.shareClass, address: row.address })),
-    ...linked.map((link) => ({ id: link.contactId, source: "contacts" as const, contactId: link.contactId, idNumberHash: null, name: contactOf.get(link.contactId)!.fullName, role: "", address: null })),
-  ].map((row) => ({ ...row, contactIdNumberHash: contactOf.get(row.contactId ?? "")?.idNumberHash ?? null }));
+    ...officers.map((row) => ({ id: row.id, source: "officers" as const, contactId: row.contactId, numberKey: idNumberKey(row), name: row.name, role: row.role as string, address: row.address })),
+    ...holders.map((row) => ({ id: row.id, source: "shareholders" as const, contactId: row.contactId, numberKey: idNumberKey(row), name: row.name, role: row.shareClass, address: row.address })),
+    ...linked.map((link) => ({ id: link.contactId, source: "contacts" as const, contactId: link.contactId, numberKey: null, name: contactOf.get(link.contactId)!.fullName, role: "", address: null })),
+  ].map((row) => ({ ...row, contactName: contactOf.get(row.contactId ?? "")?.fullName ?? null, contactNumberKey: idNumberKey(contactOf.get(row.contactId ?? "")) }));
   const people = groupPartyRows(rows)
     .map(({ key, rows: group }): CompanyPersonRecord => {
       const first = group[0]!;
@@ -76,7 +77,7 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
       const own = [...officers, ...holders].find((row) => group.some((item) => item.id === row.id) && row.idNumberLast4) ?? (contactsHidden ? undefined : contact);
       const numbered = own ? maskedId(own.idNumberPrefix, own.idNumberLast4) : null;
       const address = shown.find((person) => person.address)?.address ?? "";
-      const isNameOnly = group.every((row) => !row.contactId && !row.idNumberHash);
+      const isNameOnly = group.every((row) => !row.contactId && !row.numberKey);
       return {
         key,
         recordKeys: group.flatMap(({ source, id }) => (source === "contacts" ? [] : [(source === "officers" ? "officer:" : "shareholder:") + id])),

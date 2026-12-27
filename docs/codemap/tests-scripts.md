@@ -222,7 +222,10 @@ tests/integration/agreement-date-seal.test.ts — A letter whose effective date 
 tests/integration/batch-envelope-stops.test.ts — Each reason a company's envelope is not made, brought about for real, with a way on that succeeds
 tests/integration/batch-envelope-ticked.test.ts — An envelope takes the ticked documents alone; half-made and closed ones, and presses from two windows
 tests/integration/agreement-letters-listed.test.ts — Property test: which letters of agreements are in the list, counts and search; and what was made for an agreement
-tests/integration/person-once-in-lists.test.ts — Two entries are one person only by contact or ID number: lists, print, e-mails and signers (property test)
+tests/integration/person-once-in-lists.test.ts — Two entries are one person only by contact, or by ID number and name: lists, print, e-mails and signers (property test)
+tests/integration/one-person-by-number.test.ts — One person by number and name in every list: placeholders and one number under two names join nobody
+tests/integration/same-person-question.test.ts — "Same person?" on the server: joined, undone, refused, once at the same moment, by right
+tests/integration/same-person-browser.test.ts — The whole way of "Same person?" in Chrome: Generate documents, then an envelope whose two signers become one, and Undo
 tests/integration/old-people-keys.test.ts — Drafts, batches and documents from before with a key that stood for two entries
 tests/integration/never-two-drafts.test.ts — A made document is in one draft envelope at most
 tests/integration/batch-envelope-unseen.test.ts — What the page does not show and still stops an envelope: a contact's detail, the letterhead, an ID number behind its mask
@@ -1266,6 +1269,7 @@ scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number need
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed
 scripts/e2e/flows/f15-type-date-keeps-value.mjs — flow 15: a date typed key by key into the task due date box is kept whole
 tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network
+tests/helpers/open-envelope-screen.ts — Puts step 2 of the New envelope screen on a page made from a string, with the real server actions behind it
 tests/helpers/open-template-screen.ts — Puts the page of a template, or the editor of a library section, in Chrome without a server
 tests/helpers/resolution-live-cases.ts — Lists of resolutions in any order, on or off, and the documents they give, for property tests
 tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen breaks its lines where the made document does

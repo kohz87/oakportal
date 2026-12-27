@@ -28,6 +28,10 @@ export function problemTarget(problem: SendProblem, state: Pick<WizardState, "do
         focusId: "wizard-page",
       };
     }
+    case "SIGNER_UNSURE": {
+      const found = state.documents.findIndex((document) => document.envelopeDocumentId === problem.envelopeDocumentId);
+      return { step: 3, patch: { documentIndex: Math.max(0, found), selectedFieldKey: null }, focusId: "wizard-blocks" };
+    }
     case "SIGNATURE_MISSING":
       return {
         step: 3,
