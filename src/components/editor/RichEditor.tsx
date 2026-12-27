@@ -27,6 +27,8 @@ export interface RichEditorProps {
   /** The questions the published template asks, with their types. */
   specs: readonly FieldSpec[];
   onLibrary: (name: string) => void;
+  /** Gets the wording of these before words that hold them go in; answers why it could not. */
+  onNeed?: (names: string[]) => Promise<string | null>;
   /** Says something in passing: why a control did nothing, or that wording follows the library. */
   say: (words: string) => void;
   /** What stands beside the text: the list of its sections. */
@@ -42,7 +44,7 @@ export interface RichEditorProps {
 const LETTER_WIDTH = { "--doc-width": "8.5in" } as CSSProperties;
 
 // The editor of a template: the list of its sections at the left and the paper at the right, with a sticky toolbar above it. The page scrolls; nothing in it scrolls on its own, and the list follows along.
-export function RichEditor({ initialJson, onChange, sections, specs, onLibrary, say, side, paper, canEdit, onReady }: RichEditorProps) {
+export function RichEditor({ initialJson, onChange, sections, specs, onLibrary, onNeed, say, side, paper, canEdit, onReady }: RichEditorProps) {
   const [opened] = useState(() => (isTiptapNode(initialJson) ? readLetter(initialJson) : undefined));
   const [tell] = useState(() => () => say("Its words follow the library. Make its own copy to change them here."));
   const sideRef = useSideHeight();
@@ -67,7 +69,7 @@ export function RichEditor({ initialJson, onChange, sections, specs, onLibrary, 
     <div className="tpl-two tpl-follow" style={paper.pageSize === "LETTER" ? LETTER_WIDTH : undefined}>
       <div className="tpl-side" ref={sideRef}>
         {editor ? side(editor) : null}
-        {editor ? <PasteFields editor={editor} place="template" specs={specs} /> : null}
+        {editor ? <PasteFields editor={editor} place="template" specs={specs} onNeed={onNeed} /> : null}
       </div>
       <div className="tpl-editor">
         {canEdit ? <TemplateToolbar editor={editor} page={letter ?? DEFAULT_LETTER} sections={sections} specs={specs} onLibrary={onLibrary} say={say} /> : null}

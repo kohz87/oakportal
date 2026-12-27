@@ -24,6 +24,7 @@ import { SectionUpkeep, type SectionUpkeepOptions } from "./section-upkeep";
 import { SignatureNode } from "./signature-node";
 import { TextInk } from "./text-ink";
 import { TextLetter } from "./text-letter";
+import { WholeFields } from "./whole-fields";
 import StarterKit from "@tiptap/starter-kit";
 
 // The editor's nodes and marks. Everything a template can produce is rendered by src/lib/templates/render-node.ts. Document mode (a
@@ -52,6 +53,7 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     TableHeader,
     TableCell,
     ...(live ? [] : [FieldTokenHighlight]),
+    WholeFields,
     SheetRooms.configure({ follows }),
   ];
 }

@@ -3153,8 +3153,8 @@ src/app/(staff)/setup/templates/[id]/_components/SectionRuleFields.tsx — The f
 src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The answer that turns it on: picked from a list when the field has fixed answers, else a test with words
 src/app/(staff)/setup/templates/[id]/_components/NewQuestionField.tsx — Adds a question that only decides a section
 src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Split at its headings", for a section with headings: shows the sections, then makes them
-src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF for a template with sections: starts with what the rules give for the sample company, and prints what is ticked
-src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.test.tsx — Test: a tick starts as its rule decides and one click changes it
+src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF: sends what is on the screen to be printed, with the sections that are ticked; the ticks start with what the rules give for the sample company
+src/app/(staff)/setup/templates/[id]/_components/template-screen-context.ts — Lets the buttons in the head of the page ask for the text, page size and field names on the screen
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test: the Automatic choice keeps S$ in capitals
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
@@ -3198,12 +3198,14 @@ src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.ts — The options t
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet. Refuses when the page is out of date.
 src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — Server action: publishes a template, details and text (refuses a save with no page version; returns the new one)
 src/app/(staff)/setup/templates/[id]/actions/load-section-wordings-action.ts — Server action: the wording of sections of the library that are about to go in
+src/app/(staff)/setup/templates/[id]/actions/decide-preview-sections-action.ts — Which sections of the template on screen print for the sample company before anything is ticked
 src/app/(staff)/setup/templates/[id]/actions/share-section-action.ts — Server action: puts a section of the template in the library and gives back the link to it
 src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Test: the three template saves pass the page's version on and refuse a missing or bad one
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
 
 ## src/app/(staff)/setup/templates/[id]/preview
-src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF, with the sections ticked in the link (?on=, ?off=)
+src/app/(staff)/setup/templates/[id]/preview/route.ts — Template rendered as PDF. GET: as last published, with the sections ticked in the link (?on=, ?off=); POST: the text on the screen
+src/app/(staff)/setup/templates/[id]/preview/route.test.ts — Tests: the link prints the published template, the form what is on the screen; a form of another site is refused
 src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a Word template, saved by the browser.
 
 ## src/app/(staff)/setup/templates/_components

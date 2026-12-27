@@ -5,9 +5,10 @@ import { personRule } from "@/lib/templates/repeats/person-rule";
 import { personRuleText } from "@/lib/templates/repeats/person-rule-text";
 import { OFFICER_POSTS } from "@/lib/templates/repeats/officer-posts";
 import { postLabel } from "@/lib/templates/repeats/post-label";
-import { REPEAT_LABELS } from "@/lib/templates/repeats/repeat-labels";
+import { REPEAT_NOTES } from "@/lib/templates/repeats/repeat-notes";
+import { REPEAT_OPTIONS } from "@/lib/templates/repeats/repeat-options";
 import { REPEAT_ITEM_NAMES } from "@/lib/templates/sections/repeat-item-names";
-import { SECTION_REPEATS, type SectionAttrs, type SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
+import type { SectionAttrs, SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 
 export interface SectionRepeatFieldsProps {
   attrs: SectionAttrs;
@@ -15,16 +16,6 @@ export interface SectionRepeatFieldsProps {
   hasHeading?: boolean;
   onChange: (changes: Partial<Pick<SectionAttrs, "repeat" | "rule" | "posts">>) => void;
 }
-
-const NOTES: Record<SectionRepeat, string> = {
-  directors: "Every director, unless someone picks fewer when the document is made. Repeated sections for directors that follow each other print together, person by person.",
-  shareholders: "Every shareholder, unless someone picks fewer when the document is made. Repeated sections for shareholders that follow each other print together, person by person.",
-  contacts: "Whoever makes the document picks the people. Sections with the same name share one list.",
-  officers: "Whoever makes the document picks the people, from the officers who hold these posts.",
-  resolutions: "One for each resolution typed when the document is made.",
-  signers: "The signers chosen on the agreement. Only for a letter made with New agreement.",
-  authorisedRepresentatives: "The authorised representatives chosen on the agreement. Only for a letter made with New agreement.",
-};
 
 // Whether a section prints once, or for each person or resolution of a list, and for which of the people.
 export function SectionRepeatFields({ attrs, hasHeading = false, onChange }: SectionRepeatFieldsProps) {
@@ -42,11 +33,11 @@ export function SectionRepeatFields({ attrs, hasHeading = false, onChange }: Sec
       <Field label="Print it">
         <SelectInput
           value={repeat ?? ""}
-          options={[{ value: "", label: "Once" }, ...SECTION_REPEATS.map((value) => ({ value, label: "For " + REPEAT_LABELS[value] }))]}
+          options={REPEAT_OPTIONS}
           // A rule about one person means nothing in another list.
           onChange={(event) => onChange({ repeat: (event.target.value || null) as SectionRepeat | null, posts: null, ...(rule ? { rule: null } : {}) })}
         />
-        {repeat ? <span className="foot-note">{(hasHeading && repeat !== "resolutions" ? "Its heading prints once, its words for each. " : "") + NOTES[repeat]}</span> : null}
+        {repeat ? <span className="foot-note">{(hasHeading && repeat !== "resolutions" ? "Its heading prints once, its words for each. " : "") + REPEAT_NOTES[repeat]}</span> : null}
       </Field>
       {repeat === "officers" ? (
         <Field label="Post">

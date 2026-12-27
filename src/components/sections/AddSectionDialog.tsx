@@ -44,7 +44,7 @@ export function AddSectionDialog({ place, sections, used, onPick, onWrite, onClo
         <LibraryPicks sections={sections} used={used} usedWords={"In this " + place} busy={busy} onAdd={(names) => void wait(onPick(names))} onCancel={onClose} />
       ) : (
         // Scope of work says what a service covers, so it is a kind of the library only.
-        <WriteSectionForm signatures={place === "template"} asksStart={place === "template"} without={[SECTION_KINDS.scope.category]} busy={busy} error={error} onAdd={write} onCancel={onClose} />
+        <WriteSectionForm inTemplate={place === "template"} asksStart={place === "template"} without={[SECTION_KINDS.scope.category]} busy={busy} error={error} onAdd={write} onCancel={onClose} />
       )}
     </Dialog>
   );

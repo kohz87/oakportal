@@ -76,6 +76,21 @@ describe("sections in templates (integration)", () => {
     await expect(renderTemplatePdf(blind.ctx, value.id)).rejects.toBeInstanceOf(PermissionError);
   });
 
+  // Regression: the preview printed what was last published, so a new template came out blank.
+  it("previews the text and page of the screen instead, reads them as strictly as a save, and stores nothing", async () => {
+    const user = await makeVaultUser("template-sections-screen", GRANTS);
+    await db.company.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Kopi Pte. Ltd.", uen: "ZZ2A00001K" } });
+    const { value } = await createTemplate(user.ctx, { ...BASE, contentJson: doc(para("ZZ published")) });
+    const onScreen = doc(section("n", "ZZ typed now for {{company.name}}"), section("o", "ZZ off", { use: "on" }));
+    await renderTemplatePdf(user.ctx, value.id, { o: false }, { contentJson: onScreen, pageSize: "LETTER" });
+    expect(printed.html).toMatch(/ZZ typed now for (?!\{\{)/);
+    expect(printed.html).not.toMatch(/ZZ published|ZZ off/);
+    for (const wrong of [{ contentJson: undefined, pageSize: "A4" }, { contentJson: onScreen, pageSize: "A0" }, { contentJson: doc({ type: "oakSection", attrs: {}, content: [] }), pageSize: "A4" }]) await expect(renderTemplatePdf(user.ctx, value.id, {}, wrong)).rejects.toBeInstanceOf(ValidationError);
+    expect((await getTemplate(user.ctx, value.id)).version).toBe(value.version);
+    const other = await makeVaultUser("template-sections-screen-other", GRANTS);
+    await expect(renderTemplatePdf(other.ctx, value.id, {}, { contentJson: onScreen, pageSize: "A4" })).rejects.toBeInstanceOf(NotFoundError);
+  });
+
   it("a blank reads in the PDF preview and in a partial's as in the editor: its name on green, with how its date prints", async () => {
     const user = await makeVaultUser("template-sections-blanks", GRANTS);
     const dates = ["d", "MMMM", "yyyy"].map((date) => ({ type: "text", text: "{{resolutionDate}}", marks: [{ type: "fieldLook", attrs: { date, letterCase: null, paragraphs: false } }] }));

@@ -28,7 +28,7 @@ vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({}) }));
 vi.mock("@/server/templates/convert-word/repair-converted", () => ({ repairConverted: async (_db: unknown, _id: string, text: unknown) => text }));
 vi.mock("@/server/templates/library/list-library-sections", () => ({ listLibrarySections: async () => [{ name: "zz_bank" }] }));
 vi.mock("@/server/templates/load-partial-map", () => ({ loadPartialMap: async (_ctx: unknown, names: string[]) => new Map(names.map((name) => [name, { type: "doc" }])) }));
-vi.mock("@/server/templates/decide-preview-sections", () => ({ decidePreviewSections: async () => [] }));
+vi.mock("./_components/PreviewWithSections", () => ({ PreviewWithSections: (props: { href: string }) => <i>{"preview:" + props.href}</i> }));
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map() }));
 vi.mock("@/server/templates/load-template-field-specs", () => ({ loadTemplateFieldSpecs: async () => stored.keys.map((key) => ({ key })) }));
 vi.mock("@/server/templates/prints-directors-fees", () => ({ printsDirectorsFees: async () => false }));

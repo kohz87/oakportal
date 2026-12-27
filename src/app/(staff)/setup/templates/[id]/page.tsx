@@ -21,7 +21,6 @@ import { loadRunningLetterhead } from "@/server/generation/load-running-letterhe
 import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-needs";
 import { getConversion } from "@/server/templates/convert-word/get-conversion";
 import { readOlderConversion } from "@/server/templates/convert-word/read-older-conversion";
-import { decidePreviewSections } from "@/server/templates/decide-preview-sections";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listLibrarySections } from "@/server/templates/library/list-library-sections";
 import { loadPartialMap } from "@/server/templates/load-partial-map";
@@ -101,13 +100,6 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   }
   const { doc, notes, kept } = await templateAsSections(ctx, template);
   const previewHref = "/setup/templates/" + template.id + "/preview";
-  // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
-  const preview = (
-    <a href={previewHref} target="_blank" rel="noopener" className={buttonClasses({})}>
-      <Icon name="eye" size={16} />
-      Preview PDF
-    </a>
-  );
   if (kept !== null) {
     return (
       <TemplateVersionProvider version={template.version}>
@@ -119,7 +111,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           actions={
             <>
               {history}
-              {preview}
+              {/* A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched. */}
+              <a href={previewHref} target="_blank" rel="noopener" className={buttonClasses({})}>
+                <Icon name="eye" size={16} />
+                Preview PDF
+              </a>
               {menu}
             </>
           }
@@ -129,14 +125,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       </TemplateVersionProvider>
     );
   }
-  const sections = listSections(doc).map((section) => section.attrs);
   const mayReadLibrary = await hasPermission(ctx, "partials", "read");
-  const [library, words, margins, letterhead, decisions, asksYear, older] = await Promise.all([
+  const [library, words, margins, letterhead, asksYear, older] = await Promise.all([
     mayReadLibrary ? listLibrarySections(ctx) : [],
     loadPartialMap(ctx, templatePartialKeys(doc)),
     workspaceMargins(ctx),
     loadRunningLetterhead(ctx),
-    sections.length > 0 ? decidePreviewSections(ctx, sections) : [],
     printsDirectorsFees(ctx, template),
     conversion ? readOlderConversion(ctx, template.id, conversion) : null,
   ]);
@@ -145,7 +139,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       <TemplateEditor
         template={{ id: template.id, name: template.name, description: template.description, category: template.category, pageSize: template.pageSize, isActive: template.isActive }}
         doc={doc}
-        turned={canUpdate && doc !== template.contentJson && sections.length > 0}
+        turned={canUpdate && doc !== template.contentJson && listSections(doc).length > 0}
         notes={notes}
         library={library}
         words={Object.fromEntries(words)}
@@ -161,11 +155,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           <>
             {history}
             {conversion ? <ButtonLink href={"/setup/templates/" + template.id + "/convert"}>Conversion report</ButtonLink> : null}
-            {sections.length > 0 ? (
-              <PreviewWithSections href={previewHref} sections={sections} decisions={decisions} names={Object.fromEntries(fieldSpecs.map(({ key, label }) => [key, label]))} />
-            ) : (
-              preview
-            )}
+            <PreviewWithSections href={previewHref} />
             {useThis}
           </>
         }

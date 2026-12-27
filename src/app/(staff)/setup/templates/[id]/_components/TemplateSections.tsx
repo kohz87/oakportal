@@ -25,7 +25,7 @@ import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { countNoun } from "@/lib/labels/count-noun";
 import { groupShare } from "@/lib/templates/library/group-share";
 import { librarySectionNodes } from "@/lib/templates/library/library-section-nodes";
-import { writtenSection } from "@/lib/templates/library/written-section";
+import { writtenSections } from "@/lib/templates/library/written-sections";
 import { ownCopyOf } from "@/lib/templates/library/own-copy-of";
 import { sectionShareProblem } from "@/lib/templates/library/section-share-problem";
 import { dropEmptyLooks } from "@/lib/templates/block-look/drop-empty-looks";
@@ -245,7 +245,7 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
           used={new Set(rows.flatMap((row) => row.links))}
           onPick={pick}
           onWrite={(values) => {
-            const isIn = run(insertSections(editor.state, [writtenSection(values, newSectionId())], adding));
+            const isIn = run(insertSections(editor.state, writtenSections(values, newSectionId()), adding));
             setAdding(null);
             if (isIn) done("Section added.");
           }}

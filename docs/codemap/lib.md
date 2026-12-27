@@ -986,6 +986,8 @@ src/lib/templates/word-file-problem.ts — Why a Word template can't be used now
 src/lib/templates/word-template-option-label.ts — the text of one template in a pick list, without nested brackets
 src/lib/templates/word-template-option-label.test.ts — Test: the template pick-list label
 src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
+src/lib/templates/whole-tokens.ts — A text with every {{field}} in one piece again, without the web link an editor made of its name
+src/lib/templates/whole-tokens.invariants.test.ts — Property test: joining the pieces of a field changes no letter, and it prints its value
 src/lib/templates/money-text-or-null.ts — MoneyTextOrNull (renamed from money-text.ts)
 src/lib/uploads/accepted-upload-types.ts — accepted real MIME types
 src/lib/uploads/detect-form-upload-type.test.ts — Tests for detectFormUploadType
@@ -2516,6 +2518,8 @@ src/lib/templates/repeats/preview-people.ts — The lists the preview of a templ
 src/lib/templates/repeats/printed-person-fields.ts — Every field about a person that this document prints, with the person: once for each copy its rules per person let through
 src/lib/templates/repeats/read-repeat-rows.ts — The entries a repeated section prints, from the template data: people under the list's tag, resolutions from the text typed for them
 src/lib/templates/repeats/repeat-labels.ts — What a section repeats for, in words
+src/lib/templates/repeats/repeat-notes.ts — Who the people of each list are, in a line under the choice
+src/lib/templates/repeats/repeat-options.ts — "Print it": once, or for each of a list
 src/lib/templates/repeats/repeat-list-tag.ts — The list a repeated section prints, by the tag Word templates use for it, or null for a section that does not repeat
 src/lib/templates/repeats/repeat-row.ts — One entry of a repeated section's list, as it is printed: its key, which never changes within a document, and its values by field ("director.name")
 src/lib/templates/repeats/repeat-text.ts — For whom a section prints, in words: "for each director, companies only"
@@ -2597,6 +2601,8 @@ src/lib/templates/library/new-library-section.ts — What "Add section" keeps: t
 src/lib/templates/library/new-section-doc.ts — the wording a new section starts with, from the lines typed
 src/lib/templates/library/new-section-values.ts — What was typed for a new section
 src/lib/templates/library/written-section.ts — A section that is only in one template or document, from what was typed
+src/lib/templates/library/written-sections.ts — The pieces of a section written in a template: a numbered one for each person is a heading and its words
+src/lib/templates/library/written-sections.test.ts — Tests those pieces
 src/lib/templates/library/old-section-text.ts — The words of a section kept only as HTML, for its page to open, or null
 src/lib/templates/library/read-section-settings.ts — The settings of a library section as they count, from what is stored (TemplatePartial.settings)
 src/lib/templates/library/scope-signature-problem.ts — Why wording with a signature block cannot be a scope of work, or null

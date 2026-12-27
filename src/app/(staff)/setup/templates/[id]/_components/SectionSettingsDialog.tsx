@@ -8,6 +8,7 @@ import { headingNote } from "@/lib/templates/library/heading-note";
 import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
 import { splitHeading } from "@/lib/templates/library/split-heading";
 import { personRule } from "@/lib/templates/repeats/person-rule";
+import { wholeRule } from "@/lib/templates/repeats/whole-rule";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { SectionRepeatFields } from "./SectionRepeatFields";
@@ -26,13 +27,15 @@ export interface SectionSettingsDialogProps {
 
 const KINDS = [SECTION_KINDS.ordinary, SECTION_KINDS.resolution].map(({ category, label }) => ({ value: category as string, label }));
 
-// The settings of one section of a template. What few sections need, a rule and printing it for each person, is under More. Nothing changes until Save, which is one step for Undo.
+// The settings of one section of a template. What few sections need, a rule that turns it on and the look of its number, is under More. Nothing changes until Save, which is one step for Undo.
 export function SectionSettingsDialog({ attrs, blocks, doc, specs, onSave, onClose }: SectionSettingsDialogProps) {
   const [now, setNow] = useState(attrs);
   const [asked, setAsked] = useState(false);
-  const [more, setMore] = useState(attrs.rule !== null || attrs.repeat !== null);
+  const [more, setMore] = useState(wholeRule(attrs) !== null);
   const set = (changes: Partial<SectionAttrs>) => setNow({ ...now, ...changes });
   const [heading] = useState(() => splitHeading(blocks, attrs.title).header ?? "");
+  // One that is always on has none, and a section has one rule at the most.
+  const hasRule = now.use !== "required" && personRule(now) === null;
   const isNameless = now.title.trim() === "";
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -58,16 +61,18 @@ export function SectionSettingsDialog({ attrs, blocks, doc, specs, onSave, onClo
             }}
           />
         </Field>
+        <SectionRepeatFields attrs={now} hasHeading={now.numbered && heading !== ""} onChange={set} />
         {/* A section that is always on has no rule that turns it on. One that says for whom it prints stays. */}
         <StartChoice value={now.use} onChange={(use) => set(use === "required" ? { use, rule: personRule(now) } : { use })} />
         <TogglePill label="Start on a new page" checked={now.pageBreakBefore} onChange={(pageBreakBefore) => set({ pageBreakBefore })} />
-        <button type="button" className="secs-link" aria-expanded={more} onClick={() => setMore(!more)}>
-          {more ? "Less" : "More"}
-        </button>
+        {hasRule || now.numbered ? (
+          <button type="button" className="secs-link" aria-expanded={more} onClick={() => setMore(!more)}>
+            {more ? "Less" : "More"}
+          </button>
+        ) : null}
         {more ? (
           <>
-            {now.use === "required" || personRule(now) ? null : <SectionRuleFields rule={now.rule} doc={doc} specs={specs} onChange={(rule) => set({ rule })} />}
-            <SectionRepeatFields attrs={now} hasHeading={now.numbered && heading !== ""} onChange={set} />
+            {hasRule ? <SectionRuleFields rule={now.rule} doc={doc} specs={specs} onChange={(rule) => set({ rule })} /> : null}
             {now.numbered ? <TogglePill label="Full stop after the number" checked={now.numberStop === true} onChange={(on) => set({ numberStop: on || null })} /> : null}
           </>
         ) : null}

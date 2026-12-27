@@ -37,6 +37,7 @@ src/components/editor/library-document.ts — The top of a section of the librar
 src/components/editor/live-problems.ts — Shows a value that can’t be used as a blank is shown, with why in its tooltip
 src/components/editor/live-problems.test.ts — Test: a value that can’t be used is orange with why, on the paper and beside it
 src/components/editor/piece-rows.ts — The rows of the list of sections: each section with the parts that stand under its heading (group-parts.ts), as they are in the editor
+src/components/editor/pasted-fields.invariants.test.ts — Property test over pasted texts: a known field becomes the field, an unknown one stays words and is named, none is a link
 src/components/editor/row-of-piece.ts — The row of the list a section belongs to, by id: its own, or that of the heading it stands under
 src/components/editor/set-section.ts — Gives a section of the list, with what stands under its heading, other settings (parts, from set-group-attrs.ts)
 src/components/editor/EditorHistoryButtons.tsx — Undo and Redo buttons of the document editor
@@ -457,6 +458,7 @@ src/components/editor/change-section.ts — Changes a section's settings, not it
 src/components/editor/remove-section.ts — Takes a section out with its text
 src/components/editor/replace-section.ts — Puts other sections in the place of one (split at its headings)
 src/components/editor/write-section.ts — Puts other blocks in a section, whose settings stay
+src/components/editor/whole-fields.ts — Keeps a pasted or typed {{field}} in one piece and out of web links; in a made document a pasted one it has becomes the field
 src/components/editor/choose-section.ts — Chooses a section, or none, in the list and on the paper
 src/components/editor/wrap-loose-pieces.ts — Text that came to stand between the sections becomes a section of its own
 src/components/editor/link-lines.ts — The lines that stand for wording of the library, with their positions
