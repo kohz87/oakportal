@@ -7,6 +7,7 @@ src/instrumentation.ts — Next.js startup hook: validates the environment once 
 src/instrumentation-client.ts — Next.js browser startup: hears the browser's Back before the app does, and numbers the history where the browser does not
 
 ## src/lib/ai
+src/lib/agreements/only-letter.ts — Which document goes for signing as an agreement's letter without a question, or null when the person has to say
 src/lib/ai/ai-connector-config-schema.ts — Zod schema for decrypted AI connector config
 src/lib/ai/complete-request-schema.ts — Zod schema for complete() options
 src/lib/ai/complete.ts — Runs one AI completion for a workspace, counts usage
