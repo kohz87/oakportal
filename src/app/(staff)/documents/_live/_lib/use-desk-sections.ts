@@ -17,6 +17,7 @@ import { removeLiveSections } from "@/lib/live-doc/sections/remove-live-sections
 import { rowOfSection } from "@/lib/live-doc/sections/row-of-section";
 import { sectionGroups } from "@/lib/live-doc/sections/section-groups";
 import { switchLiveSection } from "@/lib/live-doc/sections/switch-live-section";
+import { textSectionAttrs } from "@/lib/live-doc/text-section-attrs";
 
 const KEY = "live-document";
 
@@ -58,7 +59,8 @@ export function useDeskSections({ editor, live, put, decide, held }: DeskSection
   const choose = (id: string | null) => {
     if (!editor) return;
     const { tr, doc } = editor.state;
-    const piece = pieceRanges(doc).find(({ attrs }) => attrs && rowOfSection(now().state, attrs.id) === id);
+    const before = now();
+    const piece = pieceRanges(doc).find(({ attrs }) => attrs && rowOfSection(before.state, textSectionAttrs(before.doc), attrs.id) === id);
     if (piece) tr.setSelection(TextSelection.near(tr.doc.resolve(piece.from + 1)));
     editor.view.dispatch(tr.setMeta(SECTION_VIEW, { chosen: id }).setMeta("addToHistory", false));
   };
@@ -82,7 +84,7 @@ export function useDeskSections({ editor, live, put, decide, held }: DeskSection
   const remove = (id: string, name: string) => {
     if (!editor) return;
     const before = now();
-    const next = removeLiveSections(before, sectionGroups(before.state).find(([first]) => first === id) ?? []);
+    const next = removeLiveSections(before, sectionGroups(before.state, textSectionAttrs(before.doc)).find(([first]) => first === id) ?? []);
     if (!next.doc.content?.length) return say("A document needs at least one section, so the last one stays.");
     step(next);
     done(name + " removed.");

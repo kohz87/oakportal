@@ -1,5 +1,6 @@
 import { fixedLiveParts } from "./fixed-live-parts";
 import { followSections } from "./follow-sections";
+import { followParts } from "./sections/follow-parts";
 import { isPageOnlyValue } from "./is-page-only-value";
 import type { LiveDocument } from "./live-document";
 import type { LivePerson } from "./live-state-schema";
@@ -14,7 +15,7 @@ import { writeOutGoneFields, type GoneField } from "./write-out-gone-fields";
 // off, is mine; its people, sections, their order and its values are fresh. What was typed over a listed person or over a value no batch may change stays too.
 // Null when the two were not made from the same text: the template or its people's rows changed meanwhile, and the page says so. onGone: told of each question whose place in these words is not asked any more.
 export function refillLive(fresh: LiveDocument, mine: LiveDocument, onGone?: (gone: GoneField) => void): LiveDocument | null {
-  let live = mine;
+  let live = followParts(mine, fresh);
   const by = { at: new Date(0).toISOString(), byId: null };
   for (const [list, people] of Object.entries(fresh.state.people)) if (repeatedSections(live.state, list).length > 0) live = setListedPeople(live, list, people, by);
   // The lists first: a section that is new comes with a copy for each of these people.
@@ -36,11 +37,12 @@ export function refillLive(fresh: LiveDocument, mine: LiveDocument, onGone?: (go
   });
   const { removedPeople } = live.state;
   // Wording kept from before documents knew where their resolutions go does not say it.
-  const { resolutionsUnder: _was, ...rest } = live.state;
-  void _was;
+  const { resolutionsUnder: _was, itemFields: _asked, ...rest } = live.state;
+  void [_was, _asked];
   const state = {
     ...rest,
     ...(fresh.state.resolutionsUnder === undefined ? {} : { resolutionsUnder: fresh.state.resolutionsUnder }),
+    ...(fresh.state.itemFields ? { itemFields: fresh.state.itemFields } : {}),
     fieldOrder: fresh.state.fieldOrder,
     fields: Object.fromEntries(fields),
     people: Object.fromEntries(Object.entries(fresh.state.people).map(([list, people]) => [list, people.map((one) => person(one, live.state.people[list]?.find((known) => known.key === one.key)))])),

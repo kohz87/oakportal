@@ -44,7 +44,12 @@ export const liveFieldSchema = z.strictObject({
   byId: z.string().min(1).max(64).nullable(),
   // The template names this question as the one that holds the document's financial year.
   documentYear: z.literal(true).optional(),
+  // What its box says under it, and whether it may stay blank: then nothing prints and nobody is told of it.
+  help: z.string().max(300).optional(),
+  optional: z.literal(true).optional(),
 });
+// A question asked about each listed person ("item.shares"), when the text it was made in names it: what it is called, whether it may stay blank, and what is asked.
+const itemFieldSchema = liveFieldSchema.pick({ label: true, optional: true }).extend({ type: liveFieldSchema.shape.type.optional() });
 
 const deciderSchema = z.enum(SECTION_DECIDERS);
 // A repeated section keeps its unfilled pattern here, so a person added later gets a fresh copy. Null when it does not repeat.
@@ -97,10 +102,13 @@ export const liveStateSchema = storableJsonSchema.pipe(
       sectionOrder: z.array(sectionIdSchema),
       people: z.record(personListSchema, z.array(livePersonSchema)),
       removedPeople: z.record(personListSchema, z.array(removedPersonSchema)),
+      // Where everybody of a list stands, also whoever is switched off, once somebody moved or switched one (people/people-order.ts).
+      peopleOrder: z.record(personListSchema, z.array(personKeySchema).max(2_000)).optional(),
       // Only in an engagement letter.
       agreement: liveAgreementSchema.optional(),
       // Its template says that a detail a listed person does not have prints nothing (templates/empty-details/).
       emptyDetails: z.literal("nothing").optional(),
+      itemFields: z.record(fieldKeySchema, itemFieldSchema).optional(),
       // The section above the place its template keeps for resolutions, also once that place is gone: the headline they stand under (sections/no-resolution-need.ts).
       resolutionsUnder: sectionIdSchema.optional(),
     })
@@ -113,6 +121,7 @@ export const liveStateSchema = storableJsonSchema.pipe(
 export type LiveSource = (typeof LIVE_SOURCES)[number];
 export type SectionDecider = (typeof SECTION_DECIDERS)[number];
 export type LiveField = z.infer<typeof liveFieldSchema>;
+export type LiveItemFields = NonNullable<LiveState["itemFields"]>;
 export type LiveSection = z.infer<typeof liveSectionSchema>;
 export type LivePerson = z.infer<typeof livePersonSchema>;
 export type RemovedPerson = z.infer<typeof removedPersonSchema>;

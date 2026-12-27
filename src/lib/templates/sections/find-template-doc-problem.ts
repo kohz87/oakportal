@@ -2,6 +2,7 @@ import { isPersonRuleField } from "@/lib/templates/repeats/is-person-rule-field"
 import { personRule } from "@/lib/templates/repeats/person-rule";
 import { repeatAliases } from "@/lib/templates/repeat-aliases";
 import { findLetterProblem } from "@/lib/templates/letter/find-letter-problem";
+import { definitionsProblem } from "@/lib/templates/own-fields/definitions-problem";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { findOpenRepeat } from "./find-open-repeat";
 import { findUnknownNode } from "./find-unknown-node";
@@ -14,7 +15,7 @@ import { sectionedDocSchema } from "./sectioned-doc-schema";
 // Why a template cannot be saved, or null. A template without sections or references is only looked at for its fonts, so everything that could be
 // saved before sections existed still can.
 export function findTemplateDocProblem(doc: TiptapNode): string | null {
-  const letter = findLetterProblem(doc);
+  const letter = findLetterProblem(doc) ?? definitionsProblem(doc);
   if (letter || !holdsOakNode(doc)) return letter;
   const parsed = sectionedDocSchema.safeParse(doc);
   if (!parsed.success) return parsed.error.issues[0]?.message ?? "This template is not valid.";

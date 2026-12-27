@@ -18,4 +18,10 @@ export type FieldSpec = {
   source: "set" | "stored" | "inferred";
   // The template names this question as the one that holds the document's financial year (documentYearEnd).
   documentYear?: true;
+  // What the box says under it, the answer it starts with, and whether it may stay blank.
+  help?: string;
+  usual?: string;
+  optional?: true;
+  // Made by somebody in the text itself (own-fields/), which is where it is changed.
+  own?: true;
 };

@@ -15,6 +15,7 @@ import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { lookupPath } from "@/lib/templates/lookup-path";
 import { withRecordChanges } from "@/lib/templates/record-fields/with-record-changes";
+import { itemFields } from "@/lib/templates/own-fields/item-fields";
 import type { OakDocAgreement } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import type { PartialMap } from "@/lib/templates/render-types";
@@ -63,6 +64,7 @@ export async function makeLiveItem(
       return tag === null || !parts.people[tag] ? [] : [[liveListName(attrs)!, parts.people[tag].map((person) => toLivePerson(person))]];
     })),
     agreement: input.agreement,
+    itemFields: itemFields(template.placeholders),
     resolutionsUnder: template.resolutionsUnder,
     companyName: formatTokenValue(lookupPath({ data, aliases: {} }, "company.name")) ?? "",
     at: new Date().toISOString(),

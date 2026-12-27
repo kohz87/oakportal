@@ -25,7 +25,7 @@ export function SectionRuleFields({ rule, doc, specs, onChange }: SectionRuleFie
       <Field label="Turn it on by a field">
         <SelectInput
           value={asking ? NEW_QUESTION : (rule?.field ?? "")}
-          options={ruleFieldOptions(doc)}
+          options={ruleFieldOptions(doc, specs)}
           onChange={(event) => {
             const field = event.target.value;
             setAsking(field === NEW_QUESTION);

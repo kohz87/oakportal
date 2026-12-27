@@ -10,6 +10,7 @@ import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { readGeneratedPdf } from "@/server/generation/read-generated-pdf";
 import { renderDocumentDocx } from "@/server/generation/render-document-docx";
 import { createTemplate } from "@/server/templates/create-template";
+import { updateTemplate } from "@/server/templates/update-template";
 import { generateBrowserKit } from "./helpers/generate-browser-kit";
 
 const printed = vi.hoisted(() => [] as unknown[]);
@@ -223,6 +224,30 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(printed.length).toBeGreaterThan(0);
     expect(xml.join("")).toContain("agree to act as a director");
     for (const one of [kept, JSON.stringify(draft), JSON.stringify(printed), xml.join("")]) expect(one).not.toMatch(/oak-field-(blank|filled)|mark-(open|filled)|FED7AA|DCFCE7|C2410C/i);
+    expect(failures).toEqual([]);
+  }, 60_000);
+
+  // Regression: words typed before the template asked for a date stayed green on the page.
+  it("words that do not fit what the template asks now stay, in orange with why, and nothing is made of them until they are put right", async () => {
+    const content = (type: "text" | "date") => ({ type: "doc", attrs: { fields: [{ key: "zz_start", label: "Start", type }] }, content: [{ type: "oakSection", attrs: newSectionAttrs("a", "ZZ Term", "on"), content: [{ type: "paragraph", content: [{ type: "text", text: "From {{zz_start}} on." }] }] }] });
+    const about = { name: "ZZ UX TEST Term", category: "RESOLUTION", pageSize: "A4" } as const;
+    const { id } = (await createTemplate(t.maker, { ...about, contentJson: content("text") })).value;
+    await start([{ id }]);
+    await fill("zz_start", "ZZ after Easter");
+    await wait(2500);
+    await updateTemplate(t.maker, id, { ...about, contentJson: content("date") });
+    await screen.resume((await db.generationWizardDraft.findFirstOrThrow({ where: { workspaceId: t.ws.id } })).id);
+    await page.waitForSelector(".tpl-paper .ProseMirror");
+    await quiet();
+    await button("Read it again");
+    await quiet();
+    const mark = () => page.$eval(".tpl-paper .oak-field", (one) => [one.textContent, getComputedStyle(one).backgroundColor, one.getAttribute("title")]);
+    expect(await mark()).toEqual(["ZZ after Easter", "rgb(254, 215, 170)", "Enter a date like 1 Dec 2026."]);
+    expect(await page.$eval('[data-live-key="zz_start"] .field', (one) => one.className)).toContain("mark-open");
+    expect(await said()).toContain("Enter a date like 1 Dec 2026.");
+    await fill("zz_start", "2027-03-01");
+    await quiet();
+    expect(await mark()).toEqual(["1 Mar 2027", "rgb(220, 252, 231)", "Start"]);
     expect(failures).toEqual([]);
   }, 60_000);
 

@@ -17,6 +17,7 @@ export function liveSectionPiece({ doc, state }: LiveDocument, id: string): Live
   const all = pattern ? [...nodes, pattern] : nodes;
   const asked = new Set([...listFieldAttrs(all).filter(({ person }) => !person).map(({ key }) => key), ...all.flatMap(({ attrs }) => wholeRule(attrs)?.field ?? [])]);
   const fieldOrder = state.fieldOrder.filter((key) => asked.has(key));
+  const itemFields = Object.fromEntries(Object.entries(state.itemFields ?? {}).filter(([key]) => list && listFieldAttrs(all).some((one) => one.key === key)));
   const removed = (list ? (state.removedPeople[list] ?? []) : []).flatMap((one) => {
     const copy = one.parked[personCopyId(id, one.key)];
     return copy ? [{ ...one, parked: { [copy.attrs.id]: copy } }] : [];
@@ -31,6 +32,7 @@ export function liveSectionPiece({ doc, state }: LiveDocument, id: string): Live
       sections: Object.fromEntries(ids.map((one) => [one, { on: true as const, by, parked: null, pattern: state.sections[one]!.pattern }])),
       people: list ? { [list]: state.people[list] ?? [] } : {},
       removedPeople: list && removed.length > 0 ? { [list]: removed } : {},
+      ...(Object.keys(itemFields).length > 0 ? { itemFields } : {}),
     },
   };
 }

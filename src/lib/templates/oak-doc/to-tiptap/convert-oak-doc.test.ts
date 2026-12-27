@@ -78,6 +78,14 @@ describe("conditions and repeats", () => {
     expect(words).toMatchObject({ same: true, cases: 3 });
   });
 
+  it("makes one section of the list of a numbered heading and the people under it", async () => {
+    const list = W.repeat("repeat.officers.secretary", W.p(W.field("officer.name") + W.run(" is appointed.")));
+    const { sections, words } = await convert(W.text("RESOLVED THAT:") + W.text("1. APPOINTMENT OF SECRETARY") + list + W.text("Present were") + W.repeat("repeat.directors", W.p(W.field("director.name"))));
+    expect(sections.map(({ attrs }) => attrs.partOf ?? null)).toEqual([null, null, sections[1]!.attrs.id, null, null]);
+    expect(sections[1]!.attrs).toMatchObject({ title: "1. APPOINTMENT OF SECRETARY", repeat: null });
+    expect(words.same).toBe(true);
+  });
+
   it("gives the default Word gives for a blank: on for “is not X” and for “is blank”", async () => {
     const { sections, words } = await convert(W.when("not", W.text("Solvent")) + W.when("none", W.text("No fees")) + W.p(W.when("not", W.run("in one line"))), {
       not: { field: "custom.solvency", operator: "notEquals", value: "Not applicable" },

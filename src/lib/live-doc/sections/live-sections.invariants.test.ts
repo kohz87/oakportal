@@ -8,10 +8,13 @@ import { checkLiveJson } from "../check-live-json";
 import { findLiveChangeProblem } from "../find-live-change-problem";
 import type { LiveDocument } from "../live-document";
 import { addPerson } from "../people/add-person";
+import { arrangePeople } from "../people/arrange-people";
+import { peopleOrder } from "../people/people-order";
 import { removePerson } from "../people/remove-person";
 import { refillLive } from "../refill-live";
 import { renderLiveHtml } from "../render-live-html";
 import { setField } from "../set-field";
+import { textSectionAttrs } from "../text-section-attrs";
 import { toggleSection } from "../toggle-section";
 import { addLiveSections } from "./add-live-sections";
 import { arrangeLive } from "./arrange-live";
@@ -21,6 +24,8 @@ import { liveSectionRows } from "./live-section-rows";
 import { moveLiveSection } from "./move-live-section";
 import { orderWithAdded } from "./order-with-added";
 import { removeLiveSections } from "./remove-live-sections";
+import { sectionGroups } from "./section-groups";
+import { switchLiveSection } from "./switch-live-section";
 
 const line = (text: string): TiptapNode => ({ type: "paragraph", content: [{ type: "text", text }] });
 const section = (id: string, attrs: Partial<SectionAttrs>, ...content: TiptapNode[]): TiptapNode => ({ type: "oakSection", attrs: { ...newSectionAttrs(id, "ZZ " + id, "on"), ...attrs }, content });
@@ -37,15 +42,18 @@ const partOf = (id: string, kind: string): TiptapNode =>
   kind === "text" ? line("Loose " + id)
   : kind === "each" ? section(id, { repeat: "directors" }, line("I, {{director.name}}, say " + id), { type: "oakSignature", attrs: { role: "Director", fields: ["signature"] } })
   : kind === "holders" ? section(id, { repeat: "shareholders" }, line("Held by {{shareholder.name}} of {{shareholder.email}} " + id))
+  : kind === "under" ? section(id + "-1", { repeat: "directors", partOf: id }, line("Under " + id + " for {{director.name}}"))
   : section(id, { numbered: kind !== "plain" && kind !== "always", use: kind === "always" ? "required" : kind === "off" ? "off" : "on" }, line("HEAD " + id), line("Words of " + id + " with {{bank}} and {{ask." + id.replace("-", "") + "}}"));
-const KINDS = ["text", "plain", "always", "numbered", "numbered", "off", "each", "each"];
+// "group": a numbered heading with what prints for each person under it, which is one section of the list.
+const nodesOf = (id: string, kind: string): TiptapNode[] => (kind === "group" ? [partOf(id, "numbered"), partOf(id, "under")] : [partOf(id, kind)]);
+const KINDS = ["text", "plain", "always", "numbered", "numbered", "off", "each", "each", "group", "group"];
 // Some have no section at all, as the oldest templates.
 const documents = fc.oneof({ weight: 1, arbitrary: fc.constant(["text"]) }, { weight: 8, arbitrary: fc.array(fc.constantFrom(...KINDS), { minLength: 2, maxLength: 6 }) })
-  .map((kinds) => makeExample({ type: "doc", content: [partOf("first", kinds[0] === "text" && kinds.length === 1 ? "text" : "always"), ...kinds.slice(1).map((kind, i) => partOf("s" + i, kind))] }));
-const PIECES = ["plain", "always", "numbered", "each", "holders"].map((kind) => makeExample({ type: "doc", content: [partOf("here-" + kind, kind)] }));
+  .map((kinds) => makeExample({ type: "doc", content: [partOf("first", kinds[0] === "text" && kinds.length === 1 ? "text" : "always"), ...kinds.slice(1).flatMap((kind, i) => nodesOf("s" + i, kind))] }));
+const PIECES = ["plain", "always", "numbered", "each", "holders", "group"].map((kind) => makeExample({ type: "doc", content: nodesOf("here-" + kind, kind) }));
 
-type Step = { what: "add" | "move" | "switch" | "write" | "answer" | "person" | "remove" | "undo"; a: number; b: number };
-const steps = fc.array(fc.record({ what: fc.constantFrom<Step["what"]>("add", "add", "move", "move", "switch", "write", "answer", "person", "remove", "undo"), a: fc.nat(20), b: fc.nat(20) }), { maxLength: 12 });
+type Step = { what: "add" | "move" | "switch" | "write" | "answer" | "person" | "order" | "remove" | "undo"; a: number; b: number };
+const steps = fc.array(fc.record({ what: fc.constantFrom<Step["what"]>("add", "add", "move", "move", "switch", "write", "answer", "person", "order", "remove", "undo"), a: fc.nat(20), b: fc.nat(20) }), { maxLength: 12 });
 type Run = { live: LiveDocument; past: LiveDocument[]; said: Map<string, string> };
 
 // What somebody at the page may do, by the functions the page uses.
@@ -62,9 +70,10 @@ const step = (run: Run, { what, a, b }: Step, at: number): Run => {
     return Object.hasOwn(live.state.sections, ids[0]!) ? run : go(addLiveSections(live, piece, orderWithAdded(live, ids, b % (rows.length + 1), false)));
   }
   if (what === "move") return go(moveLiveSection(live, row.id, b % rows.length));
-  if (what === "switch") return go(toggleSection(live, row.id, !row.on, "person"));
-  if (what === "remove") return row.added && live.doc.content!.length > 1 ? go(removeLiveSections(live, [row.id])) : run;
+  if (what === "switch") return go(switchLiveSection(live, row.id, !row.on));
+  if (what === "remove") return row.added && live.doc.content!.length > 1 ? go(removeLiveSections(live, sectionGroups(live.state, textSectionAttrs(live.doc)).find(([id]) => id === row.id)!)) : run;
   if (what === "person") return person ? go(removePerson(live, "repeat.directors", person.key)) : go((live.state.removedPeople["repeat.directors"] ?? []).reduce((doc, one) => addPerson(doc, "repeat.directors", one), live));
+  if (what === "order") return go(arrangePeople(live, "repeat.directors", peopleOrder(live.state, "repeat.directors").toReversed()));
   if (what === "answer") {
     const key = live.state.fieldOrder[a % Math.max(1, live.state.fieldOrder.length)];
     return key ? go({ ...live, state: setField(live.state, { key, person: null }, { value: "typed" + b, source: "person", sourceNote: null, idKey: null, at: "2026-12-26T00:00:00.000Z", byId: "zz" }) }) : run;
@@ -88,7 +97,15 @@ describe("the sections of one document, in any order, switched, added and taken 
       expect(numbered.map(({ number }) => number)).toEqual(numbered.map((_, i) => i + 1 + "."));
       expect(rows.filter(({ on }) => !on).every(({ number }) => number === null)).toBe(true);
       const html = renderLiveHtml(live);
-      expect([...html.matchAll(/HEAD (s\d+|here-numbered)/g)].map(([, id]) => id).filter((id) => rows.find((row) => row.id === id)?.about.startsWith("Numbered"))).toEqual(numbered.map(({ id }) => id));
+      // What stands under a heading prints for each person right after it, and only with it.
+      const under = [...html.matchAll(/(HEAD|Under) (s\d+|here-[a-z]+)/g)].map(([, what, id]) => [what, id]);
+      const listed = live.state.people["repeat.directors"]?.length ?? 0;
+      for (const { id, on } of rows.filter(({ about }) => about.includes("for each director"))) {
+        const at = under.findIndex(([what, one]) => what === "HEAD" && one === id);
+        expect([at >= 0, under.filter(([what, one]) => what === "Under" && one === id).length]).toEqual([on, on ? listed : 0]);
+        if (on) expect(under.slice(at + 1, at + 1 + listed)).toEqual(Array(listed).fill(["Under", id]));
+      }
+      expect([...html.matchAll(/HEAD (s\d+|here-numbered|here-group)/g)].map(([, id]) => id).filter((id) => rows.find((row) => row.id === id)?.about.startsWith("Numbered"))).toEqual(numbered.map(({ id }) => id));
       for (const { id, on } of rows.filter(({ always, name }) => always && name.startsWith("ZZ"))) expect([on, html.includes("Words of " + id)]).toEqual([true, true]);
       checkLiveJson(asSent(live));
     }), { numRuns: 500 });
@@ -125,6 +142,12 @@ describe("the sections of one document, in any order, switched, added and taken 
     }), { numRuns: 500 });
   });
 
+  it("keeps the text of an older document that is in no section when its sections are moved", () => {
+    const start = makeExample({ type: "doc", content: [partOf("a", "plain"), partOf("b", "plain")] });
+    const older = { ...start, doc: { ...start.doc, content: [start.doc.content![0]!, line("ZZ loose"), start.doc.content![1]!] } };
+    expect(moveLiveSection(older, "a", 1).doc.content).toEqual([start.doc.content![1], line("ZZ loose"), start.doc.content![0]]);
+  });
+
   it("refuses a section that is not of this document, settings that were changed, and one of the template that was left out", () => {
     const start = makeExample({ type: "doc", content: [partOf("a", "always"), partOf("b", "numbered"), partOf("c", "plain")] });
     const [piece] = PIECES;
@@ -137,9 +160,21 @@ describe("the sections of one document, in any order, switched, added and taken 
     expect(problem(start, removeLiveSections(start, ["c"]), [])).not.toBeNull();
   });
 
+  it("a draft from before a heading and what stands under it were one section keeps every word, and is one section then", () => {
+    const older = (doc: TiptapNode): TiptapNode => ({ ...doc, content: doc.content!.map((node) => (node.attrs?.partOf ? { ...node, attrs: Object.fromEntries(Object.entries(node.attrs).filter(([name]) => name !== "partOf")) } : node)) });
+    const text: TiptapNode = { type: "doc", content: [partOf("first", "always"), ...nodesOf("s9", "group"), section("s9-2", { partOf: "s9" }, line("Last words of s9")), partOf("s10", "numbered")] };
+    fc.assert(fc.property(steps, (all) => {
+      const { live, said } = play(makeExample(older(text)), all.filter(({ what }) => what === "write" || what === "person"));
+      const now = refillLive(makeExample(text), live);
+      expect(now).not.toBeNull();
+      expect(liveSectionRows(now!).map(({ id }) => id)).toEqual(["first", "s9", "s10"]);
+      for (const own of said.keys()) expect(JSON.stringify(now)).toContain(own);
+    }), { numRuns: 100 });
+  });
+
   it("read again from the answers, a document has every word it had, in the order of the answers", () => {
     fc.assert(fc.property(documents, steps, (start, all) => {
-      const { live } = play(start, all.filter(({ what }) => what !== "person" && what !== "answer"));
+      const { live } = play(start, all.filter(({ what }) => what !== "person" && what !== "order" && what !== "answer"));
       const order = baseSectionIds(live.state);
       if (order.length === 0) return;
       const pieces = PIECES.filter((one) => order.includes(baseSectionIds(one.state)[0]!));

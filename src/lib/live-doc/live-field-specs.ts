@@ -6,7 +6,7 @@ import type { LiveState } from "./live-state-schema";
 // like a guessed type these never refuse a value ("waived" for a fee).
 export function liveFieldSpecs(state: LiveState): FieldSpec[] {
   return state.fieldOrder.map((key) => {
-    const { type, label, options, documentYear } = state.fields[key]!;
-    return { key, label, type, choices: parseFieldChoices(options), source: "inferred", ...(documentYear ? { documentYear } : {}) };
+    const { type, label, options, documentYear, help, optional } = state.fields[key]!;
+    return { key, label, type, choices: parseFieldChoices(options), source: "inferred", ...(documentYear ? { documentYear } : {}), ...(help ? { help } : {}), ...(optional ? { optional } : {}) };
   });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Editor } from "@tiptap/react";
+import type { SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 import { insertSignature } from "./insert-signature";
 import { LetterControls } from "./LetterControls";
 import { linkNodes } from "./link-nodes";
@@ -10,10 +11,10 @@ import { ShortToolbar } from "./ShortToolbar";
 import { ToolbarButton } from "./ToolbarButton";
 
 // The toolbar of a section of the library. Under More: font, lists, a signature block, another section.
-export function LibraryToolbar({ editor, sections }: { editor: Editor | null; sections: readonly PartialOption[] }) {
+export function LibraryToolbar({ editor, sections, repeat }: { editor: Editor | null; sections: readonly PartialOption[]; repeat?: SectionRepeat | null }) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
   return (
-    <ShortToolbar editor={editor}>
+    <ShortToolbar editor={editor} repeat={repeat}>
       <span className="tpl-group">
         <LetterControls editor={editor} />
       </span>

@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { notAddableText } from "@/lib/templates/library/not-addable-text";
 import { librarySectionNode } from "@/lib/templates/library/library-section-node";
+import { librarySectionNodes } from "@/lib/templates/library/library-section-nodes";
 import { readSectionSettings } from "@/lib/templates/library/read-section-settings";
 import { sectionAddStop } from "@/lib/templates/library/section-add-stop";
 import { writtenSection } from "@/lib/templates/library/written-section";
@@ -43,8 +44,9 @@ export async function loadAddedSections(ctx: Ctx, added: readonly AddedSection[]
       loaded.problems[one.id] = problem;
       continue;
     }
-    const node = librarySectionNode({ name: row.name, label, heading: row.header?.trim() || null, settings: readSectionSettings(row.settings, row.category) }, one.id);
-    loaded.nodes.push(node.attrs.use === "off" ? { ...node, attrs: { ...node.attrs, use: "on" } } : node);
+    const source = { name: row.name, label, heading: row.header?.trim() || null, settings: readSectionSettings(row.settings, row.category) };
+    const nodes = one.once ? librarySectionNodes(source, one.id) : [librarySectionNode(source, one.id)];
+    loaded.nodes.push(...nodes.map((node) => (node.attrs.use === "off" ? { ...node, attrs: { ...node.attrs, use: "on" as const } } : node)));
     if (Array.isArray(row.placeholders)) loaded.placeholders.push(...(row.placeholders as unknown[]));
     if (!loaded.clauses.some(({ id }) => id === row.id)) loaded.clauses.push({ id: row.id, name: label, doc: row.contentJson });
   }

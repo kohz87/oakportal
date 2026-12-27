@@ -7,6 +7,7 @@ import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { stampLiveChanges } from "@/lib/live-doc/stamp-live-changes";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { assertLiveIdOwners } from "./assert-live-id-owners";
+import { assertNobodyDoubled } from "./assert-nobody-doubled";
 import { loadNewPeople } from "./load-new-people";
 
 // What a person made of a live document, as it may be stored: only a change the editor can make, people and ID numbers read from the records and never taken from the
@@ -18,6 +19,7 @@ export async function checkEditedLive(
   const { before, checked, companyId, known } = input;
   const problem = findLiveChangeProblem(before, checked, await loadNewPeople(ctx, { before, after: checked, companyId }));
   if (problem) throw new ValidationError(problem);
+  await assertNobodyDoubled(ctx, { before, after: checked, companyId });
   await assertLiveIdOwners(ctx, { before, after: checked, companyId, typedIds: known });
   if (isBlankHtml(renderLiveHtml(checked))) throw new ValidationError("The document cannot be empty.");
   const { live: masked, typedIds } = maskTypedIds(checked, known, input.newId);

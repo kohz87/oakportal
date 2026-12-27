@@ -34,6 +34,16 @@ describe("the rows of a template's list of sections", () => {
     ]);
   });
 
+  it("name the field of a rule as it is called now", () => {
+    const state = new Editor({ element: null, extensions: buildEditorExtensions({ sections: true }), content: { type: "doc", attrs: { fields: [{ key: "nominee", label: "Stands in for", type: "text" }] }, content: [section({ id: "a", use: "off", rule: { field: "nominee", op: "equals", value: "Yes" } }, line("ZZ"))] } }).state;
+    expect(templateRows(state, library)[0]!.about).toBe("Off, on when Stands in for is Yes");
+  });
+
+  it("show a numbered heading and what stands under it for each person as one", () => {
+    const seen = rows(section({ id: "a", title: "ZZ Appointment", numbered: true }, line("ZZ APPOINTMENT")), section({ id: "b", title: "ZZ to be appointed", repeat: "directors", partOf: "a" }, line("ZZ")), section({ id: "c", title: "ZZ Next", numbered: true }, line("ZZ")));
+    expect(seen.map(({ name, number, about, nodes }) => [name, number, about, nodes.length])).toEqual([["ZZ Appointment", "1.", "Numbered resolution, for each director", 2], ["ZZ Next", "2.", "Numbered resolution", 1]]);
+  });
+
   it("tell one that follows the library whole from one that has words of its own beside it, or that follows what is gone", () => {
     const seen = rows(section({ id: "a" }, line("BANK"), line("{{> zz_bank}}")), section({ id: "b" }, line("ZZ mine"), line("{{> zz_bank}}")), section({ id: "c" }, line("{{> zz_gone}}")), section({ id: "d" }, line("ZZ")));
     expect(seen.map(({ link, links }) => [link, links])).toEqual([["zz_bank", ["zz_bank"]], [null, ["zz_bank"]], ["zz_gone", ["zz_gone"]], [null, []]]);

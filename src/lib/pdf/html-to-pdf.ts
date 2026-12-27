@@ -3,6 +3,7 @@ import { fontFaceCss } from "@/lib/pdf-fonts/font-face-css";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { pageFontOf } from "@/lib/templates/page-font-of";
 import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
+import { printedTextWidth } from "@/lib/templates/sheets/printed-text-width";
 import { bandRoom } from "./band-room";
 import { chromePath } from "./chrome-path";
 import { embedPageFont } from "./embed-page-font";
@@ -56,9 +57,7 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
       if (input.header) text.top = Math.max(own.top, await bandRoom(spare, [input.header, bandMargins, bandFont], width));
       if (input.footer) text.bottom = Math.max(own.bottom, await bandRoom(spare, [input.footer, bandMargins, bandFont], width));
     }
-    // A hair less than there is: a line of words that only just fits goes on in Word, which counts in twentieths of a point. A page that asks for its lines has the hair measured since.
-    const hair = typeof font !== "string" && font.lines ? 0.05 : 0.04;
-    const textWidth = Math.round((width - text.left - text.right - hair) * 100) / 100;
+    const textWidth = printedTextWidth(input.pageSize, text, font);
     // Chrome cuts off what stands out into a side margin of its own, such as the first words of a hanging paragraph or the line of a table. A page with margins of its own has them inside the sheet instead,
     // and is told its width: Chrome makes the text a third of a millimetre wider than the paper leaves room for.
     if (own) await page.addStyleTag({ content: "main{width:" + textWidth + "mm;padding:0 " + text.right + "mm 0 " + text.left + "mm}" });

@@ -9,6 +9,7 @@ import { makeResolutionCase, resolutionCases } from "../../../../tests/helpers/r
 import { checkLiveJson } from "../check-live-json";
 import type { LiveDocument } from "../live-document";
 import { openPoints } from "../open-points";
+import { textSectionAttrs } from "../text-section-attrs";
 import { renderLiveHtml } from "../render-live-html";
 import { addLiveSections } from "./add-live-sections";
 import { baseSectionIds } from "./base-section-ids";
@@ -34,7 +35,7 @@ describe("one row of the list of sections", () => {
       if (!row) return;
       const off = switchLiveSection(live, row.id, false);
       expect(liveSectionRows(off).find(({ id }) => id === row.id)!.on).toBe(false);
-      expect(off.doc.content!.filter((node) => rowOfSection(off.state, String(node.attrs!.id)) === row.id)).toEqual([]);
+      expect(off.doc.content!.filter((node) => rowOfSection(off.state, textSectionAttrs(off.doc), String(node.attrs!.id)) === row.id)).toEqual([]);
       valid(off);
       const on = switchLiveSection(off, row.id, true);
       expect(liveSectionRows(on).find(({ id }) => id === row.id)!.on).toBe(true);

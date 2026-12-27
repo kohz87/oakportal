@@ -1,5 +1,6 @@
 import type { DetailChange } from "@/lib/diff/detail-change";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { fieldNames } from "@/lib/templates/own-fields/field-names";
 import { OAK_SECTION, sectionAttrsSchema, type SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { changeOf } from "./change-of";
 import { describeSection } from "./describe-section";
@@ -14,6 +15,8 @@ export function sectionChanges(before: unknown, after: unknown): DetailChange[] 
         return parsed?.success ? [[parsed.data.id, parsed.data] as const] : [];
       }),
     );
+  // Both as the fields are called now: a new name alone changes nothing about a section.
+  const fields = new Map([...fieldNames(before, new Map()), ...fieldNames(after, new Map())]);
   const old = read(before);
   const now = read(after);
   const title = (section: SectionAttrs) => section.title || "Untitled";
@@ -25,7 +28,7 @@ export function sectionChanges(before: unknown, after: unknown): DetailChange[] 
     const label = "Section “" + title((is ?? was)!) + "”";
     return [
       ...(was && is ? changeOf(label + ", name", title(was), title(is)) : []),
-      ...changeOf(label, was ? describeSection(was) : null, is ? describeSection(is) : null),
+      ...changeOf(label, was ? describeSection(was, fields) : null, is ? describeSection(is, fields) : null),
     ];
   });
   const kept = { old: names(old, now), now: names(now, old) };

@@ -12,6 +12,10 @@ export type OakDocPersonField = {
   totalOf: string | null;
   // Asked only of a company (an authorised signatory signs for one).
   corporateOnly?: boolean;
+  // Made in Oakportal and not said to be optional: it counts as a blank until it is answered, but stops nothing before.
+  needed?: true;
+  // Made in Oakportal: its answer has to be of its kind, a date also.
+  made?: true;
 };
 
 // Where an "item.<key>" control sits: in the repeating section with this tag ("repeat.contacts.transferor").

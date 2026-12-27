@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import { maskIdValue } from "@/lib/crypto/id-number/mask-id-value";
 import type { Ctx } from "@/lib/ctx/types";
 import type { CompanyQuestion, StoredCompanyAnswer } from "@/lib/templates/company-answers/company-answer-types";
@@ -22,7 +23,7 @@ export async function resolveCompanyAnswers(
 ): Promise<ResolvedAnswers> {
   const resolved: ResolvedAnswers = { values: {}, dates: {}, idKeys: {}, typedIds: {}, record: readRecordChanges(input.answers) };
   const asked = input.questions.flatMap((question) => {
-    const answer = input.answers[question.key];
+    const answer = ownValue(input.answers, question.key);
     return answer ? [{ question, answer }] : [];
   });
   const company = asked.some(({ answer }) => "person" in answer) ? await loadCompanyPeople(ctx, input.companyId) : null;

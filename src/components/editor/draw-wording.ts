@@ -4,7 +4,7 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { nameFields } from "./name-fields";
 
 // Wording of the library as the paper shows it: to read, not to change. Its fields stand under their plain names, and its numbers beside it, as everywhere in the editor.
-export function drawWording(schema: Schema, blocks: readonly TiptapNode[], { marks, clauseLists }: Pick<DocumentNumbers, "marks" | "clauseLists">): HTMLElement {
+export function drawWording(schema: Schema, blocks: readonly TiptapNode[], { marks, clauseLists }: Pick<DocumentNumbers, "marks" | "clauseLists">, names?: ReadonlyMap<string, string>): HTMLElement {
   const box = document.createElement("div");
   box.className = "tpl-linked";
   box.contentEditable = "false";
@@ -31,6 +31,6 @@ export function drawWording(schema: Schema, blocks: readonly TiptapNode[], { mar
   };
   const serializer = new DOMSerializer(Object.fromEntries(Object.entries(drawn).map(([name, draw]) => [name, numbered(draw)])), looks);
   box.append(serializer.serializeFragment(Fragment.from(nodes)));
-  nameFields(box);
+  nameFields(box, names);
   return box;
 }

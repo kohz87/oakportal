@@ -1,8 +1,10 @@
 "use client";
 
-import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import { Icon, MoreMenu, TogglePill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import { MoveGrip } from "./MoveGrip";
+import { MoveItems } from "./MoveItems";
 import type { SectionRowData } from "./section-row-data";
 
 export interface SectionRowProps {
@@ -31,18 +33,11 @@ export interface SectionRowProps {
 
 // One row of the list of sections: its handle, its switch (or a lock), its name with its number, and its menu.
 export function SectionRow({ row, chosen, hot, switchWords = "", canEdit, first, last, dragged, drop, onHandle, onChoose, onHot, onSwitch, onStep, menuBefore, menuAfter, under }: SectionRowProps) {
-  const step = (event: KeyboardEvent) => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    onStep(event.key === "ArrowUp" ? -1 : 1);
-  };
   return (
     <div className={cx("secs-item", chosen && "on", !chosen && hot && "hot", !row.on && "is-off", dragged && "drag", drop && "drop-" + drop)} onPointerEnter={() => onHot(true)} onPointerLeave={() => onHot(false)}>
       <div className="secs-row">
         {canEdit ? (
-          <button type="button" className="secs-grip" data-grip={row.id} aria-label={"Move " + row.name + ": up and down arrow keys"} title="Drag to move" onKeyDown={step} {...onHandle}>
-            <Icon name="grip" size={16} />
-          </button>
+          <MoveGrip id={row.id} name={row.name} onHandle={onHandle} onStep={onStep} />
         ) : null}
         {row.always ? (
           <span className="secs-slot">
@@ -64,20 +59,7 @@ export function SectionRow({ row, chosen, hot, switchWords = "", canEdit, first,
             {(close) => (
               <>
                 {menuBefore?.(close)}
-                {([[-1, "Move up", first], [1, "Move down", last]] as const).map(([by, words, isEnd]) => (
-                  <button
-                    key={words}
-                    type="button"
-                    aria-disabled={isEnd}
-                    onClick={() => {
-                      if (isEnd) return;
-                      close();
-                      onStep(by);
-                    }}
-                  >
-                    {words}
-                  </button>
-                ))}
+                <MoveItems first={first} last={last} close={close} onStep={onStep} />
                 {menuAfter?.(close)}
               </>
             )}

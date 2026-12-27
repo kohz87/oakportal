@@ -6,6 +6,7 @@ import { linkLines } from "./link-lines";
 import { pieceRanges } from "./piece-ranges";
 import { pressBelowText } from "./press-below-text";
 import { renewPastedSections } from "./renew-pasted-sections";
+import { rowOfPiece } from "./row-of-piece";
 import { sectionDecorations } from "./section-decorations";
 import { SECTION_VIEW, type SectionView } from "./section-view";
 import { touchedLinks } from "./touched-links";
@@ -35,6 +36,8 @@ export const SectionUpkeep = Extension.create<SectionUpkeepOptions>({
             if (isMoved && tr.getMeta(SECTION_VIEW) === undefined && !isHistoryTransaction(tr) && !tr.getMeta("appendedTransaction")) {
               const { from, to } = state.selection;
               next.chosen = pieces.find((one) => from >= one.from && to <= one.to)?.attrs?.id ?? null;
+              // What stands under a heading is of the heading's row.
+              if (next.chosen !== null) next.chosen = rowOfPiece(state.doc, next.chosen);
             }
             if (next.chosen !== null && !pieces.some((one) => one.attrs?.id === next.chosen)) next.chosen = null;
             return next.chosen === was.chosen && next.hot === was.hot && next.words === was.words ? was : next;
@@ -79,7 +82,7 @@ export const SectionUpkeep = Extension.create<SectionUpkeepOptions>({
               const at = view.posAtDOM(box, 0);
               const piece = pieceRanges(view.state.doc).find((one) => at >= one.from && at < one.to);
               event.preventDefault();
-              if (piece?.attrs) view.dispatch(chooseSection(view.state, piece.attrs.id));
+              if (piece?.attrs) view.dispatch(chooseSection(view.state, rowOfPiece(view.state.doc, piece.attrs.id)));
               return true;
             },
           },

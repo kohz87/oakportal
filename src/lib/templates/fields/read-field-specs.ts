@@ -1,6 +1,7 @@
 import { fieldLabel } from "@/lib/labels/field-label";
 import { personQuestionLabel } from "@/lib/templates/company-answers/person-question-label";
 import { OPTION_TYPES, type FieldSpec, type FieldType } from "./field-spec";
+import { fieldExtras } from "./field-extras";
 import { inferFieldType } from "./infer-field-type";
 import { asFieldType } from "./as-field-type";
 import { parseFieldChoices } from "./parse-field-choices";
@@ -41,5 +42,5 @@ export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): 
     return { key, label, type: inferred, choices: [], source: "inferred" };
   });
   const isYear = (key: string) => entries.some((item) => item.documentYear === true && settingMatchesEntry(item, key));
-  return specs.map((spec) => (isYear(spec.key) ? { ...spec, documentYear: true } : spec));
+  return specs.map((spec) => ({ ...spec, ...(isYear(spec.key) ? { documentYear: true as const } : {}), ...fieldExtras(entries.find((item) => settingMatchesEntry(item, spec.key))) }));
 }

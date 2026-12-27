@@ -35,7 +35,7 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx": 1,
   "src/app/(staff)/setup/catalog/_components/VariantForm.tsx": 1,
   // The groups a person question lists: several picks.
-  "src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx": 1,
+  "src/components/editor/fields/PersonGroupsField.tsx": 1,
   // The sections to print in a template's preview: several picks from a list.
   "src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx": 1,
   // Ticked rows of the Templates and Sections lists, to move several to the recycle bin.

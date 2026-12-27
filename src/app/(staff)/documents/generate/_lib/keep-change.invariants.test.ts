@@ -129,7 +129,7 @@ const known = (state: WizardState, at: DocumentAt, live: LiveDocument, edits: re
 });
 const at = fc.constantFrom(...EVERY);
 const steps = fc.array(fc.record({ at, edit }), { minLength: 1, maxLength: 6 });
-const read = (state: WizardState, one: DocumentAt) => ({ templateId: one.templateId, word: false, live: make(state, one), record: {}, held: [], asks: [], resolutions: null, agreementId: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, title: "ZZ", version: 1, read: {}, seal: null, ids: {} });
+const read = (state: WizardState, one: DocumentAt) => ({ templateId: one.templateId, word: false, live: make(state, one), record: {}, held: [], asks: [], specs: SPECS, resolutions: null, agreementId: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, title: "ZZ", version: 1, read: {}, seal: null, ids: {} });
 
 describe("a change in one document", () => {
   it("is an answer from which that document is made, and the page it was made on reads as before", () => {

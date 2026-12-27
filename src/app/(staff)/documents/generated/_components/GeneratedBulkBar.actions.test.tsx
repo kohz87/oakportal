@@ -5,7 +5,7 @@ import type { GeneratedRow } from "./GeneratedTable";
 
 // No DOM here: React's state lives in slots the test keeps, and the component is called as a function to see what it would show.
 const hooks = vi.hoisted(() => ({ state: [] as unknown[], s: 0 }));
-const mocks = vi.hoisted(() => ({ toast: vi.fn(), bulk: vi.fn(), send: vi.fn(), zip: vi.fn(), push: vi.fn() }));
+const mocks = vi.hoisted(() => ({ toast: vi.fn(), bulk: vi.fn(), send: vi.fn(), zip: vi.fn(), discard: vi.fn(), push: vi.fn() }));
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useState: (initial: unknown) => {
@@ -31,6 +31,7 @@ vi.mock("@/components/ui", () => ({
 }));
 vi.mock("./BulkResultDialog", () => ({ BulkResultDialog: () => null }));
 vi.mock("../actions/bulk-generated-action", () => ({ bulkGeneratedAction: mocks.bulk }));
+vi.mock("../actions/discard-drafts-action", () => ({ discardDraftsAction: mocks.discard }));
 vi.mock("../actions/send-generated-for-signing-action", () => ({ sendGeneratedForSigningAction: mocks.send }));
 vi.mock("../_lib/download-generated-zip", () => ({ downloadGeneratedZip: mocks.zip }));
 
@@ -40,6 +41,7 @@ const DRAFT_A = { id: "a", title: "ZZ UX TEST a", status: "DRAFT" } as Generated
 const FINAL_A = { id: "a", title: "ZZ UX TEST a", status: "FINALIZED" } as GeneratedRow;
 const DRAFT_B = { id: "b", title: "ZZ UX TEST b", status: "DRAFT" } as GeneratedRow;
 const FINAL_B = { id: "b", title: "ZZ UX TEST b", status: "FINALIZED" } as GeneratedRow;
+const UNMADE_D = { id: "d", title: "ZZ UX TEST d", status: "DRAFT", step: 2 } as GeneratedRow;
 const ARCHIVED_C = { id: "c", title: "ZZ UX TEST c", status: "ARCHIVED" } as GeneratedRow;
 
 function mount(rows: GeneratedRow[]) {
@@ -86,6 +88,35 @@ describe("GeneratedBulkBar actions", () => {
     expect(mount([DRAFT_A]).button("Send for e-signing")).toBeUndefined();
     hooks.state = [];
     expect(mount([FINAL_A]).button("Send for e-signing")).toBeDefined();
+  });
+
+  it("discards only what has made nothing yet, and says what stays", async () => {
+    mocks.discard.mockResolvedValueOnce({ ok: true, outcomes: [{ id: "d", title: "ZZ UX TEST d", outcome: "done", reason: null, link: null }] });
+    const { all, button } = mount([FINAL_A, UNMADE_D]);
+    expect(button("Discard draft")).toBeDefined();
+    expect(all.some((element) => element.props.children === "1 not generated yet: can only be discarded")).toBe(true);
+    (all.find((element) => element.props.title === "Discard 1 draft?")!.props.onConfirm as () => void)();
+    await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledWith("1 discarded, 1 already made left as it is"));
+    expect(mocks.discard).toHaveBeenCalledWith(["d"]);
+    expect(mocks.bulk).not.toHaveBeenCalled();
+  });
+
+  it("never sends a generation that has made nothing yet to an action for documents, and says it was left out", async () => {
+    mocks.bulk.mockResolvedValueOnce({ ok: true, outcomes: [{ id: "a", title: "ZZ UX TEST a", outcome: "done", reason: null, link: null }] });
+    (mount([FINAL_A, UNMADE_D]).button("Archive")!.props.onClick as () => void)();
+    await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledWith("1 archived, 1 not generated yet left out"));
+    expect(mocks.bulk).toHaveBeenCalledWith(expect.objectContaining({ documentIds: ["a"] }));
+    mocks.zip.mockResolvedValueOnce({ ok: true, skipped: [], more: 0 });
+    hooks.state = [];
+    (mount([FINAL_A, UNMADE_D]).button("Download")!.props.onClick as () => void)();
+    await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledWith("1 downloaded, 1 left out"));
+    expect(mocks.zip).toHaveBeenCalledWith(["a"]);
+  });
+
+  it("offers nothing but Discard and Clear for generations that have made nothing yet", () => {
+    const { all } = mount([UNMADE_D, { ...UNMADE_D, id: "e" }]);
+    const words = all.filter((element) => "disabled" in element.props).map((element) => element.props.children);
+    expect(words).toEqual(["Discard drafts", "Clear"]);
   });
 
   it("says why each document was left out of the zip", async () => {

@@ -36,6 +36,8 @@ export type RenderContext = {
   agreement?: OakDocAgreement;
   // A preview: a field without a value stands under its plain name, looking as it prints, not under its code (name-missing-fields.ts).
   namesBlanks?: boolean;
+  // What the fields made in the text and in the library's sections are called, for that.
+  names?: ReadonlyMap<string, string>;
 };
 
 // The printed text of a live field; null when it has no value, and its name is shown in the marker instead.

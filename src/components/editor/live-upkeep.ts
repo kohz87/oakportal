@@ -11,6 +11,7 @@ import { keepLiveSections } from "./keep-live-sections";
 import { keepSignatureIds } from "./keep-signature-ids";
 import { liveDecorations } from "./live-decorations";
 import { livePlace } from "./live-place";
+import { liveProblems } from "./live-problems";
 import { liveSectionView } from "./live-section-view";
 import { madeTextKeys } from "./made-text-keys";
 import { FIELD_DATA } from "./read-field-attrs";
@@ -78,6 +79,8 @@ export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
           },
         },
       }),
+      // After the values: its tooltip counts.
+      liveProblems(),
     ];
   },
 });

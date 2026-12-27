@@ -31,6 +31,8 @@ scripts/one-function-exceptions.json — Files allowed to hold more than one fun
 scripts/screen-paths.json — Paths visited by check-screens
 
 ## tests/integration
+tests/integration/own-fields.test.ts — Integration test: fields made in a template or section asked, renamed, shared and refused
+tests/integration/section-for-each.test.ts — Integration test: a numbered section that prints for each person is one row and one heading
 tests/integration/actions-company-rename.test.ts — Company rename server action
 tests/integration/actions-ssic.test.ts — SSIC list server actions and the picker search
 tests/integration/advisory-lock.test.ts — Tests for the advisory lock helper
@@ -83,6 +85,9 @@ tests/integration/list-company-scope-pages.test.ts — Integration: those four p
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
 tests/integration/live-people-browser.test.ts — The people cards and signature blocks of a live document in a real Chrome
+tests/integration/agreement-lists.test.ts — The two lists of an agreement's letter from setup to e-signing, and that one never changes the other
+tests/integration/agreement-signers.test.ts — Who is asked to sign a service agreement: with and without specimens, somebody who left, somebody twice, a representative without an email
+tests/integration/agreement-lists-browser.test.ts — The same two cards in a real Chrome, and a table that repeats a row without gaps on the page, in print and in Word
 tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
 tests/integration/left-blank-details.test.ts — What documents of a converted template tell of the empty details of people, when made, edited and restored, and when a condition on one refuses them
 tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows and who may Retry them
@@ -229,6 +234,7 @@ tests/integration/shared-crm.test.ts — Tests for ACRA, audit history, communic
 tests/integration/store-file.test.ts — File storage tests
 
 ## tests
+tests/own-fields-browser.test.ts — Tests: a field made, renamed, removed and a clash answered in the template editor, in Chrome
 tests/search-box-height-css.test.ts — Checks the shared search box is capped at its own height, so a column parent cannot stretch it
 tests/setup.ts — Sets TZ to Asia/Singapore, a temp storage folder per test file (removed afterwards) and the property-test seed
 tests/contacts-screens-css.test.ts — Checks the layout rules for the duplicate pair row, the purpose ticks and the contact type label.
@@ -1182,6 +1188,12 @@ tests/helpers/old-backup/tar-entry.ts — type of an archive entry in memory
 tests/helpers/old-backup/with-file-handle.ts — runs a function on bytes put in a temporary file
 tests/helpers/make-live-example.ts — A live document made from a template in a test, with the sections its rules, defaults and these ticks give
 tests/helpers/open-live-screen.ts — Puts the live document screen on a page in a real Chrome, with its two actions stood in for
+tests/helpers/read-sheet-pages.ts — The letters on each sheet of an editor, by where they are on the screen
+tests/helpers/read-pdf-pages.ts — The letters on each page of a PDF
+tests/helpers/read-pdf-lines.ts — the letters of each line of each page of a PDF
+tests/helpers/cut-table-sections.ts — the sections a table with a row for each director turns into
+tests/sheet-people-browser.test.ts — tables with a row for each person, and people that move, on the sheets of the editor against the PDF
+tests/helpers/read-margin-ink.ts — how many dark dots each page of a PDF has in its margins, beside the letterhead
 tests/helpers/posted-by-form.ts — What a drawn form posts
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
 tests/integration/workspace-restore-signing-links.test.ts — A restore never reopens a signing link on an envelope voided or expired since the backup.
@@ -1225,6 +1237,10 @@ tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made
 tests/helpers/open-template-screen.ts — Puts the page of a template, or the editor of a library section, in Chrome without a server
 tests/helpers/resolution-live-cases.ts — Lists of resolutions in any order, on or off, and the documents they give, for property tests
 tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen breaks its lines where the made document does
+tests/sheet-breaks-browser.test.ts — Property test in Chrome: every sheet of a live document has the words of that page of its PDF
+tests/sheet-editors-browser.test.ts — The same for a template, a section of the library and an older made document
+tests/sheet-print-browser.test.ts — The browser's own Print gives the sheets alone, each on a page
+tests/sheet-keys-browser.test.ts — Arrows, selecting, Undo and the cursor's place where a paragraph goes over to the next sheet
 tests/toast-above-bar-browser.test.ts — In Chrome: messages never cover the floating bar or the save bar of a page, whatever their number, length and window
 tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network
 
@@ -1474,6 +1490,7 @@ tests/integration/intake-agent-plain-words.test.ts — integration tests: an age
 tests/integration/generation-list-and-drafts.test.ts — Tests unfinished generations in the list, its pages and sorts, and the workflow of a made draft
 tests/integration/resolution-word-print.test.ts — Tests that a Word resolution prints the same in PDF and Word, converted now or before, and that drafts are mended and finalised documents are not
 tests/integration/setup-people.test.ts — Tests picking anybody for a list of people of one document
+tests/integration/setup-people-browser.test.ts — The order of people before a document is made, kept in its draft, and the rows on the lines of the sections, in a real Chrome
 tests/integration/finalise-stops.test.ts — A missing section, a scope of work and old dates stop a draft in the same words for Finalise, envelope, automation, count and page
 tests/integration/repaired-sections.test.ts — Dates in parts inside library sections and scopes of work, in new documents and older drafts
 tests/integration/drafts-and-a-clearing.test.ts — A draft before, during and after a clearing, its Undo and the purge

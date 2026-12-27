@@ -1,5 +1,6 @@
 "use client";
 
+import { ownValue } from "@/lib/own-value";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Card } from "@/components/ui/Card";
 import { FieldWarning } from "@/components/ui/FieldWarning";
@@ -60,11 +61,13 @@ const NOBODY: Readonly<Record<string, string>> = {};
 // The screen of one document that is not made yet: the live editor (LiveDesk), where every answer is this document's own.
 export function SetupDesk({ at, one, company, companyName, state, latest, change, documents, nameOf, userId, onNextDocument, startAtBlank }: SetupDeskProps) {
   const { companyId, templateId } = at;
-  const { specs, lists } = company;
+  const { lists } = company;
+  // As this document asks them: another template of the batch may have another field under the same key.
+  const { specs } = one;
   const { shared, questions } = useMemo(() => splitCompanyQuestions(specs), [specs]);
   const about = documentAnswers(state, at).personAnswers;
   const reader = useSetupReader(at, latest, documents.picked);
-  const answerOf = (key: string) => documentAnswers(latest(), at).companyAnswers[key];
+  const answerOf = (key: string) => ownValue(documentAnswers(latest(), at).companyAnswers, key);
   const problems = documentProblems(state, company, at);
   // Said above the document (SetupNotices), so not a second time in the line over its text.
   const stops = documentStops(company, templateId);
@@ -118,7 +121,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
   const underPerson = (list: string, key: string): ReactNode => {
     const section = lists.find(({ section: tag }) => tag === listTag(lists, list));
     if (!section) return null;
-    const party = [...section.companies.flatMap(offeredTo), ...company.everyone, ...Object.values(state.pickedContacts)].find((known) => known.key === key);
+    const party = [...section.companies.flatMap(offeredTo), ...(company.everyone ?? []), ...Object.values(state.pickedContacts)].find((known) => known.key === key);
     return (
       <SetupPersonAsks
         section={section}
@@ -138,7 +141,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
     );
   };
   const onFound = (party: Party) => void change((now) => ({ ...now, pickedContacts: { ...now.pickedContacts, [party.key]: party } }));
-  const asks: DeskAsks = { reader, source: company.source, names: NOBODY, sourceText: setupSourceText, problems, answerOf: (key) => documentAnswers(state, at).companyAnswers[key], contacts: state.pickedContacts, onFound };
+  const asks: DeskAsks = { reader, source: company.source, names: NOBODY, sourceText: setupSourceText, problems, answerOf: (key) => ownValue(documentAnswers(state, at).companyAnswers, key), contacts: state.pickedContacts, onFound };
   const offered = useMemo(() => Object.fromEntries(lists.map((section) => [section.section.replaceAll("-", "_").replaceAll("+", "__"), section.companies.flatMap(offeredTo)])), [lists]);
   const given: ResolutionList | null = one.resolutions && { subject: one.resolutions.subject, items: one.resolutions.items };
   return (

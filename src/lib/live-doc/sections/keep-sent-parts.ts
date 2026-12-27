@@ -28,5 +28,7 @@ export function keepSentParts(state: LiveState, after: LiveState, pieces: readon
   };
   const listed = <T extends LivePerson>(all: Readonly<Record<string, T[]>>): Record<string, T[]> =>
     Object.fromEntries(Object.entries(all).flatMap(([list, people]) => (!printed.has(list) ? [[list, people]] : Object.hasOwn(after.people, list) ? [[list, people.map((one) => known(list, one))]] : [])));
-  return { ...state, fields, fieldOrder, people: listed(state.people), removedPeople: listed(state.removedPeople) };
+  const { itemFields, ...others } = state;
+  const about = Object.entries(itemFields ?? {}).filter(([key]) => !pieces.some((piece) => Object.hasOwn(piece.state.itemFields ?? {}, key)) || Object.hasOwn(after.itemFields ?? {}, key));
+  return { ...others, ...(about.length > 0 ? { itemFields: Object.fromEntries(about) } : {}), fields, fieldOrder, people: listed(state.people), removedPeople: listed(state.removedPeople) };
 }

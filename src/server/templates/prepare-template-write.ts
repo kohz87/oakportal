@@ -7,6 +7,8 @@ import { stampLetter } from "@/lib/templates/letter/stamp-letter";
 import { tidyLetter } from "@/lib/templates/letter/tidy-letter";
 import { renderTemplateBody } from "@/lib/templates/render-template-body";
 import { sanitizeTemplateHtml } from "@/lib/templates/sanitize-template-html";
+import { keepDefinitions } from "@/lib/templates/own-fields/keep-definitions";
+import { withDefinitions } from "@/lib/templates/own-fields/with-definitions";
 import { fieldsBySection } from "@/lib/templates/sections/fields-by-section";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -22,10 +24,11 @@ export type PreparedTemplate = {
 // Give a template's standard clauses to count the fields inside them too, in the section that names the clause.
 // before: the stored editor JSON the text was made from, whose rule for fonts and sizes it keeps (letter-rule.ts); without it the text is new.
 export function prepareTemplateWrite(given: TiptapNode, clauses: PartialMap = new Map(), before?: unknown): PreparedTemplate {
-  const doc = stampLetter(tidyLetter(given), before === undefined ? "now" : letterRule(readLetter(before)));
+  const doc = keepDefinitions(stampLetter(tidyLetter(given), before === undefined ? "now" : letterRule(readLetter(before))), clauses);
   return {
     contentJson: toInputJsonObject(doc),
     content: sanitizeTemplateHtml(renderTemplateBody(doc, {}, new Map(), "source"), "now"),
-    placeholders: fieldsBySection(doc, clauses).map((use) => ({ type: "field", ...(listSections(doc).length === 0 ? { key: use.key } : use) })),
+    // Of the fields made in a section of the library only the key is stored: what they are is read from the library each time (load-batch-templates.ts).
+    placeholders: withDefinitions(fieldsBySection(doc, clauses).map((use) => ({ type: "field", ...(listSections(doc).length === 0 ? { key: use.key } : use) })), doc, new Map()) as Prisma.InputJsonArray,
   };
 }

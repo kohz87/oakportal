@@ -9,6 +9,7 @@ import { withChosenAgreement } from "./agreement/with-chosen-agreement";
 import { documentTemplate } from "./resolutions/document-template";
 import { readOwnValues } from "./read-own-values";
 import { loadBatchTemplates } from "./sections/load-batch-templates";
+import { readItemSections } from "./sections/read-item-sections";
 
 // One batch item with its batch and generated document, and every template of the batch as it was when the batch started (template is the
 // item's own), with its sections. A batch that was started finishes: templates and sections that went to the recycle bin since still count. A document that was made already is made again only with
@@ -38,7 +39,7 @@ export async function loadBatchItemContext(ctx: Ctx, batchId: string, itemId: st
     const own = readItemResolutions(row.configuration) ?? undefined;
     // Only what this document itself prints can stop it.
     const tell = row.generatedDocumentId === document.id ? undefined : () => undefined;
-    return [documentTemplate(ctx, { template, own, sections: readItemArrangement(row.configuration), master: { ...shared, ...readOwnValues(row.configuration) }, preset: null, partials, evenBinned }, tell).then((made) => ({ id: row.generatedDocumentId, ...made }))];
+    return [documentTemplate(ctx, { template, own, sections: readItemArrangement(row.configuration), ticks: readItemSections(row.configuration), master: { ...shared, ...readOwnValues(row.configuration) }, preset: null, partials, evenBinned }, tell).then((made) => ({ id: row.generatedDocumentId, ...made }))];
   }));
   const mine = sources.find((one) => one.id === document.id)!;
   // The text of its template may not be the one it was started with (load-batch-templates.ts).

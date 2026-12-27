@@ -10,7 +10,7 @@ const text = (value: string) => ({ type: "paragraph", content: value ? [{ type: 
 const heading = { type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "ZZ OPENING" }] };
 const section = (id: string, ...content: object[]) => ({ type: "oakSection", attrs: { ...newSectionAttrs(id, "ZZ OPENING", "on"), numbered: true }, content });
 const company = (sections: object[], problems: object[] = [], word = false) =>
-  ({ specs: [], problems, documents: [{ templateId: "t1", word, asks: [], live: { doc: { type: "doc", content: sections }, state: { fields: {}, fieldOrder: [], sections: Object.fromEntries(sections.map((one) => [(one as { attrs: { id: string } }).attrs.id, { on: true }])), sectionOrder: sections.map((one) => (one as { attrs: { id: string } }).attrs.id), people: {}, removedPeople: {} } } }] }) as unknown as OpenedCompany;
+  ({ specs: [], problems, documents: [{ templateId: "t1", specs: [], word, asks: [], live: { doc: { type: "doc", content: sections }, state: { fields: {}, fieldOrder: [], sections: Object.fromEntries(sections.map((one) => [(one as { attrs: { id: string } }).attrs.id, { on: true }])), sectionOrder: sections.map((one) => (one as { attrs: { id: string } }).attrs.id), people: {}, removedPeople: {} } } }] }) as unknown as OpenedCompany;
 
 it("a document is complete only when nobody has to be chosen and every resolution says something", () => {
   expect(documentToDo(state, undefined, at)).toBeNull();

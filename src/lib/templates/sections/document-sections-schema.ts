@@ -6,8 +6,9 @@ import { SECTION_USES, sectionIdSchema } from "./oak-node-schemas";
 const id = sectionIdSchema.refine(isAddedSection, "This section's id is not valid.");
 
 // A section somebody added to one document: one of the library, by its reference name, whose words the server reads itself, or one they wrote. A scope of work is only ever of the library.
+// once: the heading of one that is for each person prints once, above what each of them gets. One that was added before that was possible has a heading for each, and stays so.
 export const addedSectionSchema = z.union([
-  z.strictObject({ id, library: z.string().min(1).max(200) }),
+  z.strictObject({ id, library: z.string().min(1).max(200), once: z.literal(true).optional() }),
   z.strictObject({
     id,
     own: z.strictObject({ name: z.string().trim().min(1).max(200), category: z.enum([SECTION_KINDS.ordinary.category, SECTION_KINDS.resolution.category]), wording: z.string().max(20_000, "The wording is too long."), use: z.enum(SECTION_USES) }),

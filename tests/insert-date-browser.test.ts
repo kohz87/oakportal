@@ -37,8 +37,8 @@ describe.skipIf(!existsSync(chromePath()))("a date to ask for, put in a section 
       await page.locator(".tpl-page-text p").click();
       await page.keyboard.press("End");
       await page.locator("::-p-text(Insert field)").click();
-      // First: the menu is longer than the window.
-      expect((await items(page)).slice(0, 3)).toEqual(["Resolution date", "Meeting date", "Letter date"]);
+      // A field of its own first, then the dates: the menu is longer than the window.
+      expect((await items(page)).slice(0, 4)).toEqual(["New field", "Resolution date", "Meeting date", "Letter date"]);
       await pick(page, "Resolution date");
       expect(await items(page)).toEqual(LOOKS);
       await pick(page, look);

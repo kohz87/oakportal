@@ -75,7 +75,7 @@ async function play(documentId: string, all: readonly Step[]) {
     const one = rows[a % rows.length]!;
     const id = "here-" + at;
     if (what === "library" || what === "own") {
-      const piece = await pick(documentId, what === "own" ? written(id) : { id, library: LIBRARY[a % LIBRARY.length]! });
+      const piece = await pick(documentId, what === "own" ? written(id) : { id, library: LIBRARY[a % LIBRARY.length]!, ...(b % 2 ? { once: true as const } : {}) });
       signed = [...signed, piece];
       live = join(live, piece, id, b % (rows.length + 1));
     } else if (what === "move") live = moveLiveSection(live, one.id, b % rows.length);

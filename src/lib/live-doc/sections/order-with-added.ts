@@ -4,6 +4,7 @@ import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema"
 import { holdsSignPlace } from "@/lib/templates/signatures/holds-sign-place";
 import { chosenSections } from "../chosen-sections";
 import type { LiveDocument } from "../live-document";
+import { textSectionAttrs } from "../text-section-attrs";
 import { sectionGroups } from "./section-groups";
 
 // The order of a document's sections with new ones (ids) at a place in its list, from 0. A text without sections is one that always prints, so it has a place too. numbered: one of them is a resolution. Those
@@ -12,7 +13,7 @@ import { sectionGroups } from "./section-groups";
 export function orderWithAdded(live: LiveDocument, ids: readonly string[], index: number, numbered: boolean): string[] {
   const { doc, state } = live;
   if (state.sectionOrder.length === 0) return ["text-1"].toSpliced(index, 0, ...ids).concat(numbered && index > 0 && cutAtSignatures(doc.content ?? []) !== null ? [SIGNED_TEXT_ID] : []);
-  const groups = sectionGroups(state);
+  const groups = sectionGroups(state, textSectionAttrs(doc));
   let place = Math.min(index, groups.length);
   if (numbered) {
     const nodes = new Map(chosenSections(live).map((node) => [node.attrs.id, node]));

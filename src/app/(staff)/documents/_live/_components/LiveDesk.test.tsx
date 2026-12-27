@@ -5,6 +5,7 @@ import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { DEFAULT_MARGINS } from "@/lib/templates/template-page-css";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { makeLiveExample } from "../../../../../../tests/helpers/make-live-example";
+import type { LiveItemFields } from "@/lib/live-doc/live-state-schema";
 import { liveSectionRows } from "@/lib/live-doc/sections/live-section-rows";
 import type { LiveDeskState } from "../_lib/use-live-desk";
 import { LiveDesk } from "./LiveDesk";
@@ -15,8 +16,9 @@ vi.mock("../../generate/actions/search-party-contacts-action", () => ({ searchPa
 
 describe("the questions beside a live document", () => {
   const line = (text: string): TiptapNode => ({ type: "paragraph", content: [{ type: "text", text }] });
-  const side = (content: TiptapNode[], data: Record<string, unknown> = {}) => {
-    const live = makeLiveExample({ type: "doc", content }, data);
+  const side = (content: TiptapNode[], data: Record<string, unknown> = {}, itemFields?: LiveItemFields) => {
+    const example = makeLiveExample({ type: "doc", content }, data);
+    const live = itemFields ? { ...example, state: { ...example.state, itemFields } } : example;
     const desk = { editor: null, doc: null, live, popAt: null, picking: null, sections: { rows: liveSectionRows(live), chosen: null, hot: null } } as unknown as LiveDeskState;
     const html = renderToStaticMarkup(
       <ToastProvider>
@@ -53,6 +55,15 @@ describe("the questions beside a live document", () => {
     ], { "repeat.directors": [{ key: "officer:a", idKey: null, fromContacts: false, values: { "director.name": "ZZ Tan" } }] });
     const titles = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((match) => match[1]);
     expect(titles).toEqual(["Directors", "Sections", "Questions"]);
+  });
+
+  it("asks what a template asks about each signer of an agreement under their name, orange until it is answered unless it may stay blank", () => {
+    const list = "repeat.signers";
+    const signer = { key: "officer:a", idKey: null, fromContacts: false, values: { "signer.name": "ZZ Tan", "signer.role": "Director", "item.zz_share": "", "item.zz_note": "", "item.zz_sum": "1,200.00" } };
+    const html = side([{ type: "oakSection", attrs: { ...newSectionAttrs("a", "ZZ Each", "on"), repeat: "signers" }, content: [line("{{signer.name}} {{item.zz_share}} {{item.zz_note}} {{item.zz_sum}}")] }], { [list]: [signer] }, { "item.zz_share": { label: "Shares held", type: "number" }, "item.zz_note": { label: "Remark", type: "text", optional: true }, "item.zz_sum": { label: "Sum", type: "currency" } });
+    const mark = (label: string) => new RegExp('class="field mark-(\\w+)"[^>]*>(?:(?!class="field).)*?' + label).exec(html)?.[1];
+    expect([mark("Shares held"), mark("Remark"), mark("Sum")]).toEqual(["open", "quiet", "filled"]);
+    expect(html).toMatch(/value="1,?200(\.00)?"/);
   });
 
   it("a question says how it stands in words, beside its mark: to fill in, filled in, or only not answered", () => {

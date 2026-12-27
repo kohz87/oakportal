@@ -1,0 +1,34 @@
+/* The sheets a document prints on, under each other in its editor (components/editor/sheets). The measures come from the page (sheet-box.ts); what is on a sheet is printed by template-page-css.ts, and
+   templates.css keeps to that, so that the words of a page fill it here as there. */
+.oak-sheets-room{width:100%;min-width:0}
+.tpl-paper.oak-paper{position:relative;isolation:isolate;width:var(--sheet-width);max-width:none;min-height:var(--sheet-height);padding:var(--sheet-top) 0 0 var(--sheet-left);background:none;box-shadow:none;border-radius:0;overflow-x:clip;overflow-clip-margin:16px;overflow-wrap:break-word;font-family:var(--doc-font,Gelasio,Georgia,"Times New Roman",serif);text-rendering:geometricPrecision;overflow-anchor:none}
+.tpl-paper.oak-paper .ProseMirror{width:var(--sheet-text)}
+.tpl-paper.oak-paper>:not(.oak-sheets){max-width:var(--sheet-text)}
+.oak-sheets{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.oak-sheet{position:absolute;left:0;right:0;border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 24px -18px rgba(0,0,0,.4)}
+/* The room before a page: a line of its own in a paragraph, a row of a table, or space above a block. */
+.oak-room{display:inline-block;width:100%;height:var(--oak-room,0);vertical-align:top;user-select:none;cursor:default}
+tr.oak-room{display:table-row}
+.tpl-paper [data-oak-room]:not(.oak-room){margin-top:var(--oak-room,0)!important}
+/* A phone: letters to read, on sheets as long as their words. */
+.tpl-paper.oak-paper[data-flow]{width:100%;min-height:0;padding:28px 18px 0;overflow-wrap:anywhere}
+.tpl-paper.oak-paper[data-flow] .ProseMirror{width:auto;text-justify:none}.tpl-paper.oak-paper[data-flow] .ProseMirror table{table-layout:fixed}
+/* A word too long for its place, as the PDF breaks it (place-cuts.ts): after each piece, by a space without width (200B), and in one that is still too wide anywhere. */
+.oak-piece::after{content:"\200B"}.oak-piece-in{overflow-wrap:anywhere}
+/* The pieces of a table that prints as one: each cell as wide as there (place-cuts.ts). */
+.tpl-paper.oak-paper:not([data-flow]) .oak-cols{width:var(--oak-cols)!important}.tpl-paper.oak-paper:not([data-flow]) .oak-col{width:var(--oak-col)!important;box-sizing:border-box!important}
+/* Words of an older document that stand in no paragraph print without the space after one. The editor makes a paragraph of them, which is saved with the first change. */
+.tpl-paper .ProseMirror .oak-bare{margin-bottom:0}
+/* The editor's own mark before a field that starts a line takes no part in the line: a word that breaks inside would else begin under it. */
+.ProseMirror-separator:has(+.oak-field>.oak-piece-in:first-child){position:absolute}
+/* The browser's own Print: the sheets and nothing else of the screen, one on each page (sheet-style.ts). */
+@media print{
+html:has(.oak-paper) body :not(.oak-paper,.oak-paper *,:has(.oak-paper)){display:none!important}
+html:has(.oak-paper),:has(.oak-paper){display:block!important;position:static!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:visible!important;background:none!important;box-shadow:none!important;transform:none!important}
+.tpl-paper.oak-paper,.tpl-paper.oak-paper[data-flow]{width:var(--sheet-width);margin:0;padding:var(--sheet-top) 0 0 var(--sheet-left);overflow:visible;overflow-wrap:break-word;zoom:1!important;--oak-line:0px!important}
+.tpl-paper.oak-paper .ProseMirror,.tpl-paper.oak-paper[data-flow] .ProseMirror{width:var(--sheet-text);text-justify:auto}.tpl-paper.oak-paper[data-flow] .ProseMirror table{table-layout:auto}
+.tpl-paper.oak-paper .oak-cols{width:var(--oak-cols)!important}.tpl-paper.oak-paper .oak-col{width:var(--oak-col)!important;box-sizing:border-box!important}
+.oak-sheets{z-index:1}.oak-sheet{z-index:0;border-radius:0;box-shadow:none;background:none}.oak-room{display:grid;grid-template-columns:minmax(0,var(--oak-wide,0))}
+.oak-sheet::before,.oak-sheet::after{content:"";position:absolute;z-index:-1;left:0;right:0;border-top:0 solid #fff}.oak-sheet::before{top:0}.oak-sheet::after{bottom:-1px}
+.tpl-paper .tpl-sec{background:none;box-shadow:none}.tpl-paper .tpl-sec-off,.tpl-paper .tpl-sign-for{display:none}
+}

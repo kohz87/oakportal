@@ -27,7 +27,7 @@ export interface FieldTypesCardProps {
 }
 
 // The template's field types, set here for both Word and app-made templates. Only a type set here is saved; a type the template already
-// gives stays as it is when a field is left on Automatic.
+// gives stays as it is when a field is left on Automatic. A field made in the text is changed there (Insert field) and is not listed.
 export function FieldTypesCard({ templateId, specs, canEdit, primary = false, asksYear = false }: FieldTypesCardProps) {
   const toast = useToast();
   const token = useContext(TemplateVersionContext);
@@ -69,8 +69,8 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false, as
       const draft = drafts[spec.key] ?? { type: null, options: "" };
       return {
         key: spec.key,
-        valueType: draft.type,
-        options: draft.type && OPTION_TYPES.includes(draft.type) ? readOptionLines(draft.options, draft.type === "choice" ? spec.choices : []) : [],
+        valueType: spec.own ? null : draft.type,
+        options: !spec.own && draft.type && OPTION_TYPES.includes(draft.type) ? readOptionLines(draft.options, draft.type === "choice" ? spec.choices : []) : [],
       };
     });
     const result = await token.save(
@@ -85,7 +85,7 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false, as
   return (
     <Card id="field-types" title="Field types" subtitle="Set the type of each value so it gets the right box and prints the right way.">
       <form onSubmit={(event) => void save(event)} className="field-types-form">
-        {specs.map((spec) => {
+        {specs.filter((spec) => !spec.own).map((spec) => {
           const draft = drafts[spec.key] ?? { type: null, options: "" };
           return (
             <FieldTypeRow

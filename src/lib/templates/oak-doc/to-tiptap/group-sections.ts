@@ -11,13 +11,13 @@ import { isSpareLine } from "./is-spare-line";
 import { listNodes } from "./list-nodes";
 import { nameOfBlocks } from "./name-of-blocks";
 import { sameCondition } from "./same-condition";
-
-type Part = Pick<Block, "rule" | "repeat"> & { breakBefore: boolean; blocks: Block[]; isRoom?: true };
+import type { SectionPart } from "./section-part";
+import { cutRepeatHeads } from "./cut-repeat-heads";
 
 // The blocks as sections: a new one wherever the condition, the list or the page changes. Blank lines between two sections stay, in the
-// text beside them that always prints. A document with none of these stays plain text without sections. Also says which list each repeated section is for.
+// text beside them that always prints. A document with none of these stays plain text without sections. A numbered heading right over a list of people is one section of the list with it (cut-repeat-heads.ts). Also says which list each repeated section is for.
 export function groupSections(cx: Converter, blocks: readonly Block[], makeId: () => string): { content: TiptapNode[]; repeats: Record<string, string> } {
-  const parts: Part[] = [];
+  const parts: SectionPart[] = [];
   for (const [index, block] of blocks.entries()) {
     const before = blocks[index - 1];
     const last = parts.at(-1);
@@ -32,11 +32,11 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
     else parts.push({ rule: block.rule, repeat: block.repeat, breakBefore: breaks && parts.length > 0, blocks: [block] });
   }
   if (!parts.some((part) => part.rule || part.repeat || part.breakBefore)) return { content: listNodes(blocks), repeats: {} };
-  const kept: Part[] = [];
+  const whole: SectionPart[] = [];
   let carried = false;
   for (const part of parts) {
-    const isFree = (one: Part | undefined) => one !== undefined && !one.rule && !one.repeat;
-    const last = kept.at(-1);
+    const isFree = (one: SectionPart | undefined) => one !== undefined && !one.rule && !one.repeat;
+    const last = whole.at(-1);
     const isRoom = isFree(part) && part.blocks.every(({ node }) => isSpareLine(cx, node));
     if (isRoom && part.breakBefore) carried = true;
     // Room at the top of a page stays there: it goes with what follows.
@@ -44,13 +44,14 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
     else if (isRoom) {
       const next = parts[parts.indexOf(part) + 1];
       if (next && isFree(next) && !next.breakBefore) next.blocks.unshift(...part.blocks);
-      else kept.push({ ...part, breakBefore: false, isRoom: true });
+      else whole.push({ ...part, breakBefore: false, isRoom: true });
     } else {
-      kept.push({ ...part, breakBefore: part.breakBefore || carried });
+      whole.push({ ...part, breakBefore: part.breakBefore || carried });
       carried = false;
     }
   }
-  const lists = new Map<string, Part>();
+  const kept = cutRepeatHeads(cx, whole);
+  const lists = new Map<string, SectionPart>();
   for (const part of kept) {
     for (const { list, place } of part.blocks) {
       if (!list?.ordered || !list.list) continue;
@@ -62,6 +63,7 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
     }
   }
   const repeats: Record<string, string> = {};
+  let head: string | null = null;
   const content = kept.flatMap((part): TiptapNode[] => {
     // Room between two parts that come and go stands outside them.
     if (part.isRoom) {
@@ -71,6 +73,8 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
     // An empty line that prints on a condition or for each person is room too: a live document would take it for a section somebody emptied.
     if (part.blocks.every(({ node }) => isSpareLine(cx, node))) for (const { node } of part.blocks) if (cx.formats.has(node)) cx.formats.set(node, { ...cx.formats.get(node)!, isRoom: true });
     const id = makeId();
+    const partOf = head;
+    head = part.isHead ? id : null;
     if (part.repeat) repeats[id] = part.repeat.tag;
     const setting = part.rule ? convertCondition(part.rule, part.repeat?.kind ?? null) : null;
     return [{
@@ -83,6 +87,7 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
         repeat: part.repeat?.kind ?? null,
         ...(part.repeat?.kind === "resolutions" ? { numberStop: true } : {}),
         ...(part.repeat?.posts ? { posts: part.repeat.posts } : {}),
+        ...(partOf ? { partOf } : {}),
       },
       content: listNodes(part.blocks),
     }];

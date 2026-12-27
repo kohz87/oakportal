@@ -42,9 +42,9 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
     throw new ValidationError("A batch can make at most " + MAX_BATCH_ITEMS + " documents. Pick fewer templates or companies.");
   }
   if (ctx.actor !== "person" && Object.keys(args.own).length > 0) throw new PermissionError("Only a person can answer for one document.");
-  const { companies, partials, questions, documents } = await prepareBatch(ctx, args);
+  const { masterValues, companies, partials, documents } = await prepareBatch(ctx, args);
   const idNumbers = (await mayPrintFullIds(ctx))
-    ? await listBatchIdNumbers(ctx, documents.map(({ source, decisions, company, picks, answers }) => ({ template: source, decisions, companyId: company.id, picks, answers })), partials, questions)
+    ? await listBatchIdNumbers(ctx, documents.map(({ source, decisions, company, picks, answers, questions }) => ({ template: source, decisions, companyId: company.id, picks, answers, questions })), partials)
     : { fields: [], count: 0 };
   const workspaceId = ctx.workspaceId;
 
@@ -56,7 +56,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
         workspaceId,
         createdById: userId,
         primaryCompanyId: companies[0]!.id,
-        masterFieldValues: args.masterValues,
+        masterFieldValues: masterValues,
         status: "DRAFT",
       },
     });

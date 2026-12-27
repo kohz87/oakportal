@@ -69,7 +69,7 @@ export function addLiveSections(live: LiveDocument, piece: LiveDocument, order: 
   return arrangeLive(
     {
       doc: { ...doc, content },
-      state: { ...state, sections, sectionOrder, people, removedPeople, fields: { ...state.fields, ...Object.fromEntries(asked.map((key) => [key, piece.state.fields[key]!])) }, fieldOrder: [...state.fieldOrder, ...asked] },
+      state: { ...state, ...(piece.state.itemFields ? { itemFields: { ...piece.state.itemFields, ...state.itemFields } } : {}), sections, sectionOrder, people, removedPeople, fields: { ...state.fields, ...Object.fromEntries(asked.map((key) => [key, piece.state.fields[key]!])) }, fieldOrder: [...state.fieldOrder, ...asked] },
     },
     order,
   );

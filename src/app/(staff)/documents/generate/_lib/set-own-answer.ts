@@ -5,7 +5,7 @@ import { setOwnDocument } from "./set-own-document";
 import { withoutKey } from "./without-key";
 
 // The kinds of answers that are kept by question or list.
-type ByKey = "masterValues" | "companyAnswers" | "people" | "personAnswers";
+type ByKey = "masterValues" | "companyAnswers" | "people" | "peopleOrder" | "personAnswers";
 
 // Gives one document an answer of its own, or with undefined takes it away, so the document has the default of the records again. No empty lists are left behind.
 export function setOwnAnswer<K extends ByKey>(own: OwnAnswers, at: DocumentAt, kind: K, key: string, answer: NonNullable<OwnDocumentAnswers[K]>[string] | undefined): OwnAnswers {

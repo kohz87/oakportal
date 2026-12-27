@@ -1,8 +1,8 @@
 import type { OakDocItem } from "@/lib/templates/oak-doc/oak-doc-types";
 import type { RepeatRow } from "./repeat-row";
 
-// idKey: whose full ID number the person's masked one stands for (see OakDocItem, also for fromContacts).
-export type RepeatPerson = RepeatRow & { idKey?: string; fromContacts?: true };
+// idKey: whose full ID number the person's masked one stands for (see OakDocItem, also for fromContacts). typed: on no record, so every detail is a person's to type.
+export type RepeatPerson = RepeatRow & { idKey?: string; fromContacts?: true; typed?: true };
 
 // The people of a list as the rows a repeated section prints, each with its own key: a second shareholding of one person becomes "key#2".
 export function toRepeatRows(items: readonly OakDocItem[]): RepeatPerson[] {

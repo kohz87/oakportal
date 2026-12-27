@@ -32,7 +32,7 @@ const make = (templateId: string, { blank, ref, headline, nobody, told }: Gaps) 
     { bank: blank ? "" : "ZZ Bank", "repeat.directors": [] },
     { ticks: { away: false, ...(headline ? { one: false } : {}) } },
   );
-  return { document: { templateId, live, made: live, word: false, asks: [], lost: false, aside: [] }, problems: told ? [{ templateId, message: "ZZ stops " + templateId + "." }] : [] };
+  return { document: { templateId, specs: [], live, made: live, word: false, asks: [], lost: false, aside: [] }, problems: told ? [{ templateId, message: "ZZ stops " + templateId + "." }] : [] };
 };
 
 it("the tab, the pill, the next document and the bar say the same of every document: complete for one is complete for all", () => {

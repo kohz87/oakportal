@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
+import { useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
 import { readLetter } from "@/lib/templates/letter/read-letter";
+import type { SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
+import { DEFAULT_MARGINS } from "@/lib/templates/template-page-css";
 import { buildEditorExtensions } from "./editor-extensions";
+import { PasteFields } from "./fields/PasteFields";
 import { LibraryToolbar } from "./LibraryToolbar";
 import type { PartialOption } from "./PartialMenu";
 import { SECTION_NUMBER } from "./section-number";
+import { SheetPaper } from "./sheets/SheetPaper";
 import { useSideHeight } from "./use-side-height";
 
 export interface LibraryEditorProps {
@@ -24,15 +28,20 @@ export interface LibraryEditorProps {
   canEdit: boolean;
   numbered: boolean;
   numberStop: boolean;
+  /** The list of people it prints for each of, when it does. */
+  repeat?: SectionRepeat | null;
   /** The heading kept beside the wording, printed above it; it then has the number. */
   heading: string;
   /** What stands beside the text. editor is null until the text is there. */
   side: (editor: Editor | null) => ReactNode;
 }
 
-// The editor of one section of the library: what is set about it at the left, its wording on a short sheet at the right, with the number it prints with. One page scroll: the left column
+// A section has no page of its own: it is shown on the one most templates print on.
+const PAPER = { pageSize: "A4", margins: DEFAULT_MARGINS };
+
+// The editor of one section of the library: what is set about it at the left, its wording at the right on the sheets it fills when printed alone, with the number it prints with. One page scroll: the left column
 // follows along.
-export function LibraryEditor({ initial, oldText = null, onOpened, onChange, sections, canEdit, numbered, numberStop, heading, side }: LibraryEditorProps) {
+export function LibraryEditor({ initial, oldText = null, onOpened, onChange, sections, canEdit, numbered, numberStop, repeat, heading, side }: LibraryEditorProps) {
   const [opened] = useState(() => {
     const json: unknown = initial === "" ? null : JSON.parse(initial);
     return isTiptapNode(json) ? readLetter(json) : undefined;
@@ -61,17 +70,24 @@ export function LibraryEditor({ initial, oldText = null, onOpened, onChange, sec
     <div className="tpl-two tpl-lib">
       <div className="tpl-side" ref={sideRef}>
         {side(editor)}
+        {editor ? <PasteFields editor={editor} place="section" /> : null}
       </div>
       <div className="tpl-editor">
-        {canEdit ? <LibraryToolbar editor={editor} sections={sections} /> : null}
-        <div className="tpl-paper">
+        {canEdit ? <LibraryToolbar editor={editor} sections={sections} repeat={repeat} /> : null}
+        <SheetPaper
+          editor={editor}
+          paper={PAPER}
+          letter={null}
+          margins={null}
+          copy={async (follows) => (await import("./sheets/print-library")).printLibrary(editor!.state.doc, { heading, numbered, numberStop }, follows)}
+          follows={[heading, numbered, numberStop]}
+        >
           {isHeaded ? (
             <p className={numbered ? "tpl-num" : undefined} data-number={numbered ? (numberStop ? "1." : "1") : undefined}>
               {heading}
             </p>
           ) : null}
-          <EditorContent editor={editor} />
-        </div>
+        </SheetPaper>
       </div>
     </div>
   );

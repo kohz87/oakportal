@@ -1,4 +1,5 @@
 import { generateBatchItemAction } from "../actions/generate-batch-item-action";
+import { ownValue } from "@/lib/own-value";
 import { madeMessage } from "./made-message";
 import { missingKeyLabel } from "./missing-key-label";
 import type { RunRow } from "./wizard-types";
@@ -12,6 +13,6 @@ export async function runBatchItem(input: { batchId: string; itemId: string; sho
   if (!result) return { status: "FAILED", message: LOST_CONTACT, missing: [] };
   if (!result.ok) return { status: "FAILED", message: result.error, missing: [] };
   if (result.status !== "GENERATED") return { status: "FAILED", message: result.message, missing: [] };
-  const missing = result.missing.map((key) => ({ key, label: missingKeyLabel(key, labelOf) }));
+  const missing = result.missing.map((key) => ({ key, label: ownValue(result.names ?? {}, key) ?? missingKeyLabel(key, labelOf) }));
   return { status: "GENERATED", message: madeMessage({ ...result, missing }), missing };
 }

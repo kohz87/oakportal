@@ -9,12 +9,13 @@ export function fixedLiveParts({ doc, state }: LiveDocument) {
   return {
     fieldOrder: state.fieldOrder,
     questions: state.fieldOrder.map((key) => {
-      const { type, label, options, documentYear = false } = state.fields[key]!;
-      return { type, label, options, documentYear };
+      const { type, label, options, documentYear = false, help = "", optional = false } = state.fields[key]!;
+      return { type, label, options, documentYear, help, optional };
     }),
     sectionOrder: state.sectionOrder,
     agreement: state.agreement ?? null,
     emptyDetails: state.emptyDetails ?? null,
+    itemFields: state.itemFields ?? {},
     resolutionsUnder: state.resolutionsUnder ?? null,
     settings: liveSectionNodes({ doc, state }).map((node) => node.attrs),
     patterns: state.sectionOrder.map((id) => state.sections[id]!.pattern),

@@ -1,5 +1,6 @@
 "use client";
 
+import { ownValue } from "@/lib/own-value";
 import { useRef, useState, type ReactNode } from "react";
 import { fieldInputValue } from "@/lib/live-doc/field-input-value";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
@@ -50,7 +51,7 @@ export function LiveAnswer({ asks, state, spec, question, name, hint, markOf, on
       setDraft({ text, value: printed });
       if (printed !== value) onChange({ [spec.key]: typedValue(printed) });
     };
-    return <FieldInput spec={spec} name={name} value={mine?.text ?? fieldInputValue(value, spec.type)} problem={asks.problems?.[spec.key]} hint={hint} mark={markOf?.(spec.key)} onChange={type} />;
+    return <FieldInput spec={spec} name={name} value={mine?.text ?? fieldInputValue(value, spec.type)} problem={ownValue(asks.problems, spec.key)} hint={hint} mark={markOf?.(spec.key)} onChange={type} />;
   }
 
   const answerWith = async (answer: CompanyAnswer, party?: Party) => {
@@ -72,7 +73,7 @@ export function LiveAnswer({ asks, state, spec, question, name, hint, markOf, on
     const result = await asks.reader.answer(spec.key, answer).catch(() => null);
     if (ticket !== latest.current) return;
     if (!result?.ok) return setError(result?.error ?? "Oakportal could not be reached. Check your connection and choose again.");
-    setDraft({ answer, value: result.values[spec.key]?.value ?? "" });
+    setDraft({ answer, value: ownValue(result.values, spec.key)?.value ?? "" });
     onChange(result.values);
   };
   const from = asks.source ?? NOBODY;
@@ -83,7 +84,7 @@ export function LiveAnswer({ asks, state, spec, question, name, hint, markOf, on
       {question.type === "person" ? (
         <PersonQuestion question={question} source={from} answer={answer} details={Object.fromEntries(question.details.map(({ key }) => [key, state.fields[key]?.value ?? ""]))} contacts={{ ...asks.contacts, ...found }} name={name} problems={problems} markOf={markOf} onAnswer={(next, party) => void answerWith(next, party)} />
       ) : (
-        <FeeQuestion question={question} source={from} answer={answer} name={name} problem={problems[question.key]} mark={markOf?.(question.key)} onAnswer={(next) => void answerWith(next)} />
+        <FeeQuestion question={question} source={from} answer={answer} name={name} problem={ownValue(problems, question.key)} mark={markOf?.(question.key)} onAnswer={(next) => void answerWith(next)} />
       )}
       {hint ? <span className="foot-note">{hint}</span> : null}
       {error ? (

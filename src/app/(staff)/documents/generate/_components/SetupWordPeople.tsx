@@ -27,7 +27,7 @@ export function SetupWordPeople({ at, company, state, change, problems }: SetupW
   const sections = company.lists.filter((section) => section.usedBy.some((use) => use.templateId === templateId));
   const { people, personAnswers } = documentAnswers(state, at);
   const chosen = (_company: string, tag: string) => {
-    const known = [...sections.filter(({ section }) => section === tag).flatMap((section) => section.companies.flatMap(offeredTo)), ...company.everyone, ...Object.values(state.pickedContacts)];
+    const known = [...sections.filter(({ section }) => section === tag).flatMap((section) => section.companies.flatMap(offeredTo)), ...(company.everyone ?? []), ...Object.values(state.pickedContacts)];
     return (people[tag] ?? []).map(pickRecordKey).map((key) => known.find((party) => party.key === key) ?? { key, name: "Someone from the contacts", roles: [], sources: [], corporate: false });
   };
   const toggle = (tag: string, party: Party, pick: string, single: boolean) =>
@@ -58,7 +58,7 @@ export function SetupWordPeople({ at, company, state, change, problems }: SetupW
           <AddPerson
             title={label}
             name={"word-" + tag}
-            others={company.everyone.filter((party) => !offered.some((one) => one.key === party.key) && !chosenKeys.includes(party.key))}
+            others={(company.everyone ?? []).filter((party) => !offered.some((one) => one.key === party.key) && !chosenKeys.includes(party.key))}
             chosenKeys={chosenKeys}
             onAdd={(party) => toggle(tag, party, offered.some((one) => one.key === party.key) ? party.key : addedPick(party.key), false)}
           />

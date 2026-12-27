@@ -6,6 +6,9 @@ import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-d
 import { listRefs } from "@/lib/templates/sections/list-refs";
 import { dropEmptyLooks } from "@/lib/templates/block-look/drop-empty-looks";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import { groupAttrs } from "@/lib/templates/sections/parts/group-attrs";
+import { setGroupAttrs } from "@/lib/templates/sections/parts/set-group-attrs";
+import { splitRepeated } from "@/lib/templates/sections/parts/split-repeated";
 import { TEMPLATE_MARK_TYPES, TEMPLATE_NODE_TYPES } from "@/lib/templates/sections/template-node-types";
 import { renderTemplateBody } from "@/lib/templates/render-template-body";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
@@ -15,6 +18,8 @@ import { changeSection } from "./change-section";
 import { insertSections } from "./insert-sections";
 import { moveSection } from "./move-section";
 import { pieceRanges } from "./piece-ranges";
+import { pieceRows } from "./piece-rows";
+import { setSection } from "./set-section";
 import { readSectionAttrs } from "./read-section-attrs";
 import { removeSection } from "./remove-section";
 import { replaceSection } from "./replace-section";
@@ -26,7 +31,7 @@ import { writeSection } from "./write-section";
 const para = (value: string): TiptapNode => ({ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text: value }] });
 const ref = (sectionId: string): TiptapNode => ({ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "oakRef", attrs: { sectionId } }] });
 const section = (id: string, ...content: TiptapNode[]): SectionNode => ({ type: "oakSection", attrs: newSectionAttrs(id, "Part " + id, "on"), content });
-const doc = (...content: TiptapNode[]): TiptapNode => ({ type: "doc", attrs: { page: null, margins: null, emptyDetails: null }, content });
+const doc = (...content: TiptapNode[]): TiptapNode => ({ type: "doc", attrs: { page: null, margins: null, emptyDetails: null, fields: null }, content });
 
 // There is no page here: an editor without one gets its plugins by hand.
 function open(content: TiptapNode): Editor {
@@ -56,8 +61,8 @@ describe("the template editor's sections", () => {
   });
 
   // One change made from the list or in the paper. Which section it is about, and where it goes, is counted over those that are there.
-  const step = fc.record({ do: fc.constantFrom("add", "link", "move", "switch", "lock", "number", "remove", "write", "own", "save", "split", "type", "copy", "cross"), at: fc.nat(9), to: fc.nat(9) });
-  const numbered = (node: SectionNode, use: SectionNode["attrs"]["use"], isNumbered: boolean): SectionNode => ({ ...node, attrs: { ...node.attrs, use, numbered: isNumbered, ...(isNumbered ? { numberStop: true } : {}) } });
+  const step = fc.record({ do: fc.constantFrom("add", "link", "move", "switch", "lock", "number", "remove", "write", "own", "save", "split", "type", "copy", "cross", "group", "each", "once"), at: fc.nat(9), to: fc.nat(9) });
+  const numbered = (node: SectionNode, use: SectionNode["attrs"]["use"], isNumbered: boolean, repeat: SectionNode["attrs"]["repeat"] = null): SectionNode => ({ ...node, attrs: { ...node.attrs, use, repeat, numbered: isNumbered, ...(isNumbered ? { numberStop: true } : {}) } });
   const starts = (onlyLinks: boolean) => fc.array(fc.record({ use: fc.constantFrom("required", "on", "off"), isNumbered: fc.boolean(), isLink: fc.boolean(), isOnlyLink: fc.constantFrom(false, onlyLinks) }), { maxLength: 6 }).map((all) =>
     all.length === 0 ? doc({ type: "paragraph", attrs: { textAlign: null } }) : doc(...all.map(({ use, isNumbered, isLink, isOnlyLink }, i) => numbered(section("s" + i, ...(isLink && isOnlyLink ? [] : [para("HEAD s" + i)]), isLink ? para("{{> zz_lib}}") : para("ZZ words " + i)), use, isNumbered))),
   );
@@ -65,15 +70,23 @@ describe("the template editor's sections", () => {
   let made = 0;
   const change = (editor: Editor, one: { do: string; at: number; to: number }) => {
     const { state } = editor;
-    const pieces = pieceRanges(state.doc).filter((piece) => piece.attrs);
+    const pieces = pieceRows(state.doc).map(([head]) => head);
     const id = "n" + ++made;
     if (one.do === "add") return run(editor, insertSections(state, [section(id, para("HEAD " + id))], one.to % (pieces.length + 1)));
     if (one.do === "link") return run(editor, insertSections(state, [section(id, para("HEAD " + id), para("{{> zz_lib}}")), section(id + "x", para("HEAD " + id + "x"))], one.to % (pieces.length + 1)));
+    // A numbered heading with what prints for each person under it.
+    if (one.do === "group") return run(editor, insertSections(state, splitRepeated(numbered(section(id, para("HEAD " + id), para("ZZ for each " + id)), "on", true, "directors"), 1), one.to % (pieces.length + 1)));
     const piece = pieces[one.at % Math.max(1, pieces.length)];
     if (!piece?.attrs) return;
     const own = piece.attrs.id;
     if (one.do === "move") run(editor, moveSection(state, own, one.to % pieces.length));
     if (one.do === "switch" && piece.attrs.use !== "required") run(editor, changeSection(state, own, { use: piece.attrs.use === "off" ? "on" : "off" }));
+    if (one.do === "each" || one.do === "once") {
+      const row = pieceRows(state.doc).find(([head]) => head.attrs.id === own)!;
+      const nodes = row.map(({ from }) => dropEmptyLooks(state.doc.nodeAt(from)!.toJSON() as SectionNode)) as [SectionNode, ...SectionNode[]];
+      const now = groupAttrs(nodes.map(({ attrs }) => attrs) as [SectionNode["attrs"], ...SectionNode["attrs"][]]);
+      run(editor, setSection(state, own, setGroupAttrs(nodes, { ...now, repeat: one.do === "each" ? "directors" : null })));
+    }
     if (one.do === "lock") run(editor, changeSection(state, own, { use: "required", title: "ZZ locked" }));
     if (one.do === "number") run(editor, changeSection(state, own, { numbered: !piece.attrs.numbered, numberStop: true }));
     if (one.do === "remove") run(editor, removeSection(state, own));
@@ -100,6 +113,9 @@ describe("the template editor's sections", () => {
         expect(findTemplateDocProblem(now)).toBeNull();
         editor.state.doc.check();
         expect(new Set(ids(editor)).size).toBe(ids(editor).length);
+        // What stands under a heading follows it at once, and starts as it does.
+        if (!steps.some(({ do: what }) => what === "copy" || what === "cross")) expect(pieceRows(editor.state.doc).flat().map(({ attrs }) => attrs.id)).toEqual(ids(editor).filter((id) => id !== null));
+        for (const [head, ...parts] of pieceRows(editor.state.doc)) for (const { attrs } of parts) expect(attrs.use).toBe(head.attrs.use);
         if (editor.state.doc.textContent.trim() !== "") expect(ids(editor)).not.toContain(null);
         for (const line of words(now).filter((text) => text.includes("{{") || text.includes("zz_lib"))) expect(line).toBe("{{> zz_lib}}");
       }
@@ -139,7 +155,7 @@ describe("the template editor's sections", () => {
     // Each section has its head here: by it, it is found in print.
     fc.assert(fc.property(starts(false), fc.array(step, { maxLength: 8 }), (stored, steps) => {
       const editor = open(stored);
-      for (const one of steps.filter(({ do: what }) => !["type", "cross", "copy", "write", "own", "save"].includes(what))) change(editor, one);
+      for (const one of steps.filter(({ do: what }) => !["type", "cross", "copy", "write", "own", "save", "group", "each", "once"].includes(what))) change(editor, one);
       const wording = new Map([["zz_lib", doc(para("ZZ library"))]]);
       const attrs = pieceRanges(editor.state.doc).flatMap((piece) => (piece.attrs ? [piece.attrs] : []));
       const { sections } = templateNumbers(editor.state.doc, wording);
@@ -272,7 +288,7 @@ describe("the template editor's sections", () => {
 
   it("a section and a reference copied to the clipboard come back with the same attributes", () => {
     const schema = getSchema(buildEditorExtensions({ sections: true }));
-    for (const [name, attrs] of [["oakSection", { ...newSectionAttrs("a", "ZZ <b>", "off"), rule: { field: "nominee", op: "equals", value: "Yes" }, posts: null, numberStop: null }], ["oakSection", { ...newSectionAttrs("a", "ZZ", "off"), repeat: "officers", posts: ["secretary"], numberStop: true }], ["oakRef", { sectionId: "a" }]] as const) {
+    for (const [name, attrs] of [["oakSection", { ...newSectionAttrs("a", "ZZ <b>", "off"), rule: { field: "nominee", op: "equals", value: "Yes" }, posts: null, numberStop: null, partOf: null }], ["oakSection", { ...newSectionAttrs("a", "ZZ", "off"), repeat: "officers", posts: ["secretary"], numberStop: true, partOf: "b" }], ["oakRef", { sectionId: "a" }]] as const) {
       const type = schema.nodes[name]!;
       const [tag, written] = type.spec.toDOM!(type.create(attrs)) as unknown as [string, Record<string, string>];
       const rule = type.spec.parseDOM![0] as { tag: string; getAttrs: (element: unknown) => unknown };

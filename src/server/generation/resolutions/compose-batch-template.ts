@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { ValidationError } from "@/lib/errors";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { withDefinitions } from "@/lib/templates/own-fields/with-definitions";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { composeResolutions } from "@/lib/templates/resolutions/compose-resolutions";
 import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
@@ -36,7 +37,7 @@ export async function composeBatchTemplate(ctx: Ctx, template: BatchTemplate, li
   if (word) return { template: list.items.length > 0 ? { ...template, uses: template.uses.filter((use) => use.key !== RESOLUTIONS_TEXT_KEY) } : template, partials, off: [], problems, clauses: [] };
   const made = composeResolutions(template.contentJson as TiptapNode, list, clauses);
   const all = new Map([...partials, ...made.partials]);
-  const placeholders = [...(Array.isArray(template.placeholders) ? (template.placeholders as unknown[]) : []), ...made.placeholders];
+  const placeholders = withDefinitions([...(Array.isArray(template.placeholders) ? (template.placeholders as unknown[]) : []), ...made.placeholders], made.doc, all);
   return {
     template: { ...template, contentJson: made.doc, placeholders, sections: listSections(made.doc), uses: templateFieldUses({ category: template.category, contentJson: made.doc, placeholders }, all) },
     partials: all,

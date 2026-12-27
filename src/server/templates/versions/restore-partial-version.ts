@@ -6,6 +6,7 @@ import { toInputJson } from "@/lib/db/to-input-json";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { assertFieldsFit } from "../library/assert-fields-fit";
 import { assertMayBeSigned } from "../library/assert-may-be-signed";
 import { lockPartial } from "../lock-partial";
 import { requirePersonWriter } from "../require-person-writer";
@@ -31,6 +32,7 @@ export async function restorePartialVersion(ctx: Ctx, input: { partialId: string
     if (isTiptapNode(old.contentJson)) {
       await assertMayBeSigned(tx, { id: before.id, category: old.category, doc: old.contentJson }, () => "Version " + old.version + " has a signature block, which nobody could sign in a scope of work, so it can't be restored. Copy the words you need from it into the section instead.");
     }
+    await assertFieldsFit(tx, { name: before.name, doc: old.contentJson });
     const after = await tx.templatePartial.update({
       where: { id: before.id },
       data: {

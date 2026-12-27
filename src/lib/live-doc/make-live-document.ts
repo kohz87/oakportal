@@ -27,7 +27,7 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { fieldSource } from "./field-source";
 import { listFieldAttrs } from "./list-field-attrs";
 import type { LiveDocument } from "./live-document";
-import type { LiveField, LivePerson, LiveSection, LiveState, SectionDecider } from "./live-state-schema";
+import type { LiveField, LiveItemFields, LivePerson, LiveSection, LiveState, SectionDecider } from "./live-state-schema";
 import { makeLivePeople } from "./make-live-people";
 import { entryField } from "./people/entry-field";
 import { liveListName } from "./people/live-list-name";
@@ -51,6 +51,8 @@ export type MakeLiveInput = {
   people?: Readonly<Record<string, readonly LivePerson[]>>;
   // The record fields whose value was changed for the batch: theirs did not come from the record.
   changed?: ReadonlySet<string>;
+  // What the questions about each listed person are called (own-fields/item-fields.ts).
+  itemFields?: LiveItemFields;
   // The agreement an engagement letter is made for.
   agreement?: OakDocAgreement;
   // The section above the template's place for resolutions (templates/resolutions/resolutions-under.ts).
@@ -126,6 +128,8 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
       at: input.at,
       byId: input.byId,
       ...(spec?.documentYear ? { documentYear: true as const } : {}),
+      ...(spec?.help ? { help: spec.help.slice(0, 300) } : {}),
+      ...(spec?.optional ? { optional: true as const } : {}),
     };
   };
   const state: LiveState = {
@@ -137,6 +141,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     people,
     removedPeople: {},
     ...(input.agreement ? { agreement: input.agreement } : {}),
+    ...(input.itemFields && Object.keys(input.itemFields).length > 0 ? { itemFields: input.itemFields } : {}),
     ...(input.resolutionsUnder !== undefined && deciders.has(input.resolutionsUnder) ? { resolutionsUnder: input.resolutionsUnder } : {}),
     ...(hidesEmptyDetails(template) ? { emptyDetails: EMPTY_DETAILS_HIDDEN } : {}),
   };

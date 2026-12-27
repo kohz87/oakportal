@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode, type SyntheticEvent } from "react";
 import type { Editor } from "@tiptap/react";
+import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 import { EditorHistoryButtons } from "./EditorHistoryButtons";
 import { InlineStyleButtons } from "./InlineStyleButtons";
@@ -16,6 +17,8 @@ export interface ShortToolbarProps {
   fields?: boolean;
   /** The list of people of the section the cursor is in. */
   repeat?: SectionRepeat | null;
+  /** What is known of the fields of the text besides what it says itself. */
+  specs?: readonly FieldSpec[];
   /** Asked before a control that changes the text: false when there is no text to change, which it then says itself. field: it is the menu that puts in a field. */
   mayChange?: (field: boolean) => boolean;
   /** What few changes need, under More. */
@@ -23,23 +26,22 @@ export interface ShortToolbarProps {
 }
 
 // The toolbar of a section of the library, of a template and of a document: what most changes need, in one row, and the rest under More.
-export function ShortToolbar({ editor, fields = true, repeat, mayChange, children }: ShortToolbarProps) {
+export function ShortToolbar({ editor, fields = true, repeat, specs, mayChange, children }: ShortToolbarProps) {
   const [more, setMore] = useState(false);
-  const ask = (field: boolean) => {
-    const stop = (event: SyntheticEvent) => {
-      if (!mayChange || mayChange(field)) return;
+  const ask = {
+    onClickCapture: (event: SyntheticEvent) => {
+      if (!mayChange || mayChange(false)) return;
       event.preventDefault();
       event.stopPropagation();
-    };
-    return { onClickCapture: stop };
+    },
   };
   return (
     <div className="tpl-toolbar tpl-toolbar-groups tpl-toolbar-wrap" role="toolbar" aria-label="Formatting">
       <EditorHistoryButtons editor={editor} />
-      <span className="tpl-group" {...ask(false)}>
+      <span className="tpl-group" {...ask}>
         <InlineStyleButtons editor={editor} />
       </span>
-      <span className="tpl-group" {...ask(false)}>
+      <span className="tpl-group" {...ask}>
         {ALIGNS.map(([value, text, label]) => (
           <ToolbarButton key={value} label={label} active={editor.isActive({ textAlign: value })} onClick={() => editor.chain().focus().setTextAlign(value).run()}>
             {text}
@@ -47,15 +49,15 @@ export function ShortToolbar({ editor, fields = true, repeat, mayChange, childre
         ))}
       </span>
       {fields ? (
-        <span className="tpl-group" {...ask(true)}>
-          <InsertFieldMenu editor={editor} repeat={repeat} />
+        <span className="tpl-group">
+          <InsertFieldMenu editor={editor} repeat={repeat} specs={specs} mayInsert={mayChange && (() => mayChange(true))} />
         </span>
       ) : null}
       <button type="button" className="btn sm" aria-expanded={more} onClick={() => setMore(!more)}>
         {more ? "Less" : "More"}
       </button>
       {more ? (
-        <div className="tpl-toolbar-more" {...ask(false)}>
+        <div className="tpl-toolbar-more" {...ask}>
           {children}
         </div>
       ) : null}

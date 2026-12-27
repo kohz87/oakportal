@@ -94,7 +94,7 @@ export function SectionsCard({ sections, live, canEdit, onAdd, onWords, onChosen
           place="document"
           sections={adding.picks}
           used={new Set(adding.picks.filter(({ label }) => names.has(label.trim().toLowerCase())).map(({ name }) => name))}
-          onPick={(library) => add(library.map((name) => ({ id: newAddedId(), library: name })), adding.picks.some(({ name, kind }) => kind === "resolution" && library.includes(name)))}
+          onPick={(library) => add(library.map((name) => ({ id: newAddedId(), library: name, once: true })), adding.picks.some(({ name, kind }) => kind === "resolution" && library.includes(name)))}
           onWrite={({ name, category, wording, use }) => add([{ id: newAddedId(), own: { name, category: category as "RESOLUTION", wording, use } }], category === SECTION_KINDS.resolution.category)}
           onClose={() => setAdding(null)}
         />

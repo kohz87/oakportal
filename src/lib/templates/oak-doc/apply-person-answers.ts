@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import { formatFieldValue } from "@/lib/templates/fields/format-field-value";
 import { formatPersonAnswer } from "./format-person-answer";
 import type { OakDocItem } from "./oak-doc-types";
@@ -21,7 +22,7 @@ export function applyPersonAnswers(
       const dates = { ...item.dates };
       for (const field of list) {
         // The templates write "S$" before an amount themselves, so a typed symbol is dropped and none is added.
-        const answer = answers[section]?.[keys[index] ?? ""]?.[field.key] ?? "";
+        const answer = ownValue(answers[section]?.[keys[index] ?? ""], field.key) ?? "";
         const printed =
           field.type === "number"
             ? formatPersonAnswer(answer, field.type)

@@ -12,9 +12,9 @@ describe("PreviewWithSections", () => {
   const rule = { field: "nominee", op: "equals", value: "Yes" } as const;
   const sections = [newSectionAttrs("a", "Opening", "required"), { ...newSectionAttrs("b", "Nominee", "off"), rule }, newSectionAttrs("c", "Bank", "on")];
   const byRule: SectionDecision[] = [{ id: "a", on: true, by: "required" }, { id: "b", on: true, by: "rule", askField: null }, { id: "c", on: true, by: "default", askField: null }];
-  const draw = (decisions = byRule) => {
+  const draw = (decisions = byRule, names?: Record<string, string>) => {
     slots.next = 0;
-    return PreviewWithSections({ href: "/preview", sections, decisions });
+    return PreviewWithSections({ href: "/preview", sections, decisions, names });
   };
   const boxes = () => findElements(draw(), (element) => element.type === "input");
   const link = () => findElements(draw(), (element) => element.type === "a")[0]!.props.href as string;
@@ -27,6 +27,13 @@ describe("PreviewWithSections", () => {
     (boxes()[1]!.props.onChange as (event: object) => void)({ target: { checked: false } });
     expect(boxes().map((box) => box.props.checked)).toEqual([true, false, true]);
     expect(link()).toBe("/preview?off=b&on=c");
+  });
+
+  it("names the field of a rule as the template does", () => {
+    const html = renderToStaticMarkup(<>{findElements(draw([byRule[0]!, { id: "b", on: false, by: "default", askField: "nominee" }, byRule[2]!], { nominee: "Stands in for" }), (element) => element.props.className === "list" || element.props.className === "foot-note")}</>);
+    expect(html).toContain("on when Stands in for is Yes");
+    expect(html).toContain("no answer for Stands in for, so");
+    expect(html).not.toContain("Nominee is");
   });
 
   it("says when the sample company has no answer for a rule", () => {

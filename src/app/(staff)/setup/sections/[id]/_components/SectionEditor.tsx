@@ -82,6 +82,7 @@ export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, vers
         canEdit={canUpdate}
         numbered={values.settings.numbered}
         numberStop={values.settings.numberStop}
+        repeat={values.settings.repeat}
         heading={values.header ?? ""}
         side={(editor) => {
           const signature = canUpdate && editor && selectedSignature(editor.state);

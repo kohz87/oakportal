@@ -17,10 +17,11 @@ export type FilledSetup = SetupAnswers & { sources: CompanySource[]; lists: Pers
 // The answers of a batch with a default for everything nobody has touched yet: the only person who fits a question, the single fee of its
 // service, and everyone in a list that starts with everyone. An answer that is there, even "nothing on purpose", is kept. Answers saved by name, before
 // people had keys, move to their keys. sources and lists are what each company offers, read once for this and for the page.
-export async function fillSetupDefaults(ctx: Ctx, input: { answers: SetupAnswers; templates: readonly Pick<BatchTemplate, "id" | "contentJson" | "placeholders">[]; partials: PartialMap; companies: readonly { id: string; name: string }[]; questions: readonly CompanyQuestion[] }): Promise<FilledSetup> {
+// offered: every question a document of the batch asks, also one that another template asks as something else; only questions get a default here.
+export async function fillSetupDefaults(ctx: Ctx, input: { answers: SetupAnswers; templates: readonly Pick<BatchTemplate, "id" | "contentJson" | "placeholders">[]; partials: PartialMap; companies: readonly { id: string; name: string }[]; questions: readonly CompanyQuestion[]; offered?: readonly CompanyQuestion[] }): Promise<FilledSetup> {
   const { answers, companies, questions } = input;
   const [sources, lists] = await Promise.all([
-    loadCompanySources(ctx, { companies, questions }),
+    loadCompanySources(ctx, { companies, questions: input.offered ?? questions }),
     loadPersonQuestions(ctx, { templateIds: input.templates.map(({ id }) => id), templates: input.templates, partials: input.partials, companyIds: companies.map(({ id }) => id) }),
   ]);
   let { people, personAnswers } = answers;

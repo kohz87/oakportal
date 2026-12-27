@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import type { Ctx } from "@/lib/ctx/types";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { ValidationError } from "@/lib/errors";
@@ -30,7 +31,7 @@ export async function buildTemplateValues(
         throw new ValidationError("Taking " + placeholder + " from a form answer only works when a response is submitted. Choose another source.");
       }
       answers ??= await readAnswerTexts(ctx, input.subject.id);
-      const answer = answers[source.key] ?? "";
+      const answer = ownValue(answers, source.key) ?? "";
       if (answer === "") missing.push(placeholder);
       else values[placeholder] = answer;
     }

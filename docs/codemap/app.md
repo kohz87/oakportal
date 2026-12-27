@@ -1246,6 +1246,7 @@ src/app/(staff)/documents/esigning/_components/DocumentList.test.tsx — Tests t
 src/app/(staff)/documents/esigning/_components/AnchoredLayer.tsx — A button and the small layer it opens beside itself; follows the button on scroll, closes on Escape or an outside click and gives focus back
 src/app/(staff)/documents/esigning/_components/AnchoredLayer.test.tsx — Tests the layer: closed button, Escape, outside click, focus return, scrolling and staying inside the page
 src/app/(staff)/documents/esigning/_components/RowAction.tsx — The one button of a row: Continue, Remind or View
+src/app/(staff)/documents/_lib/RowActionLink.tsx — The button at the end of a row of the documents and e-signing lists: Continue or View
 src/app/(staff)/documents/esigning/_components/RowAction.test.tsx — Tests each button and where it leads
 src/app/(staff)/documents/esigning/_components/RemindButton.tsx — The list's Remind: preview who is emailed and whose links to copy; send only on confirm, offered only when an email would go
 src/app/(staff)/documents/esigning/_components/RemindButton.test.tsx — Tests that one click never sends, Confirm does, and there is no Confirm when no email would go
@@ -2316,6 +2317,7 @@ src/app/(staff)/documents/generated/_lib/listed-row-href.ts — Where a row of t
 
 ## src/app/(staff)/documents/generated/actions
 src/app/(staff)/documents/generated/actions/bulk-generated-action.ts — Server action: one bulk action over ticked documents, one outcome per document
+src/app/(staff)/documents/generated/actions/discard-drafts-action.ts — Server action: discards the ticked drafts that have made nothing yet, one outcome per draft
 src/app/(staff)/documents/generated/actions/send-generated-for-signing-action.ts — Server action: start a draft envelope from ticked documents and return its id
 
 ## src/app/(staff)/documents/generated/download
@@ -3952,12 +3954,13 @@ src/app/(staff)/documents/generated/[id]/history/actions/restore-document-versio
 src/app/(staff)/documents/_live/_components/BlankStepper.test.tsx — What is left blank is told beside the blanks and counts as none
 src/app/(staff)/documents/_live/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them, what is left blank and prints nothing, and what the colours mean
 src/app/(staff)/documents/_live/_components/FieldPopover.tsx — What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only here as the person's own words
-src/app/(staff)/documents/_live/_components/PersonDateBox.tsx — The date of a listed person, such as the day of appointment, in a date box with Today
+src/app/(staff)/documents/_live/_components/PersonDateBox.tsx — A date, a number or an amount of a listed person, in the box of its kind
 src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
 src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the short toolbar at the left, its people, sections and questions at the right; on a phone one of the two
 src/app/(staff)/documents/_live/_components/LiveDetails.tsx — The values Oakportal read from its records, folded away because most are right. It starts open while one of them is missing
 src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards of people a repeated section prints for: a switch for each, and Add person
+src/app/(staff)/documents/_live/_components/PeopleRows.tsx — The people of one card, in the order they print: switch, drag, Move up and down, post, and the details of whoever was added
 src/app/(staff)/documents/_live/_components/LiveQuestions.tsx — The questions the sections in the document need, each with where its answer came from and where it is used
 src/app/(staff)/documents/_live/_components/SamePerson.tsx — Asks whether another name for a listed person is a corrected spelling or somebody else
 src/app/(staff)/documents/_live/_components/AddPerson.tsx — Add person of a list of people: from the company's record or the contacts, for this document only
@@ -3982,6 +3985,7 @@ src/app/(staff)/documents/_live/_lib/scroll-to-place.ts — Brings a place of th
 src/app/(staff)/documents/_live/_lib/set-live-values.ts — The document's values with these changed, by this person, now. person is set when they are the details of one listed person
 src/app/(staff)/documents/_live/_lib/typed-details.test.ts — Tests that a masked ID number keeps its owner, and goes with the person it belonged to
 src/app/(staff)/documents/_live/_lib/typed-details.ts — The other details of a typed person, keeping whose a masked ID number is while nobody touched it
+src/app/(staff)/documents/_live/_lib/row-of-party.ts — The row somebody has in a list already, by key, post or typed email
 src/app/(staff)/documents/_live/_lib/typed-value.ts — A value somebody typed in the document itself
 src/app/(staff)/documents/_live/_lib/use-live-desk.ts — The editor of a live document, whoever made the page round it: its text, its values, and every way to change them
 src/app/(staff)/documents/_live/_lib/printed-person-details.ts — The details a list prints about each person

@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { countTypedLines } from "@/lib/templates/signatures/count-typed-lines";
 import type { SignMark } from "@/lib/templates/signatures/sign-mark";
+import { whoSigns } from "@/lib/templates/signatures/who-signs";
 import { matchSigners } from "@/server/esigning/anchors/match-signers";
 import { loadSignPeople } from "./load-sign-people";
 
@@ -22,6 +23,8 @@ export type DocumentToSign = {
   // It is made from a Word file, whose places to sign are not known.
   word?: boolean;
   picked?: readonly { key: string; name: string }[];
+  // What was typed in it about an agreement's people (typedPeople), for whom no record says it.
+  typed?: ReadonlyMap<string, { email: string; role: string }>;
 };
 
 // Who signs a company's documents, read from the signature blocks they print. The same rules that put the boxes in the envelope (matchSigners) say which signer each block is for; one
@@ -29,6 +32,8 @@ export type DocumentToSign = {
 // typed to sign on ("____"): that is signed by everybody, and by those picked for it.
 export async function planSigners(ctx: Ctx, input: { companyId: string; documents: readonly DocumentToSign[] }): Promise<SigningPlan> {
   const lines = input.documents.flatMap(({ marks }) => marks.map((mark) => ({ mark, key: mark.person ? personRecordKey(mark.person.key) : null })));
+  const signs = whoSigns(lines.map(({ mark }) => mark));
+  const typed = new Map(input.documents.flatMap((one) => [...(one.typed ?? [])]));
   const documents = input.documents.map(({ id, marks, html = "", word = false }) => {
     const toRead = marks.length === 0 && lines.length > 0 && !word && countTypedLines(html) === 0;
     return { id, toRead, toPlace: marks.length === 0 && !toRead };
@@ -41,11 +46,12 @@ export async function planSigners(ctx: Ctx, input: { companyId: string; document
 
   const signers = groups.flatMap(({ people, source }): PlannedSigner[] => {
     const { key, name } = people[0]!;
+    const said = people.flatMap((person) => typed.get(person.key) ?? [])[0];
     const own = lines.filter((line) => line.key !== null && signerOf.get(line.key) === key);
-    const inBlock = own.some(({ mark }) => mark.field === "signature");
+    const inBlock = own.some((line) => signs.has(line.key!));
     if (!inBlock && !picked.some((one) => people.some((person) => person.key === one.key))) return [];
     const roles = [...new Set(own.flatMap(({ mark }) => mark.role.trim() || []))].join(", ");
-    return [{ key, name: name.slice(0, 200), role: (roles || source.posts || "Signer").slice(0, 100), email: source.email, address: source.address.slice(0, 500), contactId: source.contactId, officerId: source.officerId, inBlock }];
+    return [{ key, name: name.slice(0, 200), role: (roles || said?.role || source.posts || "Signer").slice(0, 100), email: said?.email || source.email, address: source.address.slice(0, 500), contactId: source.contactId, officerId: source.officerId, inBlock }];
   });
   return { signers, documents };
 }

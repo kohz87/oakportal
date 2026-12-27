@@ -12,6 +12,33 @@ src/components/auth/PasswordRules.test.tsx — Tests for the password rules chec
 src/components/auth/PasswordRules.tsx — Live password rule checklist
 
 ## src/components/editor
+src/components/editor/fields/FieldDialog.tsx — Makes a field, or changes one: its name, what is asked, and under More what stands under its box and its usual answer
+src/components/editor/fields/FieldList.tsx — What Insert field offers: a new field first, then those of this text, then what the records fill in
+src/components/editor/fields/PersonGroupsField.tsx — Who may be picked for a question that asks for a person
+src/components/editor/fields/add-fields.ts — The same step, with these fields made in the text too
+src/components/editor/fields/date-look-example.ts — How a date prints in a look, by an example
+src/components/editor/fields/FieldClashDialog.tsx — Asks what to do with a section of the library, or with copied words, that have a field of the same name for something else
+src/components/editor/fields/PasteFields.tsx — Lets the fields made in a text go along with its words when they are copied into another template or section, and asks when one clashes
+src/components/editor/fields/copied-fields.ts — The fields that came with copied words, read as strictly as a text that is saved
+src/components/editor/fields/date-in-look.ts — A day as it prints in one of the looks a date can have
+src/components/editor/fields/keep-menu-in-window.ts — For the ref of a menu that opens under its button: moves it up as far as it has to so that all of it is in the window
+src/components/editor/fields/paste-with-fields.ts — Copied words that go in where the cursor is, with what the fields made in their text are, in one step for Undo
+src/components/editor/fields/field-form.ts — What the box for a field holds while somebody fills it in
+src/components/editor/fields/editor-field-names.ts — What the fields of the text in an editor are called, worked out once for each text
+src/components/editor/fields/field-places.ts — Where a field is used in a text: in how many places of its words (a signature's line counts as one), the names of the sections they stand in, and the sections it turns on
+src/components/editor/fields/field-tokens.ts — Where a field stands in the words of a text, first to last
+src/components/editor/fields/field-used-text.ts — Where a field is used, in words
+src/components/editor/fields/fields-in-text.test.ts — Tests: fields made, renamed, changed and removed in the editor, each one step for Undo
+src/components/editor/fields/kind-of-words.ts — What somebody most likely means to ask when they make a field of these words, with the words as its usual answer the way its box holds it: "S$1,200" is an amount, "3" a number, "5 January 2027" a date, which keeps the look it is written in
+src/components/editor/fields/remove-field.ts — Takes a field out of a text: what it is, each place of it in the words, and the rules that read it, whose sections then start as they are set
+src/components/editor/fields/selected-words.ts — The selected words when they can become a field: some of one line, without a field or a piece among them
+src/components/editor/fields/write-field.ts — Keeps what a field is with the text, in the place of what it was, and with put puts it where the cursor is (a date in the look that was picked), in the place of the selected words, of which before stays: one step for Undo
+src/components/editor/library-document.ts — The top of a section of the library: plain blocks, and the fields made in it (own-fields/)
+src/components/editor/live-problems.ts — Shows a value that can’t be used as a blank is shown, with why in its tooltip
+src/components/editor/live-problems.test.ts — Test: a value that can’t be used is orange with why, on the paper and beside it
+src/components/editor/piece-rows.ts — The rows of the list of sections: each section with the parts that stand under its heading (group-parts.ts), as they are in the editor
+src/components/editor/row-of-piece.ts — The row of the list a section belongs to, by id: its own, or that of the heading it stands under
+src/components/editor/set-section.ts — Gives a section of the list, with what stands under its heading, other settings (parts, from set-group-attrs.ts)
 src/components/editor/EditorHistoryButtons.tsx — Undo and Redo buttons of the document editor
 src/components/editor/TableEditButtons.tsx — Add or delete rows, columns and the table, shown inside a table
 src/components/editor/editor-document-buttons.test.tsx — Tests the undo, redo and table buttons
@@ -369,7 +396,6 @@ src/components/editor/heading-value.ts — The paragraph style at the cursor, fo
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/rich-editor-updates.test.tsx — tests that the editor reports only changes the person made
 src/components/editor/PartialMenu.tsx — Insert menu for section references ({{> name}}). Each section is inserted as its own paragraph
-src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
 src/components/editor/PointsBox.tsx — A length in points to type, blank for the template's
 src/components/editor/RichEditor.tsx — The editor of a template: the list of its sections at the left, the toolbar and the paper at the right; the page scrolls
 src/components/editor/SectionMenu.tsx — Insert: a signature block, a block of an agreement, or a reference to a section
@@ -389,6 +415,40 @@ src/components/editor/read-kept-style.ts — Reads those from a block's style at
 src/components/editor/number-mark.ts — Editor mark that keeps the column of a clause number
 src/components/editor/piece-ranges.ts — The parts of the template in the editor, with their positions
 src/components/editor/press-below-text.ts — A press on the empty paper under the text goes on writing in the last section that shows
+src/components/editor/sheets/SheetPaper.tsx — The text of an editor on the sheets it prints on: whole pages under each other, with their margins and the letterhead
+src/components/editor/sheets/run-sheets.ts — Keeps the sheets true while somebody types: asks for the breaks, makes room before each page, sets the heights before the browser paints
+src/components/editor/sheets/make-sheet-ruler.ts — Finds where the pages start, with the HTML, styles and line functions of the PDF, laid out unseen in columns of a page each
+src/components/editor/sheets/read-breaks.ts — Reads from those columns where each page starts: the block and the letter in it
+src/components/editor/sheets/tag-places.ts — The stored text with the place in the editor on each block, only for the ruler
+src/components/editor/sheets/tag-whole.ts — The same for wording the editor shows as one piece
+src/components/editor/sheets/with-rule.ts — The text of an editor with the mark that says how its sizes print
+src/components/editor/sheets/print-live.ts — A live document as it prints, for the ruler
+src/components/editor/sheets/print-template.ts — A template as its editor shows it, printed, for the ruler
+src/components/editor/sheets/print-library.ts — A section of the library printed alone, for the ruler
+src/components/editor/sheets/has-cut-tables.ts — Whether the text has a table in pieces that prints as one
+src/components/editor/sheets/read-cells.ts — How wide the cells of a table in pieces print
+src/components/editor/sheets/print-html.ts — An older made document as it prints, for the ruler
+src/components/editor/sheets/printed-copies.invariants.test.ts — Property tests: the ruler's copy is the printed document, and the rooms change nothing that is stored
+src/components/editor/sheets/sheet-rooms.ts — Editor extension: the rooms before the pages, drawn only, and the arrows over them
+src/components/editor/sheets/step-over-room.ts — An arrow up or down from the last or first line of a sheet, in the middle of a paragraph
+src/components/editor/sheets/place-rooms.ts — Where the room before each page goes: above a block, between two rows, in a line
+src/components/editor/sheets/printed-letters.ts — The letters of a printed block in order, as the editor counts them
+src/components/editor/sheets/read-cuts.ts — Which long words the PDF breaks and where, and the tables it makes narrower, by the editor's blocks
+src/components/editor/sheets/read-whole-width.ts — how wide the words of a cell would be on one line
+src/components/editor/sheets/place-cuts.ts — Draws those breaks over the editor's text
+src/components/editor/sheets/put-own-cut.ts — The same inside what the editor draws as one piece
+src/components/editor/sheets/take-out-own-cuts.ts — Takes those out again
+src/components/editor/sheets/letters-before.ts — How many letters of a box stand before a place in it
+src/components/editor/sheets/press-beside-text.ts — A press in a margin or between two pages puts the cursor in the nearest line
+src/components/editor/sheets/wrap-loose-lines.ts — Boxes for the words and pictures of an older document that stand in no paragraph
+src/components/editor/sheets/make-room.ts — The empty box that makes that room
+src/components/editor/sheets/put-own-room.ts — The same inside what the editor draws as one piece: a long value, services, wording of the library
+src/components/editor/sheets/take-out-own-rooms.ts — Takes those out again
+src/components/editor/sheets/find-letter.ts — The letter with a given number in what the editor shows
+src/components/editor/sheets/draw-sheets.ts — Draws the sheets behind the text, with the letterhead, or on a phone the number of the page between them
+src/components/editor/sheets/sheet-style.ts — The heights of the rooms and what is seen of the text, as styles
+src/components/editor/sheets/hold-place.ts — Keeps the line somebody writes in where it is on the screen when the sheets move
+src/components/editor/sheets/use-band-rooms.ts — How much of a page the letterhead takes, measured as for the PDF
 src/components/editor/section-view.ts — What the template editor shows beside its text and never stores: the chosen section, the one under the mouse, the wording of the library
 src/components/editor/section-step.ts — Ends a change made from the list: one undo takes it back, and the cursor goes where somebody can type
 src/components/editor/insert-sections.ts — Puts sections in the template at a place of its list
@@ -422,6 +482,7 @@ src/components/editor/ParagraphStyleSelect.tsx — Paragraph or heading, for eve
 src/components/editor/block-look-attribute.ts — The spacing and lines a paragraph, table or cell has of its own (block-look), in every editor, drawn as they print
 src/components/editor/field-look-mark.ts — How a field prints its value (field-look), on the text of its code or on the live field
 src/styles/templates.css — `.tpl-toolbar-flat`
+src/styles/sheets.css — The sheets of an editor, on a wide screen, on a phone and in the browser's own Print
 src/styles/sections.css — The list of sections of a template or a document, and the dialog that adds to it
 src/styles/history.css — The shared history screen: list, compare paper, restore bar, and its phone layout
 src/styles/vault.css — folders note style; the 390 rule that hid the page canvas is removed
@@ -523,6 +584,8 @@ src/components/editor/read-field-look.ts — How a copied field prints, from the
 src/components/editor/read-typed-margin.ts — A typed page margin in millimetres to a hundredth ("25.4", "25,4 mm"), or null for anything that is none
 src/components/editor/read-typed-stops.ts — The tab stops somebody typed, in points ("144, 283.5"), from the left to the right and each once; an empty list for an empty box, null when anything in it is no place on the page
 src/components/editor/cut-table-upkeep.ts — Editor extension that keeps a pasted table cut in pieces apart from the one it was copied from
+src/components/editor/cut-table-decorations.ts — Draws the pieces of a cut table as the one table they print as
+src/components/editor/cut-table-decorations.test.ts — A piece that is off leaves the frame to the last one that prints
 src/components/editor/renew-pasted-cuts.ts — What is pasted, with numbers of their own for its tables that were cut in pieces
 src/components/editor/renew-pasted-cuts.test.ts — A copied table that was cut in pieces stays a table of its own, pasted or in a composed template
 src/components/editor/typed-boxes.test.tsx — In a real browser: tab stops, spaces and margins typed in a box are kept when the menu closes, dropped with Escape, and refused with a message
@@ -821,6 +884,8 @@ src/components/editor/use-side-height.ts — Keeps the height of a column on it 
 ## src/components/sections (the list of sections, for a template and a document)
 src/components/sections/SectionRows.tsx — The list in the order of print: choose, switch, move, add between two, more in the menu; holds no sections itself
 src/components/sections/SectionRow.tsx — One row of it
+src/components/sections/MoveGrip.tsx — The handle to drag a row of a list of sections or people
+src/components/sections/MoveItems.tsx — Move up and Move down in the menu of such a row
 src/components/sections/section-row-data.ts — What a row needs to know
 src/components/sections/use-section-drag.ts — Dragging a row by its handle
 src/components/sections/drop-place.ts — Where a dragged row goes

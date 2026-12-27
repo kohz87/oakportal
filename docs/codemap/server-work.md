@@ -277,6 +277,7 @@ src/server/agreements/resolve-representatives.ts — Resolve representatives (se
 src/server/agreements/rules-for-variants.ts — Rules for variants (service agreements).
 src/server/agreements/schemas.ts — Zod input schemas for service agreements.
 src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements), keeping the always-CC copies; the letter is finalised for signing without a SharePoint filing (its signed copy is filed instead).
+src/server/agreements/plan-letter-signers.ts — Who is asked to sign an agreement's letter: whoever has a place to sign in it
 src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreements).
 src/server/agreements/terminate-agreement.ts — Terminate an effective agreement or cancel a draft (service agreements), each with its own audit wording.
 src/server/agreements/to-agreement-view.ts — To agreement view (service agreements).
@@ -628,6 +629,7 @@ src/server/agreements/put-scope-copy.ts — Puts another copy of the scope of wo
 src/server/agreements/take-current-scope.ts — Puts the current wording on one service of an agreement because a person said so, when the agreed one cannot print: on a draft, or in effect when nothing of the agreed one is kept
 
 ## src/server/templates/library
+src/server/templates/library/assert-fields-fit.ts — Refuses a new text of a section (doc) that asks for something under a name another section in one of its templates has for something else: one answer would stand for both
 src/server/templates/library/create-library-section.ts — Adds a section to the library from the "Add section" dialog
 src/server/templates/library/assert-may-be-scope.ts — Refuses a section with a signature block as a service's scope of work, and holds it until the save ends
 src/server/templates/library/assert-may-be-signed.ts — Refuses a signature block in the wording of a scope of work

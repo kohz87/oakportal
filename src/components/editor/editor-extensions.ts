@@ -10,6 +10,7 @@ import { FieldLookMark } from "./field-look-mark";
 import { FieldTokenHighlight } from "./field-token-highlight";
 import { FieldNode } from "./field-node";
 import { KeptLayout } from "./kept-layout";
+import { LibraryDocument } from "./library-document";
 import { LiveDocumentNode } from "./live-document-node";
 import { LiveSignatureNode } from "./live-signature-node";
 import { LiveUpkeep, type LiveUpkeepOptions } from "./live-upkeep";
@@ -18,6 +19,7 @@ import { RefNode } from "./ref-node";
 import { SectionDocument } from "./section-document";
 import { SectionNode } from "./section-node";
 import { SectionNumber } from "./section-number";
+import { SheetRooms } from "./sheets/sheet-rooms";
 import { SectionUpkeep, type SectionUpkeepOptions } from "./section-upkeep";
 import { SignatureNode } from "./signature-node";
 import { TextInk } from "./text-ink";
@@ -39,16 +41,17 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     TabNode,
     ...(documentMode ? [KeptLayout, NumberMark] : [FieldLookMark]),
     ...(sections ? [SectionDocument, SectionNode, RefNode, SignatureNode, AgreementNode, typeof sections === "object" ? SectionUpkeep.configure(sections) : SectionUpkeep] : []),
-    ...(librarySection ? [SignatureNode, SectionNumber] : []),
+    ...(librarySection ? [LibraryDocument, SignatureNode, SectionNumber] : []),
     ...(live ? [LiveDocumentNode, SectionNode, RefNode, FieldNode, LiveSignatureNode, AgreementNode, LiveUpkeep.configure(live)] : []),
     // The empty last line the editor adds by itself would stand outside the sections, so it is not added after one, and never in a live document,
     // where it would look like an edit.
-    StarterKit.configure({ heading: { levels: [1, 2, 3] }, ...(sections ? { document: false, trailingNode: { notAfter: [SectionNode.name] } } : {}), ...(live ? { document: false, trailingNode: false } : {}) }),
+    StarterKit.configure({ heading: { levels: [1, 2, 3] }, ...(librarySection ? { document: false } : {}), ...(sections ? { document: false, trailingNode: { notAfter: [SectionNode.name] } } : {}), ...(live ? { document: false, trailingNode: false } : {}) }),
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     Table.configure({ resizable: false }),
     TableRow,
     TableHeader,
     TableCell,
     ...(live ? [] : [FieldTokenHighlight]),
+    SheetRooms.configure({ follows }),
   ];
 }

@@ -56,6 +56,7 @@ export function alignLive(made: LiveDocument, shown: LiveDocument, typedIds: Typ
         removedPeople: Object.fromEntries(removedPeople),
         sections: Object.fromEntries(sections),
         sectionOrder: shown.state.sectionOrder,
+        ...(shown.state.peopleOrder ? { peopleOrder: shown.state.peopleOrder } : {}),
       },
     },
     changed: [...new Set(changed)],

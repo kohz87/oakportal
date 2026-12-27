@@ -1,10 +1,10 @@
 "use client";
 
+import { PersonGroupsField } from "@/components/editor/fields/PersonGroupsField";
 import { Field } from "@/components/ui/Field";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextInput } from "@/components/ui/TextInput";
-import { PERSON_GROUPS, PERSON_HEADING_LABELS } from "@/lib/templates/company-answers/company-answer-types";
 import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
 import { FIELD_TYPE_LABELS } from "@/lib/templates/fields/field-type-labels";
 
@@ -42,21 +42,7 @@ export function FieldTypeRow({ spec, type, options, disabled, suppliedBy, onChan
         />
       </Field>}
       {type === "person" && !suppliedBy ? (
-        <fieldset className="field field-type-people">
-          <legend>Who may be picked</legend>
-          {PERSON_GROUPS.map((group) => (
-            <label key={group} className="check-row">
-              <input
-                type="checkbox"
-                disabled={disabled}
-                checked={chosen.includes(group)}
-                onChange={(event) => onChange({ type, options: PERSON_GROUPS.filter((item) => (item === group ? event.target.checked : chosen.includes(item))).join("\n") })}
-              />
-              <span>{PERSON_HEADING_LABELS[group]}</span>
-            </label>
-          ))}
-          <p className="foot-note">Tick none to allow anyone.</p>
-        </fieldset>
+        <PersonGroupsField chosen={chosen} disabled={disabled} onChange={(groups) => onChange({ type, options: groups.join("\n") })} />
       ) : null}
       {type === "fee" ? (
         <Field label="Service (optional)">

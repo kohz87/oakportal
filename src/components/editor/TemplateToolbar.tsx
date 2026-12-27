@@ -1,6 +1,7 @@
 "use client";
 
 import type { Editor } from "@tiptap/react";
+import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { PageLetter } from "@/lib/templates/letter/page-letter";
 import { LetterControls } from "./LetterControls";
 import { ListButtons } from "./ListButtons";
@@ -17,6 +18,8 @@ export interface TemplateToolbarProps {
   /** The font and spacing of the page, which text without its own has. */
   page: PageLetter;
   sections: readonly PartialOption[];
+  /** The questions the published template asks, with their types. */
+  specs: readonly FieldSpec[];
   /** Puts the wording of a section of the library where the cursor is. */
   onLibrary: (name: string) => void;
   /** Says why a control did nothing. */
@@ -24,7 +27,7 @@ export interface TemplateToolbarProps {
 }
 
 // The toolbar of a template. Under More: headings, font and spacing, lists, tables, and what goes in as one piece.
-export function TemplateToolbar({ editor, page, sections, onLibrary, say }: TemplateToolbarProps) {
+export function TemplateToolbar({ editor, page, sections, specs, onLibrary, say }: TemplateToolbarProps) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
   const mayChange = (field: boolean) => {
     const place = typingPlace(editor.state);
@@ -33,7 +36,7 @@ export function TemplateToolbar({ editor, page, sections, onLibrary, say }: Temp
     return false;
   };
   return (
-    <ShortToolbar editor={editor} repeat={selectedPiece(editor.state)?.attrs?.repeat} mayChange={mayChange}>
+    <ShortToolbar editor={editor} repeat={selectedPiece(editor.state)?.attrs?.repeat} specs={specs} mayChange={mayChange}>
       <span className="tpl-group">
         <ParagraphStyleSelect editor={editor} />
         <LetterControls editor={editor} page={page} />

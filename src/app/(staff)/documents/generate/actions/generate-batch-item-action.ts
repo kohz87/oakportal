@@ -2,6 +2,7 @@
 
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { makeDraftOnce } from "@/server/generation/make-draft-once";
+import { loadItemFieldNames } from "@/server/generation/live/load-item-field-names";
 import { hideContactKeys } from "@/server/generation/sources/hide-contact-keys";
 import type { ActionResult } from "../../../_shared/action-result";
 import { mapActionError } from "../../../_shared/map-action-error";
@@ -13,15 +14,17 @@ export interface GenerateItemInput {
   shown?: string;
 }
 
-// Validates and renders one batch item, once. A render failure comes back as status FAILED, not as an error. What is missing
+// Validates and renders one batch item, once. names: what the fields somebody made are called. A render failure comes back as status FAILED, not as an error. What is missing
 // or left blank is told without the details of a contact this person may not see.
 export async function generateBatchItemAction(
   input: GenerateItemInput,
-): Promise<ActionResult<{ status: string; message: string; missing: string[]; blank: string[]; needs: string[] }>> {
+): Promise<ActionResult<{ status: string; message: string; missing: string[]; blank: string[]; names?: Record<string, string>; needs: string[] }>> {
   try {
     const ctx = await requireCtx();
     const result = await makeDraftOnce(ctx, input);
-    return { ok: true, status: result.status, message: result.message, needs: result.needs, missing: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.missing }), blank: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.blank }) };
+    const hide = (missing: string[]) => hideContactKeys(ctx, { itemId: input.itemId, missing });
+    const [missing, blank] = [await hide(result.missing), await hide(result.blank)];
+    return { ok: true, status: result.status, message: result.message, needs: result.needs, missing, blank, names: await loadItemFieldNames(ctx, input.itemId, [...missing, ...blank]) };
   } catch (err) {
     return mapActionError(err);
   }
