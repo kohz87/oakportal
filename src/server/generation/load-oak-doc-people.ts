@@ -32,16 +32,23 @@ export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string } & 
     return contact ? [{ relationship: link.relationship, contact }] : [];
   });
   const signerIds = Array.isArray(agreement?.signerContactIds) ? (agreement.signerContactIds as unknown[]).filter((id): id is string => typeof id === "string") : [];
+  const signerContactIds = signerIds.flatMap((id) => (id.startsWith("contact:") ? [id.slice("contact:".length)] : []));
+  const signerContacts = signerContactIds.length ? await db.contact.findMany({ where: { id: { in: signerContactIds }, deletedAt: null }, select: CONTACT_SELECT }) : [];
   const signerOfficers = signerIds.length ? await db.companyOfficer.findMany({ where: { id: { in: signerIds } }, select: OFFICER_SELECT }) : [];
   const details = await loadContactDetails(ctx, [
     ...links.map((link) => link.contact.id),
+    ...signerContacts.map((contact) => contact.id),
     ...[...officers, ...signerOfficers].flatMap((officer) => (officer.contactId ? [officer.contactId] : [])),
   ]);
   const snapshots = Array.isArray(agreement?.authorizedRepresentativeSnapshots) ? (agreement.authorizedRepresentativeSnapshots as Record<string, unknown>[]) : [];
   return {
     contacts: links.map((link) => contactPerson(link, details)),
     officers: officers.map((officer) => officerPerson(officer, details)),
-    signers: signerIds.flatMap((id) => signerOfficers.filter((officer) => officer.id === id).map((officer) => officerPerson(officer, details))),
+    signers: signerIds.flatMap((id) => [
+      ...signerOfficers.filter((officer) => officer.id === id).map((officer) => officerPerson(officer, details)),
+      // From the contacts: the post their link to the company says, or none.
+      ...signerContacts.filter((contact) => "contact:" + contact.id === id).map((contact) => ({ ...contactPerson({ relationship: linkRows.find((link) => link.contactId === contact.id)?.relationship ?? "", contact }, details), recordKey: id, fromContacts: true as const })),
+    ]),
     representatives: snapshots.map(representativePerson),
   };
 }

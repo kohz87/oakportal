@@ -20,6 +20,7 @@ import { listPieces } from "./sections/list-pieces";
 import { listSections } from "./sections/list-sections";
 import { sectionRuleValues } from "./sections/section-rule-values";
 import { fieldNames } from "./own-fields/field-names";
+import { ownPostRoles } from "./signatures/own-post-roles";
 import { placeSignatures } from "./signatures/place-signatures";
 import type { TiptapNode } from "./tiptap-types";
 
@@ -65,7 +66,7 @@ export function renderTemplateBody(
   const parts = copies.map(({ section, row, blocks }) => ({
     section,
     row,
-    expanded: expandBlocks(blocks, row ? { data, aliases: nestedValues(row.values), ...(hidesEmptyDetails(doc) ? { emptyDetails: true as const } : {}) } : scope, ctx).map((block) => ({ ...block, node: structuredClone(block.node) })),
+    expanded: expandBlocks(blocks, row ? { data, aliases: nestedValues(row.values), ...(hidesEmptyDetails(doc) ? { emptyDetails: true as const } : {}) } : scope, ctx).map((block) => ({ ...block, node: ownPostRoles(structuredClone(block.node), section?.repeat) })),
   }));
   const all = parts.flatMap(({ expanded }) => expanded.map((block) => block.node));
   const goesOn = cutTableGoesOn(all);

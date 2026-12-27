@@ -1247,6 +1247,7 @@ src/app/(staff)/documents/esigning/_components/AnchoredLayer.tsx — A button an
 src/app/(staff)/documents/esigning/_components/AnchoredLayer.test.tsx — Tests the layer: closed button, Escape, outside click, focus return, scrolling and staying inside the page
 src/app/(staff)/documents/esigning/_components/RowAction.tsx — The one button of a row: Continue, Remind or View
 src/app/(staff)/documents/_lib/RowActionLink.tsx — The button at the end of a row of the documents and e-signing lists: Continue or View
+src/app/(staff)/documents/_lib/LetterNotMade.tsx — In place of an agreement's letter that is not made yet: where it is made, with the way to its agreement
 src/app/(staff)/documents/esigning/_components/RowAction.test.tsx — Tests each button and where it leads
 src/app/(staff)/documents/esigning/_components/RemindButton.tsx — The list's Remind: preview who is emailed and whose links to copy; send only on confirm, offered only when an email would go
 src/app/(staff)/documents/esigning/_components/RemindButton.test.tsx — Tests that one click never sends, Confirm does, and there is no Confirm when no email would go
@@ -1644,6 +1645,7 @@ src/app/(staff)/documents/esigning/new/_lib/overlapping-fields.test.ts — Tests
 src/app/(staff)/documents/esigning/new/_lib/page-marks.ts — where each page has fields, in the signer's colour, for the thumbnails
 src/app/(staff)/documents/esigning/new/_lib/page-marks.test.ts — Tests page marks
 src/app/(staff)/documents/esigning/new/_lib/problem-target.ts — which step and place fixes a problem that stops sending
+src/app/(staff)/documents/esigning/new/_lib/send-verdict.ts — What the last step says of an envelope with nothing to fix: ready, or worth a look first
 src/app/(staff)/documents/esigning/new/_lib/problem-target.test.ts — Tests problem target
 src/app/(staff)/documents/esigning/new/_lib/record-field-edit.ts — adds one field edit to the history and drops the redo list
 src/app/(staff)/documents/esigning/new/_lib/record-field-edit.test.ts — Tests record field edit
@@ -2535,9 +2537,11 @@ src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.test.t
 src/app/(staff)/money/agreements/[id]/_components/AgreementDraftEditor.tsx — Editor for a draft agreement: the letter fields and the fee lines
 src/app/(staff)/money/agreements/[id]/_components/AgreementItemsCard.tsx — Services card of an agreement: the service items and their fees
 src/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard.tsx — Card for the agreement letter: generate it and see the missing details
+src/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard.test.tsx — Regression: no letter to open before there is one
 src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.tsx — Card to send the agreement letter for signing and follow the envelope
 src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.test.tsx — Tests what the card says of shared-link and emailed signers
 src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.tsx — Agreement card: the primary company and the agreement's key facts
+src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.test.tsx — Regression: everybody who signs is named, representative or not
 src/app/(staff)/money/agreements/[id]/_components/GenerateLetterButton.tsx — Generate letter button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/SendForSigningButton.tsx — Send for signing button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/AddJoinedButton.tsx — Puts whoever joined the company since the letter was made into it

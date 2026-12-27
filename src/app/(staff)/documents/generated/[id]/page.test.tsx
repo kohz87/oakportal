@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ doc: {} as Record<string, unknown>, menu: {} as Record<string, unknown>, mayUpdate: true }));
+const state = vi.hoisted(() => ({ doc: {} as Record<string, unknown>, menu: {} as Record<string, unknown>, mayUpdate: true, letterOf: null as { id: string; canOpen: boolean } | null }));
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -19,6 +19,7 @@ vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ workspaceI
 vi.mock("@/server/generation/get-generated-document", () => ({
   getGeneratedDocument: async () => ({ document: state.doc, comments: [] }),
 }));
+vi.mock("@/server/agreements/find-letter-agreement", () => ({ findLetterAgreement: async () => state.letterOf }));
 vi.mock("@/server/generation/list-document-envelopes", () => ({ listDocumentEnvelopes: async () => [] }));
 vi.mock("@/server/sharepoint/filing/get-document-filing", () => ({ getDocumentFiling: async () => null }));
 vi.mock("./_lib/document-detail-pairs", () => ({ documentDetailPairs: () => [] }));
@@ -108,6 +109,16 @@ describe("generated document page", () => {
     Object.assign(state.doc, { status: "ARCHIVED", signedPdf: true });
     expect(await render()).toContain(">Download PDF<");
     expect(state.menu.sendAgainHref).toBeNull();
+  });
+
+  // Regression: before Render letter it said "Generate it again from Generate documents".
+  it("sends the person who reads the comments of a letter that is not made yet to its agreement", async () => {
+    state.letterOf = { id: "a1", canOpen: true };
+    Object.assign(state.doc, { status: "DRAFT", hasPdf: false });
+    const html = await render({ comments: "1" });
+    expect(html).toContain('href="/money/agreements/a1"');
+    expect(html).not.toContain("Generate documents");
+    state.letterOf = null;
   });
 
   it("offers Unlock to edit, not Edit, on a finalised document", async () => {

@@ -30,7 +30,7 @@ export interface GeneratedRow {
 type TableRow = GeneratedRow & { select?: string; action?: string };
 
 const COLUMNS: DataColumn<TableRow>[] = [
-  { key: "title", label: "Document", width: "grow", render: (row) => <b>{row.title}</b>, sub: (row) => (row.step === undefined ? null : "Not generated yet, step " + row.step + " of 3") },
+  { key: "title", label: "Document", width: "grow", render: (row) => <b className="name-whole">{row.title}</b>, sub: (row) => (row.step === undefined ? null : "Not generated yet, step " + row.step + " of 3") },
   { key: "companyName", label: "Company", width: "nowrap", render: (row) => shortCompanyName(row.companyName) },
   { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },
   { key: "createdByName", label: "Created by", width: "nowrap" },

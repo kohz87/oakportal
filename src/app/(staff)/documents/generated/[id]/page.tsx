@@ -7,11 +7,13 @@ import { formatRelativeDateTime } from "@/lib/time/format";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError, PermissionError } from "@/lib/errors";
 import { draftWorkflowHref } from "@/lib/links/draft-workflow-href";
+import { findLetterAgreement } from "@/server/agreements/find-letter-agreement";
 import { getGeneratedDocument } from "@/server/generation/get-generated-document";
 import { getDocumentFiling } from "@/server/sharepoint/filing/get-document-filing";
 import { listDocumentEnvelopes } from "@/server/generation/list-document-envelopes";
 import { loadDeleteBlockers } from "@/server/generation/load-delete-blockers";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { LetterNotMade } from "../../_lib/LetterNotMade";
 import { AddCommentForm } from "./_components/AddCommentForm";
 import { ArchiveToggleForm } from "./_components/ArchiveToggleForm";
 import { DocumentEnvelopesCard } from "./_components/DocumentEnvelopesCard";
@@ -55,6 +57,7 @@ export default async function Page(props: {
   const isDraft = doc.status === "DRAFT";
   const isFinal = doc.status === "FINALIZED";
   const isArchived = doc.status === "ARCHIVED";
+  const letterOf = isDraft && !doc.hasPdf && !doc.wordFile ? await findLetterAgreement(ctx, id) : null;
   const isSigned = isFinal && doc.signedPdf;
   const sendHref = "/documents/esigning/new?generated=" + doc.id + "&back=" + encodeURIComponent("/documents/generated/" + doc.id);
   const outForSigning = envelopes?.find((envelope) => envelope.status === "SENT" || envelope.status === "IN_PROGRESS") ?? null;
@@ -128,6 +131,8 @@ export default async function Page(props: {
             </div>
             {doc.hasPdf ? (
               <GeneratedPdfPreview src={"/documents/generated/" + doc.id + "/file"} />
+            ) : letterOf ? (
+              <LetterNotMade agreement={letterOf} />
             ) : (
               <EmptyState title={doc.wordFile ? "PDF not available yet" : "No PDF to show"} description={noPdfText(isDraft, doc.wordFile)} />
             )}

@@ -2288,6 +2288,8 @@ src/lib/live-doc/people/owns-agreement-list.ts — Whether a document has its ow
 src/lib/live-doc/people/in-people-order.ts — The picks of a list in the order somebody gave its people, whoever joined since last
 src/lib/live-doc/people/with-people-order.ts — A document before it is made with the order its answers keep
 src/lib/live-doc/people/lacks-contact.ts — Whether a representative has neither an email nor a phone number
+src/lib/live-doc/people/unreached-people.ts — The representatives with neither email nor phone number, where the text prints these
+src/lib/live-doc/people/unreached-people.invariants.test.ts — Regression: each is named as worth a look, and keeps nothing from going
 src/lib/live-doc/people/lacks-contact.test.ts — Tests for lacks-contact
 src/lib/live-doc/people/is-from-company.ts — Whether an entry of a list was read from the company's record
 src/lib/live-doc/people/was-read-anew.ts — Whether an entry is somebody who left and was added again from the contacts
@@ -2437,6 +2439,7 @@ src/lib/templates/agreement/fill-layout.ts — A copy of a piece of layout with 
 src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout of an agreement block cannot be printed, or null
 src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
 src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
+src/lib/templates/agreement/agreement-person-key.ts — The key of somebody an agreement names: a post of the company or a contact
 src/lib/templates/agreement/needs-agreement.ts — Whether a template prints anything of a service agreement
 src/lib/templates/agreement/scope-stand-in-start.ts — How the marked blank for a scope that cannot print starts
 src/lib/templates/agreement/prints-services.ts — Whether text prints the services of an agreement with their scope of work
@@ -2533,6 +2536,8 @@ src/lib/templates/signatures/sign-place.ts — Where a signature block stands: i
 src/lib/templates/signatures/who-signs.ts — Who is asked to sign a document: whoever has a line to sign on in it. The page, the planner and the sender ask here
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
 src/lib/templates/signatures/signs-as.ts — What a new signature block says somebody signs as, by the list of its section
+src/lib/templates/signatures/own-post-roles.ts — A signature block for each director says the post each of them holds, not "Director" for all
+src/lib/templates/signatures/own-post-roles.invariants.test.ts — Any posts, on the template's paper and in the document, also from a standard clause
 src/lib/templates/signatures/count-typed-lines.ts — How many lines of a printed document are typed to sign on ("____")
 src/lib/templates/signatures/count-typed-lines.test.ts — Tests the count, with the old and the new seeded resolution
 src/lib/templates/signatures/holds-open-sign-line.ts — Whether printed text has a line to sign that no signature field finds by itself

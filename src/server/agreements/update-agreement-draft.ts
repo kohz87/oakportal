@@ -9,6 +9,7 @@ import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { agreementMasterValues } from "./agreement-master-values";
 import { asJson } from "./agreement-values";
 import { assertAgreementDraft } from "./assert-agreement-draft";
+import { assertMayPickContacts } from "./assert-may-pick-contacts";
 import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
 import { loadFeesForAudit } from "./load-fees-for-audit";
@@ -17,6 +18,7 @@ import { assertNotOutForSigning } from "@/server/generation/assert-not-out-for-s
 import { lockGeneratedDocument } from "@/server/generation/versions/lock-generated-document";
 import { revertLetterToDraft } from "./revert-letter-to-draft";
 import { resolveAgreementEntities } from "./resolve-agreement-entities";
+import type { AuthorizedRepresentativeSnapshot } from "./representative-types";
 import { resolveRepresentatives } from "./resolve-representatives";
 import { updateAgreementDraftSchema } from "./schemas";
 import { writeAgreementEntities } from "./write-agreement-entities";
@@ -31,13 +33,15 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
   const scoped = getScopedDb(ctx);
   const agreement = await scoped.serviceAgreement.findFirst({
     where: { id: data.agreementId },
-    select: { id: true, status: true, primaryCompanyId: true, generatedDocumentId: true },
+    select: { id: true, status: true, primaryCompanyId: true, generatedDocumentId: true, authorizedRepresentativeSnapshots: true, signerContactIds: true },
   });
   if (!agreement) throw new NotFoundError("Agreement not found.");
   assertAgreementDraft(agreement);
   await assertNoLiveEnvelope(ctx, agreement.generatedDocumentId);
 
   const entities = await resolveAgreementEntities(ctx, agreement.primaryCompanyId, data.relatedCompanyIds);
+  const known = [...(agreement.authorizedRepresentativeSnapshots as AuthorizedRepresentativeSnapshot[]).map(({ id }) => id), ...(agreement.signerContactIds as string[])];
+  await assertMayPickContacts(ctx, [...data.representativeOfficerIds, ...data.signerOfficerIds], known);
   const people = await resolveRepresentatives(ctx, agreement.primaryCompanyId, data.representativeOfficerIds, data.signerOfficerIds);
   const prepared = await prepareDraftItems(ctx, data.items, entities.map((entity) => entity.companyId));
   const letter = await findLetterBatchItem(ctx, agreement.generatedDocumentId);
@@ -51,7 +55,7 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
       where: { id: agreement.id },
       data: {
         authorizedRepresentativeSnapshots: asJson(people.representatives),
-        signerContactIds: asJson(people.signers.map((signer) => signer.officerId)),
+        signerContactIds: asJson(people.signers.map((signer) => signer.id)),
         agreementDate: new Date(data.agreementDate + "T00:00:00.000Z"),
         effectiveDate: data.effectiveDate ? new Date(data.effectiveDate + "T00:00:00.000Z") : null,
         termMonths: data.termMonths,

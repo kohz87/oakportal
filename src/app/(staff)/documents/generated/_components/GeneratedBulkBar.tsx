@@ -3,6 +3,7 @@
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BulkBar, Button, ConfirmDialog, Dialog, Field, TextArea, useToast } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
 import { bulkSkipReason, type BulkGeneratedAction } from "@/server/generation/bulk-skip-reason";
 import type { BulkOutcome } from "@/server/generation/run-bulk-generated-documents";
 import { bulkResultText } from "../_lib/bulk-result-text";
@@ -38,7 +39,7 @@ const BUSY_LABEL: Record<NonNullable<Busy>, string> = {
 const MIN_REASON = 3;
 const UNREACHABLE = "Couldn't reach the server. Try again.";
 
-// The actions for the ticked rows. A generation that has made nothing yet has nothing to finalise, archive, download, send or delete: it is left out of those and only discarded, and the bar says so. Each action says what it did to each document (the result dialog lists the ones left alone or refused).
+// The actions for the ticked rows. Only Delete is red; what is unfinished is discarded, in a plain button that says how many. A generation that has made nothing yet has nothing to finalise, archive, download, send or delete: it is left out of those and only discarded, and the bar says so. Each action says what it did to each document (the result dialog lists the ones left alone or refused).
 export function GeneratedBulkBar({ rows: ticked, canUpdate, canDelete, canSend, onDone, onClear }: GeneratedBulkBarProps) {
   const toast = useToast().toast;
   const router = useRouter();
@@ -149,12 +150,12 @@ export function GeneratedBulkBar({ rows: ticked, canUpdate, canDelete, canSend, 
               setReason("");
               setConfirm("delete");
             }}>
-              {busy === "delete" ? BUSY_LABEL.delete : "Delete"}
+              {busy === "delete" ? BUSY_LABEL.delete : unmade.length > 0 ? "Delete " + countNoun(count, "document") : "Delete"}
             </Button>
           ) : null}
           {unmade.length > 0 ? (
-            <Button size="sm" variant="danger" disabled={busy !== null} onClick={() => setConfirm("discard")}>
-              {busy === "discard" ? BUSY_LABEL.discard : unmade.length === 1 ? "Discard draft" : "Discard drafts"}
+            <Button size="sm" disabled={busy !== null} onClick={() => setConfirm("discard")}>
+              {busy === "discard" ? BUSY_LABEL.discard : "Discard " + unmade.length + " unfinished"}
             </Button>
           ) : null}
           <Button size="sm" variant="ghost" disabled={busy !== null} onClick={onClear}>

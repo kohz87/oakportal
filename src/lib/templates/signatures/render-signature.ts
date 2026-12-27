@@ -25,7 +25,11 @@ export function renderSignature(node: TiptapNode, scope: TemplateScope, ctx: Ren
   };
   const lines = signatureLines(node.attrs as SignatureAttrs, place?.person?.name ?? "", role).map(({ field, text, fill }) => {
     if (field === "signature" && stands) return "<p" + blockStyle(stands.line, ctx) + ">" + applyMarks(line(field, escapeHtml(fill)), stands.line.content![0]!.marks) + "</p>";
-    if (field === "role") return "<p>" + (ctx.mode === "source" && !place ? escapeHtml(role) : fillTokens(role, scope)) + "</p>";
+    if (field === "role") {
+      // Somebody without a post signs with their name alone.
+      const says = ctx.mode === "source" && !place ? escapeHtml(role) : fillTokens(role, scope);
+      return says.trim() === "" ? "" : "<p>" + says + "</p>";
+    }
     return "<p>" + escapeHtml(text) + (fill === "" ? "" : line(field, fill.replace(/\n/g, "<br>"))) + "</p>";
   });
   return "<div" + blockStyle(node, ctx) + ">" + lines.join("") + "</div>";

@@ -87,6 +87,9 @@ tests/integration/generated-document-filing-review.test.ts — a stale filing th
 tests/integration/live-people-browser.test.ts — The people cards and signature blocks of a live document in a real Chrome
 tests/integration/agreement-lists.test.ts — The two lists of an agreement's letter from setup to e-signing, and that one never changes the other
 tests/integration/agreement-signers.test.ts — Who is asked to sign a service agreement: with and without specimens, somebody who left, somebody twice, a representative without an email
+tests/integration/agreement-people.test.ts — The agreement page names whom sending asks to sign; each person once in the form; somebody from the contacts; no letter before it is made
+tests/integration/agreement-form-browser.test.ts — The New agreement form in a real Chrome: somebody added from the contacts
+tests/integration/generated-list-browser.test.ts — The list of generated documents in a real Chrome: the whole title with its date at every width
 tests/integration/agreement-lists-browser.test.ts — The same two cards in a real Chrome, and a table that repeats a row without gaps on the page, in print and in Word
 tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
 tests/integration/left-blank-details.test.ts — What documents of a converted template tell of the empty details of people, when made, edited and restored, and when a condition on one refuses them

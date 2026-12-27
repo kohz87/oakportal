@@ -25,7 +25,7 @@ export function SignatureSettings({ editor, signature }: { editor: Editor; signa
       </Field>
       <Field label="Signs as">
         <TextInput value={role} maxLength={200} placeholder="Director" onChange={(event) => set({ role: event.target.value })} />
-        <span className="foot-note">Printed under the name. In a section printed for each person, the block is for that person.</span>
+        <span className="foot-note">Printed under the name. In a section printed for each person, the block is for that person. For each director, “Director” prints the post they hold, such as Nominee director.</span>
       </Field>
       {SIGNATURE_FIELDS.map((field) => (
         <TogglePill

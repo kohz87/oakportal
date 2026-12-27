@@ -17,6 +17,13 @@ describe("the line above the text of a made document", () => {
     expect(html).toContain("Still needed: Choose who to list under Secretary. And 1 more.");
   });
 
+  // Regression: "Nothing missing" stood beside the orange boxes of a representative nobody can reach.
+  it("says what is worth a look, in place of Nothing missing, though it stops nothing", () => {
+    const html = renderToStaticMarkup(<BlankStepper blanks={0} toCheck={["ZZ Lim has no email or phone number. The letter can go without."]} leftBlank="" deadRefs={0} onNext={() => {}} />);
+    expect(html).toMatch(/1 to check.*ZZ Lim has no email or phone number/);
+    expect(html).not.toMatch(/Nothing missing|Not complete|Still needed/);
+  });
+
   it("is not complete while something said above the document stops it, which is not said a second time", () => {
     const html = renderToStaticMarkup(<BlankStepper blanks={0} stopped leftBlank="" deadRefs={0} onNext={() => {}} />);
     expect(html).toContain("Not complete");

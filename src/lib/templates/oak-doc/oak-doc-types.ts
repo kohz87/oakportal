@@ -45,6 +45,8 @@ export type OakDocPerson = {
   idKey?: string;
   // The record they were read from, for somebody without an ID number here ("officer:<id>").
   recordKey?: string;
+  // Chosen from the contacts, not for a post of the company.
+  fromContacts?: true;
 };
 
 export type OakDocPeople = {

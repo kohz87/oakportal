@@ -27,9 +27,9 @@ export async function planLetterSigners(ctx: Ctx, view: Pick<AgreementView, "pri
   assertDistinctSignerEmails(agreed);
   const marks = linkSignMarks(letter.content).marks.map(({ mark }) => mark);
   const hasPlaces = whoSigns(marks).size > 0;
-  if (!hasPlaces && !ownSigners) return agreed;
+  if (!hasPlaces && !ownSigners) return agreed.map(({ name, role, email, contactId, officerId }) => ({ name, role: role || "Signer", email, contactId, officerId }));
   const picked = hasPlaces ? [] : (live?.state.people["repeat.signers"] ?? []).map((person) => ({ key: personRecordKey(personSignKey(person)), name: person.fields.name?.value.trim() ?? "" }));
   const { signers } = await planSigners(ctx, { companyId: view.primaryCompanyId, documents: [{ id: letter.id, marks: hasPlaces ? marks : [], picked, typed: live ? typedPeople(live.state) : undefined }] });
-  const known = signers.map((signer) => ({ ...signer, email: signer.email || agreed.find((one) => one.officerId === signer.officerId || (one.contactId !== null && one.contactId === signer.contactId))?.email || "" }));
+  const known = signers.map((signer) => ({ ...signer, email: signer.email || agreed.find((one) => (one.officerId !== null && one.officerId === signer.officerId) || (one.contactId !== null && one.contactId === signer.contactId))?.email || "" }));
   return openableEmails(known).map(({ name, role, email, contactId, officerId }) => ({ name, role, email: email || null, contactId, officerId }));
 }

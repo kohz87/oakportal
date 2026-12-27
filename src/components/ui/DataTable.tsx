@@ -140,7 +140,7 @@ export function DataTable<T>({
               )}
             </th>
           ))}
-          {rowActions ? <th className="num act fx"><span className="sr-only">Actions</span></th> : null}
+          {rowActions ? <th className="num act fx">Action</th> : null}
         </tr>
       </thead>
       <tbody>

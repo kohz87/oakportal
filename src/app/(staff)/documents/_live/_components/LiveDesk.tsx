@@ -18,6 +18,7 @@ import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveQuestions } from "@/lib/live-doc/live-questions";
 import { liveSignPlaces } from "@/lib/live-doc/live-sign-places";
 import { openPoints } from "@/lib/live-doc/open-points";
+import { unreachedPeople } from "@/lib/live-doc/people/unreached-people";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import { noResolutionNeed } from "@/lib/live-doc/sections/no-resolution-need";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
@@ -95,7 +96,7 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = null, onAd
   useSideInSight(side);
   const pressed = useRef(false);
   const page = pageLetterOf(live.doc);
-  const shown = useMemo(() => ({ ...liveQuestions(live), ...openPoints(live), open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live), liveFieldNames(live.state, leftBlankKeys(live))), noResolution: noResolutionNeed(live), signs: whoSigns(liveSignPlaces(live)) }), [live]);
+  const shown = useMemo(() => ({ ...liveQuestions(live), ...openPoints(live), open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live), liveFieldNames(live.state, leftBlankKeys(live))), noResolution: noResolutionNeed(live), signs: whoSigns(liveSignPlaces(live)), unreached: unreachedPeople(live) }), [live]);
   // What is wrong with a value shows on the paper too. As text, for the same problems are a new object each time.
   const problems = JSON.stringify(asks.problems ?? {});
   useEffect(() => {
@@ -200,7 +201,7 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = null, onAd
       </div>
       <div className="live-page">
         {instead ?? <DocumentToolbar editor={editor} page={page ?? DEFAULT_LETTER} />}
-        <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} more={onNextDocument !== null} typed={instead === undefined} onNext={nextBlank} />
+        <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} toCheck={shown.toCheck} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} more={onNextDocument !== null} typed={instead === undefined} onNext={nextBlank} />
         <div className="live-pane" hidden={instead !== undefined}>
           <SheetPaper className="live-paper" editor={editor} paper={paper} letter={page} margins={ownMarginsOf(live.doc)} copy={async (follows) => (await import("@/components/editor/sheets/print-live")).printLive(editor!.state.doc, follows)} follows={NO_MORE} />
         </div>
@@ -212,6 +213,7 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = null, onAd
           offered={lists}
           everyone={everyone}
           signs={shown.signs}
+          unreached={shown.unreached}
           busy={desk.picking}
           onPerson={(...picked) => void desk.setPerson(...picked)}
           onOrder={desk.arrange}

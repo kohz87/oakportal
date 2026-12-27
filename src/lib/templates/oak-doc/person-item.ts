@@ -26,6 +26,7 @@ export function personItem(namespace: string, person: OakDocPerson): OakDocItem 
     person: person.name,
     ...(person.idKey ? { idKey: person.idKey } : {}),
     ...(person.recordKey ? { recordKey: person.recordKey } : {}),
+    ...(person.fromContacts ? { fromContacts: true as const } : {}),
     values: Object.fromEntries(Object.entries(values).map(([key, value]) => [namespace + "." + key, value])),
     dates: iso ? { [namespace + ".appointmentDate"]: iso } : {},
   };
