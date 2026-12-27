@@ -3,8 +3,10 @@ import { buttonClasses } from "@/components/ui/buttonClasses";
 import type { Ctx } from "@/lib/ctx/types";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import type { getEditableDocument } from "@/server/generation/get-editable-document";
+import { findLetterAgreement } from "@/server/agreements/find-letter-agreement";
 import { loadLiveEditor } from "@/server/generation/live/load-live-editor";
 import { loadDocumentPaper } from "@/server/generation/load-document-paper";
+import { LetterNotMade } from "../../_lib/LetterNotMade";
 import { DocumentEditor } from "../../generated/[id]/_components/DocumentEditor";
 import { WordDocumentEditorLoader } from "../../generated/[id]/_components/WordDocumentEditorLoader";
 import { LiveEditor } from "../../generated/[id]/edit/_components/LiveEditor";
@@ -40,7 +42,11 @@ export async function DraftBody({ ctx, doc }: { ctx: Ctx; doc: Awaited<ReturnTyp
       </>
     );
   }
-  if (isBlankHtml(doc.html)) return <EmptyState title="Nothing to edit yet" description="This draft has no text. It was not generated, or its template had no text. Generate it again from Generate documents." />;
+  if (isBlankHtml(doc.html)) {
+    const agreement = await findLetterAgreement(ctx, doc.id);
+    if (agreement) return <LetterNotMade agreement={agreement} />;
+    return <EmptyState title="Nothing to edit yet" description="This draft has no text. It was not generated, or its template had no text. Generate it again from Generate documents." />;
+  }
   return (
     <>
       {stops}

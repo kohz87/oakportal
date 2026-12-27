@@ -31,7 +31,7 @@ export const FieldNode = Node.create({
       const paint = (list: readonly Decoration[]) => {
         const text = list.map((one) => (one.spec as Partial<FieldShown>).fieldText).find((one) => one !== undefined) ?? "";
         if (text === shown) return;
-        dom.textContent = text;
+        dom.textContent = text.replace(/\r\n?/g, "\n");
         if (shown !== null) dom.classList.add("oak-field-now");
         shown = text;
       };

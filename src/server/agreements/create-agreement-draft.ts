@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
+import { assertMayPickContacts } from "./assert-may-pick-contacts";
 import { assertEngagementLetterTemplate } from "./assert-engagement-letter-template";
 import { agreementMasterValues } from "./agreement-master-values";
 import { asJson } from "./agreement-values";
@@ -29,6 +30,7 @@ export async function createAgreementDraft(
   await assertEngagementLetterTemplate(ctx, data.templateId);
   const entities = await resolveAgreementEntities(ctx, data.primaryCompanyId, data.relatedCompanyIds);
   const entityIds = entities.map((entity) => entity.companyId);
+  await assertMayPickContacts(ctx, [...data.representativeOfficerIds, ...data.signerOfficerIds]);
   const people = await resolveRepresentatives(ctx, data.primaryCompanyId, data.representativeOfficerIds, data.signerOfficerIds);
   const prepared = await prepareDraftItems(ctx, data.items, entityIds);
 
@@ -49,7 +51,7 @@ export async function createAgreementDraft(
           generatedDocumentId,
           primaryCompanyId: data.primaryCompanyId,
           authorizedRepresentativeSnapshots: asJson(people.representatives),
-          signerContactIds: asJson(people.signers.map((signer) => signer.officerId)),
+          signerContactIds: asJson(people.signers.map((signer) => signer.id)),
           agreementDate: new Date(data.agreementDate + "T00:00:00.000Z"),
           effectiveDate: data.effectiveDate ? new Date(data.effectiveDate + "T00:00:00.000Z") : null,
           termMonths: data.termMonths,

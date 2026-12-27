@@ -2,7 +2,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { DraftBody } from "./DraftBody";
 
+const letter = vi.hoisted(() => ({ of: null as { id: string; canOpen: boolean } | null }));
+
 vi.mock("@/lib/db/client", () => ({ db: {} }));
+vi.mock("@/server/agreements/find-letter-agreement", () => ({ findLetterAgreement: async () => letter.of }));
 vi.mock("@/server/generation/live/load-live-editor", () => ({ loadLiveEditor: async () => ({ number: 7 }) }));
 vi.mock("../../generated/[id]/edit/_components/LiveEditor", () => ({ LiveEditor: ({ number, repaired }: { number: number; repaired: boolean }) => "LIVE EDITOR " + number + (repaired ? " MENDED" : "") }));
 vi.mock("../../generated/[id]/_components/DocumentEditor", () => ({ DocumentEditor: () => "HTML EDITOR" }));
@@ -17,6 +20,17 @@ describe("the editor of a made draft", () => {
     expect(await render({ live: {}, repaired: true })).toBe("LIVE EDITOR 7 MENDED");
     expect(await render({})).toBe("HTML EDITOR");
     expect(await render({ html: "<p></p>" })).toContain("Nothing to edit yet");
+  });
+
+  // Regression: an agreement's letter not made yet sent the person to Generate documents, where it cannot be made.
+  it("sends the person to the agreement for a letter that is not made yet, with a link only for who may open it", async () => {
+    letter.of = { id: "a1", canOpen: true };
+    const html = await render({ html: "" });
+    expect(html).toContain("press Render letter");
+    expect(html).toContain('href="/money/agreements/a1"');
+    letter.of = { id: "a1", canOpen: false };
+    expect(await render({ html: "" })).not.toMatch(/href=|Generate documents/);
+    letter.of = null;
   });
 
   it("has what keeps the document from being finalised above it, once, whatever the editor", async () => {

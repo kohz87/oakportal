@@ -23,6 +23,7 @@ import { listSections } from "@/lib/templates/sections/list-sections";
 import { nameLooseText } from "@/lib/templates/sections/name-loose-text";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
 import { nameSignatures } from "@/lib/templates/signatures/name-signatures";
+import { ownPostRoles } from "@/lib/templates/signatures/own-post-roles";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { fieldSource } from "./field-source";
 import { listFieldAttrs } from "./list-field-attrs";
@@ -74,8 +75,9 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
   const { people, refs } = makeLivePeople(data, input.peopleIdKeys);
   const root: TemplateScope = { data, aliases: {} };
   const ctx: RenderContext = { mode: "preview", partials, sections: new Map(), numbers: numberDocument([]), pageBreaks: new Set(), fields: new Map(), signatures: new Map() };
-  const fill = (blocks: readonly TiptapNode[]) =>
-    expandBlocks(blocks, root, ctx).flatMap(({ node, scope, follows }) => {
+  const fill = (blocks: readonly TiptapNode[], repeat: SectionNode["attrs"]["repeat"] = null) =>
+    expandBlocks(blocks, root, ctx).flatMap(({ node: written, scope, follows }) => {
+      const node = ownPostRoles(written, repeat);
       if (follows === false && listLetterMarks(node).length > 0) rule = "kept";
       // Of repeats inside each other, the innermost is whose the block is.
       return tokenNodes(settleAliasRoles(node, scope, Object.values(scope.aliases).flatMap((row) => refs.get(row) ?? []).at(-1) ?? null), (key) => {
@@ -87,7 +89,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
   // Text beside sections becomes a section too (name-loose-text.ts).
   const isWhole = listSections(template).length === 0;
   const parts: SectionNode[] = isWhole ? [] : nameLooseText(template).map((node) => {
-    const content = nameSignatures(fill(node.content ?? []));
+    const content = nameSignatures(fill(node.content ?? [], node.attrs.repeat));
     return { ...node, content: content.length > 0 ? content : [{ type: "paragraph" }] };
   });
   const whole = isWhole ? nameSignatures(fill(template.content ?? [])) : [];

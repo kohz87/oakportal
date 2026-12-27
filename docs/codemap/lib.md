@@ -757,6 +757,8 @@ src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML t
 src/lib/pdf/convert-docx-to-pdf.test.ts — Tests for convertDocxToPdf
 src/lib/pdf/convert-docx-to-pdf.ts — Turns a Word file into a PDF with LibreOffice (OAK_SOFFICE overrides the "soffice" command). "unavailable" means LibreOffice is not installed, which is not an error: the document stays Word-only. A conversion that was started and failed throws.
 src/lib/pdf/hold-cell-ends.ts — Runs in the printing browser: keeps the space under the last line of a table row on the page of that line, as Word does
+src/lib/pdf/keep-headings.ts — Runs in the printing browser and on the sheets: keeps each heading on the page of the first lines after it
+src/lib/pdf/set-headings.ts — Does that for a printable page before it prints, but for one from before the bundled font
 src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates, in line with the text, or where it stood on older documents
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
@@ -797,6 +799,8 @@ src/lib/templates/block-look/settle-cut-tables.test.ts — Which piece of a cut 
 src/lib/templates/block-look/settle-cut-tables.ts — Joins the pieces of a table that was cut at rows that come and go: the frame goes to the first and last piece that print
 src/lib/templates/block-look/cut-table-goes-on.ts — Which pieces of a cut table without widths print as rows of the one above
 src/lib/templates/block-look/join-cut-tables.ts — Puts the rows of those pieces in the table above, in the printed HTML
+src/lib/templates/block-look/join-repeated-tables.ts — Marks the tables made in the editor that a repeated section prints as more rows of the table above
+src/lib/templates/block-look/join-repeated-tables.test.ts — Which of them join and which stay apart, in a template as in a document
 src/lib/templates/block-look/settle-meetings.test.ts — What two paragraphs do to each other where they meet: one style, older files, the same lines, the end of a list
 src/lib/templates/block-look/settle-meetings.ts — The space and lines between two paragraphs that meet when a document prints, as Word sets them
 src/lib/templates/block-look/tab-stop-limits.ts — Where a tab stop can stand and how many a paragraph can have
@@ -2290,6 +2294,8 @@ src/lib/live-doc/people/owns-agreement-list.ts — Whether a document has its ow
 src/lib/live-doc/people/in-people-order.ts — The picks of a list in the order somebody gave its people, whoever joined since last
 src/lib/live-doc/people/with-people-order.ts — A document before it is made with the order its answers keep
 src/lib/live-doc/people/lacks-contact.ts — Whether a representative has neither an email nor a phone number
+src/lib/live-doc/people/unreached-people.ts — The representatives with neither email nor phone number, where the text prints these
+src/lib/live-doc/people/unreached-people.invariants.test.ts — Regression: each is named as worth a look, and keeps nothing from going
 src/lib/live-doc/people/lacks-contact.test.ts — Tests for lacks-contact
 src/lib/live-doc/people/is-from-company.ts — Whether an entry of a list was read from the company's record
 src/lib/live-doc/people/was-read-anew.ts — Whether an entry is somebody who left and was added again from the contacts
@@ -2439,6 +2445,7 @@ src/lib/templates/agreement/fill-layout.ts — A copy of a piece of layout with 
 src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout of an agreement block cannot be printed, or null
 src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
 src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
+src/lib/templates/agreement/agreement-person-key.ts — The key of somebody an agreement names: a post of the company or a contact
 src/lib/templates/agreement/needs-agreement.ts — Whether a template prints anything of a service agreement
 src/lib/templates/agreement/scope-stand-in-start.ts — How the marked blank for a scope that cannot print starts
 src/lib/templates/agreement/prints-services.ts — Whether text prints the services of an agreement with their scope of work
@@ -2462,6 +2469,7 @@ src/lib/templates/letter/change-letter-marks.ts — Stored JSON with a change ma
 src/lib/templates/letter/clean-font-family.ts — A style attribute with each font written as Oakportal's own list, or left out when it is none of them
 src/lib/templates/letter/describe-page-letter.ts — The font and spacing of a page in words, for the history
 src/lib/templates/letter/document-fonts.ts — The fonts a document can be set in, with their bundled files, and the sizes to pick from
+src/lib/templates/letter/band-font.ts — The font of the letterhead, on the screen as in the PDF
 src/lib/templates/letter/find-letter-problem.ts — Why the fonts, sizes and colours of editor JSON cannot be saved, or null
 src/lib/templates/letter/follow-letter.ts — Gives a paragraph, heading or list item the font and size all its words share, so its number and line height follow
 src/lib/templates/letter/follow-letter.test.ts — Tests for it
@@ -2537,6 +2545,8 @@ src/lib/templates/signatures/sign-place.ts — Where a signature block stands: i
 src/lib/templates/signatures/who-signs.ts — Who is asked to sign a document: whoever has a line to sign on in it. The page, the planner and the sender ask here
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
 src/lib/templates/signatures/signs-as.ts — What a new signature block says somebody signs as, by the list of its section
+src/lib/templates/signatures/own-post-roles.ts — A signature block for each director says the post each of them holds, not "Director" for all
+src/lib/templates/signatures/own-post-roles.invariants.test.ts — Any posts, on the template's paper and in the document, also from a standard clause
 src/lib/templates/signatures/count-typed-lines.ts — How many lines of a printed document are typed to sign on ("____")
 src/lib/templates/signatures/count-typed-lines.test.ts — Tests the count, with the old and the new seeded resolution
 src/lib/templates/signatures/holds-open-sign-line.ts — Whether printed text has a line to sign that no signature field finds by itself

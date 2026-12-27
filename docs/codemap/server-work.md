@@ -278,6 +278,10 @@ src/server/agreements/rules-for-variants.ts — Rules for variants (service agre
 src/server/agreements/schemas.ts — Zod input schemas for service agreements.
 src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements), keeping the always-CC copies; the letter is finalised for signing without a SharePoint filing (its signed copy is filed instead).
 src/server/agreements/plan-letter-signers.ts — Who is asked to sign an agreement's letter: whoever has a place to sign in it
+src/server/agreements/load-who-signs-agreement.ts — The representatives and signers the agreement page names, from the same source as sending
+src/server/agreements/names-of-agreement-people.ts — The names of the people an agreement was made with, also of those who left
+src/server/agreements/assert-may-pick-contacts.ts — Choosing somebody from the contacts needs the right to read them
+src/server/agreements/find-letter-agreement.ts — The draft agreement whose letter a document is
 src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreements).
 src/server/agreements/terminate-agreement.ts — Terminate an effective agreement or cancel a draft (service agreements), each with its own audit wording.
 src/server/agreements/to-agreement-view.ts — To agreement view (service agreements).

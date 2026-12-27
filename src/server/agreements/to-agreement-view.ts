@@ -53,6 +53,8 @@ export type AgreementView = {
   documentTitle: string;
   documentStatus: string;
   letterReady: boolean;
+  /** The letter has been made, also when its PDF could not be. */
+  letterHasText: boolean;
   representatives: AuthorizedRepresentativeSnapshot[];
   signerOfficerIds: string[];
   entities: { companyId: string; name: string; uen: string }[];
@@ -83,6 +85,7 @@ export function toAgreementView(row: AgreementRow): AgreementView {
     documentTitle: row.generatedDocument.title,
     documentStatus: row.generatedDocument.status,
     letterReady: row.generatedDocument.pdfFileId !== null,
+    letterHasText: row.generatedDocument.hasText,
     representatives: row.authorizedRepresentativeSnapshots as unknown as AuthorizedRepresentativeSnapshot[],
     signerOfficerIds: Array.isArray(row.signerContactIds) ? (row.signerContactIds as string[]) : [],
     entities: row.entities.map((entity) => ({ companyId: entity.companyId, name: entity.nameSnapshot, uen: entity.uenSnapshot })),

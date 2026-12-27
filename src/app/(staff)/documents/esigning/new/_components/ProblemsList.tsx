@@ -4,6 +4,7 @@ import { Card } from "@/components/ui";
 import { SendWarningsCard } from "../../_components/SendWarningsCard";
 import type { SendProblem } from "../actions/send-problem";
 import { problemTarget } from "../_lib/problem-target";
+import { sendVerdict } from "../_lib/send-verdict";
 
 export interface ProblemsListProps {
   problems: SendProblem[];
@@ -18,6 +19,7 @@ export interface ProblemsListProps {
 
 // What stops the envelope being sent, then what to check that does not stop it. Plain sentences, never an error stack.
 export function ProblemsList({ problems, checked, warnings = [], overlaps = [], onFix, onFixOverlap }: ProblemsListProps) {
+  const verdict = sendVerdict({ checked, toCheck: warnings.length + overlaps.length });
   return (
     <>
       {problems.length > 0 ? (
@@ -38,9 +40,7 @@ export function ProblemsList({ problems, checked, warnings = [], overlaps = [], 
           </ul>
         </Card>
       ) : (
-        <p className="foot-note esg-green">
-          {checked ? "Ready to send. Every signer has a signature in each document they sign." : "Checking the envelope..."}
-        </p>
+        <p className={verdict.isReady ? "foot-note esg-green" : "foot-note esg-amber"}>{verdict.text}</p>
       )}
       {overlaps.length > 0 ? (
         <Card title="Overlapping fields" subtitle="You can still send">

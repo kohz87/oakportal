@@ -19,6 +19,8 @@ export function liveSignatureLines(state: LiveState, sectionId: string | null, a
       filled = true;
       return field.value;
     }
+    // A detail that may be empty prints nothing.
+    if (field?.mayBeBlank) return "";
     blank = true;
     return field?.label ?? key;
   });

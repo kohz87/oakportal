@@ -118,6 +118,7 @@ src/app/(staff)/companies/[id]/_components/BillingTab.test.tsx — Test: the tot
 src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a labelled button that shows or hides the registers; issued shares are the total of the non-treasury lines.
 src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.test.tsx — Tests that the Profile tab and the overview show the same issued shares
 src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
+src/app/(staff)/companies/[id]/_components/AgreementPeopleGroup.tsx — Who represents the client or signs for it: the people in office, one line each, and anybody from the contacts
 src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.test.tsx — Checks the template message and the Create button when every template is a Word template
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.

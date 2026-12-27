@@ -93,7 +93,7 @@ describe("GeneratedBulkBar actions", () => {
   it("discards only what has made nothing yet, and says what stays", async () => {
     mocks.discard.mockResolvedValueOnce({ ok: true, outcomes: [{ id: "d", title: "ZZ UX TEST d", outcome: "done", reason: null, link: null }] });
     const { all, button } = mount([FINAL_A, UNMADE_D]);
-    expect(button("Discard draft")).toBeDefined();
+    expect(button("Discard 1 unfinished")).toBeDefined();
     expect(all.some((element) => element.props.children === "1 not generated yet: can only be discarded")).toBe(true);
     (all.find((element) => element.props.title === "Discard 1 draft?")!.props.onConfirm as () => void)();
     await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledWith("1 discarded, 1 already made left as it is"));
@@ -116,7 +116,14 @@ describe("GeneratedBulkBar actions", () => {
   it("offers nothing but Discard and Clear for generations that have made nothing yet", () => {
     const { all } = mount([UNMADE_D, { ...UNMADE_D, id: "e" }]);
     const words = all.filter((element) => "disabled" in element.props).map((element) => element.props.children);
-    expect(words).toEqual(["Discard drafts", "Clear"]);
+    expect(words).toEqual(["Discard 2 unfinished", "Clear"]);
+  });
+
+  // Regression: "Delete" and "Discard draft" stood side by side, both red.
+  it("has one red button, and its words say which rows it takes", () => {
+    const { all, button } = mount([FINAL_A, UNMADE_D]);
+    expect(all.filter((element) => element.props.variant === "danger" && "disabled" in element.props).map((element) => element.props.children)).toEqual(["Delete 1 document"]);
+    expect(button("Discard 1 unfinished")!.props.variant).not.toBe("danger");
   });
 
   it("says why each document was left out of the zip", async () => {

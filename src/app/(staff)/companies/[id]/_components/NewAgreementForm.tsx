@@ -10,6 +10,7 @@ import { wordFileHint } from "@/lib/templates/word-file-hint";
 import { wordTemplateOptionLabel } from "@/lib/templates/word-template-option-label";
 import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { createAgreementAction } from "../actions/create-agreement-action";
+import { AgreementPeopleGroup } from "./AgreementPeopleGroup";
 import { CheckGroup } from "./CheckGroup";
 import { NoOfficersNotice } from "./NoOfficersNotice";
 
@@ -35,8 +36,8 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
     disabled: t.wordFileMissing || (t.wordNeeds?.length ?? 0) > 0,
   }));
   const usable = options.templates.filter((t) => !t.wordFileMissing && !t.wordNeeds?.length).length;
-  // Without an officer there is nobody to sign: say so up front, with a way to add one, rather than after the form is filled in.
-  if (options.officers.length === 0) return <NoOfficersNotice companyId={companyId} canAddOfficer={options.canAddOfficer !== false} onCancel={onCancel} />;
+  // Without an officer, and without the contacts to choose from, there is nobody to sign: say so up front, with a way to add one, rather than after the form is filled in.
+  if (options.officers.length === 0 && !options.canPickContacts) return <NoOfficersNotice companyId={companyId} canAddOfficer={options.canAddOfficer !== false} onCancel={onCancel} />;
   const allWord = options.templates.length > 0 && usable === 0;
   return (
     <form {...formProps} className="co-form">
@@ -75,20 +76,8 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
         noMatchText="No company matches."
         searchable
       />
-      <CheckGroup
-        name="representativeOfficerIds"
-        legend="Authorised representatives"
-        options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
-        emptyText="No current officers."
-        errors={errors.representativeOfficerIds}
-      />
-      <CheckGroup
-        name="signerOfficerIds"
-        legend="Signers"
-        options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
-        emptyText="No current officers."
-        errors={errors.signerOfficerIds}
-      />
+      <AgreementPeopleGroup name="representativeOfficerIds" legend="Authorised representatives" officers={options.officers} canPickContacts={options.canPickContacts} errors={errors.representativeOfficerIds} />
+      <AgreementPeopleGroup name="signerOfficerIds" legend="Signers" officers={options.officers} canPickContacts={options.canPickContacts} errors={errors.signerOfficerIds} />
       <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>
       <div className="acts end">
         {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
