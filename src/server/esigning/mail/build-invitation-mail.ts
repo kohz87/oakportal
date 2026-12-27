@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/labels/end-sentence";
 import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
 import type { EsignMail, LinkMailInput } from "./mail-types";
 import { renderEsignMail } from "./render-esign-mail";
@@ -11,7 +12,7 @@ export function buildInvitationMail(input: LinkMailInput & { subject: string | n
     heading: "You have a document to sign",
     greetingName: input.recipientName,
     document: input.title,
-    intro: "Hello " + input.recipientName + ", " + (who ? who + " asks you to sign " : "you are asked to sign ") + input.title + ".",
+    intro: endSentence("Hello " + input.recipientName + ", " + (who ? who + " asks you to sign " : "you are asked to sign ") + input.title),
     paragraphs: [],
     message,
     button: { label: "Review and sign", url: input.link },

@@ -30,6 +30,7 @@ export async function saveFieldsAction(input: unknown): Promise<ActionResult<{ p
         type: field.kind,
         required: field.required,
         label: field.label,
+        chosen: field.chosen,
       })),
     });
     const check = await validateEnvelopeForSend(ctx, { envelopeId: parsed.envelopeId });

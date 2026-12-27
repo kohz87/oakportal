@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadLiveDocument } from "./load-live-document";
 import { documentRefSchema } from "./schemas";
+import { openEnvelopesOf } from "./signing/open-envelopes-of";
 import { effectiveEnvelopeStatus } from "@/server/esigning/effective-envelope-status";
 
 export interface DocumentEnvelopeRow {
@@ -27,7 +28,9 @@ export async function listDocumentEnvelopes(ctx: Ctx, input: unknown): Promise<D
     where: { generatedDocumentId: documentId },
     select: { envelopeId: true },
   });
-  const ids = [...new Set(links.map((link) => link.envelopeId))];
+  // One that is half made has every document it was begun for, also this one when it is not in it yet.
+  const half = (await openEnvelopesOf(ctx, [documentId])).get(documentId);
+  const ids = [...new Set([...links.map((link) => link.envelopeId), ...(half?.half ? [half.envelopeId] : [])])];
   if (ids.length === 0) return [];
   const now = new Date();
   const inside = await scoped.esigningEnvelopeDocument.findMany({

@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { cx } from "@/components/ui/cx";
 import { useElementWidth } from "@/components/ui/use-element-width";
 import type { DocumentAt } from "../_lib/document-at";
 import type { DocumentState } from "../_lib/document-state";
@@ -18,6 +19,8 @@ export interface BatchOverviewProps {
   /** The document on the screen. */
   at: DocumentAt;
   onGo: (at: DocumentAt, state: DocumentState) => void;
+  /** The choice of the company, in its line. */
+  children?: ReactNode;
 }
 
 // The least room a column of the table has. With less, it is a list.
@@ -28,15 +31,15 @@ const MANY = 12;
 const MANY_ROWS = 3;
 
 // Every document of the batch at a glance: a row for each company and a column for each document, or a list of the companies where the columns have no room. Names are whole, and a press goes to the
-// very document and what is missing in it. It starts folded where the tabs say it all, in a big batch and in a small window, with the counts in its line, and stays as somebody left it. One
-// document alone has none.
-export function BatchOverview({ companyIds, templateIds, companyName, templateName, stateOf, at, onGo }: BatchOverviewProps) {
+// very document and what is missing in it. Its line has the counts and the choice of the company. The table is folded where the tabs say it all, in a big batch, where the paper would start too low under it,
+// and once somebody went to a document from it, and stays as somebody left it by hand. One document alone has none.
+export function BatchOverview({ companyIds, templateIds, companyName, templateName, stateOf, at, onGo, children }: BatchOverviewProps) {
   const box = useRef<HTMLDivElement>(null);
   const width = useElementWidth(box);
   const heading = useId();
   const count = companyIds.length * templateIds.length;
   const isBig = count > MANY || companyIds.length > MANY_ROWS;
-  const [isOpen, setOpen] = useOverviewOpen({ isBig, isWorthIt: companyIds.length > 1 || templateIds.length > FEW, tableWidth: COLUMN * (templateIds.length + 1), listRows: count + companyIds.length });
+  const { isOpen, setOpen, went } = useOverviewOpen({ isBig, isWorthIt: companyIds.length > 1 || templateIds.length > FEW, tableWidth: COLUMN * (templateIds.length + 1), tableRows: companyIds.length, listRows: count + companyIds.length });
   const [stop, setStop] = useState<number | null>(null);
   if (count < 2) return null;
   const isTable = width === 0 ? templateIds.length <= FEW : width >= COLUMN * (templateIds.length + 1);
@@ -52,20 +55,22 @@ export function BatchOverview({ companyIds, templateIds, companyName, templateNa
     const one = { companyId, templateId };
     const state = stateOf(one);
     const index = companyIds.indexOf(companyId) * templateIds.length + templateIds.indexOf(templateId);
-    return <OverviewCell document={templateName(templateId)} company={companyName(companyId)} isNamed={isNamed} state={state} isShown={index === shown} isStop={!isBig || index === (stop ?? shown)} onFocus={() => setStop(index)} onGo={() => onGo(one, state)} />;
+    return <OverviewCell document={templateName(templateId)} company={companyName(companyId)} isNamed={isNamed} state={state} isShown={index === shown} isStop={!isBig || index === (stop ?? shown)} onFocus={() => setStop(index)} onGo={() => {
+      went();
+      onGo(one, state);
+    }} />;
   };
   return (
-    <details className="card overview" open={isOpen}>
-      <summary
-        onClick={(event) => {
-          event.preventDefault();
-          setOpen(!isOpen);
-        }}
-      >
+    <section className={cx("card overview", isOpen && "is-open")} aria-labelledby={heading}>
+      <div className="overview-line">
         <h2 id={heading}>All documents</h2>
         <span className="s">{overviewText(companyIds.flatMap((companyId) => templateIds.map((templateId) => stateOf({ companyId, templateId }))))}</span>
-      </summary>
-      <div ref={box} {...(isBig ? { onKeyDown } : {})}>
+        {children}
+        <button type="button" className="live-link overview-fold" aria-expanded={isOpen} aria-controls={heading + "-all"} aria-label={(isOpen ? "Hide" : "Show") + " all documents"} onClick={() => setOpen(!isOpen)}>
+          {isOpen ? "Hide" : "Show"}
+        </button>
+      </div>
+      <div ref={box} id={heading + "-all"} {...(isBig ? { onKeyDown } : {})}>
         {!isOpen ? null : isTable ? (
           <table className="ov-table" aria-labelledby={heading} {...(isBig ? { role: "grid" } : {})}>
             <thead>
@@ -104,6 +109,6 @@ export function BatchOverview({ companyIds, templateIds, companyName, templateNa
           </ul>
         )}
       </div>
-    </details>
+    </section>
   );
 }

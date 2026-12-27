@@ -10,8 +10,10 @@ import { useDismiss } from "@/components/shell/useDismiss";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useToast } from "@/components/ui/useToast";
+import { ownValue } from "@/lib/own-value";
 import { countNoun } from "@/lib/labels/count-noun";
 import { LIVE_PROBLEMS } from "@/components/editor/live-problems";
+import { askedCodeAnswers } from "@/lib/live-doc/asked-code-answers";
 import { liveFieldNames } from "@/lib/live-doc/live-field-names";
 import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
@@ -66,6 +68,8 @@ export interface LiveDeskProps {
   /** What the page adds under a list of people and under a listed person. */
   underList?: (list: string) => ReactNode;
   underPerson?: (list: string, key: string) => ReactNode;
+  /** Said above its lists of people. */
+  above?: ReactNode;
   /** More cards beside the document. */
   extra?: ReactNode;
   /** Shown in place of the page, for a document that has none here. */
@@ -76,8 +80,8 @@ export interface LiveDeskProps {
   stopped?: boolean;
   /** The place somebody asked to be brought to: the question or list of people with this name, else its first blank. Another object each time. */
   sought?: { key?: string; list?: string; blank?: boolean } | null;
-  /** Set when other documents beside this one have blanks: Next blank goes there after the last one here. */
-  onNextDocument?: (() => void) | null;
+  /** Another document that still needs something, by name (BlankStepper). */
+  nextDocument?: { name: string; onGo: () => void } | null;
 }
 
 const NOTHING = {};
@@ -86,11 +90,11 @@ const NO_MORE: readonly unknown[] = [];
 
 // The screen of a live document: its page with the formatting bar at the left, its people, sections and questions at the right, in that order. The whole scrolls as one page; on a phone one of the two shows at a time, with
 // a switch above them. Escape goes from a box to its place in the text, and a field in the text to its box.
-export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, sought: wanted = null, onNextDocument = null }: LiveDeskProps) {
+export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, above, extra, instead, needs, stopped, sought: wanted = null, nextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
   const { editor, doc, live, popAt, setPopAt, change } = desk;
   const { state } = live;
-  const asks = withCodeProblems(given, state);
+  const asks = withCodeProblems(given, askedCodeAnswers(live));
   const { sections } = desk;
   // Which side a phone shows; a wide screen has both.
   const [view, setView] = useState<"paper" | "side">("paper");
@@ -134,8 +138,8 @@ export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = nul
   };
   const nextBlank = () => {
     if (!instead) show("paper");
-    const found = instead ? shown.blanks > 0 && !side.current?.contains(document.activeElement) && firstBlankBox() : desk.nextBlank(onNextDocument === null);
-    if (!found) onNextDocument?.();
+    if (instead) firstBlankBox();
+    else desk.nextBlank();
   };
   const goToBox = (key: string) => {
     const box = side.current?.querySelector<HTMLElement>("[data-live-key=" + CSS.escape(key) + "]");
@@ -149,7 +153,7 @@ export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = nul
   const goToPlace = ({ key, list, blank }: NonNullable<LiveDeskProps["sought"]>) => {
     const named = [key && "[data-live-key=" + CSS.escape(key) + "]", list && "[data-live-list=" + CSS.escape(list) + "]"].filter(Boolean).join();
     const box = named ? side.current?.querySelector<HTMLElement>(named) : null;
-    if (!box) return blank || key ? void (instead ? firstBlankBox() : desk.nextBlank(true)) : undefined;
+    if (!box) return blank || key ? void (instead ? firstBlankBox() : desk.nextBlank()) : undefined;
     box.closest("details")?.setAttribute("open", "");
     show("side");
     // The very box something is wrong with, in a list of many.
@@ -228,12 +232,13 @@ export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = nul
       </div>
       <div className="live-page">
         {instead ?? <DocumentToolbar editor={editor} page={page ?? DEFAULT_LETTER} />}
-        <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} toCheck={shown.toCheck} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} more={onNextDocument !== null} typed={instead === undefined} onNext={nextBlank} />
+        <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} toCheck={shown.toCheck} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} nextDocument={nextDocument} typed={instead === undefined} onNext={nextBlank} />
         <div className="live-pane" hidden={instead !== undefined}>
           <SheetPaper className="live-paper" editor={editor} paper={paper} letter={page} margins={ownMarginsOf(live.doc)} copy={async (follows) => (await import("@/components/editor/sheets/print-live")).printLive(editor!.state.doc, follows)} follows={NO_MORE} />
         </div>
       </div>
       <div className="live-side" ref={side} role="region" aria-label="People, sections and questions of this document" onKeyDown={onKey}>
+        {above}
         <LivePeople
           state={state}
           withoutResolutions={resolutionsInText}
@@ -274,7 +279,7 @@ export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = nul
           </Card>
         ) : null}
         {shown.details.length > 0 ? (
-          <LiveDetails blanks={missing}>
+          <LiveDetails blanks={missing} wrong={shown.details.flatMap(({ key }) => ownValue(asks.problems, key) ?? [])}>
             <LiveQuestions {...questions} questions={shown.details} />
           </LiveDetails>
         ) : null}

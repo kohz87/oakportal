@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Icon } from "@/components/ui";
 import { SearchField } from "@/components/ui/SearchField";
 import { ASKED_DATE_LOOKS } from "@/lib/templates/field-look/asked-date-looks";
+import { AGREEMENT_FIELDS } from "@/lib/templates/agreement/agreement-fields";
 import { ASKED_DATES } from "@/lib/templates/field-look/asked-dates";
 import { FIELD_TYPE_LABELS } from "@/lib/templates/fields/field-type-labels";
 import type { TemplateField } from "@/lib/templates/own-fields/template-fields";
@@ -60,6 +61,7 @@ export function FieldList({ fields, repeat, words, place = null, onNew, onChange
     { title: repeat ? "For " + REPEAT_LABELS[repeat] : "", items: repeat ? PERSON_FIELDS[repeat].filter(({ key }) => !key.endsWith(".isCorporate")).map(({ key, label }) => ({ id: key, label, onPick: () => onPick(key, null) })) : [] },
     { title: "Date to ask for", items: ASKED_DATES.filter(({ key }) => !here.some((field) => field.key === key)).map((one) => ({ id: one.key, label: one.label, onPick: () => setDate(one) })) },
     ...["Company", "Contact", "Firm", "Date"].map((group) => ({ title: group, folded: true as const, items: record(group) })),
+    { title: "Agreement", folded: true, items: AGREEMENT_FIELDS.filter(({ key }) => !here.some((field) => field.key === key)).map((one) => ({ id: one.key, label: one.label, onPick: () => (one.isDate ? setDate(one) : onPick(one.key, null)) })) },
     { title: "Repeat for each", folded: true, items: REPEAT_BLOCKS.map((block) => ({ id: block.list, label: block.label, onPick: () => onRepeat(block) })) },
   ];
   const shown = groups.map((group) => ({ ...group, items: wanted === "" || group.title.toLowerCase().includes(wanted) ? group.items : group.items.filter(({ label }) => label.toLowerCase().includes(wanted)) })).filter(({ items }) => items.length > 0);

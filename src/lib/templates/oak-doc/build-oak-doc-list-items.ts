@@ -3,7 +3,7 @@ import { officerRolesForTag } from "./officer-roles-for-tag";
 import { personItem } from "./person-item";
 
 // The people of each contact, officer, signer and authorised-representative list in the template, by the list's tag. Contact lists
-// (named or not) print the company's contacts; an officers list prints the current officers of its roles, each person once. Signers
+// (named or not) print the company's contacts; an officers list prints the current officers of its roles, each person once (personKey: two who share a name are two). Signers
 // and representatives are the ones chosen on the engagement letter's agreement.
 export function buildOakDocListItems(tags: readonly string[], people: OakDocPeople): Record<string, OakDocItem[]> {
   const items: Record<string, OakDocItem[]> = {};
@@ -19,7 +19,8 @@ export function buildOakDocListItems(tags: readonly string[], people: OakDocPeop
       if (roles === null) continue;
       const seen = new Set<string>();
       items[tag] = people.officers
-        .filter((person) => (roles.length === 0 || roles.includes(person.rawRole)) && !seen.has(person.name.toLowerCase()) && !!seen.add(person.name.toLowerCase()))
+        .filter((person) => roles.length === 0 || roles.includes(person.rawRole))
+        .filter(({ personKey }) => personKey === undefined || (!seen.has(personKey) && !!seen.add(personKey)))
         .map((person) => personItem("officer", person));
     }
   }

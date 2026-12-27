@@ -1,5 +1,6 @@
 "use client";
 
+import { endSentence } from "@/lib/labels/end-sentence";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, SelectInput, type SelectOption } from "@/components/ui";
@@ -29,7 +30,7 @@ export function AssignClientOwnerForm({ clientServiceId, companyName, ownerUserI
   return (
     <form action={formAction} className="co-form">
       <input type="hidden" name="clientServiceId" value={clientServiceId} />
-      <p className="foot-note">The owner looks after the client, so it applies to every service for {companyName}.</p>
+      <p className="foot-note">{endSentence("The owner looks after the client, so it applies to every service for " + companyName)}</p>
       <Field label="Owner">
         <SelectInput name="owner" options={ownerOptions} defaultValue={ownerUserId ?? ""} />
       </Field>

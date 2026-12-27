@@ -3,7 +3,7 @@ import { isRecord } from "@/lib/db/is-record";
 import { getScopedDb } from "@/lib/db/scoped";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { pickRecordKey } from "@/lib/templates/party/pick-record-key";
-import { itemPeople } from "../person-answers/item-people";
+import { loadItemPicks } from "../people/load-item-picks";
 import { loadTemplatePersonFields } from "../person-answers/load-template-person-fields";
 import { readItemAnswers } from "../sources/read-item-answers";
 
@@ -17,7 +17,7 @@ export async function listPickedPeople(ctx: Ctx, companyId: string, document: { 
   const off = isRecord(configuration) && Array.isArray(configuration.sections) ? configuration.sections.flatMap((one) => (isRecord(one) && one.on === false ? [one.id] : [])) : [];
   // A list whose sections are all left out is not printed.
   const printed = (asks?.pickTags ?? []).filter((tag) => (asks?.sectionsOf[tag] ?? [null]).some((section) => !off.includes(section)));
-  const people = itemPeople(configuration) ?? {};
+  const people = (await loadItemPicks(ctx, companyId, configuration)).people ?? {};
   const answered = Object.values(readItemAnswers(configuration)).flatMap((answer) => ("person" in answer ? [answer.person] : []));
   const keys = [...new Set([...printed.flatMap((tag) => people[tag] ?? []), ...answered].map((pick) => personRecordKey(pickRecordKey(pick))))];
   const idsOf = (kind: string) => keys.flatMap((key) => (key.startsWith(kind + ":") ? [key.slice(kind.length + 1)] : []));

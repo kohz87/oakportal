@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { chromePath } from "@/lib/pdf/chrome-path";
+import { AGREEMENT_PRINTS_WHEN } from "@/lib/templates/agreement/agreement-prints-when";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -200,7 +201,7 @@ describe.skipIf(!existsSync(chromePath()))("the template page says and undoes wh
     await button("Write your own");
     await page.select(".modal select[name=kind]", "SIGNATURES");
     await page.select(".modal select[name=signs]", "signers");
-    expect(await page.$eval(".modal", (one) => one.textContent)).toContain("Only for a letter made with New agreement.");
+    expect(await page.$eval(".modal", (one) => one.textContent)).toContain(AGREEMENT_PRINTS_WHEN);
     await button("Add section", 'div[contains(@class,"modal")]');
     expect(await page.$eval(".secs-item.on", (one) => one.textContent)).toContain("for each signer of the agreement");
   });

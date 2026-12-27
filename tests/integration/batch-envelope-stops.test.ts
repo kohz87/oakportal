@@ -12,6 +12,7 @@ import { makeDraftOnce } from "@/server/generation/make-draft-once";
 import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { remakeBatchDraft } from "@/server/generation/signing/remake-batch-draft";
 import { EnvelopeStop, type EnvelopeStopReason } from "@/server/generation/signing/envelope-stop";
+import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { makeBatchEnvelope } from "@/server/generation/signing/make-batch-envelope";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeSigningBatchFixture } from "./helpers/make-signing-batch-fixture";
@@ -121,15 +122,15 @@ describe.skipIf(!existsSync(chromePath()))("each stop on the way to an envelope 
       },
       on: async () => goes(input(await paper(), 0, t.companies)),
     },
-    // From Generated documents each of them can still be put in an envelope: none was finalised or lost.
-    discarded: {
-      by: "drafts",
+    // The first document was put in an envelope of its own in e-signing; taken out of it, it goes along.
+    taken: {
+      by: "again",
       make: paper,
       breaks: async (made) => {
-        const { envelopeId } = await makeBatchEnvelope(ctx, input(made, 0, t.companies));
-        await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { deletedAt: new Date() } });
+        const { envelopeId } = await createEnvelopeDraft(ctx, { title: "ZZ UX TEST Other envelope", companyId: t.companies[0]!.id });
+        await db.esigningEnvelopeDocument.create({ data: { workspaceId: t.ws.id, envelopeId, sourceKind: "GENERATED", generatedDocumentId: made.drafts[0]!.id, fileName: "ZZ.pdf", originalHash: "zz", pageCount: 1, sortOrder: 0, fileSize: 1 } });
       },
-      on: async () => expect(await db.generatedDocument.count({ where: { workspaceId: t.ws.id, deletedAt: null, status: "FINALIZED", pdfFileId: { not: null } } })).toBe(2),
+      on: async (args) => { await db.esigningEnvelopeDocument.deleteMany({ where: { workspaceId: t.ws.id } }); await goes(args); },
     },
   };
 
@@ -142,8 +143,8 @@ describe.skipIf(!existsSync(chromePath()))("each stop on the way to an envelope 
     const { stop } = stopped as EnvelopeStop;
     expect(stop.reason).toBe(reason);
     expect(envelopeActions(reason)).toContain(one.by);
-    // It stops before anything is finalised; only a discarded envelope had its documents finalised before.
-    if (reason !== "discarded") expect(await db.generatedDocument.count({ where: { workspaceId: t.ws.id, status: "FINALIZED" } })).toBe(0);
+    // It stops before anything is finalised.
+    expect(await db.generatedDocument.count({ where: { workspaceId: t.ws.id, status: "FINALIZED" } })).toBe(0);
     expect((await db.esigningEnvelope.findMany({ where: { workspaceId: t.ws.id, status: { not: "DRAFT" } } }))).toEqual([]);
     await one.on(args, made, stop.documentIds);
   }, 120_000);

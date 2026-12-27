@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { findLibraryDocProblem } from "@/lib/templates/library/find-library-doc-problem";
 import { sectionSettingsSchema } from "@/lib/templates/library/section-settings-schema";
-import { strayLinksProblem } from "@/lib/templates/gone/stray-links-problem";
 import { PARTIAL_NAME } from "@/lib/templates/placeholder-token";
-import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
+import { templateTextProblem } from "@/lib/templates/sections/template-text-problem";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 export const TEMPLATE_CATEGORIES = ["RESOLUTION", "CONTRACT", "LETTER", "MINUTES", "NOTICE", "CERTIFICATE", "OTHER"] as const;
@@ -20,7 +19,7 @@ const docSchema = z
   .transform((doc): TiptapNode => doc as TiptapNode);
 
 const templateDocSchema = docSchema.superRefine((doc, ctx) => {
-  const message = findTemplateDocProblem(doc) ?? strayLinksProblem(doc);
+  const message = templateTextProblem(doc);
   if (message) ctx.addIssue({ code: "custom", message });
 });
 

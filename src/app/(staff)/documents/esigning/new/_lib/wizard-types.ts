@@ -54,6 +54,8 @@ export interface WizardField {
   required: boolean;
   // The name the sender gave the field; empty means the name of its type.
   label: string;
+  /** A person chose this signer for it on this page. */
+  chosen?: true;
 }
 
 export interface WizardDelivery {

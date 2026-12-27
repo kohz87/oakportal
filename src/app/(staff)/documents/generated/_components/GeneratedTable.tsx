@@ -28,6 +28,8 @@ export interface GeneratedRow {
   step?: number;
   /** And how many documents it will make. */
   documentCount?: number;
+  /** The letter of an agreement that was cancelled: archived with it. */
+  isCancelledLetter?: boolean;
 }
 
 // select and action are placeholder column keys for the tick boxes and the button of a row.
@@ -35,8 +37,8 @@ type TableRow = GeneratedRow & { select?: string; action?: string };
 
 const COLUMNS: DataColumn<TableRow>[] = [
   { key: "title", label: "Document", width: "grow", render: (row) => <b className="name-whole">{row.title}</b> },
-  { key: "companyName", label: "Company", width: "nowrap", render: (row) => shortCompanyName(row.companyName) },
-  { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },
+  { key: "companyName", label: "Company", render: (row) => <span className="gen-company">{shortCompanyName(row.companyName)}</span> },
+  { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.isCancelledLetter ? "ARCHIVED" : row.status} /> },
   { key: "createdByName", label: "Created by", width: "nowrap" },
   { key: "updatedAt", label: "Updated", width: "nowrap", render: (row) => formatRelativeDate(row.updatedAt) },
   { key: "templateName", label: "Template", width: "nowrap", render: (row) => row.templateName || "—" },
@@ -91,7 +93,8 @@ export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, 
   const [opened, setOpened] = useState<string[]>([]);
   const titleColumn: DataColumn<TableRow> = {
     ...COLUMNS[0]!,
-    sub: ({ id, title, step, documentCount = 0 }) => {
+    sub: ({ id, title, step, documentCount = 0, isCancelledLetter }) => {
+      if (isCancelledLetter) return "Its agreement was cancelled";
       if (step === undefined) return null;
       const isOpen = opened.includes(id);
       const text = "Not generated yet, step " + step + " of 3";
@@ -118,7 +121,7 @@ export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, 
     sortable: false,
     render: (row) => (
       <span className="row-acts gen-acts">
-        <RowActionLink href={listedRowHref(row)} text={row.status === "DRAFT" ? "Continue" : "View"} title={row.title} />
+        <RowActionLink href={listedRowHref(row)} text={row.status === "DRAFT" && !row.isCancelledLetter ? "Continue" : "View"} title={row.title} />
         {canCreate && row.step !== undefined ? <DiscardBatchDraftButton draftId={row.id} title={row.title} onDiscarded={() => router.refresh()} /> : null}
       </span>
     ),

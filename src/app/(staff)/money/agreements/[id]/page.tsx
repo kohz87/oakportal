@@ -12,6 +12,7 @@ import { loadAgreement } from "@/server/agreements/load-agreement";
 import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
 import { loadReplaceChoices } from "@/server/agreements/load-replace-choices";
 import { loadWhoSignsAgreement } from "@/server/agreements/load-who-signs-agreement";
+import { listAgreementDocuments } from "@/server/generation/agreement/list-agreement-documents";
 import { BatchWaiting } from "../_components/BatchWaiting";
 import { batchBackHref } from "../_lib/batch-back-href";
 import { AgreementActivationCard } from "./_components/AgreementActivationCard";
@@ -49,12 +50,13 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
     }
     throw err;
   }
-  const [envelope, scopeProblems, returned, canUpdate, canOpen] = await Promise.all([
+  const [envelope, scopeProblems, returned, canUpdate, canOpen, documents] = await Promise.all([
     loadAgreementEnvelope(ctx, view.generatedDocumentId),
     listScopeProblems(ctx, id),
     listReturnedScopes(ctx, id),
     hasPermission(ctx, "billing", "update"),
     hasPermission(ctx, "partials", "read"),
+    listAgreementDocuments(ctx, id),
   ]);
   const [people, choices] = await Promise.all([loadWhoSignsAgreement(ctx, view, envelope), view.status === "DRAFT" ? loadReplaceChoices(ctx, view) : null]);
   return (
@@ -73,7 +75,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       <ScopeProblemsCard agreementId={id} problems={scopeProblems} returned={returned} canChange={canUpdate && ctx.actor !== "agent"} status={view.status} canOpen={canOpen} />
       {view.status === "DRAFT" ? <AgreementDraftEditor view={view} choices={choices} /> : <AgreementItemsCard view={view} />}
       <div className="grid min-340">
-        <AgreementLetterCard view={view} />
+        <AgreementLetterCard view={view} documents={documents} />
         <AgreementSigningCard view={view} envelope={envelope} />
       </div>
     </>

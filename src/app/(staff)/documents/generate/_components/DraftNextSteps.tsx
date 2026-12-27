@@ -9,8 +9,12 @@ export interface DraftNextStepsProps {
   isDraft: boolean;
   /** Saves what is not saved yet; false when that did not work. */
   leave: () => Promise<boolean>;
-  /** An envelope of all the company's documents, which finalises them; null when a finalised document is sent by itself. */
-  envelope: { busy: boolean; make: () => Promise<void> } | null;
+  /** An envelope of the company's documents, which finalises them; start asks which first. Null when a finalised document is sent by itself. */
+  envelope: { busy: boolean; start: () => Promise<void> } | null;
+  /** The envelope it is in already, to open instead of making another. */
+  openHref: string | null;
+  /** That envelope was begun and is not finished. */
+  isHalf?: boolean;
   /** This person may make envelopes. */
   canSend: boolean;
 }
@@ -18,7 +22,7 @@ export interface DraftNextStepsProps {
 const ENVELOPE = "Create envelope in e-signing";
 
 // What follows on Save for a made document: it is finalised, and goes on to e-signing. What is not saved yet is saved first.
-export function DraftNextSteps({ documentId, isDraft, leave, envelope, canSend }: DraftNextStepsProps) {
+export function DraftNextSteps({ documentId, isDraft, leave, envelope, openHref, isHalf = false, canSend }: DraftNextStepsProps) {
   const { busy: finalising, finalise, dialog } = useFinalise(documentId);
   const [leaving, setLeaving] = useState(false);
   const busy = leaving || finalising;
@@ -38,8 +42,12 @@ export function DraftNextSteps({ documentId, isDraft, leave, envelope, canSend }
           Finalise
         </Button>
       ) : null}
-      {!canSend ? null : envelope ? (
-        <Button variant={primary} disabled={busy || envelope.busy} title="Finalises the documents of this company. Nothing is sent." onClick={() => void first(envelope.make)}>
+      {!canSend ? null : openHref ? (
+        <ButtonLink variant={primary} href={openHref}>
+          {isHalf ? "Finish the envelope" : "Open the envelope"}
+        </ButtonLink>
+      ) : envelope ? (
+        <Button variant={primary} disabled={busy || envelope.busy} onClick={() => void first(envelope.start)}>
           {envelope.busy ? "Creating…" : ENVELOPE}
         </Button>
       ) : isDraft ? (

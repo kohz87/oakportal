@@ -125,8 +125,18 @@ src/lib/contacts/countries.ts — the countries offered for nationality and coun
 src/lib/contacts/country-aliases.ts — nationality words and short forms that stand for a country, for the cleanup
 src/lib/contacts/format-phone.test.ts — Tests for format-phone
 src/lib/contacts/format-phone.ts — shows a phone number in one format (+65 8849 5113)
-src/lib/contacts/group-same-person.test.ts — Tests which officer records are one person
-src/lib/contacts/group-same-person.ts — groupSamePerson(): records of one person, by contact, then ID number, then name when neither exists (joining the one contact of that name)
+src/lib/contacts/group-same-person.test.ts — Tests and a property test: one person only by contact, or by ID number and name
+src/lib/contacts/group-same-person.ts — groupSamePerson(): THE rule of who is one person, for lists, print, e-mail and signers: the same contact, or the same ID number under the same name
+src/lib/contacts/name-keys.ts — What a name is compared by: letters run together, and its words in order of the alphabet
+src/lib/contacts/is-same-name.ts — isSameName(): whether two names are one, case, spaces, order of words and punctuation aside
+src/lib/contacts/is-same-name.test.ts — Tests for isSameName
+src/lib/contacts/are-two-people.ts — Whether two groups of records are known to be two people: other contacts, or other ID numbers
+src/lib/contacts/are-two-people.test.ts — Tests for areTwoPeople
+src/lib/contacts/have-other-numbers.ts — Whether the ID numbers recorded of two people are known to differ
+src/lib/contacts/same-person/person-entry.ts — A post or holding of a company as the question "Same person?" reads it
+src/lib/contacts/same-person/why-not-one-person.ts — Why nobody can say of two people that they are one: another name, number, nationality or kind, or two contacts
+src/lib/contacts/same-person/same-person-questions.ts — What a company's page asks about its people: each pair of one name that nothing decides
+src/lib/contacts/same-person/same-person-questions.test.ts — Tests and a property test of the questions: a yes to each comes to an end
 src/lib/contacts/map-nationality-to-country.test.ts — Tests for map-nationality-to-country
 src/lib/contacts/map-nationality-to-country.ts — the country a free-text nationality stands for, or null
 src/lib/contacts/order-for-company.test.ts — Tests that order
@@ -217,6 +227,7 @@ src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError sta
 
 ## src/lib/http
 src/lib/http/client-ip.ts — client address from the socket header, or the rightmost forwarded entry when `TRUST_PROXY=true`; `undefined` otherwise.
+src/lib/http/fetch-pdf.ts — Asks the server for a PDF: its address in this window, or why there is none, in words
 src/lib/http/read-capped-form.ts — capped multipart reader
 
 ## src/lib/ids
@@ -567,6 +578,8 @@ src/lib/labels/channel-label.test.ts — Tests for channel-label
 src/lib/labels/channel-label.ts — Readable label for a communication channel key
 src/lib/labels/direction-label.test.ts — Tests for direction-label
 src/lib/labels/direction-label.ts — Readable label for a communication direction key
+src/lib/labels/end-sentence.ts — A text with a full stop at its end, and never two after a name such as "Pte. Ltd."
+src/lib/labels/end-sentence.test.ts — Tests that a sentence ending in a company's name has one full stop
 src/lib/labels/date-text.test.ts — Tests for date-text
 src/lib/labels/date-text.ts — Date as "25 Nov 2026", or "Not set" when missing
 src/lib/labels/envelope-reference.ts — short staff reference from the envelope id
@@ -1670,6 +1683,8 @@ src/lib/templates/sections/title-of-text.ts — A name for text that has none: "
 src/lib/templates/sections/title-of-text.test.ts — Tests for the names given to loose text
 src/lib/templates/sections/unwritten-sections.ts — The switched-on sections that would print without their words, however deep the gap is
 src/lib/templates/has-words.ts — Whether a text has anything in it that prints
+src/lib/templates/prints-nothing.ts — Whether a template is still empty, so no document is made from it
+src/lib/templates/prints-nothing.test.ts — Tests for it
 src/lib/templates/sections/new-section-attrs.ts — The settings a section starts with
 src/lib/templates/sections/new-section-id.ts — A new section id, in the browser or on the server
 src/lib/templates/sections/is-oak-inline.ts — True for a live field or a reference, the pieces inside a line
@@ -1680,6 +1695,7 @@ src/lib/templates/sections/find-open-repeat.ts — Why a repeat is not whole ins
 src/lib/templates/sections/is-rule-field.ts — True when a section's rule may test a field
 src/lib/templates/sections/find-template-doc-problem.ts — Why a template cannot be saved, or null; one without sections is not looked at
 src/lib/templates/sections/find-template-doc-problem.test.ts — Tests for what a save refuses, the note on dead references and the library section mark
+src/lib/templates/sections/template-text-problem.ts — Why a template's text can't be published, asked the same way by the page and by the server
 src/lib/templates/sections/list-refs.ts — The section id of every reference under a node
 src/lib/templates/sections/dead-refs-note.ts — What a save says when references point to deleted sections, or null
 src/lib/templates/sections/section-clause.ts — The library section a section consists of, or null
@@ -1713,6 +1729,7 @@ src/lib/live-doc/sections/follow-parts.ts — The document somebody wrote in (mi
 src/lib/live-doc/text-section-attrs.ts — The settings of the sections in a text, in order
 src/lib/live-doc/live-field-names.ts — What a live document calls these fields, by key, as far as it says so itself
 src/lib/live-doc/list-code-answers.ts — The answers and people's details of a document that hold a code, with what they are called
+src/lib/live-doc/asked-code-answers.ts — Those of the answers with a code that a section which is on asks for now
 src/lib/live-doc/live-item-specs.ts — What a live document asks about each person of its lists, by the fields made in its template, as the questions asked once are given
 src/lib/own-value.ts — What a record holds under a name that somebody chose, such as the key of a field; undefined for what every object only inherits ("constructor")
 src/lib/live-doc/chosen-sections.ts — The sections a person ticks: every one but people's copies
@@ -1914,6 +1931,11 @@ src/lib/templates/party/legacy-answers-to-picks.test.ts — Tests for legacy-ans
 src/lib/templates/party/legacy-answers-to-picks.ts — Moves answers saved by name onto people keys
 src/lib/templates/party/merge-parties.test.ts — Tests for merge-parties
 src/lib/templates/party/merge-parties.ts — One line per person across officers and shareholders
+src/lib/templates/party/whose-rows.ts — Whose each post and holding of a company is, by the rule of groupSamePerson
+src/lib/templates/party/part-old-picks.ts — The picks of an old draft, whose key stood for everybody of one name, as a key for each record
+src/lib/templates/party/part-old-picks.test.ts — Tests and a property test of that
+src/lib/templates/party/tell-apart.ts — What tells people of one name apart, in words: masked ID, email, address or nationality
+src/lib/templates/party/whose-rows.invariants.test.ts — Property test: two rows are one person only by contact or ID number
 src/lib/templates/party/party-rule.test.ts — Tests for party-rule
 src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
 src/lib/templates/party/document-list-rule.ts — The same for a list of one document, which may choose anybody as signer or representative of an agreement
@@ -2306,7 +2328,10 @@ src/lib/live-doc/people/moved-people-text.ts — Says who left the company, who 
 src/lib/live-doc/people/moved-people-text.test.ts — Tests that sentence
 src/lib/live-doc/people/person-sign-key.ts — Who a person is in the keys of their signature lines
 src/lib/live-doc/people/replace-person.ts — Makes a listed person somebody else: no ID number, no match by record
-src/lib/live-doc/people/same-listed-person.ts — Whether two rows of a company's list are one person
+src/lib/live-doc/people/joined-listed-people.ts — Who of a written-out list is not yet in a document, paired by whose record each row is
+src/lib/live-doc/people/joined-listed-people.test.ts — Tests for joinedListedPeople
+src/lib/live-doc/people/read-from.ts — The post or holding a document read somebody from, when their key names another record
+src/lib/live-doc/people/records-of-keys.ts — Those records for every key of a document
 src/lib/live-doc/people/drop-listed-person.ts — Takes a person out of a list an {{#each}} wrote out, line by line
 src/lib/live-doc/people/entry-field.ts — The field {{director.name}} is in one person's copy; null when it is not about the entry
 src/lib/live-doc/people/follow-people.ts — The stored document with its people changed as in the edited one, for comparing the rest
@@ -2335,6 +2360,8 @@ src/lib/live-doc/people/live-people.invariants.test.ts — Property tests: every
 src/lib/live-doc/people/live-person-row.ts — A person of a live document as a printed section reads them ({{director.name}}): the way back from toLivePerson
 src/lib/live-doc/people/make-pattern-copy.ts — What a copy of a repeated section says for anybody, for telling what was rewritten
 src/lib/live-doc/people/make-person-copy.ts — One person's own copy of a repeated section, from its pattern: a section of its own that no longer repeats, whose fields about the person are tied to them
+src/lib/live-doc/people/follow-person-keys.ts — A document with the keys its listed people have now, after they were linked to a contact or parted from one: their words stay theirs
+src/lib/live-doc/people/follow-person-keys.test.ts — Property test: nothing written is lost and nobody is listed twice
 src/lib/live-doc/people/person-copy-id.ts — The id of one person's copy of a repeated section
 src/lib/live-doc/people/person-field-key.ts — A listed person's value by the name a template gives it
 src/lib/live-doc/people/person-field-name.ts — The name a person's value is kept under in liveState.people: "name" for {{director.name}}, the whole key for an answer ("item.shares")
@@ -2465,6 +2492,8 @@ src/lib/templates/agreement/agreement-letter.invariants.test.ts — Property tes
 src/lib/templates/agreement/agreement-part-labels.ts — What each block filled from an agreement is called on screen
 src/lib/templates/agreement/agreement-tokens.ts — The places in an agreement block's layout that are filled in, their names on screen, and which each kind of fee row can hold
 src/lib/templates/agreement/block-wording.ts — The fixed words of an agreement block while somebody edits them; an emptied box keeps its place
+src/lib/templates/agreement/agreement-fields.ts — The fields of an agreement that Insert field offers, by their plain names
+src/lib/templates/agreement/agreement-prints-when.ts — When what comes from an agreement prints, in words
 src/lib/templates/agreement/charge-lines.ts — The lines inside a service's rows that print once per charge
 src/lib/templates/agreement/expand-company-lines.ts — The companies an agreement covers, in the template's own lines or as "1. Name (UEN: x)"
 src/lib/templates/agreement/expand-fee-table.ts — The fee table of an agreement as an ordinary table, in the template's own layout or the standard one
@@ -2669,7 +2698,7 @@ src/lib/templates/clear/clear-result.test.ts — Property test that nothing lock
 src/lib/templates/clear/clear-types.ts — Types of what a clearing is worked out from
 src/lib/templates/clear/names-in-short.ts — Up to three names, then "and N more"
 src/lib/templates/clear/records-text.ts — "52 templates and 57 sections"
-src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off or gone
+src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off, still empty or gone
 src/lib/templates/gone/gone-templates-text.test.ts — Tests for it
 src/lib/templates/gone/find-missing-notices.ts — The sections a made document's text says are missing or holds the code of, as it stands there and after which words
 src/lib/templates/gone/typed-code-problem.ts — Why an answer that holds a code can't be used, in words

@@ -5,6 +5,7 @@ import { db } from "@/lib/db/client";
 import { NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
 import { partyRule } from "@/lib/templates/party/party-rule";
 import type { Party } from "@/lib/templates/party/party-types";
+import { idNumberFields } from "@/server/companies/id-number-fields";
 import { checkPicks } from "@/server/generation/people/check-picks";
 import { loadCompanyParties } from "@/server/generation/people/load-company-parties";
 import { loadPartyRows } from "@/server/generation/people/load-party-rows";
@@ -63,11 +64,10 @@ describe("generation parties (integration)", () => {
   it("keeps ID numbers and hashes out of the browser result", async () => {
     const user = await setup("parties-no-ids");
     await db.companyOfficer.create({
-      data: { workspaceId: user.workspaceId, companyId: user.company.id, role: "SECRETARY", name: "ZZ UX TEST Ben", idNumberHash: "zz-hash-value", idNumberPrefix: "T", idNumberLast4: "0007", isCurrent: true },
+      data: { workspaceId: user.workspaceId, companyId: user.company.id, role: "SECRETARY", name: "ZZ UX TEST Ben", ...idNumberFields("T0000007Z"), isCurrent: true },
     });
     const parties = await loadCompanyParties(user.ctx, user.company.id);
-    expect(JSON.stringify(parties)).not.toContain("zz-hash-value");
-    expect(JSON.stringify(parties)).not.toContain("0007");
+    for (const secret of [...Object.values(idNumberFields("T0000007Z")).filter((value) => value && value.length > 1), "0007"]) expect(JSON.stringify(parties)).not.toContain(secret);
   });
 
   it("refuses a pick the company does not list, and a single picker with two people", async () => {

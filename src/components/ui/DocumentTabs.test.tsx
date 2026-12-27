@@ -1,8 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { DocumentTab } from "./document-tab-types";
 import { DocumentTabs } from "./DocumentTabs";
 import { DocumentTabsMore } from "./DocumentTabsMore";
+
+const width = vi.hoisted(() => ({ now: 0 }));
+vi.mock("./use-element-width", () => ({ useElementWidth: () => width.now }));
 
 const documents: DocumentTab[] = [
   { id: "a", name: "ZZ UX TEST Lease.pdf", state: "done", note: "Complete" },
@@ -29,8 +32,10 @@ describe("DocumentTabs", () => {
     expect(html).toContain('aria-label="ZZ UX TEST Notice.pdf"');
   });
 
-  it("four are one low line: the number or a check mark before the name, the words in the title", () => {
+  it("low ones, with little room: the number or a check mark before the name, the words in the title", () => {
+    width.now = 590;
     const html = show([...documents, { id: "d", name: "ZZ Four", state: "todo", note: "No signature field yet" }]);
+    width.now = 0;
     expect(html).toContain('class="doc-tabs is-compact"');
     expect(html).toMatch(/is-todo" aria-hidden="true">2<\/span><span class="doc-tab-name">/);
     expect(html).toMatch(/is-done" aria-hidden="true">✓</);

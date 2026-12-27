@@ -179,8 +179,8 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
     else editor.view.focus();
   };
   // Opens the next blank; false when there is none after the cursor (around: starting again at the top).
-  const nextBlank = (around: boolean): boolean => {
-    const pos = editor && nextBlankPos(editor.state, around);
+  const nextBlank = (): boolean => {
+    const pos = editor && nextBlankPos(editor.state, true);
     if (pos === null) return false;
     goTo(pos, true);
     return true;

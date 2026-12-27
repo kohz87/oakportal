@@ -1,59 +1,40 @@
+import { nameKeys } from "./name-keys";
+
+/** Whose a record is. numberKey: what its ID number is compared by, null for none and for one that says nothing (idNumberKey). contactName, contactNumberKey: those of the contact it is linked to. */
 export interface PersonRecord {
   contactId: string | null;
-  idNumberHash: string | null;
   name: string;
+  numberKey: string | null;
+  contactName?: string | null;
+  contactNumberKey?: string | null;
 }
 
-// Groups the records that are one person. Same contact record, then same ID number, then (when neither exists) same name: such a record joins the
-// one contact record of that name, else the others like it. Where two contacts share the name it joins neither. Blank names are never grouped.
-// Input order is kept inside each group, and the groups come in the order of their first record.
+// The one rule of who is who, for every list, paper, email and signer: records are one person only by the same contact, or by the same ID number under the same name (nameKeys). Never by a name alone, and one number under two names joins nobody.
+// A record without a contact belongs to the contact that has its number and its name, here or in its own record; where two contacts have them nobody can say which, so to neither. Two contacts are never one person. Input order is kept inside
+// each group, and the groups come in the order of their first record.
 export function groupSamePerson<T extends PersonRecord>(records: readonly T[]): T[][] {
-  type Entry = { index: number; record: T };
-  // Names compare without case, outer spaces or a double space.
-  const nameKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
-  const groups: Entry[][] = [];
-  const byContact = new Map<string, Entry[]>();
-  records.forEach((record, index) => {
-    if (record.contactId === null) return;
-    let group = byContact.get(record.contactId);
-    if (!group) {
-      group = [];
-      byContact.set(record.contactId, group);
-      groups.push(group);
+  // The records without a contact that have one number and one name, and what each contact is known by.
+  const people: { number: string; names: string[]; members: T[] }[] = [];
+  const known: { contactId: string; number: string; names: string[] }[] = [];
+  for (const record of records) {
+    const { contactId, name, numberKey, contactName, contactNumberKey } = record;
+    if (contactId) {
+      for (const number of [numberKey, contactNumberKey]) if (number) known.push({ contactId, number, names: [name, contactName].flatMap(nameKeys) });
+      continue;
     }
-    group.push({ index, record });
-  });
-  // A record with no contact joins the first group already holding its ID number; otherwise it starts one with the others of that number.
-  records.forEach((record, index) => {
-    if (record.contactId !== null || record.idNumberHash === null) return;
-    const holding = groups.find((group) => group.some((other) => other.record.idNumberHash === record.idNumberHash));
-    if (holding) holding.push({ index, record });
-    else groups.push([{ index, record }]);
-  });
-  // Records with neither a contact nor an ID number are grouped by name: with the one contact of that name, else among themselves.
-  const byName = new Map<string, Entry[]>();
-  records.forEach((record, index) => {
-    if (record.contactId !== null || record.idNumberHash !== null) return;
-    const key = nameKey(record.name);
-    if (key === "") {
-      groups.push([{ index, record }]);
-      return;
-    }
-    const named = [...byContact.values()].filter((other) => other.some((entry) => entry.record.contactId !== null && nameKey(entry.record.name) === key));
-    if (named.length === 1) {
-      named[0]!.push({ index, record });
-      return;
-    }
-    let group = byName.get(key);
-    if (!group) {
-      group = [];
-      byName.set(key, group);
-      groups.push(group);
-    }
-    group.push({ index, record });
-  });
-  return groups
-    .map((group) => group.sort((a, b) => a.index - b.index))
-    .sort((a, b) => a[0]!.index - b[0]!.index)
-    .map((group) => group.map((entry) => entry.record));
+    const names = nameKeys(name);
+    if (!numberKey || names.length === 0) continue;
+    const near = people.filter((one) => one.number === numberKey && one.names.some((key) => names.includes(key)));
+    const whole = { number: numberKey, names: [...near.flatMap((one) => one.names), ...names], members: [...near.flatMap((one) => one.members), record] };
+    for (const one of near) people.splice(people.indexOf(one), 1);
+    people.push(whole);
+  }
+  const groups = new Map<unknown, T[]>();
+  for (const record of records) {
+    const own = people.find(({ members }) => members.includes(record));
+    const [holder, another] = new Set(own ? known.filter(({ number, names }) => number === own.number && names.some((key) => own.names.includes(key))).map(({ contactId }) => contactId) : []);
+    const key = record.contactId || (another === undefined ? holder : undefined) || own || record;
+    groups.set(key, [...(groups.get(key) ?? []), record]);
+  }
+  return [...groups.values()];
 }

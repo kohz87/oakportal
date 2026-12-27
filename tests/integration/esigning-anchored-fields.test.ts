@@ -8,6 +8,7 @@ import { chromePath } from "@/lib/pdf/chrome-path";
 import type { SignAnchors } from "@/lib/pdf/sign-anchor-schema";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import { idNumberFields } from "@/server/companies/id-number-fields";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { listUnassignedBlocks } from "@/server/esigning/anchors/list-unassigned-blocks";
 import { copyEnvelopeAsDraft } from "@/server/esigning/copy-envelope-as-draft";
@@ -51,7 +52,10 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
   const rowOf = (envelopeId: string) => db.esigningEnvelopeDocument.findFirstOrThrow({ where: { envelopeId } });
   const signer = (name: string, more: object = {}) => ({ name, email: name.toLowerCase().replace(/\W+/g, ".") + "@example.com", type: "SIGNER" as const, ...more });
 
+  // The document is in one draft at a time (assertInNoOtherDraft).
+  const closeDrafts = () => db.esigningEnvelope.updateMany({ where: { workspaceId: staff.workspaceId, status: "DRAFT" }, data: { status: "VOIDED" } });
   async function envelope(recipients: ReturnType<typeof signer>[]) {
+    await closeDrafts();
     const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "ZZ UX TEST Resolution", companyId: staff.company.id });
     const added = await addEnvelopeDocument(staff.ctx, { envelopeId, source: { kind: "GENERATED", generatedDocumentId: documentId } });
     const saved = await setEnvelopeRecipients(staff.ctx, { envelopeId, signingOrder: "PARALLEL", recipients });
@@ -71,9 +75,9 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
     process.env.ENCRYPTION_KEY ??= "cd".repeat(32);
     staff = await makeVaultUser("esign-anchored", GRANTS);
     mocks.ctx = staff.ctx;
-    // Two directors of one name, with ID numbers of their own (without any, two records of one name are taken for one person: groupPartyRows).
+    // Two directors of one name, with ID numbers of their own.
     for (const [index, name] of ["ZZ Tan", "ZZ Tan", "ZZ Lim"].entries()) {
-      officers.push(await db.companyOfficer.create({ data: { workspaceId: staff.workspaceId, companyId: staff.company.id, role: "DIRECTOR", name, idNumberHash: staff.workspaceId + index } }));
+      officers.push(await db.companyOfficer.create({ data: { workspaceId: staff.workspaceId, companyId: staff.company.id, role: "DIRECTOR", name, ...idNumberFields("S123456" + index + "D") } }));
     }
     const templateId = (await createTemplate(staff.ctx, { name: "ZZ UX TEST Resolution", category: "RESOLUTION", pageSize: "A4", contentJson: { type: "doc", content } })).value.id;
     const started = await startGenerationBatch(staff.ctx, { templateIds: [templateId], companyIds: [staff.company.id], masterValues: {} } as Parameters<typeof startGenerationBatch>[1]);
@@ -85,9 +89,9 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
     if (staff) await deleteTestWorkspace(db, staff.workspaceId);
   });
 
-  it("go to the matching signer, by record before name, and never by guessing", async () => {
+  it("go to the matching signer, by record, never by the name", async () => {
     const [first, second, lim] = officers;
-    const { envelopeId, saved } = await envelope([signer("ZZ Tan", { officerId: second!.id }), signer("ZZ Lim"), signer("ZZ Koh")]);
+    const { envelopeId, saved } = await envelope([signer("ZZ Tan", { officerId: second!.id }), signer("ZZ Lim", { officerId: lim!.id }), signer("ZZ Tan Two")]);
     const fields = await fieldsOf(envelopeId);
     expect(saved.placedFieldIds.sort()).toEqual(fields.map((field) => field.id).sort());
     const personOf = new Map((await anchors()).map((anchor) => [anchor.key, anchor.person?.key]));
@@ -110,6 +114,7 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
   it("move with the text in a draft envelope, and stay in one that was sent; a box a person placed stays and is pointed out", async () => {
     const people = [signer("ZZ Tan", { officerId: officers[0]!.id }), signer("ZZ Lim", { officerId: officers[2]!.id })];
     const sent = await envelope(people);
+    await sendEnvelope(staff.ctx, { envelopeId: sent.envelopeId });
     const draft = await envelope(people);
     // A person assigns the witness block, moves the last date line, and adds a box of their own.
     const row = await rowOf(draft.envelopeId);
@@ -129,7 +134,6 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
     expect((await validateEnvelopeForSend(staff.ctx, { envelopeId: draft.envelopeId })).warnings).toEqual([open]);
 
     // One envelope as sent, by its status alone: unlocking is refused while a document is out for signing, so this one was voided.
-    await sendEnvelope(staff.ctx, { envelopeId: sent.envelopeId });
     await expect(unlockGeneratedDocument(staff.ctx, { documentId, reason: "ZZ UX TEST change" })).rejects.toThrow(/out for signing/);
     await db.esigningEnvelope.update({ where: { id: sent.envelopeId }, data: { status: "VOIDED" } });
     const sentBefore = { fields: await fieldsOf(sent.envelopeId), row: await rowOf(sent.envelopeId) };
@@ -174,8 +178,9 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
   }, 90_000);
 
   it("are placed for the signers already chosen when the document is added after them", async () => {
+    await closeDrafts();
     const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "ZZ UX TEST Later", companyId: staff.company.id });
-    const saved = await setEnvelopeRecipients(staff.ctx, { envelopeId, signingOrder: "PARALLEL", recipients: [signer("ZZ Lim")] });
+    const saved = await setEnvelopeRecipients(staff.ctx, { envelopeId, signingOrder: "PARALLEL", recipients: [signer("ZZ Lim", { officerId: officers[2]!.id })] });
     expect(saved.placedFieldIds).toEqual([]);
     const added = await addEnvelopeDocument(staff.ctx, { envelopeId, source: { kind: "GENERATED", generatedDocumentId: documentId } });
     expect(added.placedFieldIds).toHaveLength(2);

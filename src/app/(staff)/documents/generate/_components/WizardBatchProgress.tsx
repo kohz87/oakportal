@@ -6,7 +6,7 @@ import type { RunRow } from "../_lib/wizard-types";
 
 export interface WizardBatchProgressProps {
   rows: RunRow[];
-  /** The ones nobody had on the screen as they were made, by documentAtKey. */
+  /** The ones nobody ever opened, by documentAtKey. */
   unopened?: readonly string[];
   /** Tries one that failed again. */
   onRetry?: (row: RunRow) => void;

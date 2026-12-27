@@ -45,16 +45,16 @@ export function tokenDecorations({ doc, selection }: Pick<EditorState, "doc" | "
       const to = from + match[0].length;
       const [field] = match[0].matchAll(FIELD_TOKEN);
       const touched = focused && selection.empty && selection.from >= from && selection.from <= to;
+      const selected = touched || (!selection.empty && selection.from < to && selection.to > from);
       if (!field) {
         const link = touched || !parent ? null : linkLabel(match[0], doc.resolve(from), parent);
         if (!link) found.push(Decoration.inline(from, to, { class: "tpl-token" }));
-        else found.push(Decoration.inline(from, to, CODE), Decoration.inline(from, to, { nodeName: "span", class: "tpl-token tpl-token-named" + (link.stray ? " tpl-token-stray" : ""), "data-label": link.label, title: link.title }));
+        else found.push(Decoration.inline(from, to, CODE), Decoration.inline(from, to, { nodeName: "span", class: "tpl-token tpl-token-named" + (link.stray ? " tpl-token-stray" : "") + (selected ? " oak-field-on" : ""), "data-label": link.label, title: link.title }));
         continue;
       }
       const alias = field[1]!.split(".")[0]!;
       // "item." is asked about each person of the section.
       const each = alias === "item" ? section : [block, section].find((one) => one?.alias === alias);
-      const selected = touched || (!selection.empty && selection.from < to && selection.to > from);
       const look = "oak-field oak-field-filled" + (each ? " tpl-token-each" : "") + (selected ? " oak-field-on" : "");
       const prints = nodeFieldLook(node.marks);
       const zero = leadingZeroWords(prints);

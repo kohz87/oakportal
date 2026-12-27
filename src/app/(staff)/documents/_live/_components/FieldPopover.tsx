@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { OverlayPortal } from "@/components/ui/OverlayPortal";
 import { TextInput } from "@/components/ui/TextInput";
+import { listCodeAnswers } from "@/lib/live-doc/list-code-answers";
 import { liveFieldSpecs } from "@/lib/live-doc/live-field-specs";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { liveSourceText } from "@/lib/live-doc/live-source-text";
@@ -90,7 +91,7 @@ export function FieldPopover({ boxRef, state, attrs, places, asks, anchor, onCha
           >
             {spec ? (
               <LiveAnswer
-                asks={withCodeProblems(asks, draft)}
+                asks={withCodeProblems(asks, listCodeAnswers(draft))}
                 state={draft}
                 spec={spec}
                 question={splitCompanyQuestions(liveFieldSpecs(state)).questions.find((one) => one.key === attrs.key) ?? null}

@@ -18,6 +18,7 @@ import { sealLiveText } from "./seal/seal-live-text";
 import { sealSigners } from "./seal/seal-signers";
 import { planSigners, type DocumentToSign } from "./plan-signers";
 import { typedPeople } from "./typed-people";
+import { recordsOfKeys } from "@/lib/live-doc/people/records-of-keys";
 
 const inputSchema = z.object({
   companyId: z.string().min(1).max(64),
@@ -47,7 +48,7 @@ export async function readSetupSeal(ctx: Ctx, input: unknown): Promise<CompanySe
       }
       const live = checkLiveJson({ contentJson: json?.doc, liveState: json?.state });
       seals[id] = { ...about, ...sealLiveText(live, { typedIds: {}, ids, hides }) };
-      return { id, marks: linkSignMarks(renderLiveHtml(live)).marks.map(({ mark }) => mark), typed: typedPeople(live.state) };
+      return { id, marks: linkSignMarks(renderLiveHtml(live)).marks.map(({ mark }) => mark), typed: typedPeople(live.state), records: recordsOfKeys(live.state) };
     }),
   });
   return { documents: seals, signers: sealSigners(signers) };

@@ -1,5 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { findUnsureSigners } from "./anchors/find-unsure-signers";
+import { signerUnsureMessage } from "./anchors/signer-unsure-message";
 import { checkGeneratedSources, type EnvelopeSource } from "./check-generated-sources";
 import type { SendSnapshot } from "./find-send-problems";
 
@@ -18,7 +20,7 @@ export async function loadSendSnapshot(
   },
 ): Promise<SendSnapshot & { documents: EnvelopeSource[] }> {
   const scoped = getScopedDb(ctx);
-  const [company, documents, recipients, fields] = await Promise.all([
+  const [company, documents, recipients, fields, unsure] = await Promise.all([
     envelope.companyId ? scoped.company.findFirst({ where: { id: envelope.companyId }, select: { name: true, deletedAt: true } }) : null,
     checkGeneratedSources(ctx, envelope.id),
     scoped.esigningEnvelopeRecipient.findMany({
@@ -30,6 +32,7 @@ export async function loadSendSnapshot(
       where: { envelopeId: envelope.id, recipient: { removedAt: null } },
       select: { recipientId: true, documentId: true, type: true },
     }),
+    findUnsureSigners(scoped, envelope.id),
   ]);
   return {
     status: envelope.status,
@@ -43,5 +46,6 @@ export async function loadSendSnapshot(
     documents,
     recipients,
     fields,
+    unsure: unsure.map(({ recipientId, block }) => ({ recipientId, envelopeDocumentId: block.documentId, message: signerUnsureMessage(block) })),
   };
 }

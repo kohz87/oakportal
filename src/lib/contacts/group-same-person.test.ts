@@ -1,8 +1,10 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { groupSamePerson, type PersonRecord } from "./group-same-person";
+import { isSameName } from "./is-same-name";
 
 type Row = PersonRecord & { id: string };
-const row = (id: string, name: string, contactId: string | null = null, idNumberHash: string | null = null): Row => ({ id, name, contactId, idNumberHash });
+const row = (id: string, name: string, contactId: string | null = null, numberKey: string | null = null, contact: { name?: string; number?: string } = {}): Row => ({ id, name, contactId, numberKey, contactName: contact.name ?? null, contactNumberKey: contact.number ?? null });
 const ids = (groups: Row[][]) => groups.map((group) => group.map((record) => record.id));
 
 describe("groupSamePerson", () => {
@@ -10,40 +12,49 @@ describe("groupSamePerson", () => {
     expect(ids(groupSamePerson([row("a", "ZZ UX TEST Ann", "c1"), row("b", "ZZ UX TEST Ann Lee", "c1")]))).toEqual([["a", "b"]]);
   });
 
-  it("joins an ID-only record to the contact record with the same ID number", () => {
-    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Ben", "c1", "h1"), row("b", "ZZ UX TEST Ben", null, "h1")]))).toEqual([["a", "b"]]);
+  it("joins a record without a contact to the one contact with its ID number and name, on a record or its own", () => {
+    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Ben Ong", "c1", "h1"), row("b", "ONG, Ben ZZ UX TEST", null, "h1")]))).toEqual([["a", "b"]]);
+    expect(ids(groupSamePerson([row("b", "ZZ UX TEST Ben", null, "h1"), row("a", "ZZ UX TEST B.", "c1", null, { name: "ZZ UX TEST Ben", number: "h1" })]))).toEqual([["b", "a"]]);
+    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Cy", "c1", "h1"), row("b", "ZZ UX TEST Cy", "c2", "h1"), row("c", "ZZ UX TEST Cy", null, "h1")]))).toEqual([["a"], ["b"], ["c"]]);
   });
 
-  it("keeps two contacts apart even when they share an ID number", () => {
-    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Cy", "c1", "h1"), row("b", "ZZ UX TEST Cy", "c2", "h1")]))).toEqual([["a"], ["b"]]);
+  // Counterexample found (review): one number typed for two people by mistake made them one signer.
+  it("never joins two names by one number", () => {
+    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Dan", null, "h1"), row("b", "ZZ UX TEST Eve", null, "h1")]))).toEqual([["a"], ["b"]]);
+    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Dan", "c1", "h1"), row("b", "ZZ UX TEST Eve", null, "h1")]))).toEqual([["a"], ["b"]]);
   });
 
-  it("groups records with the same ID number and different names, with no contacts", () => {
-    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Di", null, "h2"), row("b", "ZZ UX TEST Dee", null, "h2")]))).toEqual([["a", "b"]]);
+  // Counterexample found (review): who was recorded by name only became the contact of that name, and two directors of one name became one signer.
+  it("never joins by a name", () => {
+    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Fay"), row("b", "ZZ UX TEST Fay")]))).toEqual([["a"], ["b"]]);
+    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Gus"), row("b", "ZZ UX TEST Gus", "c1")]))).toEqual([["a"], ["b"]]);
+    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Ed", null, "h3"), row("b", "ZZ UX TEST Ed")]))).toEqual([["a"], ["b"]]);
   });
 
-  it("keeps records with the same name and different ID numbers apart", () => {
-    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Ed", null, "h3"), row("b", "ZZ UX TEST Ed", null, "h4")]))).toEqual([["a"], ["b"]]);
-  });
-
-  it("groups records with neither a contact nor an ID number by name, ignoring case", () => {
-    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Fay"), row("b", "zz ux  test fay")]))).toEqual([["a", "b"]]);
-  });
-
-  it("joins a record with neither to the contact record of the same name", () => {
-    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Gus"), row("b", "zz ux test  gus", "c1")]))).toEqual([["a", "b"]]);
-  });
-
-  it("joins neither when two contacts share the name", () => {
-    expect(ids(groupSamePerson([row("a", "ZZ UX TEST Jo", "c1"), row("b", "ZZ UX TEST Jo", "c2"), row("c", "ZZ UX TEST Jo")]))).toEqual([["a"], ["b"], ["c"]]);
-  });
-
-  it("never groups blank names", () => {
-    expect(ids(groupSamePerson([row("a", "  "), row("b", "")]))).toEqual([["a"], ["b"]]);
-  });
-
-  it("keeps input order inside groups and orders groups by their first record", () => {
-    const groups = groupSamePerson([row("a", "ZZ UX TEST Hal", null, "h5"), row("b", "ZZ UX TEST Ivy", "c2"), row("c", "ZZ UX TEST Hal", "c3"), row("d", "ZZ UX TEST Ivy", null, "h6"), row("e", "ZZ UX TEST Hal", null, "h5")]);
-    expect(ids(groups)).toEqual([["a", "e"], ["b"], ["c"], ["d"]]);
+  it("whoever is there: one person exactly by the same contact, or the same number and name; nobody lost, in any order", () => {
+    const names = ["ZZ Ana Lim", "LIM, zz ana", "ZZ Bo", ""];
+    const any = fc.record({ name: fc.constantFrom(...names), contactId: fc.constantFrom(null, null, "c1", "c2"), numberKey: fc.constantFrom(null, "h1", "h2") });
+    const contact = fc.record({ name: fc.constantFrom(...names), number: fc.constantFrom(undefined, "h1", "h2") });
+    fc.assert(
+      fc.property(fc.array(any, { maxLength: 7 }), fc.record({ c1: contact, c2: contact }), (list, own) => {
+        const rows = list.map((one, at) => row(String(at), one.name, one.contactId, one.numberKey, one.contactId ? own[one.contactId as "c1" | "c2"] : {}));
+        const groups = groupSamePerson(rows);
+        expect(groups.flat().map(({ id }) => id).sort()).toEqual(rows.map(({ id }) => id).sort());
+        const groupOf = (one: Row) => groups.find((group) => group.includes(one))!;
+        const saysOf = (one: Row) => [one.numberKey, one.contactNumberKey].flatMap((number) => (number ? [one.name, one.contactName ?? ""].map((name) => ({ number, name })) : []));
+        const agree = (a: Row, b: Row) => saysOf(a).some((x) => saysOf(b).some((y) => x.number === y.number && isSameName(x.name, y.name)));
+        for (const group of groups) {
+          expect(new Set(group.flatMap(({ contactId }) => contactId ?? [])).size).toBeLessThanOrEqual(1);
+          for (const one of group) if (!one.contactId && group.length > 1) expect(group.some((other) => other !== one && agree(one, other))).toBe(true);
+        }
+        for (const a of rows) for (const b of rows) {
+          if (a.contactId && a.contactId === b.contactId) expect(groupOf(a)).toBe(groupOf(b));
+          if (!a.contactId && !b.contactId && agree(a, b)) expect(groupOf(a)).toBe(groupOf(b));
+        }
+        const sorted = (all: Row[][]) => ids(all).map((group) => group.sort().join()).sort();
+        expect(sorted(groupSamePerson([...rows].reverse()))).toEqual(sorted(groups));
+      }),
+      { numRuns: 2000 },
+    );
   });
 });

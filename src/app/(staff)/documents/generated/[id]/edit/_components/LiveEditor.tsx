@@ -1,6 +1,7 @@
 "use client";
 
 import type { Node as ProseNode } from "@tiptap/pm/model";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readLiveEditor } from "@/components/editor/read-live-editor";
 import { Button, UnsavedChangesGuard, useToast } from "@/components/ui";
@@ -16,8 +17,10 @@ import type { Paper } from "@/lib/templates/margins/paper";
 import type { Party } from "@/lib/templates/party/party-types";
 import type { AddedSection } from "@/lib/templates/sections/document-sections-schema";
 import type { SignedSection } from "@/server/generation/live/sections/signed-section";
+import { SamePersonAsk } from "../../../../../_shared/SamePersonAsk";
 import { LiveDesk } from "../../../../_live/_components/LiveDesk";
 import type { DeskAsks } from "../../../../_live/_lib/desk-types";
+import { livePeopleNames } from "../../../../_live/_lib/live-people-names";
 import { useLiveDesk } from "../../../../_live/_lib/use-live-desk";
 import { EditorSaveBar } from "../../_components/EditorSaveBar";
 import { giveEffectiveDateAction } from "../actions/give-effective-date-action";
@@ -28,6 +31,8 @@ import { saveLiveDocumentAction } from "../actions/save-live-document-action";
 
 export interface LiveEditorProps {
   documentId: string;
+  /** The company it is about. */
+  companyId?: string | null;
   revision: number;
   /** The number of the version that is open. */
   number: number;
@@ -58,8 +63,9 @@ export interface LiveEditorProps {
 }
 
 // The screen of a draft whose fields and sections still work: the document at the left, its questions at the right (LiveDesk), and Save. Nothing is stored before Save.
-export function LiveEditor({ documentId, revision, number, live: opened, mended = false, dateNotice = null, stops = [], made, paper, source, lists = {}, everyone, names, userId, added = [], agreementDate = null, dateInstead = null }: LiveEditorProps) {
+export function LiveEditor({ documentId, companyId = null, revision, number, live: opened, mended = false, dateNotice = null, stops = [], made, paper, source, lists = {}, everyone, names, userId, added = [], agreementDate = null, dateInstead = null }: LiveEditorProps) {
   const { toast } = useToast();
+  const router = useRouter();
   const [saved, setSaved] = useState<{ doc: ProseNode | null; revision: number; number: number }>({ doc: null, revision, number });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -187,7 +193,7 @@ export function LiveEditor({ documentId, revision, number, live: opened, mended 
           </Button>
         </div>
       ) : null}
-      <LiveDesk desk={desk} asks={asks} made={made} paper={paper} lists={lists} everyone={everyone} onAdd={addSections} stopped={unseen || stops.length > 0} />
+      <LiveDesk desk={desk} asks={asks} made={made} paper={paper} lists={lists} everyone={everyone} onAdd={addSections} above={companyId ? <SamePersonAsk companyId={companyId} names={livePeopleNames(desk.live.state)} onChanged={router.refresh} /> : null} stopped={unseen || stops.length > 0} />
       <EditorSaveBar
         error={
           error ? (

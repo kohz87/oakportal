@@ -12,9 +12,11 @@ import { formatPersonAnswer } from "@/lib/templates/oak-doc/format-person-answer
 import { offeredTo } from "@/lib/templates/party/offered-to";
 import type { Party } from "@/lib/templates/party/party-types";
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
+import { SamePersonAsk } from "../../../_shared/SamePersonAsk";
 import { LiveDesk } from "../../_live/_components/LiveDesk";
 import type { DeskAsks } from "../../_live/_lib/desk-types";
 import { openQuestions } from "../../_live/_lib/open-questions";
+import { livePeopleNames } from "../../_live/_lib/live-people-names";
 import { typedValue } from "../../_live/_lib/typed-value";
 import { useLiveDesk } from "../../_live/_lib/use-live-desk";
 import { addedOrder } from "../_lib/added-order";
@@ -51,8 +53,8 @@ export interface SetupDeskProps {
   /** The name of a template of the batch. */
   nameOf: (templateId: string) => string;
   userId: string | null;
-  /** Set when another document has blanks. */
-  onNextDocument: (() => void) | null;
+  /** Another document that still needs something, by name. */
+  nextDocument: { name: string; onGo: () => void } | null;
   /** The place in it somebody asked to be brought to. */
   sought: SoughtPlace | null;
 }
@@ -60,7 +62,7 @@ export interface SetupDeskProps {
 const NOBODY: Readonly<Record<string, string>> = {};
 
 // The screen of one document that is not made yet: the live editor (LiveDesk), where every answer is this document's own.
-export function SetupDesk({ at, one, company, companyName, state, latest, change, documents, nameOf, userId, onNextDocument, sought }: SetupDeskProps) {
+export function SetupDesk({ at, one, company, companyName, state, latest, change, documents, nameOf, userId, nextDocument, sought }: SetupDeskProps) {
   const { companyId, templateId } = at;
   const { lists } = company;
   // As this document asks them: another template of the batch may have another field under the same key.
@@ -70,8 +72,8 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
   const reader = useSetupReader(at, latest, documents.picked);
   const answerOf = (key: string) => ownValue(documentAnswers(latest(), at, documents.opened()[companyId]?.defaults).companyAnswers, key);
   const problems = documentProblems(state, company, at);
-  // Said above the document (SetupNotices), so not a second time in the line over its text.
-  const stops = documentStops(company, templateId);
+  // Said above the document (SetupNotices) or at its own place beside it, so not a second time in the line over its text.
+  const toldElsewhere = [...documentStops(company, templateId), ...Object.values(problems)];
   const desk = useLiveDesk({
     live: one.live,
     made: one.word ? null : one.made,
@@ -158,10 +160,11 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       record={one.record}
       underList={underList}
       underPerson={underPerson}
-      needs={documentOpen(state, company, at)?.needs.filter((need) => !stops.includes(need))}
-      stopped={stops.length > 0}
+      above={<SamePersonAsk companyId={companyId} names={livePeopleNames(desk.live.state)} onChanged={() => void documents.read(companyId)} />}
+      needs={documentOpen(state, company, at)?.needs.filter((need) => !toldElsewhere.includes(need))}
+      stopped={toldElsewhere.length > 0}
       sought={place}
-      onNextDocument={onNextDocument}
+      nextDocument={nextDocument}
       instead={
         one.word ? (
           <Card title={nameOf(templateId)} subtitle="Made from a Word file">

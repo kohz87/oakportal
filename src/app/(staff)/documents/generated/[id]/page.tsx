@@ -100,7 +100,6 @@ export default async function Page(props: {
                 Continue draft
               </ButtonLink>
             ) : null}
-            {draftEnvelope && !isSigned ? <ButtonLink href={sendHref}>Start another envelope</ButtonLink> : null}
             {isFinal ? <UnlockButton documentId={doc.id} outForSigning={outForSigning} /> : null}
             {isDraft ? (
               <Button icon="pen" reason="Finalise it first">
@@ -131,7 +130,7 @@ export default async function Page(props: {
         }
       />
       {isArchived ? <p className="gen-caption">Archived. Unarchive it to edit or send it.</p> : null}
-      {draftEnvelope && !isSigned ? <p className="gen-caption">It is in an envelope that is not sent yet: Continue draft opens that one. Start another envelope makes a second one and leaves the draft as it is.</p> : null}
+      {draftEnvelope && !isSigned ? <p className="gen-caption">It is in an envelope that is not sent yet: Continue draft opens that one.</p> : null}
       <div className="row">
         <section className="grow gen-main">
           <section className="card gen-stage">
@@ -160,7 +159,7 @@ export default async function Page(props: {
           <Card title="Details">
             <KeyValue pairs={documentDetailPairs(doc, doc.signedAt, filing ? sharePointFilingValue(filing) : null)} />
           </Card>
-          <DocumentEnvelopesCard envelopes={envelopes} draft={draftEnvelope} />
+          <DocumentEnvelopesCard status={doc.status} envelopes={envelopes} draft={draftEnvelope} />
         </aside>
       </div>
     </>

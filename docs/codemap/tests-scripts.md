@@ -156,6 +156,8 @@ tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touc
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
 tests/integration/generate-overview-browser.test.ts — Tests in Chrome: the overview and its links, what stands beside Generate and when it goes, a new agreement and back to the same batch, who may start one, a bar that keeps its place, 200% zoom, the look at a template
+tests/integration/generate-first-screen-browser.test.ts — Tests in Chrome, in the frame of the app: the paper on the first screen of filling in, the table that folds, what is said once, and what counts as opened after a saved draft
+tests/integration/generate-reason-seen-browser.test.ts — Tests in Chrome: a Generate that is off has its whole reason on the screen once wherever the person stands, a phone's bar, a saved look, a changed record and a long company name
 tests/integration/generate-records-browser.test.ts — Tests in Chrome: records that change while a batch is open are what is made, and Generate says why it stops
 tests/integration/generate-agreement-date-browser.test.ts — Tests in Chrome: the agreement's date in Generate documents gives way to no blank, is named when it changed, and a code over the UEN is said
 tests/integration/generate-drafts-browser.test.ts — Tests: the draft of Generate documents in Chrome: two windows, failed saves, a reload
@@ -165,6 +167,7 @@ tests/integration/helpers/mark-old-conversion.ts — Marks a test template as ma
 tests/integration/old-drafts.invariants.test.ts — Property tests: any old draft that opens can be saved unchanged and finalised, and nothing prints unseen
 tests/integration/open-points.test.ts — Tests that page, Finalise, envelope, automation and Score say the same of what is open
 tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
+tests/integration/answers-nobody-asks.test.ts — Tests that an answer in a section that is off stops no document, and is checked when the section comes on (integration)
 tests/integration/setup-resolutions.test.ts — Test: the resolutions of a document before it is made, and a template's old ones as sections of its list
 tests/integration/given-resolutions.test.ts — Resolutions given for a template without a place for them are refused by name on every road
 tests/integration/template-publish-guards.test.ts — Publishing never loses words, never lets a section without words through, and names automations that would stop
@@ -217,6 +220,14 @@ tests/integration/batch-envelope-orders.invariants.test.ts — Property test thr
 tests/integration/batch-envelope-seal.test.ts — An envelope holds what was sealed: renamed and rewritten drafts, files, rights, and the very file it was made with
 tests/integration/agreement-date-seal.test.ts — A letter whose effective date is its agreement's goes from the page to a finalised envelope with that date, or not at all
 tests/integration/batch-envelope-stops.test.ts — Each reason a company's envelope is not made, brought about for real, with a way on that succeeds
+tests/integration/batch-envelope-ticked.test.ts — An envelope takes the ticked documents alone; half-made and closed ones, and presses from two windows
+tests/integration/agreement-letters-listed.test.ts — Property test: which letters of agreements are in the list, counts and search; and what was made for an agreement
+tests/integration/person-once-in-lists.test.ts — Two entries are one person only by contact, or by ID number and name: lists, print, e-mails and signers (property test)
+tests/integration/one-person-by-number.test.ts — One person by number and name in every list: placeholders and one number under two names join nobody
+tests/integration/same-person-question.test.ts — "Same person?" on the server: joined, undone, refused, once at the same moment, by right
+tests/integration/same-person-browser.test.ts — The whole way of "Same person?" in Chrome: Generate documents, then an envelope whose two signers become one, and Undo
+tests/integration/old-people-keys.test.ts — Drafts, batches and documents from before with a key that stood for two entries
+tests/integration/never-two-drafts.test.ts — A made document is in one draft envelope at most
 tests/integration/batch-envelope-unseen.test.ts — What the page does not show and still stops an envelope: a contact's detail, the letterhead, an ID number behind its mask
 tests/integration/place-waiting-fields.test.ts — The boxes of an envelope made without signers are placed once somebody signs, once, with the rights, never over a person's
 tests/integration/batch-envelope.test.ts — One draft envelope for each company with its documents, signers and boxes: made once, never sent, finished after half a press
@@ -385,7 +396,13 @@ tests/template-editor-view-browser.test.ts — Test in Chrome: where a field goe
 tests/missing-place-browser.test.ts — Tests in Chrome: the way from a refused draft to the place in its text
 tests/template-page-truth-browser.test.ts — Test in Chrome: the template page says only what it did, undoes each step, reads the library again and keeps rows in sight
 tests/template-preview-browser.test.ts — Test in Chrome: Preview PDF sends what is on the screen, and the ticks start as the rules decide
+tests/library-in-text-browser.test.ts — Tests in Chrome: a section of the library put in a list, a heading or a table, its menu and dialog in three windows, a refused Publish and the fields of an agreement
+tests/field-keys-browser.test.ts — Tests in Chrome: the arrow keys, an input method and typing beside a field of a template
+tests/switched-off-buttons-browser.test.ts — Test in Chrome: no kind of button changes under the mouse while it is switched off
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
+tests/envelope-dialog-browser.test.ts — The dialog before an envelope is made, in Chrome: ticks, what is sent, retries, and four window sizes
+tests/envelope-names-browser.test.ts — The envelopes card of a document in Chrome: whole names, clear of the pill
+tests/foot-bars-browser.test.ts — The foot menu and every bar over it in Chrome, at 200% zoom, on phones and tablets
 tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
 tests/intake-asked-browser.test.ts — An intake link shows its item at once at every width, above the list where the two do not fit beside each other, in Chrome
 tests/intake-link-browser.test.ts — Links an intake item to a company and contact found by search, by id, in Chrome
@@ -1252,6 +1269,7 @@ scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number need
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed
 scripts/e2e/flows/f15-type-date-keeps-value.mjs — flow 15: a date typed key by key into the task due date box is kept whole
 tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network
+tests/helpers/open-envelope-screen.ts — Puts step 2 of the New envelope screen on a page made from a string, with the real server actions behind it
 tests/helpers/open-template-screen.ts — Puts the page of a template, or the editor of a library section, in Chrome without a server
 tests/helpers/resolution-live-cases.ts — Lists of resolutions in any order, on or off, and the documents they give, for property tests
 tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen breaks its lines where the made document does
@@ -1386,6 +1404,7 @@ tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a h
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see
 tests/decrypt-importers.test.ts — Only named files may import the ID number decrypt
 tests/leaving-by-back-browser.test.ts — Tests: Back, Back twice, Forward and Log out ask on a page with unsaved work, in Chrome, with the Navigation API and without
+tests/kept-form-redirect-browser.test.ts — Tests in Chrome: a page a form's action leads to opens at its top
 tests/insert-date-browser.test.ts — Tests: a date and its look picked in Insert field, in Chrome
 tests/integration/forms-canvas-actions.test.ts — Test: builder canvas actions on questions
 tests/integration/forms-conditions-groups.test.ts — Test: saving show or hide rules made of groups

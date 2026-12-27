@@ -10,9 +10,10 @@ import { livePersonRow } from "@/lib/live-doc/people/live-person-row";
 import { madeLineWords } from "@/lib/live-doc/people/made-line-words";
 import type { MovedPeople } from "@/lib/live-doc/people/moved-people-text";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
+import { readFrom } from "@/lib/live-doc/people/read-from";
 import { removePerson } from "@/lib/live-doc/people/remove-person";
 import { repeatedSections } from "@/lib/live-doc/people/repeated-sections";
-import { sameListedPerson } from "@/lib/live-doc/people/same-listed-person";
+import { joinedListedPeople } from "@/lib/live-doc/people/joined-listed-people";
 import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
 import { updatePerson } from "@/lib/live-doc/people/update-person";
 import { sameAddedPerson } from "@/lib/live-doc/people/same-added-person";
@@ -60,6 +61,12 @@ export async function refreshLivePeople(
       if (!rule) continue;
       const read = async (keys: string[]) => toRepeatRows((await readPickedPeople(ctx, { companyId, keys, rule })).items).map((person) => toLivePerson(person));
       now = await read([...new Set(people.map((one) => personRecordKey(one.key)))]);
+      // A key from before may stand for posts and holdings that only had the name in common (readFrom): each is read by its own, and keeps the key it has here.
+      const apart = people.flatMap((one) => (now.some((known) => known.key === one.key) ? [] : [{ one, own: readFrom(one) }])).filter(({ own }) => own !== null);
+      if (apart.length > 0) {
+        const own = await read([...new Set(apart.map((each) => each.own!))]);
+        now = [...now, ...apart.flatMap((each) => own.filter(({ key }) => key === each.own).map((found) => ({ ...found, key: each.one.key })))];
+      }
       // Somebody added by hand never had the post the list is for, so they are looked for wherever the company or the contacts have them.
       const others = people.filter((one) => !now.some((known) => known.key === one.key));
       if (others.length > 0) now = [...now, ...(await read(others.map((one) => addedPick(personRecordKey(one.key))))).filter((one) => others.some((known) => sameAddedPerson(known, one)))];
@@ -69,7 +76,7 @@ export async function refreshLivePeople(
         return addPerson(live, list, person);
       });
     } else if (inText.size > 0) {
-      for (const person of now) if (!known.some((one) => sameListedPerson(one, person))) join(person, () => addListedPerson(live, list, person, words, newSignatureId));
+      for (const person of joinedListedPeople(known, now)) join(person, () => addListedPerson(live, list, person, words, newSignatureId));
     }
     for (const person of people) {
       // A row without whose record it is cannot be found again, and somebody typed here has none, so it stays as it is.

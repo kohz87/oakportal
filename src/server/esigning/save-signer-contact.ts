@@ -12,8 +12,10 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { linkOfficerContact } from "@/server/companies/link-officer-contact";
+import { lockCompanyPeople } from "@/server/companies/same-person/lock-company-people";
 import { findContactByEmail } from "@/server/contacts/find-contact-by-email";
 import { createContactSchema } from "@/server/contacts/schemas";
+import { withPersonKeys } from "@/server/contacts/with-person-keys";
 import { writeContactRow } from "@/server/contacts/write-contact-row";
 
 // What saving a signer to Contacts did. A name is given only when the caller may read contacts.
@@ -36,7 +38,7 @@ const saveSignerContactSchema = z
 
 // Saves a signer to Contacts. An officer's person gets a contact (under the name typed, else the register's) and every officer record of that person is linked to it: a live contact with
 // the email under the same name is reused; under another name nothing is written. A person with one post already linked has the other posts
-// linked to that contact. Someone else gets a contact from the name and the email if there is one, or is linked to the live contact that
+// linked to that contact; posts that only have the name in common are not touched (groupSamePerson). Someone else gets a contact from the name and the email if there is one, or is linked to the live contact that
 // already has the email. Runs in one transaction; a company lock and an email (else name) lock stop two saves making two contacts.
 export async function saveSignerContact(ctx: Ctx, input: unknown): Promise<SignerContactOutcome> {
   const data = parseOrThrow(saveSignerContactSchema, input);
@@ -54,7 +56,7 @@ export async function saveSignerContact(ctx: Ctx, input: unknown): Promise<Signe
     if (data.officerId !== undefined) {
       const asked = await tx.companyOfficer.findFirst({ where: { id: data.officerId }, select: { companyId: true } });
       if (!asked) throw new NotFoundError("Officer not found.");
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"signer-officers:" + ctx.workspaceId + ":" + asked.companyId}))`;
+      await lockCompanyPeople(tx, ctx.workspaceId, asked.companyId);
       // Read after the lock: another save may have linked this person while we waited.
       const found = await tx.companyOfficer.findFirst({ where: { id: data.officerId } });
       if (!found) throw new NotFoundError("Officer not found.");
@@ -64,10 +66,10 @@ export async function saveSignerContact(ctx: Ctx, input: unknown): Promise<Signe
       const current = await tx.companyOfficer.findMany({
         where: { companyId: found.companyId, ...inOfficeWhere() },
         orderBy: [{ name: "asc" }, { id: "asc" }],
-        select: { id: true, companyId: true, name: true, role: true, contactId: true, idNumberHash: true },
+        select: { id: true, companyId: true, name: true, role: true, contactId: true, idNumberHash: true, idNumberLast4: true },
       });
       const inOrder = current.sort((a, b) => compareOfficerRole(a.role, b.role));
-      const person = groupSamePerson(inOrder).find((group) => group.some((officer) => officer.id === found.id)) ?? [];
+      const person = groupSamePerson(await withPersonKeys(tx, inOrder)).find((group) => group.some((officer) => officer.id === found.id)) ?? [];
       unlinked = person.filter((officer) => officer.contactId === null);
       companyName = company.name;
       name = found.name;

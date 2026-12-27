@@ -4,6 +4,7 @@ import { NotFoundError, PermissionError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { GoneTemplate } from "@/lib/templates/gone/gone-templates-text";
 import { findGoneTemplates } from "../find-gone-templates";
+import { partDraftPicks } from "./part-draft-picks";
 import { settleDraftOrigins } from "./settle-draft-origins";
 import { wizardStateSchema, type WizardDraftState } from "./schemas";
 
@@ -19,7 +20,7 @@ export async function getWizardDraft(ctx: Ctx, id: string): Promise<{ id: string
   return {
     id: row.id,
     savedAt: row.updatedAt.toISOString(),
-    state: { ...parsed.data, companyAnswers: await settleDraftOrigins(ctx, parsed.data.companyAnswers, row.updatedAt) },
+    state: { ...(await partDraftPicks(ctx, parsed.data)), companyAnswers: await settleDraftOrigins(ctx, parsed.data.companyAnswers, row.updatedAt) },
     gone: await findGoneTemplates(ctx, parsed.data.templateIds),
   };
 }

@@ -10,6 +10,7 @@ export function mergeParties(rows: readonly PartyRow[]): Party[] {
     roles: [...new Set(group.map((row) => row.role.trim()).filter(Boolean))],
     sources: [...new Set(group.map((row) => row.source))] as PartySource[],
     corporate: group.some((row) => row.corporate),
+    ...(group[0]!.detail ? { detail: group[0]!.detail } : {}),
   }));
   return parties.sort((a, b) => a.name.localeCompare(b.name));
 }

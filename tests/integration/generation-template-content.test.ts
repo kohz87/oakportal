@@ -100,6 +100,18 @@ describe("generated document text", () => {
     expect(Object.keys(listed[0] ?? {})).not.toContain("contentJson");
   });
 
+  // Regression: a template that was just made stood in Generate documents, though no document can be made from it.
+  it("offers no template that is still empty, and a preset that names one says so", async () => {
+    const { ws, user, ctx } = await workspace("gd-still-empty");
+    const make = (name: string, content: string, contentJson?: object) => db.documentTemplate.create({ data: { workspaceId: ws.id, name, content, contentJson, placeholders: [], createdById: user.id } });
+    const [empty, full] = [await make("ZZ New", "<p></p>", { type: "doc", content: [{ type: "paragraph" }] }), await make("ZZ Notice", "<p>ZZ words</p>")];
+    const preset = await db.documentTemplatePreset.create({ data: { workspaceId: ws.id, name: "ZZ Both", normalizedName: "zz both", createdById: user.id } });
+    await db.documentTemplatePresetItem.createMany({ data: [empty, full].map((one, displayOrder) => ({ workspaceId: ws.id, presetId: preset.id, templateId: one.id, displayOrder })) });
+    const sources = await listGenerationSources(ctx);
+    expect(sources.templates.map((one) => one.name)).toEqual(["ZZ Notice"]);
+    expect(sources.presets[0]!.gone).toEqual([{ id: empty.id, name: "ZZ New", why: "empty" }]);
+  });
+
   it("refuses at render time too when the Word file is missing, and the Word notice is never printed into a document", async () => {
     const { ctx, batchId, itemId, documentId } = await setup("gd-oakdoc-render", { name: "Plain notice", content: "<p>Hello</p>" }, "202699204k");
     // The template is switched to a Word template after the batch was started.

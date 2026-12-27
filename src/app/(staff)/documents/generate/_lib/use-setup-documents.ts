@@ -11,7 +11,10 @@ import { openSetupDocumentsAction } from "../actions/open-setup-documents-action
 import type { PickedAnswer } from "./answer-from-values";
 import type { DocumentAt } from "./document-at";
 import { documentAtKey } from "./document-at-key";
+import { documentOfKey } from "./document-of-key";
+import { documentTrace } from "./document-trace";
 import { documentView, type DocumentView, type DrawnDocument } from "./document-view";
+import { isMovedSince } from "./is-moved-since";
 import { keepChange } from "./keep-change";
 import { keptWording } from "./kept-wording";
 import { ownAnswers } from "./own-answers";
@@ -26,6 +29,7 @@ import { useLatest } from "./use-latest";
 import { whyNotAdded } from "./why-not-added";
 import { withoutKey } from "./without-key";
 import type { WizardState } from "./wizard-types";
+import { withSeen } from "./with-seen";
 
 const LOST_CONTACT = "Oakportal could not be reached. Check your connection and try again. What you typed is still here.";
 // How long the typing has to rest before the documents are read again.
@@ -61,7 +65,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   // The sections somebody is adding: the next reading brings them, as one step of theirs.
   const joining = useRef<{ at: DocumentAt; ids: string[]; canUndo: boolean } | null>(null);
   const onScreen = useRef<DrawnDocuments>({});
-  const [, setCount] = useState(0);
+  // How often a document came on the screen as nobody saw it before: that is saved too.
+  const [looks, setLooks] = useState(0);
   const picks = useRef<Record<string, PickedAnswer[]>>({});
   const settled = useRef(onSettled);
   const asked = useRef(keys);
@@ -77,17 +82,22 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
 
   // The desk has this document on the screen. Only what it says here counts as seen (docs/INVARIANTS.md).
   const drew = useCallback((at: DocumentAt, one: OpenedDocument, stamp: string) => {
-    const first = !Object.hasOwn(onScreen.current, documentAtKey(at));
+    const before = ownValue(onScreen.current, documentAtKey(at));
     onScreen.current = { ...onScreen.current, [documentAtKey(at)]: { one, stamp } };
-    if (first) setCount((count) => count + 1);
+    // Typing alone is saved by itself, and leaves what was read (made) as it is.
+    if (before?.one.made !== one.made) setLooks((count) => count + 1);
   }, []);
   const drawn = useCallback(() => onScreen.current, []);
-  // What was seen of a document that was read, of those on the screen until now, or until before.
+  // What was seen of a document that was read, of those on the screen until now, or until before; of one that was not, what its draft remembers.
   const viewOf = useCallback((at: DocumentAt, before: DrawnDocuments = onScreen.current): DocumentView => {
     const company = opened()[at.companyId];
     const one = company?.documents.find(({ templateId }) => templateId === at.templateId);
-    return one ? documentView(before[documentAtKey(at)], { one, stamp: company!.stamp }) : { view: "new", what: [] };
-  }, [opened]);
+    if (!one) return { view: "new", what: [] };
+    const drawn = before[documentAtKey(at)];
+    const trace = drawn ? undefined : ownValue(ownValue(latest().seen, at.companyId), at.templateId);
+    if (trace !== undefined) return { view: isMovedSince(trace, documentTrace(one)) ? "moved" : "seen", what: [] };
+    return documentView(drawn, { one, stamp: company!.stamp });
+  }, [opened, latest]);
 
   // Reads one company's documents, or ahead, before somebody waits for them. Null once the page holds them as the answers are now; else why not, in words.
   const read = useCallback(
@@ -195,21 +205,22 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
     picks.current[id] = [...(picks.current[id] ?? []), pick];
   }, []);
 
-  // What somebody wrote is copied to the batch, from where it is saved. Comparing whole documents at each letter would be slow, so it is done when the typing rests, and by
+  // What somebody wrote is copied to the batch, from where it is saved, with which documents they saw. Comparing whole documents at each letter would be slow, so it is done when the typing rests, and by
   // whoever needs it now.
-  const keepWording = useCallback(() => change((now) => keptWording(now, opened())), [change, opened]);
+  const keepWording = useCallback(() => change((now) => withSeen(keptWording(now, opened()), onScreen.current)), [change, opened]);
   useEffect(() => {
     if (Object.keys(companies).length === 0) return;
     const timer = setTimeout(keepWording, REST_MS);
     return () => clearTimeout(timer);
-  }, [companies, keepWording]);
+  }, [companies, looks, keepWording]);
 
   // Leaves out the documents of these templates and companies, with their wording: the next reading starts from the template.
   const forget = useCallback((drop: (at: DocumentAt) => boolean) => {
-    onScreen.current = Object.fromEntries(Object.entries(onScreen.current).filter(([name]) => !drop({ companyId: name.split("|")[0]!, templateId: name.split("|")[1]! })));
+    onScreen.current = Object.fromEntries(Object.entries(onScreen.current).filter(([name]) => !drop(documentOfKey(name))));
     setOpened((all) => Object.fromEntries(Object.entries(all).map(([id, one]) => [id, { ...one, stamp: "", documents: one.documents.filter(({ templateId }) => !drop({ companyId: id, templateId })) }])));
     change((now) => ({
       ...now,
+      seen: Object.fromEntries(Object.entries(now.seen).map(([id, list]) => [id, Object.fromEntries(Object.entries(list).filter(([templateId]) => !drop({ companyId: id, templateId })))])),
       wording: Object.fromEntries(Object.entries(now.wording).flatMap(([id, list]) => {
         const kept = Object.entries(list).filter(([templateId]) => !drop({ companyId: id, templateId }));
         return kept.length > 0 ? [[id, Object.fromEntries(kept)]] : [];

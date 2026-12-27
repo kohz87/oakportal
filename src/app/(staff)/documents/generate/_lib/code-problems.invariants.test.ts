@@ -48,3 +48,16 @@ it("a code written in the text itself is still to settle, as it is in the draft,
   expect(documentOpen(state, written, at)!.needs.join()).toContain("would print as it stands");
   expect(setupBlockers(state, { c: written }, names)).toEqual([]);
 });
+
+// Regression, 28 Dec 2026: the section of a question was switched off, its box went, and Generate stayed off for the answer in it.
+it("an answer stops the batch only while its section is on, and is checked again when it comes on", () => {
+  const written = (isOn: boolean, code: string) =>
+    makeLiveExample({ type: "doc", content: [section("top", null, line("ZZ words {{bank}}")), { ...section("more", null, line("ZZ {{note}} {{company.uen}}")), attrs: { ...newSectionAttrs("more", "ZZ more", "on") } }, { ...section("each", "directors", line("I, {{director.name}}")), attrs: { ...newSectionAttrs("each", "ZZ each", "on"), repeat: "directors" } }] }, { company: { name: "ZZ Kopi", uen: code }, note: code, bank: "ZZ Bank", "repeat.directors": [{ key: "officer:a", idKey: null, fromContacts: false, values: { "director.name": code } }] }, { ticks: { more: isOn, each: isOn } });
+  fc.assert(
+    fc.property(fc.boolean(), fc.constantFrom("{{> zz-bank}}", "ZZ [missing section: zz-bank]"), (isOn, code) => {
+      const company = open(written(isOn, code));
+      expect(setupBlockers(state, { c: company }, names).map(({ to }) => to!.key!.split("\n")[0]).sort()).toEqual(isOn ? ["company.uen", "note", "repeat.directors"] : []);
+      expect(documentState({ state, company, at, view: "seen" }).kind).toBe(isOn ? "todo" : "done");
+    }),
+  );
+});

@@ -30,6 +30,17 @@ describe("the line above the text of a made document", () => {
     expect(html).not.toMatch(/Nothing missing|Still needed/);
   });
 
+  // Regression, 28 Dec 2026: "Next blank" stood beside "Nothing missing", and opened another document without a word.
+  it("Next blank is there while this document has one; to another leads a button that names it", () => {
+    const page = (blanks: number, nextDocument: { name: string; onGo: () => void } | null) => renderToStaticMarkup(<BlankStepper blanks={blanks} leftBlank="" deadRefs={0} nextDocument={nextDocument} onNext={() => {}} />);
+    const other = { name: "ZZ Letter for ZZ Kopi", onGo: () => {} };
+    expect(page(0, null)).not.toContain("<button");
+    expect(page(0, other)).toMatch(/Nothing missing.*<button[^>]*>Go to ZZ Letter for ZZ Kopi<\/button>/);
+    expect(page(0, other)).not.toContain("Next blank");
+    expect(page(1, other)).toContain("Next blank");
+    expect(page(1, other)).not.toContain("Go to");
+  });
+
   it("says in one line what the colours and the violet line mean", () => {
     expect(show(1, "")).toMatch(/Orange: to fill in\. Green: filled in\.<span class="live-own-note"> Violet line: your wording\./);
   });

@@ -24,7 +24,7 @@ export function PickedPersonRow({ party, fields, answers, idPrefix, problems, on
       <header className="picked-person-head">
         <div>
           <strong>{party.name}</strong>
-          {party.roles.length > 0 ? <span className="sub"> · {party.roles.join(", ")}</span> : null}
+          {party.roles.length > 0 || party.detail ? <span className="sub"> · {[...party.roles, ...(party.detail ? [party.detail] : [])].join(", ")}</span> : null}
         </div>
         <Button size="sm" onClick={onRemove} aria-label={"Remove " + party.name}>
           Remove

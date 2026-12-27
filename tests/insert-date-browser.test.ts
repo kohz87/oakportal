@@ -12,9 +12,10 @@ import { showScreenCode } from "./helpers/show-screen-code";
 const CODE = `
   import "@/styles/index.css";
   import { createRoot } from "react-dom/client";
+  import { ToastProvider } from "@/components/ui";
   import { LibraryEditor } from "@/components/editor/LibraryEditor";
   const start = JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Dated this " }] }] });
-  createRoot(document.getElementById("app")).render(<LibraryEditor initial={start} onChange={(json) => { window.json = JSON.stringify(json); }} sections={[]} canEdit numbered={location.search === "?numbered"} numberStop heading="" side={() => null} />);
+  createRoot(document.getElementById("app")).render(<ToastProvider><LibraryEditor initial={start} onChange={(json) => { window.json = JSON.stringify(json); }} sections={[]} canEdit numbered={location.search === "?numbered"} numberStop heading="" side={() => null} /></ToastProvider>);
 `;
 
 describe.skipIf(!existsSync(chromePath()))("a date to ask for, put in a section from Insert field, in Chrome", () => {

@@ -582,4 +582,6 @@ Each test was seen to fail with its fix taken out.
 | "Reference to" listed a numbered resolution twice when it prints for each person, and Publish said nothing of a field nobody knows | tests/template-insert-publish-browser.test.ts, unknown-fields-note.test.ts |
 | Somebody replaced in an agreement stayed in its letter, switched off | set-listed-people.test.ts, tests/integration/agreement-people.test.ts |
 | A draft printed {{director.role}} under the signature of somebody without a post | src/lib/live-doc/blank-role.test.ts |
+| A section put into a list was called missing, and "Preview PDF" opened a tab with {"error": …} | tests/library-in-text-browser.test.ts, tests/template-preview-browser.test.ts, src/components/editor/library-links.invariants.test.ts |
+| A main button that is switched off grew darker under the mouse | tests/switched-off-buttons-browser.test.ts |
 | The boxes of a contact search stood beside those of the list above them | tests/integration/agreement-form-browser.test.ts |

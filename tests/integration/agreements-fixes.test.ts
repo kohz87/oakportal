@@ -274,7 +274,8 @@ describe("agreement fixes", () => {
       const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId: t.draft.agreementId });
       expect((await db.serviceAgreement.findFirstOrThrow({ where: { id: t.draft.agreementId } })).signingEnvelopeId).toBe(envelopeId);
 
-      // Staff build their own envelope around the same letter and complete it: nothing activates.
+      // While the real one is out, staff build their own envelope around the same letter and complete it: nothing activates.
+      await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "SENT" } });
       const rogue = await createEnvelopeDraft(t.ctx, { title: "Own envelope", companyId: t.primary.id });
       await addEnvelopeDocument(t.ctx, {
         envelopeId: rogue.envelopeId,

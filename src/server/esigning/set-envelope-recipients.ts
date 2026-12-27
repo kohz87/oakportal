@@ -10,6 +10,7 @@ import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { assertRecipientLinks } from "./assert-recipient-links";
 import { loadEnvelope } from "./load-envelope";
 import { agentActPasses } from "@/lib/permissions/agent-act-passes";
+import { keepSignerKeys } from "./anchors/keep-signer-keys";
 import { personUserId } from "./person-user-id";
 import { retireRecipients } from "./retire-recipients";
 import { placementFor } from "./recipient-placement";
@@ -21,9 +22,11 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 // Replaces the signers and CC of a draft. Recipients left out are removed, and only their fields go with them.
 // A recipient with events, email deliveries or field values is never deleted: it is kept with removedAt set (see
 // retireRecipients) and left out of every view. A new signer gets the boxes of their signature blocks (placedFieldIds).
+// signerKeys: the keys the documents have for the recipients, in their order, from whoever read them there (planSigners); they are kept with the envelope (keepSignerKeys).
 export async function setEnvelopeRecipients(
   ctx: Ctx,
   input: unknown,
+  signerKeys: readonly (readonly string[])[] = [],
 ): Promise<{ recipients: { id: string; name: string }[]; placedFieldIds: string[] }> {
   const data = parseOrThrow(setEnvelopeRecipientsSchema, input);
   if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
@@ -96,6 +99,7 @@ export async function setEnvelopeRecipients(
       });
       const stale = fieldRows.filter((field) => !signerIds.has(field.recipientId)).map((field) => field.id);
       if (stale.length > 0) await tx.esigningDocumentFieldDefinition.deleteMany({ where: { id: { in: stale } } });
+      if (signerKeys.length > 0) await keepSignerKeys(tx, envelope.id, saved.map((row, at) => ({ ...row, keys: signerKeys[at] ?? [] })));
       placedFieldIds = await placeAnchoredFields(tx, ctx, envelope.id, { recipientIds: [...signerIds].filter((id) => !existingIds.has(id)) });
       await tx.esigningEnvelope.update({ where: { id: envelope.id }, data: { signingOrder: storedOrder } });
       await writeAudit(tx, ctx, {
@@ -112,7 +116,7 @@ export async function setEnvelopeRecipients(
     });
   } catch (err) {
     if ((err as { code?: string }).code === "P2002") {
-      throw new ConflictError("Two recipients cannot share the same email address.");
+      throw new ConflictError("Two recipients cannot share the same email address. An envelope is sent once to each address, so one of the two would never be asked.");
     }
     throw err;
   }

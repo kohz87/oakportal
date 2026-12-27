@@ -45,3 +45,4 @@ table.t .cell-wrap > .money-line { display: block; overflow: visible; }
 .billing-banner:has(> .acts) > .a { flex-basis: 260px; }
 .li.billing-banner > .acts { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .billing-banner-ok { background: var(--oakSoft); }
+.agreement-documents { margin-top: 16px; }

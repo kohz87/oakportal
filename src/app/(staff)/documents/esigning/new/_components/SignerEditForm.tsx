@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button, ButtonLink, Field, TextInput, TogglePill } from "@/components/ui";
+import { isSameName } from "@/lib/contacts/is-same-name";
 import { isPlausibleEmail } from "@/lib/auth/is-plausible-email";
 import { saveSignerContactAction } from "../actions/save-signer-contact-action";
 import { updateSignerContactAction } from "../actions/update-signer-contact-action";
@@ -33,6 +34,8 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
   // Null until the person flips it: the default depends on the officer list, which may still be loading.
   const [flipped, setFlipped] = useState<boolean | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // The refusal is that another signer of this name has the address.
+  const [isTwice, setIsTwice] = useState(false);
   const [saving, setSaving] = useState(false);
   const [queued, setQueued] = useState(false);
   const busy = saving || queued;
@@ -69,6 +72,9 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
     if (trimmedName === "") return setProblem("Enter a name.");
     if (trimmedEmail !== "" && !isPlausibleEmail(trimmedEmail)) return setProblem("Enter a valid email address.");
     const taken = others.find((other) => other.id !== signer.id && other.email.trim().toLowerCase() === trimmedEmail.toLowerCase());
+    const twice = trimmedEmail !== "" && taken !== undefined && isSameName(taken.name, trimmedName);
+    setIsTwice(twice);
+    if (twice) return setProblem("The other " + taken.name + " has this email already. An envelope is sent once to each address, so one of the two would never be asked to sign." + (context.askSame ? "" : " If they are one person, remove one of them."));
     if (trimmedEmail !== "" && taken) return setProblem(taken.name + " already uses this email.");
     setProblem(null);
     if (waiting) return setQueued(true);
@@ -140,6 +146,7 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
           {problem}
         </p>
       ) : null}
+      {problem && isTwice ? context.askSame : null}
       {queued ? (
         <p className="foot-note" role="status">
           The officer list is still loading. This is saved as soon as it is here.

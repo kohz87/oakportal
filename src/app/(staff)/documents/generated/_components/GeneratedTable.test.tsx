@@ -56,6 +56,14 @@ describe("the generated documents table's tick boxes", () => {
   });
 });
 
+describe("the letter of a cancelled agreement", () => {
+  it("stands as archived whatever its own status, and says why", () => {
+    const html = render({ status: "DRAFT", isCancelledLetter: true });
+    for (const said of ["Archived", "Its agreement was cancelled", "View"]) expect(html).toContain(said);
+    for (const not of [">Draft<", "Continue"]) expect(html).not.toContain(not);
+  });
+});
+
 describe("what a row of the list opens", () => {
   it("a generation that has made nothing yet, where it was left; it has a tick box, and can be thrown away", () => {
     const html = render({ id: "d1", status: "DRAFT", step: 2 });

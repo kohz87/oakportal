@@ -6,6 +6,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
 import type { UnfinishedGeneration } from "./drafts/list-wizard-drafts";
 import { loadSignedDates } from "./load-signed-dates";
+import { cancelledLetterWhere } from "./cancelled-letter-where";
 import { generatedListWhere } from "./generated-list-where";
 import { listGeneratedDocumentsSchema } from "./schemas";
 import { sortGeneratedIds } from "./sort-generated-ids";
@@ -23,6 +24,8 @@ export type ListedDocument = {
   signedAt: Date | null;
   updatedAt: Date;
   step?: number;
+  /** The letter of an agreement that was cancelled before it was in force: it is listed as archived. */
+  isCancelledLetter?: boolean;
 };
 
 // One page of the generated documents, last changed first unless a column sort is given (archived ones only when asked for; one batch's documents when a batch is given). Search matches the title, the company name or the template name.
@@ -52,11 +55,12 @@ export async function listGeneratedDocuments(ctx: Ctx, input: unknown, drafts: r
     : await db.generatedDocument.findMany({ where, orderBy: [{ updatedAt: "desc" }, { id: "asc" }], skip: (filters.page - 1) * filters.limit, take: filters.limit, select });
   const companyIds = rows.flatMap((row) => (row.companyId ? [row.companyId] : []));
   const templateIds = rows.flatMap((row) => (row.templateId ? [row.templateId] : []));
-  const [companyRows, templateRows, names, signedDates] = await Promise.all([
+  const [companyRows, templateRows, names, signedDates, cancelled] = await Promise.all([
     db.company.findMany({ where: { id: { in: companyIds } }, select: { id: true, name: true } }),
     db.documentTemplate.findMany({ where: { id: { in: templateIds } }, select: { id: true, name: true } }),
     loadUserNames(ctx, rows.map((row) => row.createdById)),
     loadSignedDates(ctx, rows),
+    filters.status === "ARCHIVED" ? db.generatedDocument.findMany({ where: { id: { in: rows.map((row) => row.id) }, ...cancelledLetterWhere() }, select: { id: true } }) : [],
   ]);
   const companyNames = new Map(companyRows.map((row) => [row.id, row.name]));
   const templateNames = new Map(templateRows.map((row) => [row.id, row.name]));
@@ -71,6 +75,7 @@ export async function listGeneratedDocuments(ctx: Ctx, input: unknown, drafts: r
     finalizedAt: row.finalizedAt,
     signedAt: signedDates.get(row.id) ?? null,
     updatedAt: row.updatedAt,
+    ...(cancelled.some(({ id }) => id === row.id) ? { isCancelledLetter: true } : {}),
   }));
   return sortedIds && drafts.length > 0 ? sortedIds.flatMap((id) => listed.find((row) => row.id === id) ?? drafts.find((row) => row.id === id) ?? []) : listed;
 }

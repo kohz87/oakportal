@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import { Button, FloatingBar } from "@/components/ui";
+import { cx } from "@/components/ui/cx";
 
 export interface WizardNavProps {
   /** Missing on the first step, and while everything is checked. */
@@ -28,7 +29,7 @@ export function WizardNav({ onBack, reason, stop = null, info = null, note, note
   const stopId = useId();
   return (
     <FloatingBar
-      className="gen-nav"
+      className={cx("gen-nav", reason && "is-held")}
       label="Batch steps controls"
       notice={stop?.said}
       noticeId={stopId}

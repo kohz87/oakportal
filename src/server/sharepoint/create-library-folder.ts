@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/labels/end-sentence";
 import { z } from "zod";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -43,7 +44,7 @@ export async function createLibraryFolder(ctx: Ctx, input: unknown): Promise<voi
       throw new ConflictError("That folder is not available. Choose another.");
     }
     if (await isInOtherCompanyFolder(ctx, { companyId, connectorId: access.connectorId, driveId: access.driveId, folderWebUrl: parent.webUrl })) {
-      throw new ConflictError("This folder belongs to another company, so a folder cannot be made here for " + company.name + ".");
+      throw new ConflictError(endSentence("This folder belongs to another company, so a folder cannot be made here for " + company.name));
     }
     const taken = "There is already a folder or file named " + folderName + " here. Link the folder from the list, or use another name.";
     if (await findChildItem(access, parent.id, folderName)) throw new ConflictError(taken);
