@@ -2,6 +2,7 @@ import { blockLookOf } from "./block-look/block-look-of";
 import type { BlockLook } from "./block-look/block-look-types";
 import { lookStyle } from "./block-look/look-style";
 import { roundPoints } from "./block-look/round-points";
+import { PLACE_PROPERTY } from "./sheets/place-property";
 import { MAX_NUMBER_LEVEL, NUMBER_STEP_PT } from "./numbering/number-styles";
 import { hangsNumber } from "./numbering/hangs-number";
 import type { RenderContext } from "./render-types";
@@ -24,6 +25,7 @@ export function blockStyle(node: TiptapNode, ctx: RenderContext): string {
   // A line to sign on that is set as in its Word file goes over to a page as it does there.
   const isLine = Boolean(signature?.place) && signature?.fields.join() === "signature";
   const styles = [
+    node.at === undefined ? "" : PLACE_PROPERTY + ":" + node.at,
     align ? "text-align:" + align : "",
     moved !== null && own?.kind !== "table" ? "margin-left:" + moved + "pt" : "",
     mark?.label && hangsNumber(node) ? "text-indent:-" + NUMBER_STEP_PT + "pt" : "",

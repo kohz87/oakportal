@@ -1185,6 +1185,10 @@ tests/helpers/old-backup/tar-entry.ts — type of an archive entry in memory
 tests/helpers/old-backup/with-file-handle.ts — runs a function on bytes put in a temporary file
 tests/helpers/make-live-example.ts — A live document made from a template in a test, with the sections its rules, defaults and these ticks give
 tests/helpers/open-live-screen.ts — Puts the live document screen on a page in a real Chrome, with its two actions stood in for
+tests/helpers/read-sheet-pages.ts — The letters on each sheet of an editor, by where they are on the screen
+tests/helpers/read-pdf-pages.ts — The letters on each page of a PDF
+tests/helpers/read-pdf-lines.ts — the letters of each line of each page of a PDF
+tests/helpers/read-margin-ink.ts — how many dark dots each page of a PDF has in its margins, beside the letterhead
 tests/helpers/posted-by-form.ts — What a drawn form posts
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
 tests/integration/workspace-restore-signing-links.test.ts — A restore never reopens a signing link on an envelope voided or expired since the backup.
@@ -1228,6 +1232,10 @@ tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made
 tests/helpers/open-template-screen.ts — Puts the page of a template, or the editor of a library section, in Chrome without a server
 tests/helpers/resolution-live-cases.ts — Lists of resolutions in any order, on or off, and the documents they give, for property tests
 tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen breaks its lines where the made document does
+tests/sheet-breaks-browser.test.ts — Property test in Chrome: every sheet of a live document has the words of that page of its PDF
+tests/sheet-editors-browser.test.ts — The same for a template, a section of the library and an older made document
+tests/sheet-print-browser.test.ts — The browser's own Print gives the sheets alone, each on a page
+tests/sheet-keys-browser.test.ts — Arrows, selecting, Undo and the cursor's place where a paragraph goes over to the next sheet
 tests/toast-above-bar-browser.test.ts — In Chrome: messages never cover the floating bar or the save bar of a page, whatever their number, length and window
 tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network
 

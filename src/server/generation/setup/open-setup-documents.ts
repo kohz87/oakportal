@@ -33,6 +33,7 @@ import { loadLetterAgreement } from "../agreement/load-letter-agreement";
 import type { AgreementPick } from "../agreement/pick-agreement";
 import { findIdTargets } from "../id-numbers/find-id-targets";
 import { mayPrintFullIds } from "../id-numbers/may-print-full-ids";
+import { loadRunningLetterhead } from "../load-running-letterhead";
 import { loadWordFill } from "../load-word-fill";
 import { makeLiveItem } from "../live/make-live-item";
 import type { PersonQuestionSection } from "../person-answers/person-question-types";
@@ -100,7 +101,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
   const tell = (problem: SetupProblem) => void (problems.some(({ message, templateId }) => message === problem.message && templateId === problem.templateId) || problems.push(problem));
   const batch = await prepareBatch(ctx, { ...args, companyIds: [companyId], fillDefaults: true }, tell);
   const { templates, partials, questions } = batch;
-  const margins = await workspaceMargins(ctx);
+  const [margins, letterhead] = await Promise.all([workspaceMargins(ctx), loadRunningLetterhead(ctx)]);
   const mayReadContacts = await hasPermission(ctx, "contacts", "read");
   const shared = new Set(splitCompanyQuestions(batch.specs).shared.map((spec) => spec.key));
   const documents: SetupDocument[] = [];
@@ -143,7 +144,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
       held,
       resolutions: one.resolutions.list && { ...one.resolutions.list, problems: one.resolutions.problems, takesSubject: takesSubject(one.resolutions.raw), leftOut: one.resolutions.leftOut },
       agreementId: one.agreement?.chosen ?? null,
-      paper: { pageSize: source.pageSize, margins },
+      paper: { pageSize: source.pageSize, margins, letterhead },
     });
   }
   const idKeys = documents.map((one) => (one.word ? [] : listPrintedIds(one.live).map(({ idKey }) => idKey).filter((key) => !isTypedIdKey(key))));

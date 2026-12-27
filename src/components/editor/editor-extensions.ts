@@ -18,6 +18,7 @@ import { RefNode } from "./ref-node";
 import { SectionDocument } from "./section-document";
 import { SectionNode } from "./section-node";
 import { SectionNumber } from "./section-number";
+import { SheetRooms } from "./sheets/sheet-rooms";
 import { SectionUpkeep, type SectionUpkeepOptions } from "./section-upkeep";
 import { SignatureNode } from "./signature-node";
 import { TextInk } from "./text-ink";
@@ -50,5 +51,6 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     TableHeader,
     TableCell,
     ...(live ? [] : [FieldTokenHighlight]),
+    SheetRooms.configure({ follows }),
   ];
 }

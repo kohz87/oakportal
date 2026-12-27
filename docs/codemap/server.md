@@ -354,7 +354,8 @@ src/server/generation/batch-field-specs.ts — One field type per typed value, m
 src/server/generation/needed-template-keys.ts — The keys an agent or automation gives for a template, library sections included, less company fields and sections only a person can switch on
 src/server/generation/list-needed-keys.ts — Those keys for several templates, by id, also as they are once the text of the resolutions is given
 src/server/generation/keys-to-give.ts — The keys to give for a template, by whether the text of its resolutions is given
-src/server/generation/load-document-paper.ts — The page size and margins a made document prints on
+src/server/generation/load-document-paper.ts — The page size, margins and letterhead a made document prints on
+src/server/generation/load-running-letterhead.ts — The header and footer a workspace's documents print on every page, for the sheets on the screen
 src/server/generation/load-contact-details.ts — Each contact's e-mail and phone, by contact id: general first, else one kept for a company.
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
 src/server/generation/load-left-blank.ts — The details of people a document prints nothing for, from its generation record; those of a contact by name only for somebody who may read contacts

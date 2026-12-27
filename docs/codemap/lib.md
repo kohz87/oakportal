@@ -969,6 +969,14 @@ src/lib/templates/template-data-types.ts — Placeholder data for a template: ne
 src/lib/templates/template-field-refs.test.ts — tests for template field refs
 src/lib/templates/template-field-refs.ts — The field keys a person fills in: tokens that are not repeat-item fields ("officer.name") and not sections
 src/lib/templates/template-page-css.ts — Print styles for a template page. Page size and margins are set by the PDF renderer
+src/lib/templates/page-styles.ts — All the styles of a printed page, for the PDF and for the sheets on the screen
+src/lib/templates/sheets/sheet-box.ts — A printed page in pixels, rounded as Chrome does for a PDF
+src/lib/templates/sheets/printed-text-width.ts — How wide the text of a printed page is, in millimetres
+src/lib/templates/sheets/band-room-mm.ts — How much of the page a letterhead band needs
+src/lib/templates/sheets/place-property.ts — The style that carries a block's place in the editor, on the ruler's copy only
+src/lib/templates/sheets/sheet-types.ts — Types of the sheets: a break, the printed copy, a room, a sheet
+src/lib/templates/sheets/sum-sheets.ts — How high each room is and where the sheets stand
+src/lib/templates/sheets/sum-sheets.invariants.test.ts — Property tests of those sums
 src/lib/templates/template-partial-keys.ts — The section reference names used in a template document, without repeats
 src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
 src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
@@ -2356,14 +2364,13 @@ src/lib/templates/resolutions/read-item-resolutions.ts — The resolutions a bat
 src/lib/templates/resolutions/resolutions-under.ts — The section right above the place a template keeps for resolutions
 src/lib/templates/margins/describe-margins.ts — Page margins in words, for the history and the settings: "25.4 mm top, 20 mm right, 25.4 mm bottom, 20 mm left"
 src/lib/templates/margins/margin-sides.ts — The sides of a page in the order CSS and the history name them
-src/lib/templates/margins/margin-vars.ts — The margins of its own as the values the paper on screen reads (templates.css), so its lines are as long as in print
 src/lib/templates/margins/margins-in-page.ts — The page margins a printable page was made with, read from its own styles (own-margins-css.ts), or null for the workspace's
 src/lib/templates/margins/own-margins-css.ts — The margins of its own as a printed page carries them, after its other styles: a property no browser reads
 src/lib/templates/margins/own-margins-of.ts — The page margins a template or live document has of its own, or null: it then has the workspace's
 src/lib/templates/margins/own-margins.test.ts — Any page margins stay the same from the template to its page, live document, History and Word file
 src/lib/templates/margins/page-attrs.ts — The top-node attributes of a text made from a template or live document: the font and spacing of the whole text and the page margins it has of its own
 src/lib/templates/margins/page-margins-schema.ts — The page margins a template can have of its own, in millimetres to a hundredth
-src/lib/templates/margins/paper.ts — Type: the page a document prints on, its size and margins
+src/lib/templates/margins/paper.ts — Type: the page a document prints on, its size, margins and letterhead
 
 ## src/lib/templates/agreement
 src/lib/templates/agreement/agreement-block-html.ts — What one agreement block prints for an agreement, for the editors, by the renderer that prints the letter

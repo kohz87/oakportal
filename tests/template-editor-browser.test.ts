@@ -7,6 +7,7 @@ import { fieldPlaceholder } from "@/lib/templates/field-look/field-placeholder";
 import { FONT_KEYS } from "@/lib/templates/letter/document-fonts";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import { sheetBox } from "@/lib/templates/sheets/sheet-box";
 import type { TiptapMark, TiptapNode } from "@/lib/templates/tiptap-types";
 import { openTemplateScreen, type TemplateScreenProps } from "./helpers/open-template-screen";
 
@@ -86,7 +87,7 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
     const inTemplate = (await fields())[1];
     await open({ contentJson: doc(line(text("{{company.uen}}"))), library: { numbered: false } });
     await page.evaluate(() => void (document.documentElement.dataset.theme = "dark"));
-    const seen = await page.$eval(".tpl-paper", (one) => [getComputedStyle(one).backgroundColor, getComputedStyle(one.querySelector(".oak-field")!).color]);
+    const seen = await page.$eval(".tpl-paper", (one) => [getComputedStyle(one.querySelector(".oak-sheet")!).backgroundColor, getComputedStyle(one.querySelector(".oak-field")!).color]);
     expect((await fields())[0]).toMatchObject({ shown: inTemplate!.shown, ground: inTemplate!.ground });
     await page.evaluate(() => void delete document.documentElement.dataset.theme);
     expect(seen[0]).toBe("rgb(255, 255, 255)");
@@ -107,6 +108,7 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
     try {
       for (const width of [390, 820, 1101, 1440]) {
         await page.setViewport({ width, height: 900 });
+        await settle();
         const wide = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll(".tpl-toolbar, .tpl-side")].map((one) => one.scrollWidth - one.clientWidth)]);
         expect(Math.max(...wide), "at " + width).toBeLessThanOrEqual(1);
       }
@@ -284,7 +286,7 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
         const data = Object.fromEntries(KEYS.map((key) => [key, "<<" + key + ">>"]));
         const label = (html: string) => KEYS.reduce((all, key) => all.replaceAll("&lt;&lt;" + key + "&gt;&gt;", "<i>" + fieldPlaceholder(key, { date: LOOKS[key]!, letterCase: null, paragraphs: false }) + "</i>"), html);
         const width = await page.$eval(".tpl-paper .ProseMirror", (el) => el.getBoundingClientRect().width);
-        expect(Math.abs(width - (((pageSize === "LETTER" ? 215.9 : 210) - left - right) * 96) / 25.4)).toBeLessThan(0.5);
+        expect(Math.abs(width - sheetBox({ pageSize, margins: { top: 25, right, bottom: 25, left }, own: false, textWidthMm: 0 }).textWidth)).toBeLessThan(0.1);
         await showMade(label(renderTemplateHtml({ contentJson, data, partials: [] })));
         const [shown, made, narrower, wider] = [await shapes(), await shapes(width), await shapes(width - 1), await shapes(width + 1)];
         for (const [at, [height, end]] of shown.entries()) {
@@ -306,6 +308,8 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
     await open({ contentJson: RESOLUTION, pageSize: "LETTER" });
     for (const width of [900, 1000, 1140]) {
       await setRoom(width + "px");
+      // The paper is made smaller before the browser paints.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0))));
       const [side, paper, right] = await page.evaluate(() => {
         const [one, two] = [".tpl-side", ".tpl-paper"].map((name) => document.querySelector(name)!.getBoundingClientRect());
         return [one!.width, two!.width, two!.right];
