@@ -20,8 +20,8 @@ const drawn = (from: number, to = from, focused = true, { doc } = editor.state) 
 const names = (at: number, focused = true) => drawn(at, at, focused).map((one) => one["data-label"] ?? null);
 
 describe("the fields in a template's text", () => {
-  it("show their plain name on the ground of a filled in field, and a link among words the notice that would print", () => {
-    expect(names(0)).toEqual(["Company name", "[missing section: zz_terms]"]);
+  it("show their plain name on the ground of a filled in field, and a link among words that it can't print there, never that its section is missing", () => {
+    expect(names(0)).toEqual(["Company name", "Section “zz_terms” can't print here"]);
     expect(drawn(0).map((one) => one.class)).toEqual(["oak-field oak-field-filled tpl-token-named", "tpl-token tpl-token-named tpl-token-stray"]);
   });
 

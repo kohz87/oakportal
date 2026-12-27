@@ -385,6 +385,9 @@ tests/template-editor-view-browser.test.ts — Test in Chrome: where a field goe
 tests/missing-place-browser.test.ts — Tests in Chrome: the way from a refused draft to the place in its text
 tests/template-page-truth-browser.test.ts — Test in Chrome: the template page says only what it did, undoes each step, reads the library again and keeps rows in sight
 tests/template-preview-browser.test.ts — Test in Chrome: Preview PDF sends what is on the screen, and the ticks start as the rules decide
+tests/library-in-text-browser.test.ts — Tests in Chrome: a section of the library put in a list, a heading or a table, its menu and dialog in three windows, a refused Publish and the fields of an agreement
+tests/field-keys-browser.test.ts — Tests in Chrome: the arrow keys, an input method and typing beside a field of a template
+tests/switched-off-buttons-browser.test.ts — Test in Chrome: no kind of button changes under the mouse while it is switched off
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
 tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
 tests/intake-asked-browser.test.ts — An intake link shows its item at once at every width, above the list where the two do not fit beside each other, in Chrome

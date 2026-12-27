@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink, Icon, PageHead } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
+import { PdfLink } from "@/components/ui/PdfLink";
 import { formatBytes } from "@/lib/backup/format-bytes";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
@@ -111,11 +112,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           actions={
             <>
               {history}
-              {/* A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched. */}
-              <a href={previewHref} target="_blank" rel="noopener" className={buttonClasses({})}>
+              {/* No Link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched. */}
+              <PdfLink href={previewHref} className={buttonClasses({})}>
                 <Icon name="eye" size={16} />
                 Preview PDF
-              </a>
+              </PdfLink>
               {menu}
             </>
           }

@@ -225,6 +225,9 @@ src/components/ui/FloatingBar.tsx — The action bar at the foot of a multi-step
 src/components/ui/FootBarHeight.tsx — Publishes how much of the foot of the window the floating bar takes (--foot-h), so nothing scrolled into view stops under it
 src/components/ui/SearchField.test.tsx — Tests for the search box: clear button and spinner
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
+src/components/ui/use-pdf-tab.ts — Makes a PDF first and opens the tab only when there is one, else gives the reason in words
+src/components/ui/PdfLink.tsx — A button that opens a PDF of the server that way, with the reason under it
+src/components/ui/PdfReadyLink.tsx — The link to a PDF that is made, for a browser that kept its tab shut
 src/components/ui/TogglePill.test.tsx — Tests the toggle pill
 src/components/ui/TogglePill.tsx — On/off switch with a label: a real checkbox drawn as a pill (role="switch")
 src/components/ui/column-class.test.ts — Tests for column-class
@@ -409,7 +412,7 @@ src/components/editor/LineSelect.tsx — Chooses a line over or under a paragrap
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/rich-editor-updates.test.tsx — tests that the editor reports only changes the person made
-src/components/editor/PartialMenu.tsx — Insert menu for section references ({{> name}}). Each section is inserted as its own paragraph
+src/components/editor/PartialMenu.tsx — "From the library": the sections to put in the text, wholly in the window, with a search from 8 on
 src/components/editor/PointsBox.tsx — A length in points to type, blank for the template's
 src/components/editor/RichEditor.tsx — The editor of a template: the list of its sections at the left, the toolbar and the paper at the right; the page scrolls
 src/components/editor/SectionMenu.tsx — Insert: a signature block, a block of an agreement, or a reference to a section
@@ -596,6 +599,10 @@ src/components/editor/field-token-highlight.ts — editor extension that shows e
 src/components/editor/token-decorations.ts — How a template's {{codes}} are drawn: a field's plain name on green, its code while the cursor touches it, a mark when it prints for each person
 src/components/editor/link-label.ts — What the editor shows for a link to a section of the library in place of its code
 src/components/editor/field-token-highlight.test.ts — Tests when a field shows its name and when its code
+src/components/editor/put-link.ts — Puts a section of the library on a line of its own: at the cursor, or after the list, heading or table it is in
+src/components/editor/stray-link-place.ts — Where the first link stands that can't print there
+src/components/editor/show-stray-link.ts — Goes to that link and selects it
+src/components/editor/library-links.invariants.test.ts — Properties: a section that is put in can print where it lands, and a link that can't is always found
 src/components/editor/look-editing.test.ts — Setting how paragraphs and fields look in the editor
 src/components/editor/margins-and-tabs.test.ts — Page margins and tabs in the editor: typing, Undo, the page and the Word file
 src/components/editor/node-field-look.ts — How a field of the editor prints, from its marks; null when it prints as it is typed

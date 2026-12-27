@@ -70,6 +70,11 @@
 - The pages of a template can be made larger or smaller, or as wide as the window with "Fit width". "Hide sections" gives the paper the whole width. This browser remembers both.
 - Choosing a section in the list shows its first line, clear of the bars at the top and the foot.
 - At 200% zoom the tools of the template editor stay on one row, and the buttons of "New field" no longer cut through a field.
+- "From the library" in a list, a heading or a table puts the section on a line of its own after it, and says so. Its menu and Add section stay inside the window, with a search from 8 sections on.
+- "Preview PDF" opens a tab only when there is a PDF. Otherwise the reason stands under the button, and "Show the place" goes there. Publish says its reason the same way.
+- Insert field has the dates and the term of an agreement; search for "effective", say.
+- A template that is still empty is not offered in Generate documents.
+- A button that is switched off no longer changes under the mouse.
 - A run of an automation and the history of a document say when a newer text of the template was used.
 
 ### Earlier changes

@@ -498,6 +498,10 @@ src/server/templates/prepare-template-write.ts — What a save stores next to th
 src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
 src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file "unread": it could not be read just now, which says nothing about the file.
 src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
+src/server/templates/preview/kept-previews.ts — The PDFs just made for a tab, in memory
+src/server/templates/preview/keep-preview.ts — Keeps a PDF that was just made for two hours, for a tab to open
+src/server/templates/preview/keep-preview.test.ts — Tests: two hours, five for each person, 100 MB together, and a timer that lets go
+src/server/templates/preview/find-preview.ts — A kept preview, for the person who made it
 src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the Keeps the new version; refuses when the page is out of date.
 src/server/templates/require-person-writer.ts — Template and section changes are made by a signed-in person, never by an agent. Returns the user id
 src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, images stored)

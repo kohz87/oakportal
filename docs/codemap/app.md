@@ -3216,6 +3216,7 @@ src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The an
 src/app/(staff)/setup/templates/[id]/_components/NewQuestionField.tsx — Adds a question that only decides a section
 src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Split at its headings", for a section with headings: shows the sections, then makes them
 src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF: sends what is on the screen to be printed, with the sections that are ticked; the ticks start with what the rules give for the sample company
+src/app/(staff)/setup/templates/[id]/_components/PreviewStop.tsx — Why there is no preview, under its button, with "Show the place"
 src/app/(staff)/setup/templates/[id]/_components/template-screen-context.ts — Lets the buttons in the head of the page ask for the text, page size and field names on the screen
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test: the Automatic choice keeps S$ in capitals
@@ -3253,6 +3254,8 @@ src/app/(staff)/setup/templates/[id]/_lib/split-section.ts — The sections a se
 src/app/(staff)/setup/templates/[id]/_lib/save-queue.invariants.test.ts — Property test: one page never conflicts with itself, and a failed save holds up none
 src/app/(staff)/setup/templates/[id]/_lib/save-status-text.ts — The line beside Publish: publishing, "Publishing makes version 5", or which one is published
 src/app/(staff)/setup/templates/[id]/_lib/save-status-text.test.ts — Tests for it
+src/app/(staff)/setup/templates/[id]/_lib/still-refused.ts — Whether the reason Publish was refused for still holds for the text on the screen
+src/app/(staff)/setup/templates/[id]/_lib/still-refused.test.ts — Tests for it
 src/app/(staff)/setup/templates/[id]/_lib/unknown-fields-note.ts — The line beside Publish about braces that hold no field anybody knows
 src/app/(staff)/setup/templates/[id]/_lib/unknown-fields-note.test.ts — Tests for it
 src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.test.ts — Tests that an unchanged option keeps the value behind it
@@ -3268,8 +3271,8 @@ src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Te
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
 
 ## src/app/(staff)/setup/templates/[id]/preview
-src/app/(staff)/setup/templates/[id]/preview/route.ts — Template rendered as PDF. GET: as last published, with the sections ticked in the link (?on=, ?off=); POST: the text on the screen
-src/app/(staff)/setup/templates/[id]/preview/route.test.ts — Tests: the link prints the published template, the form what is on the screen; a form of another site is refused
+src/app/(staff)/setup/templates/[id]/preview/route.ts — Template rendered as PDF. GET: as last published, with the sections ticked in the link (?on=, ?off=), or one just made (?made=); POST: the text on the screen, answered with where it is
+src/app/(staff)/setup/templates/[id]/preview/route.test.ts — Tests: the link prints the published template, the form what is on the screen; a form of another site is refused, in plain words
 src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a Word template, saved by the browser.
 
 ## src/app/(staff)/setup/templates/_components
@@ -4086,6 +4089,7 @@ src/app/(staff)/setup/templates/[id]/convert/compare/page.tsx — The Word templ
 src/app/(staff)/setup/templates/[id]/convert/page.test.tsx — Tests of the convert page: offer, refusals, and a difference in the words shown first
 src/app/(staff)/setup/templates/[id]/convert/page.tsx — For a Word template: make an Oakportal version of it
 src/app/(staff)/setup/templates/[id]/convert/word-pdf/route.ts — The Word template filled with the sample company, as a PDF to look at beside its Oakportal version
+src/app/(staff)/setup/templates/[id]/convert/word-pdf/route.test.ts — Test: one press makes one PDF
 src/app/(staff)/documents/intake/_components/IntakeProposalLines.tsx — Read-only rows of an agent's proposal, with links to the records
 src/app/(staff)/documents/intake/_components/IntakeList.test.tsx — Tests for a row: what and about whom, no count of no fields
 src/app/(staff)/score/questions/_components/QuestionHistoryList.tsx — One page of the person's questions with their states

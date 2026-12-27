@@ -18,7 +18,7 @@
 .btn.sm.esg-pin-add { padding: 0; width: 32px; justify-content: center; }
 /* The More button is a bare icon in the row, as small as the plus. */
 .esg-pin-row .colsel > .btn { padding: 0; width: 32px; justify-content: center; box-shadow: none; background: none; color: var(--muted); }
-.esg-pin-row .colsel > .btn:hover { background: var(--soft); color: var(--ink); }
+.esg-pin-row .colsel > .btn:hover:where(:not(:disabled,[aria-disabled="true"])) { background: var(--soft); color: var(--ink); }
 .esg-pin-card .card-h > .info-tip { margin-block: -4px; }
 .esg-pin-added { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--green); }
 /* On a touch screen the plus is 44px; the check mark takes the same room, so the right edge does not move when someone is added. */

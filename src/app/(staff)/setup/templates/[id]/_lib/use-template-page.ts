@@ -7,6 +7,7 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { TemplateVersionContext } from "../_components/template-version-context";
 import { saveTemplateAction } from "../actions/save-template-action";
+import { stillRefused, type TemplateOnPage } from "./still-refused";
 import type { TemplateValues } from "./template-values";
 
 export type TemplatePageInput = { id: string; loaded: TemplateValues; doc: TiptapNode; turned: boolean };
@@ -20,7 +21,9 @@ export function useTemplatePage({ id, loaded, doc, turned }: TemplatePageInput) 
   const [saved, setSaved] = useState({ values: JSON.stringify(loaded), text: "" });
   const [isTurned, setTurned] = useState(turned);
   const [state, setState] = useState<TemplateActionState>({});
+  const [sent, setSent] = useState<TemplateOnPage>({ values: loaded, doc });
   const [pending, start] = useTransition();
+  const docOf = (json: string) => (json ? (JSON.parse(json) as TiptapNode) : doc);
   const dirty = JSON.stringify(values) !== saved.values || text !== saved.text;
   const publish = (sure: boolean, onDone: (version: number) => void, onRefused: (state: TemplateActionState) => void) => {
     if (pending) return;
@@ -32,6 +35,7 @@ export function useTemplatePage({ id, loaded, doc, turned }: TemplatePageInput) 
       } catch (err) {
         unstable_rethrow(err);
       }
+      setSent({ values, doc: docOf(text) });
       setState(answer);
       if (!answer.ok || !answer.seen) return onRefused(answer);
       setSaved({ values: JSON.stringify(values), text });
@@ -44,6 +48,8 @@ export function useTemplatePage({ id, loaded, doc, turned }: TemplatePageInput) 
     set: (changes: Partial<TemplateValues>) => setValues((now) => ({ ...now, ...changes })),
     setText: (json: JSONContent) => setText(JSON.stringify(json)),
     state,
+    /** The refusal of the last publish, as long as it still holds; also in the moment before pending is over, when Details opens on it. */
+    refused: !state.ok && (state.error || state.fieldErrors) ? stillRefused(state, sent, { values, doc: docOf(text) }) : null,
     pending,
     dirty,
     isTurned,

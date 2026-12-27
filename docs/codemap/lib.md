@@ -217,6 +217,7 @@ src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError sta
 
 ## src/lib/http
 src/lib/http/client-ip.ts — client address from the socket header, or the rightmost forwarded entry when `TRUST_PROXY=true`; `undefined` otherwise.
+src/lib/http/fetch-pdf.ts — Asks the server for a PDF: its address in this window, or why there is none, in words
 src/lib/http/read-capped-form.ts — capped multipart reader
 
 ## src/lib/ids
@@ -1670,6 +1671,8 @@ src/lib/templates/sections/title-of-text.ts — A name for text that has none: "
 src/lib/templates/sections/title-of-text.test.ts — Tests for the names given to loose text
 src/lib/templates/sections/unwritten-sections.ts — The switched-on sections that would print without their words, however deep the gap is
 src/lib/templates/has-words.ts — Whether a text has anything in it that prints
+src/lib/templates/prints-nothing.ts — Whether a template is still empty, so no document is made from it
+src/lib/templates/prints-nothing.test.ts — Tests for it
 src/lib/templates/sections/new-section-attrs.ts — The settings a section starts with
 src/lib/templates/sections/new-section-id.ts — A new section id, in the browser or on the server
 src/lib/templates/sections/is-oak-inline.ts — True for a live field or a reference, the pieces inside a line
@@ -1680,6 +1683,7 @@ src/lib/templates/sections/find-open-repeat.ts — Why a repeat is not whole ins
 src/lib/templates/sections/is-rule-field.ts — True when a section's rule may test a field
 src/lib/templates/sections/find-template-doc-problem.ts — Why a template cannot be saved, or null; one without sections is not looked at
 src/lib/templates/sections/find-template-doc-problem.test.ts — Tests for what a save refuses, the note on dead references and the library section mark
+src/lib/templates/sections/template-text-problem.ts — Why a template's text can't be published, asked the same way by the page and by the server
 src/lib/templates/sections/list-refs.ts — The section id of every reference under a node
 src/lib/templates/sections/dead-refs-note.ts — What a save says when references point to deleted sections, or null
 src/lib/templates/sections/section-clause.ts — The library section a section consists of, or null
@@ -2465,6 +2469,8 @@ src/lib/templates/agreement/agreement-letter.invariants.test.ts — Property tes
 src/lib/templates/agreement/agreement-part-labels.ts — What each block filled from an agreement is called on screen
 src/lib/templates/agreement/agreement-tokens.ts — The places in an agreement block's layout that are filled in, their names on screen, and which each kind of fee row can hold
 src/lib/templates/agreement/block-wording.ts — The fixed words of an agreement block while somebody edits them; an emptied box keeps its place
+src/lib/templates/agreement/agreement-fields.ts — The fields of an agreement that Insert field offers, by their plain names
+src/lib/templates/agreement/agreement-prints-when.ts — When what comes from an agreement prints, in words
 src/lib/templates/agreement/charge-lines.ts — The lines inside a service's rows that print once per charge
 src/lib/templates/agreement/expand-company-lines.ts — The companies an agreement covers, in the template's own lines or as "1. Name (UEN: x)"
 src/lib/templates/agreement/expand-fee-table.ts — The fee table of an agreement as an ordinary table, in the template's own layout or the standard one
@@ -2669,7 +2675,7 @@ src/lib/templates/clear/clear-result.test.ts — Property test that nothing lock
 src/lib/templates/clear/clear-types.ts — Types of what a clearing is worked out from
 src/lib/templates/clear/names-in-short.ts — Up to three names, then "and N more"
 src/lib/templates/clear/records-text.ts — "52 templates and 57 sections"
-src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off or gone
+src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off, still empty or gone
 src/lib/templates/gone/gone-templates-text.test.ts — Tests for it
 src/lib/templates/gone/find-missing-notices.ts — The sections a made document's text says are missing or holds the code of, as it stands there and after which words
 src/lib/templates/gone/typed-code-problem.ts — Why an answer that holds a code can't be used, in words

@@ -5,11 +5,14 @@ import { useState, type ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { SECTION_VIEW } from "@/components/editor/section-view";
-import { linkNodes } from "@/components/editor/link-nodes";
+import { putLink } from "@/components/editor/put-link";
+import { showStrayLink } from "@/components/editor/show-stray-link";
+import { strayLinkPlace } from "@/components/editor/stray-link-place";
 import { RichEditor } from "@/components/editor/RichEditor";
 import { ZoomControl } from "@/components/editor/sheets/ZoomControl";
 import { Button, Dialog, PageHead, UnsavedChangesGuard, useToast } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { hasWords } from "@/lib/templates/has-words";
 import { incomingClashes } from "@/lib/templates/own-fields/incoming-clashes";
 import { specsNow } from "@/lib/templates/own-fields/specs-now";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
@@ -70,7 +73,7 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
   const [checking, setChecking] = useState(false);
   const [showing, setShowing] = useState<"details" | "types" | null>(null);
   const page = useTemplatePage({ id: template.id, loaded: { name: template.name, description: template.description ?? "", category: template.category, pageSize: template.pageSize }, doc, turned });
-  const { values, state } = page;
+  const { values, state, refused } = page;
   const { words, learn, need, fresh, changed, agree } = useLibraryWords({ templateId: template.id, editor, loaded, labelOf: (name) => library.find((one) => one.name === name)?.label ?? name });
   const say = (message: string) => toast(message, { key: "template-sections" });
   const putLibrary = async (name: string) => {
@@ -79,7 +82,8 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
     if (problem || !one || !editor) return say(problem ?? "This section is not in the library any more.");
     const [clash] = incomingClashes(editor.getJSON() as TiptapNode, SECTION_VIEW.getState(editor.state)?.words ?? words, specs, [name]);
     if (clash) return say("“" + one.label + "” has another field named “" + clash.label + "”. Add it from the list of sections, where you can choose how both are asked.");
-    editor?.chain().focus().insertContent(linkNodes(one)).run();
+    const where = putLink(editor, one);
+    if (where) say(where);
   };
   const publish = async (sure = false) => {
     if (checking || page.pending) return;
@@ -94,13 +98,15 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
       (version) => toast("Version " + version + " is published. History keeps the one before."),
       (refused) => {
         if (refused.losing) setQuestion({ about: "automations", names: refused.losing });
-        else if (refused.fieldErrors && Object.keys(refused.fieldErrors).length > 0) setShowing("details");
+        // Only what is under Details opens it: anything else stands beside Publish.
+        else if (Object.keys(refused.fieldErrors ?? {}).some((key) => Object.hasOwn(values, key))) setShowing("details");
       },
     );
   };
+  const showStray = editor && strayLinkPlace(editor.state.doc) ? () => showStrayLink(editor) : null;
   const screen = () => {
     const now = (editor?.getJSON() as TiptapNode | undefined) ?? doc;
-    return { doc: now, pageSize: values.pageSize, names: new Map(specsNow(now, words, specs).map(({ key, label }) => [key, label])) };
+    return { doc: now, pageSize: values.pageSize, names: new Map(specsNow(now, words, specs).map(({ key, label }) => [key, label])), showStray };
   };
   const published = can.update && !page.pending && !page.canPublish ? ((editor?.getJSON() as TiptapNode | undefined) ?? doc) : null;
   const toKnow = [state.note, published && unknownFieldsNote(published, words, specsNow(published, words, specs))].filter(Boolean).join(" ");
@@ -163,10 +169,13 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
       />
       {can.update ? (
         <div className="tpl-save-row tpl-lib-save stuck">
-          {state.ok === false && !page.pending ? (
-            <FormError state={state} />
+          {refused && !page.pending ? (
+            <>
+              <FormError state={refused} />
+              {refused.fieldErrors?.contentJson && showStray ? <Button size="sm" onClick={showStray}>Show the place</Button> : null}
+            </>
           ) : (
-            <p className="tpl-status" role="status">{saveStatusText({ pending: page.pending || checking, unpublished: page.canPublish, version: page.version, note: toKnow || undefined })}</p>
+            <p className="tpl-status" role="status">{saveStatusText({ pending: page.pending || checking, unpublished: page.canPublish, version: page.version, empty: published !== null && !hasWords(published), note: toKnow || undefined })}</p>
           )}
           <SectionsSwitch editor={editor} />
           <ZoomControl seen={seen} />
@@ -188,7 +197,7 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
         }}
         onNo={() => setQuestion(null)}
       />
-      {showing === "details" && editor ? <TemplateDetailsDialog editor={editor} values={values} workspaceMargins={workspaceMargins} errors={state.fieldErrors ?? {}} onChange={page.set} onClose={() => setShowing(null)} /> : null}
+      {showing === "details" && editor ? <TemplateDetailsDialog editor={editor} values={values} workspaceMargins={workspaceMargins} errors={refused?.fieldErrors ?? {}} onChange={page.set} onClose={() => setShowing(null)} /> : null}
       <Dialog open={showing === "types"} onClose={() => setShowing(null)} label="Field types">
         {fieldTypes}
       </Dialog>

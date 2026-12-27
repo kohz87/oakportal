@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, PageHead } from "@/components/ui";
+import { PdfLink } from "@/components/ui/PdfLink";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
@@ -43,9 +44,9 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           subtitle={replaced ? "Its Word file was replaced after this version was made." : conversion.sourceName}
           actions={
             problem ? null : (
-              <a className="btn sm" href={wordPdf} target="_blank" rel="noopener">
+              <PdfLink className="btn sm" href={wordPdf}>
                 Open PDF
-              </a>
+              </PdfLink>
             )
           }
         >
@@ -55,9 +56,9 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           title="Oakportal version"
           subtitle={template.name}
           actions={
-            <a className="btn sm" href={made + "/preview"} target="_blank" rel="noopener">
+            <PdfLink className="btn sm" href={made + "/preview"}>
               Open PDF
-            </a>
+            </PdfLink>
           }
         >
           <GeneratedPdfPreview src={made + "/preview"} />

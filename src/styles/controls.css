@@ -19,20 +19,19 @@
 .badge.red{background:var(--red);color:var(--onOak)}
 .dot{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px light-dark(#DCFCE7,#14301F);display:inline-block}
 .btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px light-dark(#E4E4E7,#34343B);background:var(--card);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
-.btn:hover{background:var(--soft)}
+/* A switched-off button never changes under the mouse. :where keeps the weight of the rule, so the kinds below still win. */
+.btn:hover:where(:not(:disabled,[aria-disabled="true"])){background:var(--soft)}
 /* A toggle button that is on (Draw/Type, editor commands, filters): the dark pill. Variants below may override it. */
 .btn:not(.p):not(.d):not(.r):not(.g)[aria-pressed="true"],.btn:not(.p):not(.d):not(.r):not(.g)[aria-pressed="true"]:hover{background:var(--ink);color:var(--onOak);box-shadow:none}
 /* A chosen danger button (Reject): red text on the red tint with a red ring, not red on the dark pill. */
 .btn.d[aria-pressed="true"],.btn.d[aria-pressed="true"]:hover{background:var(--redBg);color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
 .btn.p{background:var(--ink);box-shadow:none;color:var(--onOak)}
-.btn.p:hover{background:var(--ink);opacity:.88}
+.btn.p:hover:where(:not(:disabled,[aria-disabled="true"])){background:var(--ink);opacity:.88}
 .btn.d{color:var(--red);box-shadow:inset 0 0 0 1px light-dark(#F6CFC8,#5A2A24)}
 .btn.r{background:var(--red);color:var(--onOak);box-shadow:none}
 .btn.g{box-shadow:none;background:none;color:var(--muted)}
 .btn.sm{height:32px;padding:0 13px;font-size:13px}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
-.btn[aria-disabled="true"]:hover{background:var(--card)}
-.btn.p[aria-disabled="true"]:hover{background:var(--ink);opacity:.5}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;height:24px;padding:0 10px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;flex-shrink:0}
 .pill-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
@@ -103,7 +102,11 @@ div.tgl:has(+.acts,+.fld-actbar-acts){border-bottom:0}div.tgl:has(+.field){borde
 .form-warn a{color:inherit;text-decoration:underline}
 .char-count{font-size:12px;color:var(--muted);text-align:right}.char-count.at-limit{color:var(--red)}
 .form-summary{flex-basis:100%;grid-column:1/-1;margin:0 0 4px}.form-summary:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:16px}
-.form-error{font-size:13px;color:var(--red);margin:0;overflow-wrap:anywhere}.form-error:empty{display:none}.keep-space{visibility:hidden}.form-error.full{flex-basis:100%}
+.form-error{font-size:13px;color:var(--red);margin:0;overflow-wrap:anywhere}.form-error:empty{display:none}
+/* Why a PDF could not be made: a line of its own under the heading and its buttons, as wide as both, so that no button moves. */
+.head:has(>.acts>.pdf-stop){justify-content:flex-start;column-gap:8px}.head:has(>.acts>.pdf-stop)>.stack{margin-right:auto}.head>.acts:has(>.pdf-stop){display:contents}.head>.acts:has(>.pdf-stop)>:not(.btn,.pdf-stop){margin-bottom:3px}.head>.acts>.pdf-stop{justify-content:flex-end}.card-h:has(>.pdf-stop){flex-wrap:wrap}.card-h:has(>.pdf-stop)>.stack{flex:1 1 0}
+.pdf-stop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;order:9;flex:1 0 100%;width:0;min-width:100%}.pdf-stop>span{flex:0 1 auto;min-width:0}.modal>.pdf-stop{order:0;width:auto;flex:none}
+.keep-space{visibility:hidden}.form-error.full{flex-basis:100%}
 /* A date box shows its own message for the text in it; the server's message under the same field would say the same thing again, so only one shows. */
 .field:has(.date-input .form-error) [data-field-error]{display:none}
 /* An alert written with a quieter class (notice, foot-note, vault-bin) still reads as an error: red, 13px, wrapping. */

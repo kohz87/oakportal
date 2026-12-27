@@ -6,6 +6,7 @@ import { Card, Field, TextInput, TogglePill } from "@/components/ui";
 import type { SelectedAgreement } from "@/components/editor/selected-agreement";
 import { setAgreementPrints } from "@/components/editor/set-agreement-prints";
 import { AGREEMENT_PART_LABELS } from "@/lib/templates/agreement/agreement-part-labels";
+import { AGREEMENT_PRINTS_WHEN } from "@/lib/templates/agreement/agreement-prints-when";
 import { blockWording } from "@/lib/templates/agreement/block-wording";
 import type { AgreementPart, AgreementPrints } from "@/lib/templates/sections/agreement-attrs-schema";
 
@@ -29,7 +30,7 @@ export function AgreementSettings({ editor, agreement }: { editor: Editor; agree
     set(next.prints);
   };
   return (
-    <Card title={AGREEMENT_PART_LABELS[prints.part]} subtitle={NOTES[prints.part] + " Only for a letter made with New agreement."}>
+    <Card title={AGREEMENT_PART_LABELS[prints.part]} subtitle={NOTES[prints.part] + " " + AGREEMENT_PRINTS_WHEN}>
       {prints.part === "services" ? <TogglePill label="Start the first service on a new page too" checked={prints.newPage} onChange={(newPage) => set({ ...prints, newPage })} /> : null}
       {wording.texts.map((text, index) => (
         <Field key={index} label={"Wording " + (index + 1)}>

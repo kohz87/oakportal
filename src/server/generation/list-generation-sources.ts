@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { partialMap } from "@/lib/templates/partial-map";
 import { listSections } from "@/lib/templates/sections/list-sections";
+import { printsNothing } from "@/lib/templates/prints-nothing";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { listUses } from "@/lib/templates/record-fields/list-uses";
 import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
@@ -14,7 +15,7 @@ import { askedFieldKeys } from "./asked-field-keys";
 import { loadPartials } from "./load-partials";
 import { templateFieldUses } from "./sections/template-field-uses";
 
-// What the Generate wizard offers: active templates with the keys each needs (those inside its standard clauses too), presets and companies.
+// What the Generate wizard offers: active templates with something in them, with the keys each needs (those inside its standard clauses too), presets and companies.
 // An Oakportal template says which version this is and since when; one with sections also says which section uses each key. lists: the
 // company's lists it goes through ({{#each}}); recordKeys: the company fields a Word template names, for its file is not read here.
 export async function listGenerationSources(ctx: Ctx) {
@@ -25,7 +26,7 @@ export async function listGenerationSources(ctx: Ctx) {
     db.documentTemplate.findMany({
       where: { deletedAt: null, isActive: true },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, category: true, placeholders: true, version: true, contentJson: true },
+      select: { id: true, name: true, category: true, placeholders: true, version: true, content: true, contentJson: true, resolutionPreset: true },
     }),
     db.documentTemplatePreset.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.documentTemplatePresetItem.findMany({
@@ -43,11 +44,11 @@ export async function listGenerationSources(ctx: Ctx) {
   ]);
   const versionAt = new Map(versions.map((one) => [one.templateId + " " + one.version, one.createdAt.toISOString()]));
   const partials = partialMap(clauses);
-  // What a preset names and this page does not offer: in the recycle bin, or turned off.
+  // What a preset names and this page does not offer: in the recycle bin, turned off, or still empty.
   const gone = await findGoneTemplates(ctx, presetItems.map((item) => item.templateId));
   const itemsOf = (presetId: string) => presetItems.filter((item) => item.presetId === presetId).map((item) => item.templateId);
   return {
-    templates: templates.map((template) => {
+    templates: templates.filter((template) => !printsNothing(template)).map((template) => {
       // A Word template's per-person questions are asked person by person, and picked people supply their own details.
       const state = word.get(template.id);
       const uses = state ? null : templateFieldUses(template, partials);
