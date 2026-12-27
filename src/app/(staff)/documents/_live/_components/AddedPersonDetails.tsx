@@ -5,6 +5,7 @@ import { TextInput } from "@/components/ui/TextInput";
 import { isIdName } from "@/lib/live-doc/is-id-name";
 import type { LiveItemFields, LivePerson } from "@/lib/live-doc/live-state-schema";
 import { personFieldLabel } from "@/lib/live-doc/person-field-label";
+import { typedCodeProblem } from "@/lib/templates/gone/typed-code-problem";
 import { isMaskedId } from "@/lib/templates/is-masked-id";
 import { answerMark } from "../_lib/answer-mark";
 import { PersonDateBox } from "./PersonDateBox";
@@ -44,6 +45,7 @@ export function AddedPersonDetails({ list, person, printed, roles, made, missing
         if (kind && kind !== "text") return <PersonDateBox key={name} label={label} type={kind} mark={mark} value={value} onChange={(printed) => onDetail(name, printed)} />;
         if (name === "appointmentDate") return <PersonDateBox key={name} label={label} value={value} onChange={(printed) => onDetail(name, printed)} />;
         const masked = isIdName(name) && isMaskedId(value);
+        const code = typedCodeProblem(value);
         return (
           <Field key={name} label={label} className={"mark-" + mark}>
             <TextInput
@@ -53,8 +55,14 @@ export function AddedPersonDetails({ list, person, printed, roles, made, missing
               maxLength={500}
               list={name === "role" ? id + "roles" : undefined}
               autoComplete="off"
+              aria-invalid={code ? true : undefined}
               onChange={(event) => onDetail(name, event.target.value)}
             />
+            {code ? (
+              <span className="form-error" role="alert">
+                {code}
+              </span>
+            ) : null}
           </Field>
         );
       })}

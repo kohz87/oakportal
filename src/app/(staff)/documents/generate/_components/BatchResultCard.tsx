@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Button, ButtonLink, Card } from "@/components/ui";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { countNoun } from "@/lib/labels/count-noun";
+import { joinNames } from "@/lib/labels/join-names";
 import { generatedBatchHref } from "@/lib/links/generated-batch-href";
 import { generatedDocumentHref } from "@/lib/links/generated-document-href";
 import { summariseRows } from "../_lib/summarise-rows";
@@ -21,13 +24,16 @@ export interface BatchResultCardProps {
   /** The documents nobody had on the screen as they were made, by documentAtKey. */
   unopened?: readonly string[];
   onRetry: (row: RunRow) => void;
+  /** Makes one from its template as it is now; ask when somebody's own words do not fit there, with the sections that can't print beside them, and anew goes on without them. */
+  onRenew: (row: RunRow, anew?: boolean) => Promise<{ ask: string[] } | "done">;
   /** Their envelopes in e-signing; null for somebody who may not make any. */
   envelopes: { rows: BatchEnvelopes["rows"]; busy: boolean; make: (companyIds: string[], how?: "again" | "anew" | "take") => void; aiOn: boolean } | null;
 }
 
 // The documents of the batch while they are made and after, by company, each with its own status; one that failed can be tried again. Then the one way on: their envelopes in
 // e-signing, one for each company. A company whose envelope could not be made says why; the others are not held up.
-export function BatchResultCard({ rows, slow, finished, batchId = null, unopened = [], onRetry, envelopes }: BatchResultCardProps) {
+export function BatchResultCard({ rows, slow, finished, batchId = null, unopened = [], onRetry, onRenew, envelopes }: BatchResultCardProps) {
+  const [asking, setAsking] = useState<{ row: RunRow; sections: string[] } | null>(null);
   const only = rows.length === 1 && rows[0]!.status === "GENERATED" ? rows[0]! : null;
   const companies = [...new Map(rows.map(({ companyId, companyName }) => [companyId, companyName]))].map(([id, name]) => ({ id, name, rows: rows.filter((row) => row.companyId === id) }));
   const whole = companies.filter((company) => company.rows.every(({ status }) => status === "GENERATED"));
@@ -78,7 +84,7 @@ export function BatchResultCard({ rows, slow, finished, batchId = null, unopened
       {companies.map(({ id, name, rows: own }) => (
         <section key={id} className="made-company" aria-label={name}>
           <h3 className="people-heading">{name}</h3>
-          <WizardBatchProgress rows={own} unopened={unopened} onRetry={finished && !envelopes?.busy ? onRetry : undefined} />
+          <WizardBatchProgress rows={own} unopened={unopened} onRetry={finished && !envelopes?.busy ? onRetry : undefined} onRenew={(row) => void onRenew(row).then((answer) => answer !== "done" && setAsking({ row, sections: answer.ask }))} />
           {finished && envelopes ? (
             <EnvelopeLine
               name={name}
@@ -96,6 +102,24 @@ export function BatchResultCard({ rows, slow, finished, batchId = null, unopened
         {summariseRows(rows)}
       </p>
       <RequestMissingPanel rows={rows} />
+      <ConfirmDialog
+        open={asking !== null}
+        title="Go on without what you wrote?"
+        confirmLabel="Use the template as it is now"
+        danger
+        onCancel={() => setAsking(null)}
+        onConfirm={() => {
+          if (asking) void onRenew(asking.row, true);
+          setAsking(null);
+        }}
+      >
+        <p>
+          {asking && asking.sections.length > 0
+            ? "You wrote in " + joinNames(asking.sections.map((name) => "“" + name + "”")) + " of " + asking.row.title + ", beside a place that can't be printed. The template has other words there now, so everything you wrote or formatted yourself in this document would be lost."
+            : "What you wrote or formatted yourself in " + (asking?.row.title ?? "") + " doesn't fit the text its template has now, so it would be lost."}{" "}
+          Your answers and the people you picked stay.
+        </p>
+      </ConfirmDialog>
     </Card>
   );
 }

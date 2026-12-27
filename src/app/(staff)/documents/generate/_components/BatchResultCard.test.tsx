@@ -7,7 +7,7 @@ vi.mock("../actions/request-missing-action", () => ({ requestMissingAction: vi.f
 const { BatchResultCard } = await import("./BatchResultCard");
 
 const row = { itemId: "i", documentId: "d", templateId: "t", title: "ZZ Letter", companyId: "c", companyName: "ZZ Co", templateName: "ZZ Tpl", status: "GENERATING" as const, message: "", missing: [], revision: 1 };
-const card = (more: Partial<Parameters<typeof BatchResultCard>[0]>) => renderToStaticMarkup(<BatchResultCard rows={[row]} slow={false} finished={false} onRetry={() => undefined} envelopes={null} {...more} />);
+const card = (more: Partial<Parameters<typeof BatchResultCard>[0]>) => renderToStaticMarkup(<BatchResultCard rows={[row]} slow={false} finished={false} onRetry={() => undefined} onRenew={async () => "done"} envelopes={null} {...more} />);
 
 describe("BatchResultCard", () => {
   it("a draft that waits for its turn says Waiting, not Draft", () => {
@@ -27,6 +27,12 @@ describe("BatchResultCard", () => {
     expect(html.match(/Read again and make it/g)).toHaveLength(1);
     expect(html).toContain('aria-label="Read again and make ZZ Letter"');
     expect(html).toContain("1 generated, 1 failed");
+  });
+
+  it("offers the template as it is now in the line of a draft whose old text can't be printed, in place of the same try again", () => {
+    const html = card({ rows: [{ ...row, status: "FAILED", message: "ZZ why", templateNow: 3 }], finished: true });
+    expect(html).toContain('aria-label="Use the template as it is now for ZZ Letter"');
+    expect(html).not.toContain("Read again and make it");
   });
 
   const envelopes = { rows: {}, busy: false, make: () => undefined, aiOn: false };

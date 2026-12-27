@@ -5,7 +5,7 @@ import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { loadVariantSnapshot } from "@/server/agreements/load-variant-snapshot";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
-import { createPartial } from "@/server/templates/create-partial";
+import { prepareTemplateWrite } from "@/server/templates/prepare-template-write";
 import { makeServiceCatalog } from "./make-service-catalog";
 import { makeVaultUser } from "./make-vault-user";
 
@@ -40,12 +40,12 @@ export async function makeScopeFixture(label: string) {
     await db.serviceVariant.update({ where: { id: variant.id }, data: { sowPartialId: made.id } });
     return made;
   };
-  // A scope written in Oakportal, one line a paragraph, and the copy of it a new agreement keeps: both as they are saved.
+  // A scope written in Oakportal, one line a paragraph, and the copy of it a new agreement keeps: both as they are saved. It goes past the check on publishing, which refuses a link among other words, because older sections have some.
   const written = async (...lines: string[]) => {
     const name = "zz-written-" + ++count;
     const contentJson = { type: "doc", content: lines.map((line) => ({ type: "paragraph", content: line === "" ? [] : [{ type: "text", text: line }] })) };
-    await createPartial(t.ctx, { name, displayName: "ZZ UX TEST Scope " + count, category: "AGREEMENT", contentJson });
-    const scope = await db.templatePartial.findFirstOrThrow({ where: { workspaceId, name } });
+    const { content, contentJson: kept, placeholders } = prepareTemplateWrite(contentJson);
+    const scope = await db.templatePartial.create({ data: { workspaceId, name, displayName: "ZZ UX TEST Scope " + count, category: "AGREEMENT", content, contentJson: kept, placeholders, createdById: userId } });
     await db.serviceVariant.update({ where: { id: variant.id }, data: { sowPartialId: scope.id } });
     return { scope, copy: (await loadVariantSnapshot(t.ctx, variant.id)).partialContent };
   };

@@ -371,6 +371,61 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     expect((await save()).state.fields["company.name"]).toMatchObject({ source: "company" });
   });
 
+  // Regression: "use {{> bank}} here" was taken as an answer without a word, and refused only at Finalise, as a section.
+  it("a code typed as an answer is said under its box and in the field's own box, and can't become own words there", async () => {
+    await fillBox(box("bank.name"), "use {{> bank}} here");
+    const under = '[data-live-key="bank.name"] [data-field-error]';
+    expect(await said(under)).toBe("“{{> bank}}” would print as it stands. Write the words you want instead.");
+    await fillBox(box("bank.name"), "ZZ Bank");
+    expect(await page.$(under)).toBeNull();
+    // The page may still be on its way to the place of the answer: a click aimed before would land beside it.
+    await page.evaluate(async () => {
+      for (let still = 0, last = scrollY; still < 5; last = scrollY) {
+        await new Promise((done) => setTimeout(done, 50));
+        still = scrollY === last ? still + 1 : 0;
+      }
+    });
+    const at = await page.evaluateHandle(() => [...document.querySelectorAll(".tpl-paper .oak-field")].find((one) => one.textContent === "ZZ Bank")!);
+    await (at.asElement() as import("puppeteer-core").ElementHandle<Element>).click();
+    await page.waitForSelector(".live-pop");
+    await fillBox(".live-pop [name=live-field]", "[missing section: annex B]");
+    expect(await said(".live-pop")).toContain("“[missing section: annex B]” would print as it stands.");
+    await page.keyboard.press("Enter");
+    await settle();
+    expect(await page.$(".live-pop")).not.toBeNull();
+    expect(await paper()).not.toContain("annex B");
+  });
+
+  it("a code typed as the name of somebody of no record is said under that box", async () => {
+    await page.select(box("new.director"), "other");
+    await settle();
+    await fillBox('[name="live-new.director-typed"]', "{{> zz-name}}");
+    expect(await said('[data-live-key="new.director"] [data-field-error]')).toContain("“{{> zz-name}}” would print as it stands.");
+  });
+
+  it("an older draft with such an answer leads to its box, also on a narrow screen", async () => {
+    const { fields } = LIVE.state;
+    const older = { ...LIVE, state: { ...LIVE.state, fields: { ...fields, "bank.name": { ...fields["bank.name"]!, value: "use {{> bank}} here" } } } };
+    onTestFinished(() => page.setViewport({ width: 1440, height: 1000 }));
+    for (const width of [1440, 1920, 720, 390]) {
+      await page.setViewport({ width, height: 700 });
+      await show({ live: older, made: older, source: SOURCE, stops: ["The answer to “Bank” in ZZ UX TEST Letter says “{{> bank}}”, which would print as it stands. Change it in the answer."] });
+      if (process.env.ZZ_SHOT) await page.screenshot({ path: process.env.ZZ_SHOT + "/stop-" + width + ".png" });
+      await button("Show the answer");
+      await settle();
+      expect(await page.evaluate(() => {
+        const { top, bottom } = document.activeElement!.getBoundingClientRect();
+        return { name: document.activeElement!.getAttribute("name"), seen: top >= 0 && bottom <= innerHeight && bottom > top };
+      }), String(width)).toEqual({ name: "live-bank.name", seen: true });
+      if (!process.env.ZZ_SHOT) continue;
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((one) => document.documentElement.setAttribute("data-theme", one), theme);
+        await page.screenshot({ path: process.env.ZZ_SHOT + "/answer-" + width + "-" + theme + ".png", fullPage: false });
+      }
+      await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    }
+  });
+
   it("typing in a 60-page document keeps up", async () => {
     const pages = Array.from({ length: 60 }, (_, i) => section("s" + i, "ZZ part " + i, { numbered: true }, ...Array.from({ length: 12 }, () => line("That {{company.name}} and {{new.director}} agree " + "ZZ words of a clause ".repeat(12)))));
     const long = makeLiveExample({ type: "doc", content: pages }, DATA, { specs: SPECS });

@@ -105,6 +105,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const documents = useSetupDocuments({ state, latest, change, keys: shared.map((spec) => spec.key), companyId: state.step === 3 && !started ? (at?.companyId ?? null) : null, onSettled: draft.absorb });
   const batch = useCreateBatch({
     latest,
+    change,
     documents,
     at,
     draft: async () => {
@@ -216,7 +217,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     // Afterwards there is no step to go back to or on to: what comes next is in the head of the card.
     if (batch.rows) {
       return {
-        main: <BatchResultCard rows={batch.rows} slow={slow} finished={finished} batchId={batch.batchId} unopened={batch.unopened} onRetry={(row) => void batch.retry(row)} envelopes={canSend ? { rows: envelopes.rows, busy: envelopes.busy, make: (ids, how) => void makeEnvelopes(ids, how), aiOn } : null} />,
+        main: <BatchResultCard rows={batch.rows} slow={slow} finished={finished} batchId={batch.batchId} unopened={batch.unopened} onRetry={(row) => void batch.retry(row)} onRenew={batch.renew} envelopes={canSend ? { rows: envelopes.rows, busy: envelopes.busy, make: (ids, how) => void makeEnvelopes(ids, how), aiOn } : null} />,
         nav: null,
       };
     }

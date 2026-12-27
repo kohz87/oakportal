@@ -463,6 +463,7 @@ src/server/templates/check-word-template-needs.ts — What a Word template needs
 src/server/templates/count-templates.ts — counts all live templates (needs templates read)
 src/server/templates/create-partial.ts — creates a section with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
+src/server/templates/assert-linked-print.ts — Refuses to publish a template while a section of the library it takes in holds a link that can't print
 src/server/templates/duplicate-template.ts — Independent copy of a template at version 1, with new section ids; a Word template's file is copied to a stored file of its own
 src/server/templates/prepare-template-save.ts — prepareTemplateWrite with the questions of the template's library sections; every template save uses it
 src/server/templates/free-partial-name.ts — The next free reference name
@@ -3604,6 +3605,7 @@ src/server/generation/versions/keep-document-version.ts — Last step: keeps the
 src/server/generation/versions/lock-generated-document.ts — Locks one generated document's row until the transaction ends
 src/server/generation/versions/find-newest-version-number.ts — The number of a document's newest version, 0 when none is kept
 src/server/generation/versions/list-document-versions.ts — A document's versions, newest first, with who saved each
+src/server/generation/versions/load-renewals.ts — When documents took a newer text of their template, and that in words
 src/server/generation/versions/get-document-version.ts — One version of a document or NotFound
 src/server/generation/versions/compare-document-versions.ts — What differs between two versions, from the older to the newer
 src/server/generation/versions/read-version-blocks.ts — The words of one version to compare, or null when its Word file cannot be read
@@ -3847,3 +3849,5 @@ src/server/recycle-bin/list-bin-groups.ts — What went to the recycle bin toget
 src/server/generation/find-gone-templates.ts — Which of some templates cannot be used any more, with name and why
 src/server/generation/list-template-problems.ts — Why some templates cannot be made for lack of a section, for automations
 src/server/generation/sections/find-missing-sections.ts — The sections a document would lack, by name and why
+src/server/generation/sections/newer-template-helps.ts — The version a template has now, when a document can be made from it and not from the text its batch began with
+src/server/generation/sections/renew-batch-item.ts — Takes the template of one document of a batch as it is now, with the same answers and people

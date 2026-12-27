@@ -5,7 +5,7 @@ import type { Paper } from "@/lib/templates/margins/paper";
 import type { Party } from "@/lib/templates/party/party-types";
 import { showScreenCode } from "./show-screen-code";
 
-export type LiveScreenProps = { live: LiveDocument; made: LiveDocument | null; source: CompanySource | null; lists?: Record<string, Party[]>; everyone?: Party[]; picks?: Record<string, unknown>; paper?: Paper; mended?: boolean; dateNotice?: string | null; agreementDate?: { canGive: boolean } | null; dateInstead?: { text: string; forWords: boolean } | null };
+export type LiveScreenProps = { live: LiveDocument; made: LiveDocument | null; source: CompanySource | null; lists?: Record<string, Party[]>; everyone?: Party[]; picks?: Record<string, unknown>; paper?: Paper; mended?: boolean; dateNotice?: string | null; agreementDate?: { canGive: boolean } | null; dateInstead?: { text: string; forWords: boolean } | null; stops?: string[] };
 
 const EDIT = "@/app/(staff)/documents/generated/[id]/edit/";
 const PAGE_CODE = `
@@ -14,6 +14,7 @@ const PAGE_CODE = `
   import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
   import { ToastProvider } from "@/components/ui/Toast";
   import { DocumentFontsProvider } from "@/components/editor/DocumentFontsProvider";
+  import { DraftStops } from "@/app/(staff)/documents/generate/_components/DraftStops";
   import { LiveEditor } from "${EDIT}_components/LiveEditor";
   let root;
   window.saves = [];
@@ -26,7 +27,7 @@ const PAGE_CODE = `
     window.hold = null;
     window.picks = props.picks ?? {};
     root = createRoot(document.getElementById("app"));
-    root.render(<AppRouterContext.Provider value={{ push(href) { window.went.push(href); } }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><LiveEditor documentId="zz" revision={1} number={1} userId="zz-user" names={{ "zz-user": "ZZ Marcus" }} paper={{ pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }} {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
+    root.render(<AppRouterContext.Provider value={{ push(href) { window.went.push(href); } }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><DraftStops stops={props.stops ?? []} /><LiveEditor documentId="zz" revision={1} number={1} userId="zz-user" names={{ "zz-user": "ZZ Marcus" }} paper={{ pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }} {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
   };
 `;
 // The server actions, as they answer: a save gives the next version, a pick what the test prepared.

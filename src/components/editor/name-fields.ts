@@ -17,6 +17,7 @@ export function nameFields(box: HTMLElement, names?: ReadonlyMap<string, string>
     const parts = found.flatMap((field) => {
       const named = document.createElement("span");
       named.className = "oak-field oak-field-filled";
+      named.dataset.key = field[1]!;
       named.textContent = fieldPlaceholder(field[1]!, look, names?.get(field[1]!));
       const before = text.data.slice(done, field.index);
       done = field.index + field[0].length;

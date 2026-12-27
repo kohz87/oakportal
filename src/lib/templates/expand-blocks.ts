@@ -4,6 +4,7 @@ import { EACH_OPEN_LINE, PARTIAL_LINE } from "./placeholder-token";
 import { expandPartial } from "./expand-partial";
 import { expandRepeat } from "./expand-repeat";
 import { findEachClose } from "./find-each-close";
+import { nameStrayLinks } from "./gone/name-stray-links";
 import { noticeBlock } from "./notice-block";
 import type { ExpandedBlock, RenderContext, TemplateScope } from "./render-types";
 import type { TiptapNode } from "./tiptap-types";
@@ -36,7 +37,7 @@ export function expandBlocks(
       out.push(...expandRepeat(blocks.slice(i + 1, close), eachMatch[1] ?? "", eachMatch[2] ?? "", scope, ctx, stack));
       i = close;
     } else {
-      out.push({ node: block, scope });
+      out.push({ node: nameStrayLinks(block), scope });
     }
   }
   return out;

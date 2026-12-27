@@ -9,6 +9,7 @@ import { CutTableUpkeep } from "./cut-table-upkeep";
 import { FieldLookMark } from "./field-look-mark";
 import { FieldTokenHighlight } from "./field-token-highlight";
 import { FieldNode } from "./field-node";
+import { InsertMarker } from "./fields/insert-marker";
 import { KeptLayout } from "./kept-layout";
 import { LibraryDocument } from "./library-document";
 import { LiveDocumentNode } from "./live-document-node";
@@ -52,7 +53,7 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     TableRow,
     TableHeader,
     TableCell,
-    ...(live ? [] : [FieldTokenHighlight]),
+    ...(live ? [] : [FieldTokenHighlight, InsertMarker]),
     WholeFields,
     SheetRooms.configure({ follows }),
   ];

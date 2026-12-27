@@ -953,6 +953,8 @@ src/lib/templates/partial-map.ts — Sections by reference name, keeping only th
 src/lib/templates/placeholder-catalogue.test.ts — tests that every catalogue key and repeat field resolves from the one builder
 src/lib/templates/placeholder-catalogue.ts — The placeholders a template author can insert. Keys match the data built by build-snapshot-data.ts
 src/lib/templates/placeholder-token.ts — Template syntax. Field tokens are {{company.name}}; section references are {{> partial_key}};
+src/lib/scroll/scroll-to-show.ts — How far a page scrolls so that a box can be read between the bars at its top and foot
+src/lib/scroll/scroll-to-show.invariants.test.ts — Property tests of that way
 src/lib/templates/render-cell.ts — A table cell or header cell with its spans
 src/lib/templates/render-children.ts — The rendered children of a node, in order
 src/lib/templates/render-node.ts — Renders one node of the tiptap document. Covers the StarterKit nodes, lists, tables and
@@ -977,6 +979,10 @@ src/lib/templates/page-styles.ts — All the styles of a printed page, for the P
 src/lib/templates/sheets/sheet-box.ts — A printed page in pixels, rounded as Chrome does for a PDF
 src/lib/templates/shows-date.ts — Whether a page shows a day, in any way a field prints one
 src/lib/templates/shows-date.test.ts — Property test of that
+src/lib/templates/sheets/sheet-zoom.ts — The size the pages of an editor get, never wider than their place
+src/lib/templates/sheets/step-zoom.ts — One step larger or smaller, or none
+src/lib/templates/sheets/is-sheet-zoom.ts — Whether a kept value is a size the pages can have
+src/lib/templates/sheets/sheet-zoom.invariants.test.ts — Property tests of sizes and steps
 src/lib/templates/sheets/printed-text-width.ts — How wide the text of a printed page is, in millimetres
 src/lib/templates/sheets/band-room-mm.ts — How much of the page a letterhead band needs
 src/lib/templates/sheets/place-property.ts — The style that carries a block's place in the editor, on the ruler's copy only
@@ -1706,6 +1712,7 @@ src/lib/live-doc/sections/base-section-attrs.ts — The settings of a document's
 src/lib/live-doc/sections/follow-parts.ts — The document somebody wrote in (mine) with its numbered headings joined to what stands under them as the template has it now (fresh, join-numbered-parts.ts): only those settings change, no word, so a draft from before the two…
 src/lib/live-doc/text-section-attrs.ts — The settings of the sections in a text, in order
 src/lib/live-doc/live-field-names.ts — What a live document calls these fields, by key, as far as it says so itself
+src/lib/live-doc/list-code-answers.ts — The answers and people's details of a document that hold a code, with what they are called
 src/lib/live-doc/live-item-specs.ts — What a live document asks about each person of its lists, by the fields made in its template, as the questions asked once are given
 src/lib/own-value.ts — What a record holds under a name that somebody chose, such as the key of a field; undefined for what every object only inherits ("constructor")
 src/lib/live-doc/chosen-sections.ts — The sections a person ticks: every one but people's copies
@@ -1738,6 +1745,7 @@ src/lib/live-doc/find-live-doc-problem.ts — Why a text and its values do not b
 src/lib/live-doc/fixed-live-parts.ts — What no edit may change: which questions, sections and people there are, how each question works, and each section's own settings
 src/lib/live-doc/typed-resolution-copies.ts — The typed or blank resolutions that stand in a document where its template keeps its place for them
 src/lib/live-doc/carry-typed-resolutions.ts — What somebody wrote or changed in typed resolutions, their headings and wordings too, for the sections the list makes of them
+src/lib/templates/resolutions/typed-link-problem.ts — Why a text somebody typed as a resolution is refused: it holds the code of a section
 src/lib/templates/resolutions/switched-by-place.ts — Resolutions of an older draft whose place or subject was switched off stay off, each by itself
 src/lib/live-doc/write-out-fields.ts — Text of a live document with some of its fields as plain words
 src/lib/live-doc/list-field-nodes.ts — Every live field under a node, in the order they are read
@@ -1827,6 +1835,9 @@ src/lib/live-doc/sections/order-with-added.ts — The order with new sections at
 src/lib/live-doc/sections/order-with-added.invariants.test.ts — Property tests: an added numbered section never goes under the signatures
 src/lib/live-doc/sections/remove-live-sections.ts — A document without these sections, and without a list of people only they were for
 src/lib/live-doc/sections/live-section-piece.ts — One section as a document of its own, to put back later
+src/lib/live-doc/sections/with-new-words.ts — A document somebody wrote in, with the newer text of its template in every section nobody changed
+src/lib/live-doc/sections/with-new-words.invariants.test.ts — Property test of that
+src/lib/live-doc/sections/unprintable-kept.ts — The sections, by name, that would keep a place which can't print beside what somebody wrote
 src/lib/live-doc/sections/wrap-whole-text.ts — A text without sections as one that always prints, or as two when one was added above its signatures
 src/lib/live-doc/sections/join-sent-sections.ts — The stored document with the sections somebody added or took out, to compare an edited one with
 src/lib/live-doc/sections/keep-sent-parts.ts — What of an added section a saved document may say by itself
@@ -2386,6 +2397,9 @@ src/lib/templates/own-fields/same-kind.ts — Whether one answer can stand for b
 src/lib/templates/own-fields/spec-definition.ts — A field that a text asks for without having made it, as if it was made there: with what is known of it (spec), else what its key says
 src/lib/templates/own-fields/specs-now.ts — What is known of a text's fields as it stands in the editor: what is made in it and in the library's sections in it, and for the rest what its published version knew (specs)
 src/lib/templates/own-fields/template-fields.ts — The fields a text asks for, as Insert field lists them: those made in it, the others in it, then those of its library
+src/lib/templates/own-fields/field-facts.ts — What the card beside a field says: its source, needed or not, how often it is used
+src/lib/templates/own-fields/field-uses.ts — In how many places a text prints a field, the library's wording in it too
+src/lib/templates/own-fields/field-facts.invariants.test.ts — Property tests of both
 src/lib/templates/own-fields/text-field-keys.ts — Every field a text names itself, in its words or in the rule of a section, in order; what the sections of the library in it name is not here
 src/lib/templates/own-fields/with-definitions.ts — The question list of a template with the fields made in its text and in the library's sections in it written in, for whoever asks, checks or prints them
 src/lib/templates/own-fields/with-usual-values.ts — The answers with the usual one of each field where nobody gave any
@@ -2538,7 +2552,9 @@ src/lib/templates/repeats/person-rule-holds.ts — Whether a repeated section pr
 src/lib/templates/repeats/assert-person-rules-decided.ts — Refuses a document in which a rule per person asks for a detail that is not known of one of them
 src/lib/templates/repeats/assert-person-rules-decided.test.ts — Which rules per person refuse a document, and which are decided
 src/lib/templates/repeats/post-label.ts — A post in words: "Managing director", "CEO"
-src/lib/templates/repeats/preview-people.ts — The lists the preview of a template prints: the sample company's directors and shareholders, its primary contact in every list of contacts, and one resolution that shows its two fields, so that no repeated section is missing from the preview
+src/lib/templates/repeats/preview-people.ts — The lists the preview of a template prints: the sample company's directors and shareholders, its primary contact in every list of contacts, a sample person where nobody meets a section's rule, and one resolution that shows its two fields, so that no repeated section is missing from the preview
+src/lib/templates/repeats/sample-person.ts — A made-up person of a list, named as a sample, who meets the rule of the section
+src/lib/templates/repeats/preview-people.invariants.test.ts — Property tests: every section for each person shows somebody in the preview
 src/lib/templates/repeats/printed-person-fields.ts — Every field about a person that this document prints, with the person: once for each copy its rules per person let through
 src/lib/templates/repeats/read-repeat-rows.ts — The entries a repeated section prints, from the template data: people under the list's tag, resolutions from the text typed for them
 src/lib/templates/repeats/repeat-labels.ts — What a section repeats for, in words
@@ -2654,10 +2670,21 @@ src/lib/templates/clear/names-in-short.ts — Up to three names, then "and N mor
 src/lib/templates/clear/records-text.ts — "52 templates and 57 sections"
 src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off or gone
 src/lib/templates/gone/gone-templates-text.test.ts — Tests for it
-src/lib/templates/gone/find-missing-notices.ts — The sections a made document's text says are missing, with the notice as it stands there
+src/lib/templates/gone/find-missing-notices.ts — The sections a made document's text says are missing or holds the code of, as it stands there and after which words
+src/lib/templates/gone/typed-code-problem.ts — Why an answer that holds a code can't be used, in words
+src/lib/templates/gone/typed-code.invariants.test.ts — Property test: it is refused exactly when a paper that prints it could not be finalised
 src/lib/templates/gone/missing-section-keys.ts — The sections a text prints, however deep, that are not there
 src/lib/templates/gone/missing-sections-text.ts — Why a document cannot be made: which of its sections is missing, and what to do
 src/lib/templates/gone/missing-sections.test.ts — Tests for the words and finders of missing sections
+src/lib/templates/gone/link-notice.ts — What prints in place of a link to a section that can't be put in there, and how to find it again
+src/lib/templates/gone/name-stray-links.ts — A block with that notice in the place of every link among other words
+src/lib/templates/gone/stray-links.ts — The links in a template that don't stand on a line of their own, with their section
+src/lib/templates/gone/stray-links-problem.ts — Why a template with such a link can't be published, naming the section and where it stands
+src/lib/templates/gone/linked-strays.ts — The links that can't print in the sections of the library a text takes in, with the section that holds each
+src/lib/templates/gone/stray-within-text.ts — Where such a link stands in the library and how to put it right there
+src/lib/templates/gone/without-off-sections.ts — A text without its sections that nobody prints
+src/lib/templates/gone/off-links.invariants.test.ts — Property tests: what a link that can't print stops, and what it doesn't
+src/lib/templates/gone/link-codes.invariants.test.ts — Property tests: no output ever shows the code of a link
 src/lib/templates/gone/restored-text.ts — What came back with a restored template or section, and what could not
 src/lib/templates/gone/undone-text.ts — What Restore all brought back, in words
 

@@ -171,10 +171,10 @@ describe.skipIf(!existsSync(chromePath()))("the section library in Chrome", () =
     await show("showSection", { label: "ZZ UX TEST", oldText: "<p>ZZ imported <strong>words</strong> for {{company.name}}</p><ul><li>ZZ point</li></ul>" }, ".tpl-lib .ProseMirror");
     expect(await page.$eval(".tpl-paper", (one) => one.textContent)).toMatch(/ZZ imported words for .*ZZ point/);
     expect(await page.$eval(".tpl-status", (one) => one.textContent)).toContain("Older text");
-    const buttons = () => page.$$eval(".tpl-save-row button", (all) => all.map((one) => [one.textContent, (one as HTMLButtonElement).disabled]));
+    const buttons = () => page.$$eval(".tpl-save-row > button", (all) => all.map((one) => [one.textContent, (one as HTMLButtonElement).disabled]));
     // Nothing was typed: no draft to save and nothing to lose.
     expect(await buttons()).toEqual([["Publish", false]]);
-    await page.click(".tpl-save-row button");
+    await page.click(".tpl-save-row > button");
     const [sent] = (await page.evaluate(() => (window as unknown as { sent: unknown }).sent)) as { intent: string; values: { contentJson: string } }[];
     expect(sent!.intent).toBe("publish");
     // Undo has at most the empty line the editor adds after a list to take back, never the words.

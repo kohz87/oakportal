@@ -113,5 +113,7 @@ export interface RunRow {
   message: string;
   // Placeholder keys the data did not fill (known once the draft is rendered).
   missing: MissingField[];
+  // The version its template has now, when it can be made from that and not from the text the batch was started with.
+  templateNow?: number;
 }
 

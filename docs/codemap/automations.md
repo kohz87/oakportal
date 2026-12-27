@@ -196,6 +196,7 @@ src/server/automations/find-enable-problems.ts — Every reason an automation ca
 src/server/automations/find-enabled-ai-review-rival.ts — Another enabled automation with an AI review on the same form.
 src/server/automations/get-automation-run.ts — One run for its detail page, with masked facts, steps and history.
 src/server/automations/load-prepared-open.ts — What is still open in the documents an automation run prepared
+src/server/automations/load-prepared-from.ts — Which newer text of its template a run's documents were made from, in words
 src/server/automations/get-automation.ts — One automation for its builder page, archived ones included (they are shown read-only).
 src/server/automations/list-automation-runs.ts — The run history of one automation, with outcome and date filters, a page when asked.
 src/server/automations/runs-where.ts — The run history filter shared by the list and its count
@@ -397,6 +398,7 @@ src/server/automations/actions/documents/read-batch-items.ts — The items of th
 src/server/automations/actions/documents/read-template-needs.ts — Each chosen template's name, needed keys and whether it asks about people.
 src/server/automations/actions/documents/resolve-subject-company.ts — The live company a run's subject belongs to.
 src/server/automations/actions/documents/run-prepare-document-step.ts — Runs "Prepare a document": one batch of drafts, rendered, never finalised or sent.
+src/server/automations/actions/documents/answer-step-templates.ts — A step's answers for its templates as they are now, or why it can't make them
 src/server/automations/actions/documents/start-batch-once.ts — Starts a generation batch with the step's own id, once.
 src/server/automations/actions/records/contact-name-of-response.ts — The name a proposed new contact may take, never the company's.
 src/server/automations/actions/records/proposal-output-kind.ts — Says whether a decided intake item was handled by a person.

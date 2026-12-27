@@ -2208,6 +2208,7 @@ src/app/(staff)/documents/generate/_lib/setup-input.invariants.test.ts — Tests
 
 ## src/app/(staff)/documents/generate/actions
 src/app/(staff)/documents/generate/actions/generate-batch-item-action.ts — render-one-item server action
+src/app/(staff)/documents/generate/actions/renew-batch-item-action.ts — Server action: takes the template of one document as it is now
 src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — Server action: contacts with email for a company's request
 src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
 src/app/(staff)/documents/generate/actions/load-company-summaries-action.ts — Server action: the main details of the picked companies
@@ -3150,6 +3151,7 @@ src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: everything that pri
 ## src/app/(staff)/setup/templates/[id]/_components
 src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — The page of a template: its head with the menu, the list and the paper, and Publish at the foot
 src/app/(staff)/setup/templates/[id]/_components/TemplateSections.tsx — The left side of the page: the list of its sections, with everything that can be done with one; each is a change of the text in the editor
+src/app/(staff)/setup/templates/[id]/_components/SectionsSwitch.tsx — The button in the bar at the foot that hides the list of sections and shows it again
 src/app/(staff)/setup/templates/[id]/_components/KeptTemplateText.tsx — A text from before the editor that the editor can't keep, to read only, with why
 src/app/(staff)/setup/templates/[id]/_components/PublishQuestions.tsx — Asked before a publish: words of the library that changed, or automations that would stop
 src/app/(staff)/setup/templates/[id]/_components/TurnedNote.tsx — The notice above the list of an older template: what became sections, what is off, missing or prints differently
@@ -3439,6 +3441,8 @@ src/app/(staff)/documents/generate/_components/PeopleCard.tsx — Step 3 People 
 src/app/(staff)/documents/generate/_components/PickedPersonRow.tsx — One picked person with posts, Remove and the questions asked of them
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies step: 20 a page, one line each, the picked ones beside, the limit
 src/app/(staff)/documents/generate/_components/DraftBody.tsx — The editor of a made draft at the last step: live fields, Word or older text
+src/app/(staff)/documents/generate/_components/DraftStops.tsx — What keeps a draft from being finalised, with the way to its place or answer
+src/app/(staff)/documents/generate/_components/ShowMissingPlace.tsx — Button beside what stops a draft: shows and selects the place where the words of a section are missing, or goes to the answer
 src/app/(staff)/documents/generate/_components/DraftBody.test.tsx — Tests which editor a made draft gets
 src/app/(staff)/documents/generate/_components/DraftNextSteps.tsx — What follows on Save for a made document: Finalise, and Create envelope in e-signing. Saves first
 src/app/(staff)/documents/generate/_components/DraftNextSteps.test.tsx — Tests what follows on Save for a draft with and without a batch and for a finalised document
@@ -3991,6 +3995,8 @@ src/app/(staff)/documents/_live/_lib/answer-mark.ts — How a question stands: t
 src/app/(staff)/documents/_live/_lib/count-field-places.ts — How many times the text shows this field, of the same person when it is a listed person's
 src/app/(staff)/documents/_live/_lib/desk-types.ts — How a page asks the server about one person or fee that is picked, and how it puts new sections in: for a made document, or for one that is not made yet
 src/app/(staff)/documents/_live/_lib/focus-first.ts — Puts the keyboard in the first box of a panel without moving the page
+src/app/(staff)/documents/_live/_lib/focus-wrong-answer.ts — Goes to the first box beside a document whose answer can't be used
+src/app/(staff)/documents/_live/_lib/with-code-problems.ts — The page's questions with what is wrong with answers that hold a code
 src/app/(staff)/documents/_live/_lib/keep-box-clear.ts — Moves the box somebody enters out from under the bar on top and the bar at the foot
 src/app/(staff)/documents/_live/_lib/live-answer-now.test.ts — Tests which listed fee or typed amount the document's amount shows as
 src/app/(staff)/documents/_live/_lib/live-answer-now.ts — The answer a person or fee question shows for the value the document has

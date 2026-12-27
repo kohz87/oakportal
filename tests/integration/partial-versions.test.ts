@@ -30,7 +30,7 @@ async function person(label: string, grants = GRANTS) {
   workspaces.push(user.workspaceId);
   return user;
 }
-const docOf = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: text === "" ? [] : [{ type: "text", text }] }] });
+const docOf = (text: string) => ({ type: "doc", content: text.split("\n").map((line) => ({ type: "paragraph", content: line === "" ? [] : [{ type: "text", text: line }] })) });
 const clause = (name: string, text: string, displayName = "ZZ UX TEST " + name) => ({ name, displayName, category: "OTHER", contentJson: docOf(text) });
 const partial = (id: string) => db.templatePartial.findUniqueOrThrow({ where: { id } });
 
@@ -112,10 +112,10 @@ describe("versions of a standard clause (integration)", () => {
 describe("the clauses a template version was kept with (integration)", () => {
   it("notes them through nested clauses (a loop included), tells what changed since, and a template restore changes no clause", async () => {
     const user = await person("pv-clauses");
-    const { value: inner } = await createPartial(user.ctx, clause("inner", "Back to {{> outer}}"));
-    const { value: outer } = await createPartial(user.ctx, clause("outer", "Holds {{> inner}}"));
+    const { value: inner } = await createPartial(user.ctx, clause("inner", "Back to\n{{> outer}}"));
+    const { value: outer } = await createPartial(user.ctx, clause("outer", "Holds\n{{> inner}}"));
     const uses = (text: string) => ({ name: "ZZ UX TEST Uses", category: "OTHER", pageSize: "A4", contentJson: docOf(text) });
-    const { value: made } = await createTemplate(user.ctx, uses("{{> outer}} {{> nothing}}"));
+    const { value: made } = await createTemplate(user.ctx, uses("{{> outer}}\n{{> nothing}}"));
     const first = await getTemplateVersion(user.ctx, made.id, 1);
     expect(first.clauseVersions).toEqual([{ partialId: inner.id, name: "inner", version: 1 }, { partialId: outer.id, name: "outer", version: 1 }]);
     expect(await findChangedClauses(user.ctx, first.clauseVersions)).toEqual({ changed: [], missing: [] });

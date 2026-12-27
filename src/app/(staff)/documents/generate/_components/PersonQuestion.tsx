@@ -1,5 +1,6 @@
 "use client";
 
+import { ownValue } from "@/lib/own-value";
 import { Field } from "@/components/ui/Field";
 import { SelectInput, type SelectOption } from "@/components/ui/SelectInput";
 import { TextInput } from "@/components/ui/TextInput";
@@ -51,6 +52,7 @@ export function PersonQuestion({ question, source, answer, details, contacts, na
   ];
   // Kept with the pick: a listed person counts only while they are on the list.
   const mark = markOf?.(question.key);
+  const wrong = ownValue(problems, question.key);
   // Somebody is picked, and a detail the document needs of them is not known.
   const lacks = picked !== null && question.details.some(({ key }) => markOf?.(key) === "open");
   const pick = (key: string): CompanyAnswer => ({ person: key, origin: labels.has(key) ? "listed" : "other" });
@@ -74,7 +76,12 @@ export function PersonQuestion({ question, source, answer, details, contacts, na
       {open ? (
         <div className="company-question-other">
           <Field label={groups.length > 0 ? "Type a name" : question.label} className={mark && "mark-" + mark}>
-            <TextInput name={name + "-typed"} value={typed?.text ?? ""} maxLength={500} placeholder="Name as it should print" onChange={(event) => type(event.target.value)} />
+            <TextInput name={name + "-typed"} value={typed?.text ?? ""} maxLength={500} placeholder="Name as it should print" aria-invalid={wrong ? true : undefined} onChange={(event) => type(event.target.value)} />
+            {wrong ? (
+              <span className="form-error" role="alert" data-field-error>
+                {wrong}
+              </span>
+            ) : null}
           </Field>
           {source.contactsHidden ? null : (
             <PartyContactSearch

@@ -22,6 +22,15 @@ src/components/editor/fields/PasteFields.tsx — Lets the fields made in a text 
 src/components/editor/fields/copied-fields.ts — The fields that came with copied words, read as strictly as a text that is saved
 src/components/editor/fields/date-in-look.ts — A day as it prints in one of the looks a date can have
 src/components/editor/fields/keep-menu-in-window.ts — For the ref of a menu that opens under its button: moves it up as far as it has to so that all of it is in the window
+src/components/editor/fields/clear-of-mark.ts — How far a menu moves sideways so that it does not lie over the place it is opened for
+src/components/editor/fields/clear-of-mark.invariants.test.ts — Property test: never over that place, always in the window
+src/components/editor/fields/FieldCard.tsx — What the field under the mouse or the cursor is, beside it: where it comes from, needed or not, used how often
+src/components/editor/fields/insert-place.ts — Where a field goes in: the selected words, else the cursor, but never the middle of a word or of another field
+src/components/editor/fields/word-end.ts — Where the word ends that a place is in the middle of; an amount, a date or an address counts as one word
+src/components/editor/fields/place-words.ts — Where a field goes in, in words, for a narrow window
+src/components/editor/fields/insert-place.invariants.test.ts — Property tests of that place
+src/components/editor/fields/insert-marker.ts — Editor extension: shows that place while the field menu or New field is open
+src/components/editor/fields/go-to-insert-place.ts — The way of the cursor there, for the step that puts the field in, and the space that goes before a field that came out of a word
 src/components/editor/fields/paste-with-fields.ts — Copied words that go in where the cursor is, with what the fields made in their text are, in one step for Undo
 src/components/editor/fields/field-form.ts — What the box for a field holds while somebody fills it in
 src/components/editor/fields/editor-field-names.ts — What the fields of the text in an editor are called, worked out once for each text
@@ -309,6 +318,8 @@ src/components/ui/read-paged-memory.ts — reads a list's remembered page and th
 src/components/ui/read-stored-columns.test.ts — Tests for readStoredColumns
 src/components/ui/read-stored-columns.ts — Reads saved column keys for a table
 src/components/ui/default-storage.ts — The browser localStorage, or null when unavailable
+src/components/ui/kept-choices.ts — How somebody likes to see things, by key, kept in this browser and told to whoever listens
+src/components/ui/use-kept-choice.ts — Hook: one such choice, the same in every component that asks for it
 src/components/ui/reconcile-live-search.test.ts — Tests for reconcileLiveSearch
 src/components/ui/reconcile-live-search.ts — What the search box does when the address changes from outside: follow it, or keep typing that is still waiting
 src/components/ui/resolve-visible-columns.test.ts — Tests for resolveVisibleColumns
@@ -418,6 +429,9 @@ src/components/editor/piece-ranges.ts — The parts of the template in the edito
 src/components/editor/press-below-text.ts — A press on the empty paper under the text goes on writing in the last section that shows
 src/components/editor/sheets/SheetPaper.tsx — The text of an editor on the sheets it prints on: whole pages under each other, with their margins and the letterhead
 src/components/editor/sheets/run-sheets.ts — Keeps the sheets true while somebody types: asks for the breaks, makes room before each page, sets the heights before the browser paints
+src/components/editor/sheets/top-line.ts — Remembers the line at the top of the window and brings it back there after the sheets got another size
+src/components/editor/sheets/ZoomControl.tsx — The size of the pages in an editor: smaller, larger, 100% and Fit width
+src/components/editor/sheets/use-sheet-zoom.ts — Hook: how large somebody wants the pages, kept in this browser
 src/components/editor/sheets/make-sheet-ruler.ts — Finds where the pages start, with the HTML, styles and line functions of the PDF, laid out unseen in columns of a page each
 src/components/editor/sheets/read-breaks.ts — Reads from those columns where each page starts: the block and the letter in it
 src/components/editor/sheets/tag-places.ts — The stored text with the place in the editor on each block, only for the ruler
@@ -577,7 +591,8 @@ src/components/public/PreviewBanner.tsx — Banner and Back button on a staff pr
 src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page
 src/components/public/dead-link-title.test.tsx — Checks all public dead-link screens show the same text
 src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} under its plain name while editing
-src/components/editor/token-decorations.ts — How a template's {{codes}} are drawn: a field's plain name on green, its code in the tooltip and while the cursor touches it, a mark when it prints for each person
+src/components/editor/token-decorations.ts — How a template's {{codes}} are drawn: a field's plain name on green, its code while the cursor touches it, a mark when it prints for each person
+src/components/editor/link-label.ts — What the editor shows for a link to a section of the library in place of its code
 src/components/editor/field-token-highlight.test.ts — Tests when a field shows its name and when its code
 src/components/editor/look-editing.test.ts — Setting how paragraphs and fields look in the editor
 src/components/editor/margins-and-tabs.test.ts — Page margins and tabs in the editor: typing, Undo, the page and the Word file
@@ -883,6 +898,12 @@ src/components/editor/link-nodes.ts — A section of the library as it is put in
 src/components/editor/draw-numbers.ts — The numbers of a text beside its paragraphs, as they print
 src/components/editor/section-number.ts — the number a library section prints with, drawn beside its first line in the editor
 src/components/editor/use-side-height.ts — Keeps the height of a column on it as --side-h, so that the stylesheet can let the column follow the page
+src/components/editor/use-sections-folded.ts — Hook: whether the list of sections beside a template is folded away, kept in this browser
+src/components/editor/find-missing-place.ts — The first place in a text on the screen that says a section is missing, or holds its code
+src/components/editor/sight-band.ts — The part of the window in which the text can be read, between the toolbar and the bar at the foot
+src/components/editor/bring-into-sight.ts — Scrolls the page until a box stands in that part
+src/components/editor/words-box.ts — Where the words of parts of the paper stand on the screen, without the room between two sheets
+src/components/editor/scroll-edges.ts — For ProseMirror: the cursor stays in that part while somebody types
 
 ## src/components/sections (the list of sections, for a template and a document)
 src/components/sections/SectionRows.tsx — The list in the order of print: choose, switch, move, add between two, more in the menu; holds no sections itself

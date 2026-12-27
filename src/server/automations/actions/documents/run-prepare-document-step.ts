@@ -2,22 +2,16 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { assertAutomationCtx } from "@/lib/ctx/assert-automation-ctx";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
-import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
-import { findGoneTemplates } from "@/server/generation/find-gone-templates";
+import { newerTemplateHelps } from "@/server/generation/sections/newer-template-helps";
+import { renewBatchItem } from "@/server/generation/sections/renew-batch-item";
 import { failureMessage } from "@/server/generation/failure-message";
-import { checkAgentAnswers } from "@/server/generation/check-agent-answers";
 import { holdStepClaim } from "../../run/hold-step-claim";
 import { idForEffect } from "../../run/id-for-effect";
 import type { AutomationActionInput, AutomationActionOutput } from "../action-adapter";
 import { liveCompanyId } from "../records/live-company-id";
-import { buildTemplateValues } from "./build-template-values";
+import { answerStepTemplates } from "./answer-step-templates";
 import { flagStepNeedsInput } from "./flag-step-needs-input";
-import { findUnmappedPlaceholders } from "./find-unmapped-placeholders";
-import { lostResolutionsProblem } from "./lost-resolutions-problem";
-import { parsePlaceholderSource } from "./parse-placeholder-source";
 import { prepareDocumentConfigSchema } from "./document-step-schemas";
-import { printedMissingKeys } from "./printed-missing-keys";
-import { readTemplateNeeds } from "./read-template-needs";
 import { resolveSubjectCompany } from "./resolve-subject-company";
 import { startBatchOnce } from "./start-batch-once";
 import { readBatchItems } from "./read-batch-items";
@@ -35,6 +29,7 @@ export async function runPrepareDocumentStep(input: AutomationActionInput): Prom
   const { ctx, claim, effectKey } = input;
   const batchId = idForEffect(effectKey, "batch");
 
+  const answersFor = (templateIds: string[], companyId: string) => answerStepTemplates(ctx, { claim, subject: input.subject, templateIds, values: config.values, companyId });
   let items = await readBatchItems(ctx, batchId);
   if (items.length === 0) {
     // A chosen company must still be live: if it is not, the step waits again rather than using another company.
@@ -43,29 +38,8 @@ export async function runPrepareDocumentStep(input: AutomationActionInput): Prom
       await flagStepNeedsInput(ctx, claim, "company");
       throw new ValidationError(NEEDS_COMPANY_TEXT);
     }
-    const needs = await readTemplateNeeds(ctx, config.templateIds, Object.keys(config.values));
-    if (needs.some((template) => !template.found)) {
-      const gone = await findGoneTemplates(ctx, config.templateIds);
-      await flagStepNeedsInput(ctx, claim, "template");
-      throw new ValidationError(goneTemplatesText(gone) + " Choose another template for this step" + (gone.some((one) => one.why === "bin") ? ", or restore it and press Retry." : "."));
-    }
-    const asking = needs.find((template) => template.asksPeople);
-    if (asking) throw new ValidationError("The template " + asking.name + " asks for answers about each person, which an automation cannot give. Use Generate documents to make it.");
-    const lost = lostResolutionsProblem(needs, config.values);
-    if (lost) throw new ValidationError(lost);
-    const neededKeys = needs.flatMap((template) => template.keys);
-    // A template edited since the step was saved may no longer ask for a saved setting; that setting is left out.
-    const sources = Object.fromEntries(Object.entries(config.values).filter(([key]) => neededKeys.includes(key)));
-    const unmapped = findUnmappedPlaceholders(neededKeys, Object.keys(sources));
-    if (unmapped.length > 0) throw new ValidationError("Map these placeholders in the step: " + unmapped.join(", ") + ".");
-    for (const text of Object.values(sources)) {
-      if (!parsePlaceholderSource(text)) throw new ValidationError("A placeholder source in this step is not valid. Choose it again.");
-    }
-    const built = await buildTemplateValues(ctx, { sources, subject: input.subject, now: new Date() });
-    const unanswered = await printedMissingKeys(ctx, { missing: built.missing, templateIds: config.templateIds, companyId, values: built.values });
-    if (unanswered.length > 0) throw new ValidationError("There is no answer yet for: " + unanswered.join(", ") + ".");
-    checkAgentAnswers(neededKeys, built.values);
-    await startBatchOnce(ctx, { batchId, claim, templateIds: config.templateIds, companyId, masterValues: built.values });
+    const masterValues = await answersFor(config.templateIds, companyId);
+    await startBatchOnce(ctx, { batchId, claim, templateIds: config.templateIds, companyId, masterValues });
     items = await readBatchItems(ctx, batchId);
   }
 
@@ -73,6 +47,12 @@ export async function runPrepareDocumentStep(input: AutomationActionInput): Prom
     if (item.status === "GENERATED") continue;
     // The render is slow; the lease is checked again before it starts, so a step taken over meanwhile renders nothing.
     await getScopedDb(ctx).$transaction((tx) => holdStepClaim(tx, claim));
+    // A template that couldn't be printed and was put right since is taken as it is now, by the checks of a new step: nobody has written in the document yet.
+    if ((await newerTemplateHelps(ctx, { batchId, itemId: item.id })) !== null) {
+      const { companyId } = await getScopedDb(ctx).generatedDocument.findFirstOrThrow({ where: { id: item.generatedDocumentId }, select: { companyId: true } });
+      const values = await answersFor([item.templateId], companyId!);
+      await renewBatchItem(ctx, { batchId, itemId: item.id }, { claim, values });
+    }
     const rendered = await generateBatchItem(ctx, { batchId, itemId: item.id }, { claim });
     if (rendered.status === "FAILED") {
       // The plain line for an unexpected fault is worth another try; a message about the document or template needs a person.

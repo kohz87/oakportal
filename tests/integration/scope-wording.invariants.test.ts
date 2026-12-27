@@ -11,7 +11,7 @@ import { makeScopeFixture } from "./helpers/make-scope-fixture";
 
 const W = wordSample();
 const FILES = ["good", "lost", "condition", "repeat", "signature", "picture", "nested", "company field", "empty", "damaged"] as const;
-// As createPartial saves them and a new agreement copies them: ">" is "&gt;" there, and an empty line is a break.
+// As the library saves them and a new agreement copies them: ">" is "&gt;" there, and an empty line is a break.
 const WRITTEN = {
   good: ["ZZ Agreed wording"],
   blank: [""],

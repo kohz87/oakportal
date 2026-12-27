@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
+import { strayLinksProblem } from "@/lib/templates/gone/stray-links-problem";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
@@ -48,6 +49,8 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
       }
       const kept = ([draft?.contentJson, existing.contentJson] as unknown[]).find(isTiptapNode);
       const doc = data.contentJson ?? keptWording(draft, existing);
+      const stray = strayLinksProblem(doc);
+      if (stray) throw new ValidationError(stray);
       await assertMayBeSigned(tx, { id, category: data.category, doc });
       const prepared = prepareTemplateWrite(doc, undefined, kept);
       await assertFieldsFit(tx, { name: existing.name, doc: prepared.contentJson });

@@ -11,12 +11,14 @@ import { liveSourceText } from "@/lib/live-doc/live-source-text";
 import { asksSamePerson } from "@/lib/live-doc/people/asks-same-person";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
+import { typedCodeProblem } from "@/lib/templates/gone/typed-code-problem";
 import { isMaskedId } from "@/lib/templates/is-masked-id";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { DeskAsks } from "../_lib/desk-types";
 import { focusFirst } from "../_lib/focus-first";
 import { setLiveValues, type LiveValues } from "../_lib/set-live-values";
 import { typedValue } from "../_lib/typed-value";
+import { withCodeProblems } from "../_lib/with-code-problems";
 import { LiveAnswer } from "./LiveAnswer";
 import { PersonDateBox } from "./PersonDateBox";
 import { SamePerson } from "./SamePerson";
@@ -49,6 +51,9 @@ export function FieldPopover({ boxRef, state, attrs, places, asks, anchor, onCha
   const stored = attrs.person || !Object.hasOwn(state.fields, attrs.key) ? null : state.fields[attrs.key]!;
   const masked = value !== "" && isMaskedId(value) && (values[attrs.key] ?? field)?.idKey != null;
 
+  // Neither everywhere nor here as somebody's own words: it could not be finalised.
+  const code = typedCodeProblem(value);
+
   // Under the field, or above it when there is more room there. On a phone the style sheet keeps it at the bottom of the screen, and the
   // field is brought out from under it.
   useLayoutEffect(() => {
@@ -78,13 +83,14 @@ export function FieldPopover({ boxRef, state, attrs, places, asks, anchor, onCha
             onSubmit={(event) => {
               event.preventDefault();
               event.stopPropagation();
+              if (code) return focusFirst(boxRef.current);
               if (asksSamePerson(attrs, field?.value ?? "", value)) setAsking(true);
               else onChange(values, false);
             }}
           >
             {spec ? (
               <LiveAnswer
-                asks={asks}
+                asks={withCodeProblems(asks, draft)}
                 state={draft}
                 spec={spec}
                 question={splitCompanyQuestions(liveFieldSpecs(state)).questions.find((one) => one.key === attrs.key) ?? null}
@@ -95,7 +101,12 @@ export function FieldPopover({ boxRef, state, attrs, places, asks, anchor, onCha
               <PersonDateBox label={field.personName ? label + " · " + field.personName : label} value={value} onChange={(printed) => change({ [attrs.key]: typedValue(printed) })} />
             ) : field ? (
               <Field label={field.personName ? label + " · " + field.personName : label}>
-                <TextInput name="live-field" value={value} maxLength={500} onChange={(event) => change({ [attrs.key]: typedValue(event.target.value) })} />
+                <TextInput name="live-field" value={value} maxLength={500} aria-invalid={code ? true : undefined} onChange={(event) => change({ [attrs.key]: typedValue(event.target.value) })} />
+                {code ? (
+                  <span className="form-error" role="alert">
+                    {code}
+                  </span>
+                ) : null}
               </Field>
             ) : (
               <p>This field has no value in this document. Select it in the text and type over it.</p>
@@ -105,7 +116,7 @@ export function FieldPopover({ boxRef, state, attrs, places, asks, anchor, onCha
               <>
                 <Button type="submit">{(field.value ? "Change" : "Fill") + (places > 1 ? " in all " + places + " places" : field.value ? " it" : " it in")}</Button>
                 {onOwnText ? (
-                  <Button variant="ghost" disabled={masked} onClick={() => (value === "" ? focusFirst(boxRef.current) : onOwnText(value))}>
+                  <Button variant="ghost" disabled={masked || code !== null} onClick={() => (value === "" ? focusFirst(boxRef.current) : onOwnText(value))}>
                     Only here, as my own text
                   </Button>
                 ) : null}

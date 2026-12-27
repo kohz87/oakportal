@@ -9,9 +9,12 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { loadFieldNames } from "@/server/generation/live/load-field-names";
 import { refreshLetterValues } from "@/server/generation/live/refresh-letter-values";
+import { newerTemplateHelps } from "@/server/generation/sections/newer-template-helps";
+import { renewBatchItem } from "@/server/generation/sections/renew-batch-item";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { gonePeopleText } from "@/lib/templates/agreement/gone-people-text";
 import { assertAgreementDraft } from "./assert-agreement-draft";
+import { assertEngagementLetterTemplate } from "./assert-engagement-letter-template";
 import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
 import { listGonePeople } from "./list-gone-people";
@@ -49,6 +52,12 @@ export async function generateEngagementLetter(
   }
   const refreshed = await refreshLetterValues(ctx, agreement.generatedDocumentId, { addJoined: data.addJoined });
   const letter = await findLetterBatchItem(ctx, agreement.generatedDocumentId);
+  // A letter that couldn't be made from the text it was started with is made from its template as it is now: nobody has written in it yet.
+  if (!refreshed && (await newerTemplateHelps(ctx, { batchId: letter.batchId, itemId: letter.id })) !== null) {
+    // By the checks of a new agreement: this one, and those of a new batch (renew-batch-item.ts).
+    await assertEngagementLetterTemplate(ctx, letter.templateId);
+    await renewBatchItem(ctx, { batchId: letter.batchId, itemId: letter.id });
+  }
   const result = refreshed ? { status: "GENERATED" as const, ...refreshed } : await generateBatchItem(ctx, { batchId: letter.batchId, itemId: letter.id });
   if (result.status === "FAILED") {
     throw new ValidationError(result.message || "The engagement letter could not be generated.");
