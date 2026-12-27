@@ -81,6 +81,30 @@ async function partsOf(bytes: Uint8Array): Promise<Record<string, string>> {
   return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await zip.file(name)!.async("string")] as const)));
 }
 
+// What the old Word file becomes: a line that ends in a line break inside a justified paragraph is no longer stretched, as in the PDF (INVARIANTS.md 313). One setting says so, only where there is such a line; nothing else changes.
+function unstretched(before: Record<string, string>): Record<string, string> {
+  const hasBreak = before["word/document.xml"]!.split(/(?=<w:p[ >])/).some((one) => one.includes('<w:jc w:val="both"/>') && one.includes("<w:br/>"));
+  return hasBreak ? { ...before, "word/settings.xml": before["word/settings.xml"]!.replace("<w:compat>", "<w:compat><w:doNotExpandShiftReturn/>") } : before;
+}
+
+// What the old page becomes, counted from what the text is made of: a table that is all that repeats there has the rows of the next copy in it, for each of the two directors or resolutions of DATA (INVARIANTS.md 306, 313). Sections side by side that repeat for the same list print together, person by person. A copy on a page of its own stays a table; not a letter besides changes.
+// isLive: a section with nothing but an empty line prints nothing in a live document, then as now, so what stands above and below it meets.
+function joined(before: string, sections: { repeat: string | null; lines: { kind: string }[] }[], isLive = false): string {
+  const runs: typeof sections = [];
+  for (const { repeat, lines: all } of sections) {
+    const lines = isLive && all.length === 1 && all[0]!.kind === "blank" ? [] : all;
+    if (repeat && runs.at(-1)?.repeat === repeat) runs.at(-1)!.lines = [...runs.at(-1)!.lines, ...lines];
+    else runs.push({ repeat, lines });
+  }
+  const goesOn = runs.flatMap(({ repeat, lines }) => {
+    const tables = lines.filter(({ kind }) => kind === "table" || kind === "wideTable");
+    return (repeat ? [false, true] : [false]).flatMap((isNext) => tables.map(() => isNext && lines.length === 1));
+  });
+  const [start, ...tables] = before.split("<table");
+  expect(tables).toHaveLength(goesOn.length);
+  return tables.reduce((all, table, at) => (goesOn[at] && !/^[^>]*break-before/.test(table) ? all.replace(/<\/tbody><\/table>\n$/, "") + table.replace(/^[^>]*><tbody>/, "") : all + "<table" + table), start!);
+}
+
 describe.runIf(knowsPrintBeforeFonts())("a document from before there were fonts, held against the code that made it", () => {
   let was: PrintBeforeFonts;
   beforeAll(async () => {
@@ -181,6 +205,7 @@ const words = fc.record({ look: fc.option(styled), bold: fc.boolean(), text: fc.
 const align = fc.constantFrom(null, "center", "right", "justify");
 const line = fc.record({ kind: fc.constantFrom("paragraph", "heading", "bulletList", "orderedList", "table", "wideTable", "blank", "sign"), align, words: fc.array(words, { minLength: 1, maxLength: 3 }) });
 const piece = fc.record({ numbered: fc.boolean(), pageBreakBefore: fc.boolean(), repeat: fc.constantFrom(null, null, "directors", "resolutions"), lines: fc.array(line, { minLength: 1, maxLength: 4 }) });
+type Pieces = typeof piece extends fc.Arbitrary<infer T> ? T[] : never;
 const pageLetter = fc.option(fc.record({ font: fc.constantFrom(...FONT_KEYS), sizePt: fc.constantFrom(9, 10, 12), lineHeight: fc.constantFrom(1, 1.15, 1.73), afterPt: fc.constantFrom(0, 6, 10) }));
 
 describe.each([["fields and blocks had looks", BEFORE_LOOKS], ["pages had margins", BEFORE_MARGINS]].filter(([, commit]) => knowsPrintBeforeFonts(commit)))("a document from before %s of their own, held against the code that made it", (_what, commit) => {
@@ -192,7 +217,7 @@ describe.each([["fields and blocks had looks", BEFORE_LOOKS], ["pages had margin
     company: { name: "ZZ Kopi Lane Pte. Ltd." }, "meeting.date": "1 Dec 2026", today: "23 Dec 2026", "resolution.items": "ZZ SUBJECT\n## ZZ ONE\nZZ first.\nZZ line\n\nZZ paragraph\n## ZZ TWO\nZZ second.",
     "repeat.directors": ["ZZ Ang", "ZZ Tan"].map((name, index) => ({ key: String(index + 1), values: { "director.name": name } })),
   };
-  const docOf = (pieces: typeof piece extends fc.Arbitrary<infer T> ? T[] : never, page: unknown): TiptapNode => {
+  const docOf = (pieces: Pieces, page: unknown): TiptapNode => {
     const inline = (one: (typeof pieces)[number]["lines"][number]["words"][number]): TiptapNode => {
       const marks = [...(one.look && (one.look.fontFamily || one.look.fontSize) ? [{ type: "textStyle", attrs: one.look }] : []), ...(one.bold ? [{ type: "bold" }] : [])];
       return { type: "text", text: one.text, ...(marks.length > 0 ? { marks } : {}) };
@@ -220,19 +245,19 @@ describe.each([["fields and blocks had looks", BEFORE_LOOKS], ["pages had margin
       expect(now.content).toBe(old.content);
       expect(now.contentJson).toEqual(old.contentJson);
       const html = renderTemplateHtml({ contentJson: now.contentJson, data: DATA, partials: [] });
-      expect(html).toBe(was.renderTemplateHtml({ contentJson: old.contentJson, data: DATA, partials: [] }));
+      expect(html).toBe(joined(was.renderTemplateHtml({ contentJson: old.contentJson, data: DATA, partials: [] }), pieces));
       const word = { ...PAGE, ...BAND, bodyHtml: readEditableHtml(html), pageFont: pageFontOf(html), follows: documentLetterRule(html) === "now" };
       expect(pageFontOf(html)).toEqual(was.pageFontOf(html));
       expect(htmlToBlocks(word.bodyHtml)).toEqual(was.htmlToBlocks(word.bodyHtml));
-      expect(await partsOf(await buildDocx(word))).toEqual(await partsOf(await was.buildDocx(word)));
+      expect(await partsOf(await buildDocx(word))).toEqual(unstretched(await partsOf(await was.buildDocx(word))));
 
       const live = makeLiveExample(old.contentJson as TiptapNode, DATA);
-      const then = was.renderLiveHtml(was.checkLiveJson(stored(live)));
+      const then = joined(was.renderLiveHtml(was.checkLiveJson(stored(live))), pieces, true);
       expect(renderLiveHtml(live)).toBe(then);
       const saved = stampLiveLetter(live, { doc: throughEditor(live.doc, "live"), state: live.state });
       expect(liveChangeSummary(live, saved)).toMatchObject({ text: false, summary: "Saved without changes" });
       expect(renderLiveHtml(readStoredLive(stored(saved))!)).toBe(then);
-    }), { numRuns: 60 });
+    }), { numRuns: 60, examples: ([["paragraph", "resolutions"], ["table", "resolutions"], ["wideTable", "directors"]] as const).map(([kind, repeat]): [Pieces, null] => [[...(kind === "table" ? [{ numbered: false, pageBreakBefore: false, repeat, lines: [{ kind: "blank" as const, align: null, words: [] }] }] : []), { numbered: false, pageBreakBefore: false, repeat, lines: [{ kind, align: "justify", words: [{ look: null, bold: false, text: "{{resolution.wording}}" }] }] }], null]) });
   }, 120_000);
 
   it.runIf(existsSync(chromePath()))("is the very same PDF from Chrome, with a letterhead, justified words and a tab typed in the text", async () => {

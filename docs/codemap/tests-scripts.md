@@ -1485,6 +1485,7 @@ tests/helpers/as-old-conversion.ts — Turns a converted text into what the firs
 tests/integration/document-fonts.test.ts — An edited document keeps its fonts in its page, Word file and history; a template is stored with its font and refused with another
 tests/integration/date-pick-heard-browser.test.ts — In Chrome: a calendar pick reaches a parent's React onChange, and the form closing card warns and asks
 tests/integration/letter-controls-browser.test.ts — The font and size controls in a real Chrome: Undo, mixed selections, pasting from Word, the keyboard, a phone (skipped without Chrome)
+tests/integration/finalised-keeps-its-paper.test.ts — A finalised or sent document from before keeps its stored PDF, text and Word file
 tests/integration/older-documents-print.invariants.test.ts — Property tests against the code of before: documents and templates from before fonts print the same, also after an edit elsewhere
 tests/integration/converted-before-exact-print.invariants.test.ts — Templates converted before their tables printed to the point print the same page, Word file and PDF as with the code of then
 tests/integration/older-documents-stored.test.ts — Stored documents from before fonts keep their look when edited, compared, restored and downloaded as Word
