@@ -58,7 +58,7 @@ export async function f20SetupToSigned(page) {
     await page.getByRole("button", { name: "Next: place fields" }).click();
     await clickUntil(page.getByRole("button", { name: "Next: delivery and rules" }), page.getByRole("tab", { name: "Email the signers" }));
     await page.locator("select").filter({ hasText: "Signing link only" }).selectOption({ label: "Signing link only" });
-    const send = page.getByRole("button", { name: /^Send to 1 signer/ });
+    const send = page.getByRole("button", { name: "Get the links to send yourself" });
     await clickUntil(page.getByRole("button", { name: /^Next: review/ }), send);
     await send.click();
     await page.waitForURL(/\/documents\/esigning\/e[a-z0-9]+(\?.*)?$/, { timeout: 60000 });

@@ -5,6 +5,7 @@ import { initialWizardState } from "../_lib/initial-wizard-state";
 import type { WizardDelivery } from "../_lib/wizard-types";
 import { CompletionCard } from "./CompletionCard";
 import { DeliveryMethodCard } from "./DeliveryMethodCard";
+import { ProblemsList } from "./ProblemsList";
 import { RemindersCard } from "./RemindersCard";
 import { ReviewSignersCard } from "./ReviewSignersCard";
 import { ReviewSummaryCard } from "./ReviewSummaryCard";
@@ -35,6 +36,23 @@ describe("delivery wording", () => {
     expect(html).not.toContain("A copy to people in CC");
     expect(method({ notifySignersOnCompletion: false })).toContain("A copy to you, when everyone has signed.");
     expect(method({ notifySignersOnCompletion: false })).not.toContain("Signed copies to signers");
+  });
+
+  // Regression (GI, C): "Email the signers" was offered, and the check step said "Ready to send", though email is not set up.
+  it("says before sending that email is not set up, at the choice and at the check, and promises no email there", () => {
+    const said = "Email is not set up here, so nothing is emailed. You get each signer’s link and send it yourself.";
+    for (const choice of ["link", "email"] as const) {
+      const card = renderToStaticMarkup(<DeliveryMethodCard delivery={{ ...delivery, method: choice }} signers={signers} copyCount={0} senderMailed mailOff onChange={() => {}} />);
+      expect(card).toContain(said);
+      for (const gone of ["Emails that still go out", "Subject"]) expect(card).not.toContain(gone);
+      const summary = renderToStaticMarkup(<ReviewSummaryCard state={{ ...state, delivery: { ...delivery, method: choice, remindersOn: true } }} sharePointOn={false} mailOff />);
+      expect(summary).toContain("Links you send yourself");
+      expect(summary).toContain("None: email is not set up here");
+    }
+    const check = renderToStaticMarkup(<ProblemsList problems={[]} checked mailOff />);
+    expect(check).toContain(said);
+    expect(check).not.toContain("Ready to send");
+    expect(method({ method: "email" })).not.toContain("not set up");
   });
 
   it("says no email goes out when there is none to list, and no copy to a sender with no usable address", () => {

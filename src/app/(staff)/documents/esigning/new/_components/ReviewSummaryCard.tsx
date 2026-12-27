@@ -7,7 +7,7 @@ import { reminderText } from "../../[id]/_lib/reminder-text";
 import type { WizardState } from "../_lib/wizard-types";
 
 // The settings the envelope will be sent with, in one place for a last check.
-export function ReviewSummaryCard({ state, sharePointOn }: { state: WizardState; sharePointOn: boolean }) {
+export function ReviewSummaryCard({ state, sharePointOn, mailOff = false }: { state: WizardState; sharePointOn: boolean; mailOff?: boolean }) {
   const d = state.delivery;
   const now = new Date();
   const cutoff = expiresAtFromDays(d.expiryDays, now);
@@ -18,14 +18,14 @@ export function ReviewSummaryCard({ state, sharePointOn }: { state: WizardState;
       ? formatDateTimeSgt(fixed) + (fixed.getTime() <= now.getTime() ? ". This date has passed: choose a new expiry before sending" : "")
       : "Never";
   const text = reminderText(d.remindersOn ? d.everyDays : null, d.maxReminders, d.remindBeforeDays, d.expiryDays !== 0);
-  const reminders = text === "Off" ? "Off: none are sent automatically" : d.method === "link" ? "None: a manual link gets no reminder emails" : text;
+  const reminders = text === "Off" ? "Off: none are sent automatically" : mailOff ? "None: email is not set up here" : d.method === "link" ? "None: a manual link gets no reminder emails" : text;
   const cc = d.copyCcOnCompletion ? state.copyTo.map((copy) => copy.name).join(", ") : "Off";
   return (
     <Card title="Summary">
       <KeyValue
         pairs={[
           ["Company", state.companyName ?? "None (ad hoc)"],
-          ["Delivery", d.method === "link" ? "Manual link" : "Email to signers"],
+          ["Delivery", mailOff ? "Links you send yourself" : d.method === "link" ? "Manual link" : "Email to signers"],
           ["Access", d.access === "code" ? "Signing link with a one-time code" : "Signing link only"],
           ["Expires", <span key="expires" suppressHydrationWarning>{expires}</span>],
           ["Automatic reminders", reminders],

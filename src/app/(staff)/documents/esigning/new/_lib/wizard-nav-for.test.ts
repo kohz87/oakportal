@@ -82,6 +82,15 @@ describe("wizardNavFor", () => {
     expect(wizardNavFor(link, true).reason).toBe("Wait until this has finished");
   });
 
+  // Regression (GI, C): it said "Send to 2 signers" where email is not set up, and only after sending that nobody was emailed.
+  it("step 5 promises only links where email is not set up, whatever was chosen", () => {
+    const link = at(5, { signers: [signer("s1", "Ann")] });
+    for (const method of ["link", "email"] as const) {
+      expect(wizardNavFor({ ...link, delivery: { ...link.delivery, method } }, false, true)).toEqual({ back: 4, primaryLabel: "Get the links to send yourself", shortLabel: "Get the links", reason: null });
+    }
+    expect(wizardNavFor(link, true, true).reason).toBe("Wait until this has finished");
+  });
+
   it("busy wins over every other reason", () => {
     expect(wizardNavFor(at(1), true)).toEqual({ back: null, primaryLabel: "Next: signers", shortLabel: "Next", reason: "Wait until this has finished" });
   });

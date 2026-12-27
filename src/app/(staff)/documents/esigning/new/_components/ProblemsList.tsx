@@ -5,10 +5,13 @@ import { SendWarningsCard } from "../../_components/SendWarningsCard";
 import type { SendProblem } from "../actions/send-problem";
 import { problemTarget } from "../_lib/problem-target";
 import { sendVerdict } from "../_lib/send-verdict";
+import { MailOffNote } from "./MailOffNote";
 
 export interface ProblemsListProps {
   problems: SendProblem[];
   checked: boolean;
+  /** Email is not set up here. */
+  mailOff?: boolean;
   warnings?: string[];
   // Pages where fields overlap: worth a look, but they do not stop sending.
   overlaps?: { documentIndex: number; page: number; message: string }[];
@@ -18,10 +21,11 @@ export interface ProblemsListProps {
 }
 
 // What stops the envelope being sent, then what to check that does not stop it. Plain sentences, never an error stack.
-export function ProblemsList({ problems, checked, warnings = [], overlaps = [], onFix, onFixOverlap }: ProblemsListProps) {
-  const verdict = sendVerdict({ checked, toCheck: warnings.length + overlaps.length });
+export function ProblemsList({ problems, checked, mailOff = false, warnings = [], overlaps = [], onFix, onFixOverlap }: ProblemsListProps) {
+  const verdict = sendVerdict({ checked, toCheck: warnings.length + overlaps.length, mailOff });
   return (
     <>
+      {mailOff ? <MailOffNote /> : null}
       {problems.length > 0 ? (
         <Card title="Fix before sending" subtitle={problems.length + (problems.length === 1 ? " problem" : " problems")}>
           <ul className="list esg-bare-list">

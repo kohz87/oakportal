@@ -1381,6 +1381,7 @@ src/app/(staff)/documents/esigning/new/_components/FieldToolbar.tsx — small ba
 src/app/(staff)/documents/esigning/new/_components/FieldToolsCard.tsx — the Place fields card: Undo, Redo and Stop, Auto-place signature block with what it sends and its result line, field types, who the next field is for with each signer's field count and the keyboard shortcuts (overlap and problem lines are in FieldToolsNotes); says to choose a default AI connector when several are on and none is
 src/app/(staff)/documents/esigning/new/_components/FieldToolsNotes.tsx — the step 3 lines that come and go, in their own card after the field tools: overlap lines and server problems
 src/app/(staff)/documents/esigning/new/_components/ManualSignerForm.tsx — the "Someone else" form: name, role and email, with the Save to Contacts toggle
+src/app/(staff)/documents/esigning/new/_components/MailOffNote.tsx — Says before sending that email is not set up and the links are sent by hand
 src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.tsx — five-step wizard titled with the envelope name, with a stepper to any reachable step, one floating bar (Back, Discard draft, Save & Exit, Next, saved note) and a leave warning for unsaved work; adds the PDFs dropped on the e-signing list; other steps are closed while busy; the breadcrumb and Cancel return to the page the person came from (?back=), else E-signing
 src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.tsx — the company's people, one row a person, to add as signers, one or everyone, with loading and failed states
 src/app/(staff)/documents/esigning/new/_components/PageThumbs.tsx — the column of page thumbnails, keeping the current page in view
@@ -1535,7 +1536,7 @@ src/app/(staff)/documents/esigning/new/_lib/field-preset-for.test.ts — Tests f
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.ts — preset for a field kind
 src/app/(staff)/documents/esigning/new/_lib/find-same-signer.test.ts — Tests how a person already in the signer list is recognised, shared names included
 src/app/(staff)/documents/esigning/new/_lib/find-same-signer.ts — the signer already listed for a person: by contact, officer record or email, never by name
-src/app/(staff)/documents/generate/_components/DraftWorkflowDesk.test.tsx — Tests that a half-made envelope is gone on with and no second one is offered
+src/app/(staff)/documents/generate/_components/DraftWorkflowDesk.test.tsx — Tests the names of the tabs, and that a half-made envelope is gone on with and no second one is offered
 src/app/(staff)/documents/esigning/new/_lib/first-open-step.test.ts — Tests which step a saved draft reopens on
 src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.test.ts — Tests for generated blocked reason
 src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.ts — Why a generated document cannot be added yet (not finalised)
@@ -2194,6 +2195,7 @@ src/app/(staff)/documents/generate/_lib/text-codes.ts — The codes somebody wro
 src/app/(staff)/documents/generate/_lib/keep-picked-person.ts — Changed values, where a detail typed over that of a picked person is marked as this page's own: the person stays picked, with their ID number, and no other document takes the detail over
 src/app/(staff)/documents/generate/_lib/keep-settled.ts — The batch with one company's answers as the server settled them: only what somebody chose, and nobody who is gone
 src/app/(staff)/documents/generate/_lib/keep-settled.invariants.test.ts — Property test: a reading adds no choice to the batch, and its defaults show where nobody chose
+src/app/(staff)/documents/generate/_lib/saved-view.ts — What a saved draft remembers that the person saw of a document
 src/app/(staff)/documents/generate/_lib/same-wording.ts — Whether two wordings of a document say the same, whenever they were read
 src/app/(staff)/documents/generate/_lib/same-wording.test.ts — Tests for sameWording
 src/app/(staff)/documents/generate/_lib/kept-wording.ts — The batch with the wording of every opened document as it is now (wordingOnly). A document that was not opened keeps the wording it came with. The same batch when nothing changed
@@ -2393,6 +2395,10 @@ src/app/(staff)/documents/generated/_lib/listed-row-href.ts — Where a row of t
 src/app/(staff)/documents/generated/actions/bulk-generated-action.ts — Server action: one bulk action over ticked documents, one outcome per document
 src/app/(staff)/documents/generated/actions/discard-drafts-action.ts — Server action: discards the ticked drafts that have made nothing yet, one outcome per draft
 src/app/(staff)/documents/generated/actions/load-draft-documents-action.ts — Server action: the documents of one of the person's unfinished batches
+src/app/(staff)/documents/generated/actions/load-draft-states-action.ts — Server action: how the documents of a few of its companies stand
+src/app/(staff)/documents/generated/_data/load-draft-states.ts — How each document of a saved batch stands, made and said as step 3 does
+src/app/(staff)/documents/generated/_lib/states-at-once.ts — How many companies one call of load-draft-states-action reads
+src/app/(staff)/documents/generated/_lib/use-draft-states.ts — The states of a batch opened in the list, a few companies at a time
 src/app/(staff)/documents/generated/actions/send-generated-for-signing-action.ts — Server action: start a draft envelope from ticked documents and return its id
 
 ## src/app/(staff)/documents/generated/download

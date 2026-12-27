@@ -327,6 +327,7 @@ src/lib/mail/read-sign-in-mail-on.ts — whether the sign-in pages may say email
 src/lib/mail/sign-in-mail-cache.ts — the process's remembered sign-in mail answer
 src/lib/mail/clear-sign-in-mail-cache.ts — forgets that answer (connector saved, enabled or made default)
 src/lib/mail/cause-code-of.ts — the code on an error's cause, as Node's fetch reports a network failure
+src/lib/mail/is-mail-off.ts — whether email is not set up, so that mail goes to the local outbox only
 src/lib/mail/resolve-mail-transport.ts — the transport for the next mail of a workspace (used by sendMail and sendQueuedMail)
 src/lib/mail/send-via-graph.ts — one POST of a mail from the shared mailbox (JSON when it has files); never sent twice; failures become an AppError safe to store
 src/lib/mail/build-graph-mime.ts — Composes a mail with HTML as base64 MIME for Graph, so its plain text goes with it

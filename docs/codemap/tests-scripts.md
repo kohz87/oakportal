@@ -91,6 +91,7 @@ tests/integration/agreement-people.test.ts — The agreement page names whom sen
 tests/integration/agreement-form-browser.test.ts — The New agreement form in a real Chrome: somebody added from the contacts
 tests/integration/agreement-replace-browser.test.ts — The Edit draft card in a real Chrome: somebody the agreement names is gone, and is replaced
 tests/integration/agreement-messages-browser.test.ts — Test in Chrome: what the letter and signing cards say, under buttons that keep their height, until the draft changes
+tests/integration/row-menu-browser.test.ts — The "…" menu of a table row in a real Chrome: over the rows below, whole, at every width
 tests/integration/generated-list-browser.test.ts — The list of generated documents in a real Chrome: the whole title with its date at every width
 tests/integration/answers-and-signer-browser.test.ts — In a real Chrome: an effective date in words or as a date, and Enter in the signer form while the officer list loads
 tests/integration/agreement-lists-browser.test.ts — The same two cards in a real Chrome, and a table that repeats a row without gaps on the page, in print and in Word

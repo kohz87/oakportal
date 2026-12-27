@@ -6,11 +6,14 @@ import type { WizardState, WizardStepNumber } from "./wizard-types";
 export function wizardNavFor(
   state: WizardState,
   busy: boolean,
+  // Email is not set up: whatever was chosen, what comes out is links.
+  mailOff = false,
   // shortLabel is what the primary button says on a phone.
 ): { back: WizardStepNumber | null; primaryLabel: string; shortLabel: string; reason: string | null } {
   const back = state.step === 1 ? null : ((state.step - 1) as WizardStepNumber);
   if (state.step === 5) {
     const count = state.signers.length;
+    if (mailOff) return { back, primaryLabel: "Get the links to send yourself", shortLabel: "Get the links", reason: busy ? "Wait until this has finished" : null };
     const primaryLabel = state.delivery.method === "link" ? "Create signing links" : "Send to " + count + " signer" + (count === 1 ? "" : "s");
     const shortLabel = state.delivery.method === "link" ? "Signing links" : "Send";
     return { back, primaryLabel, shortLabel, reason: busy ? "Wait until this has finished" : null };
