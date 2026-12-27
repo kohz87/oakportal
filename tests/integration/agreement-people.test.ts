@@ -158,9 +158,19 @@ describe("the people of a service agreement (integration)", () => {
     await updateAgreementDraft(staff.ctx, { ...body([ang], [bala, adviser]), agreementId });
     expect(await loadReplaceChoices(staff.ctx, await view())).toBeNull();
     expect((await generateEngagementLetter(staff.ctx, { agreementId })).people).toBe("");
+    // Regression: they stayed in the letter, switched off, though nothing was written about them there.
+    expect(JSON.stringify((await db.generatedDocument.findUniqueOrThrow({ where: { id: generatedDocumentId }, select: { liveState: true } })).liveState)).not.toMatch(/ZZ (Leaver|Chan)/);
     const { envelopeId } = await sendAgreementForSigning(staff.ctx, { agreementId });
     expect(await asked(envelopeId)).toEqual(["ZZ Adviser", "ZZ Ang", "ZZ Bala"]);
     await db.companyOfficer.delete({ where: { id: chan } });
+  }, 60_000);
+
+  // Regression: the refusal said "director.role" and "zz.unknown".
+  it("a letter with blanks is not sent, and its blanks are named in words, one nobody knows as it was typed", async () => {
+    const { id } = await db.documentTemplate.create({ data: { workspaceId: staff.workspaceId, name: "ZZ UX TEST Blanks", category: "CONTRACT", compositionType: "SERVICE_AGREEMENT", content: "<p>ZZ</p>", contentJson: { type: "doc", content: [...LETTER.content, { type: "oakSection", attrs: newSectionAttrs("c", "ZZ Blanks", "required"), content: [line("ZZ {{zz_bank}} {{zz.unknown}}")] }] }, placeholders: [], createdById: staff.userId } });
+    const { agreementId } = await createAgreementDraft(staff.ctx, { ...body([ang], [bala]), templateId: id });
+    const refused = await sendAgreementForSigning(staff.ctx, { agreementId }).catch((err: unknown) => err as { fieldErrors?: unknown });
+    expect(refused).toMatchObject({ fieldErrors: { agreement: ["Missing letter detail: Zz bank", "Missing letter detail: “zz.unknown” (not a known field)"] } });
   }, 60_000);
 
   // Regression: the save failed with a fault of the program when a stored value was no list.

@@ -6,11 +6,14 @@ import { Button } from "@/components/ui";
 import { envelopeHref } from "@/lib/links/envelope-href";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FormError } from "@/app/(staff)/_shared/FormError";
+import { useResultUntil } from "@/app/(staff)/_shared/use-result-until";
 import { sendForSigningAction } from "../actions/send-for-signing-action";
 import { AddJoinedButton } from "./AddJoinedButton";
 
-export function SendForSigningButton({ agreementId }: { agreementId: string }) {
-  const [state, formAction, pending] = useActionState<ActionState<{ envelopeId: string }>, FormData>(sendForSigningAction, null);
+// stamp: what the agreement says now (draft-stamp.ts); what a press said goes when that changes.
+export function SendForSigningButton({ agreementId, stamp }: { agreementId: string; stamp: string }) {
+  const [result, formAction, pending] = useActionState<ActionState<{ envelopeId: string }>, FormData>(sendForSigningAction, null);
+  const state = useResultUntil(result, stamp);
   const joined = state?.ok === false ? (state.fieldErrors.joined ?? []) : [];
   return (
     <div className="money-send">

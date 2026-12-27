@@ -1,0 +1,62 @@
+import { existsSync } from "node:fs";
+import puppeteer, { type Browser } from "puppeteer-core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { chromePath } from "@/lib/pdf/chrome-path";
+import { showScreenCode } from "../helpers/show-screen-code";
+
+// The letter and signing cards of a draft agreement in a real Chrome: skipped when Chrome is not installed. No server and no network.
+const CODE = `
+  import "@/styles/index.css";
+  import { createRoot } from "react-dom/client";
+  import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+  import { ToastProvider } from "@/components/ui/Toast";
+  import { AgreementLetterCard } from "@/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard";
+  import { AgreementSigningCard } from "@/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard";
+  const view = { id: "zz", status: "DRAFT", documentTitle: "ZZ letter", documentStatus: "DRAFT", generatedDocumentId: "d", letterReady: false, letterHasText: false, agreementDate: "2026-12-01", effectiveDate: null, termMonths: 12, entities: [], items: [], representatives: [], signerOfficerIds: ["contact:c9"] };
+  const root = createRoot(document.getElementById("app"));
+  window.show = (changes) => root.render(<AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {} }}><ToastProvider><div className="grid min-340"><AgreementLetterCard view={{ ...view, ...changes }} /><AgreementSigningCard view={{ ...view, ...changes }} envelope={null} /></div></ToastProvider></AppRouterContext.Provider>);
+  window.show({});
+`;
+const REFUSED = "ZZ UX TEST Leaver is not in the contacts any more. Choose who takes their place under Edit draft. The engagement letter still has blanks. Open the letter and fill them in, then send it again.";
+const ACTION = (name: string) =>
+  "export const " + name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()) + " = async () => (" +
+  (name === "send-for-signing-action" ? JSON.stringify({ ok: false, error: REFUSED, fieldErrors: { agreement: ["Missing letter detail: Director role"] } }) : JSON.stringify({ ok: true, missing: ["Director role"], notes: ["Left blank: Signer phone."], joined: [] })) + ");";
+
+describe.skipIf(!existsSync(chromePath()))("what the cards of a draft agreement say, in Chrome", () => {
+  let browser: Browser;
+  beforeAll(async () => {
+    browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  }, 60_000);
+  afterAll(() => browser?.close());
+
+  // Regressions: the button was pressed to 22 pixels by the message under it, and the message stayed after a save that made it untrue.
+  it.each([1360, 390])("stands under a button that keeps its height, inside the card, and goes once the draft says something else, at %i wide", async (width) => {
+    const page = await browser.newPage();
+    await page.setViewport({ width, height: 1000 });
+    await (await showScreenCode(page, { code: CODE, action: ACTION, address: "/money/agreements/zz" }))();
+    const show = (changes: object) => page.evaluate((now) => (window as unknown as { show: (now: object) => void }).show(now), changes);
+    const text = () => page.evaluate(() => document.body.innerText);
+    const heights = () => page.$$eval("button[type=submit]", (all) => all.map((one) => Math.round(one.getBoundingClientRect().height)));
+    await page.waitForSelector("button[type=submit]");
+    const before = await heights();
+    expect(before).toHaveLength(2);
+    for (const button of await page.$$("button[type=submit]")) await button.click();
+    await page.waitForFunction(() => document.body.innerText.includes("Missing letter detail") && document.body.innerText.includes("Left blank"));
+    if (process.env.ZZ_SHOT) await page.screenshot({ path: process.env.ZZ_SHOT + "/messages-" + width + ".png", fullPage: true });
+    expect(await heights()).toEqual(before);
+    // Nothing stands out of its card, whose padding is 20 pixels.
+    expect(await page.$$eval(".card", (all) => all.map((card) => card.getBoundingClientRect().bottom - Math.max(...[...card.querySelectorAll("p,button")].map((one) => one.getBoundingClientRect().bottom)) >= 19))).toEqual([true, true]);
+    // The press itself changes where the letter stands, and its message stays.
+    await show({ letterReady: true, letterHasText: true });
+    expect(await text()).toContain("still empty: Director role.");
+    expect(await text()).toContain(REFUSED);
+    await show({ signerOfficerIds: ["o1"] });
+    for (const gone of ["still empty", "Left blank", "any more", "Missing letter detail"]) expect(await text()).not.toContain(gone);
+    // Changed back, it does not come back by itself; the next press says it again.
+    await show({});
+    expect(await text()).not.toContain("Missing letter detail");
+    await (await page.$$("button[type=submit]"))[1]!.click();
+    await page.waitForFunction(() => document.body.innerText.includes("Missing letter detail"));
+    await page.close();
+  }, 60_000);
+});

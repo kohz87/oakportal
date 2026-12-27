@@ -90,6 +90,7 @@ tests/integration/agreement-signers.test.ts — Who is asked to sign a service a
 tests/integration/agreement-people.test.ts — The agreement page names whom sending asks to sign; each person once in the form; somebody from the contacts; no letter before it is made
 tests/integration/agreement-form-browser.test.ts — The New agreement form in a real Chrome: somebody added from the contacts
 tests/integration/agreement-replace-browser.test.ts — The Edit draft card in a real Chrome: somebody the agreement names is gone, and is replaced
+tests/integration/agreement-messages-browser.test.ts — Test in Chrome: what the letter and signing cards say, under buttons that keep their height, until the draft changes
 tests/integration/generated-list-browser.test.ts — The list of generated documents in a real Chrome: the whole title with its date at every width
 tests/integration/agreement-lists-browser.test.ts — The same two cards in a real Chrome, and a table that repeats a row without gaps on the page, in print and in Word
 tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
@@ -371,6 +372,7 @@ tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today bu
 tests/template-editor-browser.test.ts — The template editor in Chrome: how fields look, the same line breaks as the made page, the toolbar's rows, and the Details card
 tests/integration/template-sections-joins.test.ts — Integration: Add section's refusals, headings once, old conversions and old drafts of a template that became a list of sections, and one restored from the bin
 tests/template-sections-browser.test.ts — Test in Chrome: the list of a template's sections: switch, drag, arrow keys, menu, add, undo, publish, no sideways scrolling
+tests/template-insert-publish-browser.test.ts — Test in Chrome: the Insert menu names each section once, and Publish says which field nobody knows
 tests/template-page-truth-browser.test.ts — Test in Chrome: the template page says only what it did, undoes each step, reads the library again and keeps rows in sight
 tests/template-preview-browser.test.ts — Test in Chrome: Preview PDF sends what is on the screen, and the ticks start as the rules decide
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard

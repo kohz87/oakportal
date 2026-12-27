@@ -2705,6 +2705,7 @@ src/server/generation/drafts/draft-clash-error.ts — The error of a draft that 
 src/server/generation/drafts/schemas.ts — Zod schemas for the wizard state and save input
 src/server/generation/read-generated-docx.ts — Service: permission check, build and store on first use, serve, audit.
 src/server/generation/render-document-docx.ts — Builds a generated document's Word file with its own page size, margins and letterhead.
+src/server/generation/render-document-docx.test.ts — The letterhead of the Word file has the font it has in the PDF
 src/server/migration-import/run/find-earlier-importer.ts — Finds who ran the earlier import of the same backup that created a workspace
 src/server/migration-import/run/grant-admin-in-workspace.ts — Grants Admin of one created workspace and audits it
 src/server/migration-import/run/grant-failed-run-workspaces.ts — Grants for a run that ended with no report

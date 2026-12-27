@@ -43,6 +43,12 @@ describe.skipIf(!existsSync(chromePath()))("the people of a new agreement in Chr
     const found = await page.$$eval(".add-person .party-list input", (all) => all.map((one) => (one as HTMLInputElement).disabled));
     // ZZ Ang is an officer listed above already.
     expect(found).toEqual([true, false]);
+    // Regression: the boxes and names found stood some pixels beside those of the list above them.
+    const places = (rows: string, name: string) => page.$$eval(rows, (all, inner) => all.map((row) => [row.querySelector("input")!, row.querySelector(inner)!].map((one) => { const { left, width } = one.getBoundingClientRect(); return [left, one instanceof HTMLInputElement ? width : 0]; })), name);
+    const listed = await places('.tgl:has([name="signerOfficerIds"])', "b");
+    for (const row of await places(".add-person .check-row", ".party-name")) expect(row).toEqual(listed[0]);
+    const [name, detail] = await page.$eval(".add-person .check-row", (row) => [...row.querySelectorAll(".party-name, .sub")].map((one) => { const range = document.createRange(); range.selectNodeContents(one); return range.getBoundingClientRect().left; }));
+    expect(detail).toBe(name);
     if (process.env.ZZ_SHOT) await page.screenshot({ path: process.env.ZZ_SHOT + "/form-open.png", fullPage: true });
     await page.click(".add-person .party-list li:nth-child(2) input");
     await settle();

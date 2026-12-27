@@ -12,9 +12,11 @@ export interface OrderedListEntry {
   own?: { bullet: string | null; form?: ListForm; leftTwips: number; hangTwips: number };
 }
 
-// Shared by every list in one document: the ordered lists seen so far.
+// Shared by all of one document: the ordered lists seen so far, and what its settings depend on.
 export interface ListRegistry {
   ordered: OrderedListEntry[];
+  // Set once a justified paragraph has a line break in it (build-docx.ts).
+  breaksJustified?: true;
 }
 
 // A list item that has not yet put its marker on a paragraph.

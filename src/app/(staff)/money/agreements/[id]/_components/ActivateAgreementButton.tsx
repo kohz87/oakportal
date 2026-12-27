@@ -4,10 +4,13 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FormError } from "@/app/(staff)/_shared/FormError";
+import { useResultUntil } from "@/app/(staff)/_shared/use-result-until";
 import { activateAgreementAction } from "../actions/activate-agreement-action";
 
-export function ActivateAgreementButton({ agreementId }: { agreementId: string }) {
-  const [state, formAction, pending] = useActionState<ActionState<{ count: number }>, FormData>(activateAgreementAction, null);
+// stamp: what the agreement says now (draft-stamp.ts); what a press said goes when that changes.
+export function ActivateAgreementButton({ agreementId, stamp }: { agreementId: string; stamp: string }) {
+  const [result, formAction, pending] = useActionState<ActionState<{ count: number }>, FormData>(activateAgreementAction, null);
+  const state = useResultUntil(result, stamp);
   return (
     <form action={formAction}>
       <input type="hidden" name="agreementId" value={agreementId} />

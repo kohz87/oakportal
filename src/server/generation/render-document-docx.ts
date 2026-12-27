@@ -1,6 +1,7 @@
 import type { DocumentPageSize } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { buildDocx } from "@/lib/docx/build-docx";
+import { bandFont } from "@/lib/templates/letter/band-font";
 import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
 import { pageFontOf } from "@/lib/templates/page-font-of";
 import { documentLetterRule } from "./document-letter-rule";
@@ -17,15 +18,17 @@ export async function renderDocumentDocx(
 ): Promise<Uint8Array> {
   const letterhead = doc.useLetterhead ? await loadLetterhead(ctx) : null;
   const chrome = letterhead ? await loadLetterheadChrome(ctx, letterhead) : null;
+  const pageFont = pageFontOf(doc.content);
   return buildDocx({
     title: doc.title,
     bodyHtml: readEditableHtml(doc.content),
-    pageFont: pageFontOf(doc.content),
+    pageFont,
     follows: documentLetterRule(doc.content) === "now",
     pageSize: await loadPageSize(ctx, doc),
     margins: letterhead ? readPageMargins(letterhead.pageMargins) : DEFAULT_PAGE_MARGINS,
     textMargins: marginsInPage(doc.content),
     headerHtml: chrome?.header ?? "",
     footerHtml: chrome?.footer ?? "",
+    bandFont: bandFont(pageFont, doc.pageSize === null),
   });
 }

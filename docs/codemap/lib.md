@@ -1719,6 +1719,7 @@ src/lib/live-doc/document-version-summary.ts — What a restore puts back that h
 src/lib/live-doc/live-state.invariants.test.ts — Property tests: valid states parse and store back the same; what is refused
 src/lib/live-doc/apply-live-rules.ts — Decides the sections again after a value changed and says which moved; a person's tick stays
 src/lib/live-doc/blank-keys.ts — The names of the fields still blank in the text, each once, for the notes on the generation record
+src/lib/live-doc/blank-role.test.ts — What somebody signs as, while it is empty, prints as every other empty field
 src/lib/live-doc/left-blank-keys.ts — The names of the details of people that are empty and print nothing: told, and in nobody's way
 src/lib/live-doc/live-field-key.ts — The name of a live field in the notes on the generation record
 src/lib/live-doc/check-live-json.ts — The text and values of a live document as sent or stored, checked
@@ -1844,6 +1845,9 @@ src/lib/templates/fields/format-field-values.test.ts — Tests for format-field-
 src/lib/templates/fields/format-field-values.ts — Prints every typed value that has a field type, with the dates behind date fields
 src/lib/templates/fields/infer-field-type.test.ts — Tests for infer-field-type
 src/lib/templates/fields/infer-field-type.ts — Guesses a field type from its key and label
+src/lib/templates/fields/is-unknown-field.ts — Whether nobody knows what a field stands for: no record fills it in and its name is no question
+src/lib/templates/fields/is-unknown-field.test.ts — Property test of that, and of the names in messages
+src/lib/templates/fields/missing-field-name.ts — What an empty field is called in a message: in words, or as it was typed when nobody knows it
 src/lib/templates/fields/is-date-key.test.ts — Tests for is-date-key
 src/lib/templates/fields/is-date-key.ts — True for a placeholder key that asks for a day
 src/lib/templates/fields/is-list-definition.test.ts — Tests for is-list-definition
@@ -2301,6 +2305,7 @@ src/lib/live-doc/people/lacks-contact.test.ts — Tests for lacks-contact
 src/lib/live-doc/people/is-from-company.ts — Whether an entry of a list was read from the company's record
 src/lib/live-doc/people/was-read-anew.ts — Whether an entry is somebody who left and was added again from the contacts
 src/lib/live-doc/people/forget-person.ts — Takes an entry out of a list without keeping it as switched off
+src/lib/live-doc/people/forget-untouched-people.ts — Takes out whoever is switched off and about whom nobody wrote or answered anything
 src/lib/live-doc/people/doubled-people.ts — Who stands twice in a list, by record or by a typed email
 src/lib/live-doc/people/doubled-people.test.ts — Tests for doubled-people
 src/lib/live-doc/people/doubled-people-needs.ts — The same in words, for what is still open in a document

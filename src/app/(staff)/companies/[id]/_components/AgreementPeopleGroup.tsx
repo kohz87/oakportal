@@ -42,7 +42,7 @@ export function AgreementPeopleGroup({ name, legend, officers, canPickContacts, 
         errors={errors}
       />
       {open ? (
-        <div className="add-person add-person-open" onKeyDown={(event) => {
+        <div className="add-person add-person-open add-person-ticks" onKeyDown={(event) => {
             if (event.key === "Escape") close();
             // Enter in the search is not the form's own.
             if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();

@@ -7,7 +7,7 @@ import { formatTokenValue } from "./format-token-value";
 import { lookupPath } from "./lookup-path";
 import type { TemplateScope } from "./render-types";
 
-// Escapes the text and fills in its field tokens. A missing value shows the token in a marker
+// Escapes the text and fills in its field tokens. A missing value shows the token in a marker, or the name of the field in a made document,
 // so the gap is visible in the preview and the PDF. A value of several lines (an address) keeps its lines. following is the text after this one.
 // look: how the fields in it print their values. A detail of a listed person that may be empty prints nothing.
 export function fillTokens(raw: string, scope: TemplateScope, following = "", look: FieldLook | null = null): string {
@@ -23,7 +23,7 @@ export function fillTokens(raw: string, scope: TemplateScope, following = "", lo
     last = start + match[0].length;
     // A value ending in "." right before the sentence's own full stop would print "..": the sentence keeps one.
     const text = found === null ? null : printFieldLook(found, look, raw.slice(last) || following);
-    out += text === null ? '<span class="tpl-missing">{{' + escapeHtml(key) + "}}</span>" : escapeHtml(text).replace(/\r\n?|\n/g, "<br>");
+    out += text === null ? '<span class="tpl-missing">' + escapeHtml(scope.labelOf?.(key) ?? "{{" + key + "}}") + "</span>" : escapeHtml(text).replace(/\r\n?|\n/g, "<br>");
   }
   return out + escapeHtml(raw.slice(last));
 }

@@ -63,5 +63,5 @@ export async function generateEngagementLetter(
   );
   const gone = gonePeopleText(await listGonePeople(ctx, agreement.primaryCompanyId, storedAgreementPeople(agreement)));
   const people = [refreshed?.people, gone && gone + " Choose who takes their place under Edit draft."].filter(Boolean).join(" ");
-  return { status: result.status, missing: result.missing, blank: result.blank, names: await loadFieldNames(ctx, agreement.generatedDocumentId, result.blank), message: result.message, people, left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
+  return { status: result.status, missing: result.missing, blank: result.blank, names: await loadFieldNames(ctx, agreement.generatedDocumentId, [...result.missing, ...result.blank]), message: result.message, people, left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
 }

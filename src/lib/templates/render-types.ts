@@ -9,6 +9,8 @@ export type TemplateScope = {
   aliases: Record<string, unknown>;
   // Set inside the copy for one entry of a list, in a text where a detail that entry does not have prints nothing (empty-details/).
   emptyDetails?: true;
+  // Only in a made document: what a field without a value is called there, which stands in the marker instead of its {{key}}.
+  labelOf?: (key: string) => string;
 };
 
 // Partial documents by key. Their content is expanded in place when rendering.

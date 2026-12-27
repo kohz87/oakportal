@@ -11,7 +11,7 @@ import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { SIGNS_AS } from "@/lib/templates/signatures/signs-as";
 import { insertAgreement } from "./insert-agreement";
 import { insertSignature } from "./insert-signature";
-import { pieceRanges } from "./piece-ranges";
+import { pieceRows } from "./piece-rows";
 import { selectedPiece } from "./selected-piece";
 
 // Insert menu of the template editor: a signature block, what an agreement fills in an engagement letter, or a reference to one of the sections.
@@ -20,7 +20,8 @@ export function SectionMenu({ editor }: { editor: Editor }) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
-  const sections = open ? pieceRanges(editor.state.doc).flatMap((piece) => piece.attrs ?? []) : [];
+  // A resolution is there once, by its heading: the part under it that repeats has the same number.
+  const sections = open ? pieceRows(editor.state.doc).map(([head]) => head.attrs) : [];
   const pick = (action: () => void) => {
     action();
     setOpen(false);

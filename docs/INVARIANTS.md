@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 310 invariants. PROPERTY-TESTED 115; TESTED or BY EXAMPLE 28; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 108; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 312 invariants. PROPERTY-TESTED 116; TESTED or BY EXAMPLE 28; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 109; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -340,6 +340,8 @@ Counts: 310 invariants. PROPERTY-TESTED 115; TESTED or BY EXAMPLE 28; COUNTEREXA
 | 308 | Two fields of one name that ask for different things are asked about before they meet, whichever comes first, also when the wording has only just been read and when a copied or dropped section follows the library. Counterexample found: the first add looked before the page knew the wording that had come in | src/lib/templates/own-fields/incoming-clashes.ts, src/app/(staff)/setup/templates/[id]/_lib/use-library-words.ts, src/components/editor/fields/PasteFields.tsx | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | src/lib/templates/own-fields/own-fields.invariants.test.ts, tests/own-fields-browser.test.ts |
 | 309 | Of the library, the page of a template and its preview give somebody without the right to read it only what the stored template follows, whatever the text on the screen names. Counterexample found: "Preview PDF" printed any section named in the text it was sent | src/server/templates/library/load-readable-partials.ts, src/server/templates/render-template-pdf.ts | COUNTEREXAMPLE, FIXED | tests/integration/template-sections.test.ts, tests/integration/template-publish-guards.test.ts |
 | 310 | Somebody an agreement names who left office or the contacts since stays in it and in its letter, named as gone, until they are taken off; they stop no other change of the draft, can be put into no list anew, and the letter that follows them is not sent. Counterexample found: every save was refused, and the letter came out without that signer | src/server/agreements/list-gone-people.ts, update-agreement-draft.ts, src/server/generation/load-oak-doc-people.ts | COUNTEREXAMPLE, FIXED | tests/integration/agreement-people.test.ts, tests/integration/agreement-replace-browser.test.ts |
+| 311 | After its people are read again, a letter holds nobody its agreement does not name, but for those about whom something was typed, changed or answered in it: they stand switched off, and come back with it. Counterexample found: whoever was replaced stayed, switched off | src/lib/live-doc/people/forget-untouched-people.ts, src/server/generation/live/refresh-live-agreement.ts | COUNTEREXAMPLE, FIXED | src/lib/live-doc/people/set-listed-people.test.ts, tests/integration/agreement-people.test.ts |
+| 312 | No field the records or a list of people fill in, no question and no field somebody named counts as unknown; no message about empty details shows the code of a known field | src/lib/templates/fields/is-unknown-field.ts, missing-field-name.ts | PROPERTY-TESTED | src/lib/templates/fields/is-unknown-field.test.ts |
 
 Held by example tests only (not proof):
 

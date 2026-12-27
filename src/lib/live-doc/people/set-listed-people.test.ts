@@ -7,6 +7,7 @@ import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { makeLiveExample } from "../../../../tests/helpers/make-live-example";
+import { forgetUntouchedPeople } from "./forget-untouched-people";
 import { personCopyId } from "./person-copy-id";
 import { setListedPeople } from "./set-listed-people";
 import { toLivePerson } from "./to-live-person";
@@ -44,5 +45,28 @@ describe("the people an agreement names", () => {
     own.content!.push(line("ZZ typed for B."));
     const next = setListedPeople(typed, LIST, [signer("B", "b@example.com"), signer("A")], BY);
     expect(text(next)).toBe("ZZ start. ZZ by ZZ B b@example.com; ZZ typed for B. ZZ by ZZ A ;");
+  });
+
+  // Regression: a contact who was replaced stayed in the letter, switched off, beside the new one of the same name.
+  it("whoever is not named any more is gone, unless something was typed, changed or answered about them", () => {
+    const ways = fc.constantFrom("nothing", "words", "detail", "answer", "other");
+    fc.assert(
+      fc.property(fc.uniqueArray(fc.constantFrom("A", "B", "C", "D"), { minLength: 1 }), fc.array(ways, { minLength: 4, maxLength: 4 }), fc.subarray(["A", "B", "C", "D"]), (before, did, stay) => {
+        const live = JSON.parse(JSON.stringify(letter(before))) as LiveDocument;
+        for (const [at, person] of live.state.people[LIST]!.entries()) {
+          if (did[at] === "words") live.doc.content!.find((node) => node.attrs?.id === personCopyId("s", person.key))!.content!.push(line("ZZ typed."));
+          if (did[at] === "detail") person.fields.email = { value: "zz@example.com", source: "person" };
+          if (did[at] === "answer") person.fields["item.shares"] = { value: "5", source: "batch" };
+          if (did[at] === "other") person.other = "zz12345678";
+        }
+        const now = [...before.filter((id) => stay.includes(id)), "E"];
+        const next = forgetUntouchedPeople(setListedPeople(live, LIST, now.map((id) => signer(id)), BY), LIST);
+        expect((next.state.people[LIST] ?? []).map(({ key }) => key)).toEqual(now.map((id) => "officer:" + id));
+        expect((next.state.removedPeople[LIST] ?? []).map(({ key }) => key).sort()).toEqual(before.filter((id, at) => !stay.includes(id) && did[at] !== "nothing").map((id) => "officer:" + id).sort());
+        // Whoever was kept comes back with what was written about them.
+        const back = setListedPeople(next, LIST, before.map((id) => signer(id)), BY);
+        expect(text(back).match(/ZZ typed\./g) ?? []).toHaveLength(before.filter((_, at) => did[at] === "words").length);
+      }),
+    );
   });
 });
