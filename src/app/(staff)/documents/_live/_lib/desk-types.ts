@@ -1,3 +1,5 @@
+import type { AgreedValue } from "@/lib/live-doc/agreed-value";
+import type { DateInstead } from "@/lib/live-doc/date-instead-text";
 import type { CompanyAnswer, CompanySource, PersonOrigin } from "@/lib/templates/company-answers/company-answer-types";
 import type { LiveField, LivePerson } from "@/lib/live-doc/live-state-schema";
 import type { Party } from "@/lib/templates/party/party-types";
@@ -20,6 +22,13 @@ export type DeskAsks = {
   names: Readonly<Record<string, string>>;
   /** Where a value came from, in words, for a page that says it otherwise than a made document. Null: as there. */
   sourceText?: (key: string, field: LiveField) => string | null;
+  /** Set while the agreement this document is made for names no effective date. given: the day that was put into it from this page, and the finalised letter that was unlocked for it. give: puts one there, null once it stands, else why not (error) or the
+   * finalised letter it would unlock (asks), which unlock agrees to; null when this person can't, or the agreement can't be edited. */
+  agreementDate?: { given: { day: string; unlocked: string | null } | null; give: ((day: string, unlock: boolean) => Promise<{ error: string } | { asks: string } | null>) | null } | null;
+  /** What Save puts in the place of a blank effective date, or of "the date of signing"; null while the agreement gives no day. */
+  dateInstead?: DateInstead | null;
+  /** On a page without Save: what the agreement gives by field, which goes in at once for an answer it leaves no room for. */
+  agreed?: Readonly<Record<string, AgreedValue>>;
   /** What is wrong with a typed value, by its key. */
   problems?: Readonly<Record<string, string>>;
   /** The answer behind a person or fee question, where the page keeps it; else it is read from the document. */

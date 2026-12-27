@@ -27,6 +27,8 @@ export interface WizardTemplate {
   wordNeeds?: string[];
   /** The version this page shows, which the batch is made from. Absent for a Word template: its file is always the newest. */
   version?: number;
+  /** When that version was published. Absent for one from before the history was kept. */
+  versionAt?: string;
   /** Which section uses each key, and the sections in order. Absent for a template without sections: all of it always prints. */
   uses?: FieldUse[];
   sections?: { attrs: SectionAttrs }[];
@@ -113,5 +115,7 @@ export interface RunRow {
   message: string;
   // Placeholder keys the data did not fill (known once the draft is rendered).
   missing: MissingField[];
+  // The version its template has now, when it can be made from that and not from the text the batch was started with.
+  templateNow?: number;
 }
 

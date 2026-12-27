@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { effectiveDateChangeText } from "@/lib/live-doc/effective-date-change-text";
 import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
 import { pageFontOf } from "@/lib/templates/page-font-of";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -17,7 +18,7 @@ export async function getEditableDocument(ctx: Ctx, input: unknown) {
   const { documentId } = parseOrThrow(documentRefSchema, input);
   await requirePermission(ctx, "generation", "read");
   const doc = await loadLiveDocument(ctx, documentId);
-  const { live, repaired } = await readDraftLive(ctx, doc);
+  const { live, repaired, mended, date } = await readDraftLive(ctx, doc);
   return {
     id: doc.id,
     title: doc.title,
@@ -30,8 +31,10 @@ export async function getEditableDocument(ctx: Ctx, input: unknown) {
     templateVersion: doc.templateVersion,
     // Set for a document with live fields; the others are edited as HTML.
     live,
-    // Its text shows a mistake of an old template mended, which prints otherwise once it is saved.
+    // It shows something else than it printed last, which prints once it is saved: a mistake of an old template mended (mended), or another effective date (dateNotice says why).
     repaired,
+    mended,
+    dateNotice: date && effectiveDateChangeText(date),
     // What its text says that keeps a draft from being finalised, in words (what-stops-finalising.ts).
     stops: doc.status === "DRAFT" ? await textStops(ctx, doc) : [],
     html: readEditableHtml(doc.content),

@@ -33,7 +33,7 @@ function render(patch: Partial<WizardSigner>, index: number, count: number, orde
       onRemove={() => undefined}
       onPending={() => undefined}
       emailCompany={emailCompany}
-      edit={{ companyId: null, myEmail: "", person: null, loading: false, canSaveContact: true, canUpdateContact: true, canLinkOfficer: true, canReadContacts: true, signerContactIds: [], onSaved: () => undefined }}
+      edit={{ companyId: null, myEmail: "", person: null, loading: false, listFailed: false, canSaveContact: true, canUpdateContact: true, canLinkOfficer: true, canReadContacts: true, signerContactIds: [], onSaved: () => undefined }}
     />,
   );
 }

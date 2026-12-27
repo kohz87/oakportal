@@ -1,5 +1,6 @@
 import { ownValue } from "@/lib/own-value";
 import { fieldInputValue } from "@/lib/live-doc/field-input-value";
+import type { AgreedValue } from "@/lib/live-doc/agreed-value";
 import { isPageOnlyValue } from "@/lib/live-doc/is-page-only-value";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { copyOwner } from "@/lib/live-doc/people/copy-owner";
@@ -28,6 +29,7 @@ import { setOwnAnswer } from "./set-own-answer";
 import { setOwnDocument } from "./set-own-document";
 import { setPersonAnswer } from "./set-person-answer";
 import { setSectionTick } from "./set-section-tick";
+import type { CompanyDefaults } from "./setup-types";
 import type { WizardState } from "./wizard-types";
 
 export type ChangeWith = {
@@ -37,6 +39,11 @@ export type ChangeWith = {
   lists: readonly PersonQuestionSection[];
   // The picks made so far with the values they gave, newest last.
   picks: readonly PickedAnswer[];
+  // What the server filled in where nobody chose, and the agreement the document is for.
+  defaults?: CompanyDefaults;
+  agreementId?: string | null;
+  // What that agreement gives by itself, by field.
+  agreed?: Readonly<Record<string, AgreedValue>>;
 };
 
 // Writes what somebody changed in one document, by box, on the page or with Undo, into the answers of that document, from which it is made. No other document is touched.
@@ -66,6 +73,11 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
     // As this document asks it: another template may have a field of the same name for something else.
     const spec = { ...asked, type: field.type, choices: parseFieldChoices(field.options) };
     const given = ownValue(ownAnswers(state.own, at).masterValues, key) ?? (ownValue(state.masterValues, key)?.trim() || asked.usual) ?? "";
+    // The agreement's own value, back for a blank or with Undo, is nobody's answer: a later one of the agreement prints too.
+    if (field.source === "agreement" && ownValue(known.agreed, key)?.value === field.value) {
+      state = { ...state, own: setOwnAnswer(state.own, at, "masterValues", key, ownValue(state.masterValues, key)?.trim() ? "" : undefined) };
+      continue;
+    }
     // What is kept already and prints this stays as it was typed.
     if (printFieldValue(spec, given).trim() === field.value.trim()) continue;
     state = { ...state, own: setOwnAnswer(state.own, at, "masterValues", key, fieldInputValue(field.value, spec.type)) };
@@ -90,6 +102,8 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
     if (tag === null) continue;
     const order = after.peopleOrder?.[list];
     if (!sameJson(order ?? null, before.peopleOrder?.[list] ?? null)) state = { ...state, own: setOwnAnswer(state.own, at, "peopleOrder", tag, order) };
+    // Who is changed in a list of an agreement is changed for that agreement: it is chosen from then on.
+    if (known.agreementId && isAgreementRepeat(listRepeat(list)) && !(sameJson(order ?? null, before.peopleOrder?.[list] ?? null) && sameJson(people, before.people[list]))) state = { ...state, own: setOwnDocument(state.own, at, { ...ownAnswers(state.own, at), agreementId: known.agreementId }) };
     if (sameJson(people, before.people[list])) continue;
     const section = known.lists.find((one) => one.section === tag);
     // What is asked about the people of an agreement's own list is only in the document.
@@ -100,7 +114,7 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
     const isOnlyMoved = !isAgreementRepeat(listRepeat(list)) && listed.toSorted().join() === now.toSorted().join() && !Object.hasOwn(ownAnswers(state.own, at).people ?? {}, tag);
     if (now.join() !== listed.join() && !isOnlyMoved) {
       const offered = new Set((section?.companies ?? []).filter((one) => one.companyId === companyId).flatMap(offeredTo).map((party) => party.key));
-      const picked = documentAnswers(state, at).people[tag] ?? [];
+      const picked = documentAnswers(state, at, known.defaults).people[tag] ?? [];
       state = { ...state, own: setOwnAnswer(state.own, at, "people", tag, now.map((key) => pickFor(key, picked, offered))) };
     }
     for (const person of people) {
@@ -109,8 +123,8 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
         const now = person.fields["item." + key];
         if (!was || !now || was.fields["item." + key]?.value === now.value) continue;
         const personKey = personRecordKey(person.key);
-        if (formatPersonAnswer(ownValue(documentAnswers(state, at).personAnswers[tag]?.[personKey], key) ?? "", type).text === now.value) continue;
-        state = setPersonAnswer(state, at, { section: tag, personKey, fieldKey: key }, now.value);
+        if (formatPersonAnswer(ownValue(documentAnswers(state, at, known.defaults).personAnswers[tag]?.[personKey], key) ?? "", type).text === now.value) continue;
+        state = setPersonAnswer(state, at, { section: tag, personKey, fieldKey: key }, now.value, known.defaults);
       }
     }
   }

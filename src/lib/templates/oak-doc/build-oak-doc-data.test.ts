@@ -49,10 +49,13 @@ describe("buildOakDocValues", () => {
     expect(values["custom.venue"]).toBe("Boardroom");
     expect(values["custom.time"]).toBe("");
   });
-  it("takes an agreement's dates from the batch, an effective date defaulting to the agreement date", () => {
+  it("takes an agreement's dates from the batch, and no effective date when the agreement gives none", () => {
     const base = { data, askedTags: [], generatedBy: null, directorCount: 0, shareholderCount: 0 };
     const agreement = buildOakDocValues({ ...base, master: { "agreement.date": "1 Dec 2026", "agreement.effectiveDate": "", "agreement.termMonths": "24" } });
-    expect(agreement).toMatchObject({ "agreement.agreementDate": "1 Dec 2026", "agreement.effectiveDate": "1 Dec 2026", "agreement.termMonths": "24", "agreement.term": "2 years" });
+    expect(agreement).toMatchObject({ "agreement.agreementDate": "1 Dec 2026", "agreement.effectiveDate": "", "agreement.termMonths": "24", "agreement.term": "2 years" });
+    // GH15: the agreement's own date was put in silently.
+    expect(buildOakDocDates({ incorporationDate: null, today: new Date("2026-12-01T03:00:00Z"), master: { "agreement.date": "1 Dec 2026", "agreement.effectiveDate": "" } })).not.toHaveProperty(["agreement.effectiveDate"]);
+    expect(buildOakDocDates({ incorporationDate: null, today: new Date("2026-12-01T03:00:00Z"), master: { "agreement.date": "1 Dec 2026", "agreement.effectiveDate": "the date of signing" } })).not.toHaveProperty(["agreement.effectiveDate"]);
     expect(buildOakDocValues({ ...base, master: { "agreement.date": "1 Dec 2026", "agreement.termMonths": "18" } })["agreement.term"]).toBe("18 months");
     expect(buildOakDocValues({ ...base, master: {} })).not.toHaveProperty("agreement.agreementDate");
     expect(buildOakDocDates({ incorporationDate: null, today: new Date("2026-12-01T03:00:00Z"), master: { "agreement.date": "1 Dec 2026", "agreement.effectiveDate": "5 Jan 2027" } })).toMatchObject({

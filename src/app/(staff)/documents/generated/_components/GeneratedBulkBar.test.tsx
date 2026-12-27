@@ -26,7 +26,7 @@ describe("GeneratedBulkBar", () => {
   it("offers no Unarchive for drafts only", () => {
     const html = renderToStaticMarkup(
       <ToastContext.Provider value={TOAST}>
-        <GeneratedBulkBar rows={[DRAFT, { ...DRAFT, id: "x" }]} canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
+        <GeneratedBulkBar rows={[DRAFT, { ...DRAFT, id: "x" }]} canCreate canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
       </ToastContext.Provider>,
     );
     expect(html).toContain(">Archive<");
@@ -37,7 +37,7 @@ describe("GeneratedBulkBar", () => {
   it("offers no Finalise or Archive for archived documents only", () => {
     const html = renderToStaticMarkup(
       <ToastContext.Provider value={TOAST}>
-        <GeneratedBulkBar rows={[ARCHIVED]} canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
+        <GeneratedBulkBar rows={[ARCHIVED]} canCreate canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
       </ToastContext.Provider>,
     );
     expect(html).not.toContain(">Finalise<");
@@ -48,12 +48,12 @@ describe("GeneratedBulkBar", () => {
   it("offers no Delete when the person may not delete", () => {
     const without = renderToStaticMarkup(
       <ToastContext.Provider value={TOAST}>
-        <GeneratedBulkBar rows={[DRAFT]} canUpdate canDelete={false} canSend onDone={NOOP} onClear={NOOP} />
+        <GeneratedBulkBar rows={[DRAFT]} canCreate canUpdate canDelete={false} canSend onDone={NOOP} onClear={NOOP} />
       </ToastContext.Provider>,
     );
     const withIt = renderToStaticMarkup(
       <ToastContext.Provider value={TOAST}>
-        <GeneratedBulkBar rows={[DRAFT]} canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
+        <GeneratedBulkBar rows={[DRAFT]} canCreate canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
       </ToastContext.Provider>,
     );
     expect(without).not.toContain(">Delete<");
@@ -63,7 +63,7 @@ describe("GeneratedBulkBar", () => {
   it("always offers Download and Clear for the ticked documents", () => {
     const html = renderToStaticMarkup(
       <ToastContext.Provider value={TOAST}>
-        <GeneratedBulkBar rows={[FINAL]} canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
+        <GeneratedBulkBar rows={[FINAL]} canCreate canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
       </ToastContext.Provider>,
     );
     expect(html).toContain(">Download<");
@@ -74,7 +74,7 @@ describe("GeneratedBulkBar", () => {
   it("shows nothing while nothing is ticked", () => {
     const html = renderToStaticMarkup(
       <ToastContext.Provider value={TOAST}>
-        <GeneratedBulkBar rows={[]} canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
+        <GeneratedBulkBar rows={[]} canCreate canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
       </ToastContext.Provider>,
     );
     expect(html).not.toContain("selected");

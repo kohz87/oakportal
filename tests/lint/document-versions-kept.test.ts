@@ -14,6 +14,7 @@ const SAME_TEXT: Record<string, string> = {
   "src/server/generation/ensure-generated-pdf.ts": "stores the PDF of an older finalised document that had none",
   "src/server/generation/read-generated-docx.ts": "keeps the Word file made for a download",
   "src/server/generation/rename-generated-document.ts": "only the name",
+  "src/server/generation/sections/renew-batch-item.ts": "only which version of its template an unmade draft takes; making it keeps the version",
   "src/server/generation/signing/remake-batch-draft.ts": "starts an empty draft in the place of a lost one; making it keeps the first version",
   "src/server/generation/signing/set-aside-batch.ts": "takes away empty drafts that were never made",
   "src/server/generation/start-generation-batch.ts": "starts an empty draft; making it keeps the first version",
@@ -24,7 +25,29 @@ const SAME_TEXT: Record<string, string> = {
 // The one text-keeping write that takes only the lock: it changes no text, and nothing out for signing is a draft.
 const FINALISING = "src/server/generation/lock-finalised-document.ts";
 const WRITES = /\.generatedDocument\s*\.(create|update|upsert)/;
-const WRITES_TEXT = /\b(content: (?!"")|contentJson:|liveState:)/;
+const TEXT_PARTS = ["content", "contentJson", "liveState"];
+const parse = (path: string, text = readFileSync(path, "utf8")) => ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+// Whether a file's writes of a document can put text in it (an empty content is none). Only what is written out inside the write itself is believed: with anything taken from elsewhere (a spread, a variable) the answer is yes.
+const writesText = (file: ts.SourceFile): boolean => {
+  let isText = false;
+  const isPlain = (data: ts.Expression): boolean =>
+    ts.isObjectLiteralExpression(data) &&
+    data.properties.every((one) => {
+      if (!(ts.isPropertyAssignment(one) || ts.isShorthandPropertyAssignment(one)) || !(ts.isIdentifier(one.name) || ts.isStringLiteral(one.name))) return false;
+      return !TEXT_PARTS.includes(one.name.text) || (one.name.text === "content" && ts.isPropertyAssignment(one) && ts.isStringLiteral(one.initializer) && one.initializer.text === "");
+    });
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && WRITES.test(node.expression.getText())) {
+      const [args] = node.arguments;
+      const parts = args && ts.isObjectLiteralExpression(args) ? [...args.properties] : [];
+      const data = parts.filter((one) => ["data", "create", "update"].includes(one.name?.getText() ?? ""));
+      if (data.length === 0 || parts.some((one) => one.name === undefined) || !data.every((one) => ts.isPropertyAssignment(one) && isPlain(one.initializer))) isText = true;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return isText;
+};
 
 describe("every version of a generated document is kept", () => {
   const found = listSourceFiles(process.cwd(), "src", isAppSource).map((path) => ({ path, text: readFileSync(path, "utf8") })).filter((file) => WRITES.test(file.text));
@@ -35,8 +58,15 @@ describe("every version of a generated document is kept", () => {
     for (const path of Object.keys(SAME_TEXT)) {
       const file = found.find((item) => item.path === path);
       expect(file, path).toBeDefined();
-      expect(WRITES_TEXT.test(file!.text), path).toBe(false);
+      expect(writesText(parse(path)), path).toBe(false);
     }
+  });
+
+  it("sees text in a write however it gets there, and none in what is only rendered beside it", () => {
+    const of = (text: string) => writesText(parse("zz.ts", text));
+    for (const data of ["{ content: html }", '{ "content": html }', "{ content }", "{ contentJson: json }", "{ liveState }", "{ ...text }", "text", "{ [part]: html }", "{ status, ...(isNew ? { content: html } : {}) }"]) expect(of("tx.generatedDocument.update({ where: { id }, data: " + data + " })"), data).toBe(true);
+    for (const args of ["args", "{ ...args }", "{ where: { id }, data }", '{ where: { id }, create: { status: "DRAFT" }, update: { content: html } }']) expect(of("tx.generatedDocument.upsert(" + args + ")"), args).toBe(true);
+    expect(of('render({ ...doc, content: html }); tx.generatedDocument.updateMany({ where: { id }, data: { docxFileId: file, content: "" } })')).toBe(false);
   });
 
   // The calls of a function's body in the order they are written. sure: it always runs (no if, loop or inner function around it).
@@ -50,7 +80,6 @@ describe("every version of a generated document is kept", () => {
     ts.forEachChild(body, (child) => visit(child, true));
     return calls;
   };
-  const parse = (path: string, text = readFileSync(path, "utf8")) => ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   // The calls of each $transaction callback in a file.
   const transactions = (file: ts.SourceFile) => {
     const found: ReturnType<typeof callsIn>[] = [];
@@ -101,10 +130,11 @@ describe("every version of a generated document is kept", () => {
     expect(steps).not.toContain(-1);
   });
 
-  it("unlocking a document, and saving an agreement, lock its document and check signing before they open it", () => {
+  it("unlocking a document, saving an agreement, and giving it an effective date, its document and check signing before they open it", () => {
     const openings = [
       ["src/server/generation/unlock-generated-document.ts", "tx.generatedDocument.updateMany", "assertNotOutForSigning"],
       ["src/server/agreements/update-agreement-draft.ts", "revertLetterToDraft", "assertNotOutForSigning"],
+      ["src/server/agreements/give-effective-date.ts", "revertLetterToDraft", "assertNotOutForSigning"],
     ] as const;
     for (const [path, opens, check] of openings) {
       const [calls] = transactions(parse(path)).filter((one) => one.some((call) => call.name === opens));
@@ -113,7 +143,7 @@ describe("every version of a generated document is kept", () => {
       expect(steps[2], path).toBeGreaterThan(1);
     }
     const openers = listSourceFiles(process.cwd(), "src", isAppSource).filter((path) => /\brevertLetterToDraft\(tx[,)]/.test(readFileSync(path, "utf8")));
-    expect(openers).toEqual(["src/server/agreements/put-scope-copy.ts", "src/server/agreements/update-agreement-draft.ts"]);
+    expect(openers).toEqual(["src/server/agreements/give-effective-date.ts", "src/server/agreements/put-scope-copy.ts", "src/server/agreements/update-agreement-draft.ts"]);
     // Another scope of work: the same steps on a draft; the letter of an agreement in effect is never opened. assertNoLiveEnvelope refuses more: an envelope not sent yet, and a signed one.
     const path = "src/server/agreements/put-scope-copy.ts";
     const [calls] = transactions(parse(path));

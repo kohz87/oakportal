@@ -123,13 +123,13 @@ function apply(live: LiveDocument, { kind, value, on }: Edit): LiveDocument {
 const known = (state: WizardState, at: DocumentAt, live: LiveDocument, edits: readonly Edit[]) => ({
   shared: SHARED, questions: QUESTIONS, lists: LISTS,
   picks: [
-    ...pickedValues(live.state, QUESTIONS, state, at),
+    ...pickedValues(live.state, QUESTIONS, state, at, {}),
     ...edits.flatMap((one) => (one.kind === "picked nominee" ? [{ key: "nominee.name", answer: { person: one.value, origin: "listed" as const }, values: nominee({ person: one.value }) }] : [])),
   ],
 });
 const at = fc.constantFrom(...EVERY);
 const steps = fc.array(fc.record({ at, edit }), { minLength: 1, maxLength: 6 });
-const read = (state: WizardState, one: DocumentAt) => ({ templateId: one.templateId, word: false, live: make(state, one), record: {}, held: [], asks: [], specs: SPECS, resolutions: null, agreementId: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, title: "ZZ", version: 1, read: {}, seal: null, ids: {} });
+const read = (state: WizardState, one: DocumentAt) => ({ templateId: one.templateId, word: false, live: make(state, one), record: {}, held: [], asks: [], specs: SPECS, resolutions: null, agreementId: null, agreed: {}, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, title: "ZZ", version: 1, read: {}, seal: null, ids: {} });
 
 describe("a change in one document", () => {
   it("is an answer from which that document is made, and the page it was made on reads as before", () => {
@@ -207,6 +207,30 @@ describe("words somebody wrote in a document", () => {
     expect(kept).toContain("my own words");
     for (const secret of ["1,200", "1 Dec 2026", "ZZ1", "ZZ one", "'s home"]) expect(kept).not.toContain(secret);
   });
+});
+
+// Join review, 28 Dec 2026: a blank or "the date of signing" over the agreement's date gave no answer, and Generate then said that something had changed.
+it("the agreement's own date back in its place is nobody's answer, whatever was typed before it", () => {
+  const at = EVERY[0]!;
+  const { state: live } = make(START, at);
+  const key = "agreement.effectiveDate";
+  const shared = [{ key, label: "Effective date", type: "date" as const, choices: [], source: "inferred" as const }];
+  const dated = (value: string, source: "agreement" | "person") => ({ ...live, fieldOrder: [...live.fieldOrder, key], fields: { ...live.fields, [key]: { ...live.fields.bank!, type: "date" as const, value, source } } });
+  const asks = { shared, questions: QUESTIONS, lists: LISTS, picks: [], agreed: { [key]: { value: "1 Jan 2027", sourceNote: null, text: "ZZ", forWords: true } } };
+  const typed = keepChange(START, at, dated("1 Jan 2027", "agreement"), dated("3 Feb 2027", "person"), asks);
+  expect(ownAnswers(typed.own, at).masterValues).toEqual({ [key]: "2027-02-03" });
+  expect(keepChange(typed, at, dated("3 Feb 2027", "person"), dated("1 Jan 2027", "agreement"), asks).own).toEqual(START.own);
+});
+
+it("who changes the order of an agreement's people has chosen that agreement, though it was the only one; nothing else chooses it", () => {
+  const at = EVERY[0]!;
+  const live = make(START, at).state;
+  const signers = [listed("officer:a", ""), listed("officer:b", "")];
+  const before = { ...live, people: { ...live.people, "repeat.signers": signers } };
+  const changed = { ...before, people: { ...before.people, "repeat.signers": signers.slice(0, 1) } };
+  const asks = { shared: SHARED, questions: QUESTIONS, lists: LISTS, picks: [], agreementId: "zz-only" };
+  expect(keepChange(START, at, before, changed, asks).own[at.companyId]?.[at.templateId]?.agreementId).toBe("zz-only");
+  expect(keepChange(START, at, before, before, asks).own).toEqual(START.own);
 });
 
 describe("a batch from the time when its documents shared their answers", () => {

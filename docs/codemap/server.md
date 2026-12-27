@@ -463,6 +463,7 @@ src/server/templates/check-word-template-needs.ts — What a Word template needs
 src/server/templates/count-templates.ts — counts all live templates (needs templates read)
 src/server/templates/create-partial.ts — creates a section with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
+src/server/templates/assert-linked-print.ts — Refuses to publish a template while a section of the library it takes in holds a link that can't print
 src/server/templates/duplicate-template.ts — Independent copy of a template at version 1, with new section ids; a Word template's file is copied to a stored file of its own
 src/server/templates/prepare-template-save.ts — prepareTemplateWrite with the questions of the template's library sections; every template save uses it
 src/server/templates/free-partial-name.ts — The next free reference name
@@ -2168,7 +2169,7 @@ src/server/forms/response-answer-text.test.ts — Tests for responseAnswerText
 src/server/generation/rename-generated-document.ts — Renames a generated document (generation update, audited)
 src/server/generation/archive-generated-document.ts — Archives a draft or finalised document and remembers its earlier status in metadata
 src/server/generation/unarchive-generated-document.ts — Restores an archived document to the status it had before
-src/server/generation/list-document-envelopes.ts — envelope rows now include `completedAt`
+src/server/generation/list-document-envelopes.ts — The envelopes a generated document is in, with every document in each
 src/server/generation/status-before-archive.test.ts — Tests for statusBeforeArchive
 src/server/generation/status-before-archive.ts — The status an archived document had
 tests/integration/clients-mockup-services.test.ts — integration tests for the new services and officer search
@@ -2697,6 +2698,10 @@ src/server/generation/drafts/discard-wizard-drafts.ts — Discards several own d
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
 src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
+src/server/generation/drafts/load-draft-documents.ts — The companies and documents of one unfinished batch, with how far each is, for its row in the list
+src/server/generation/drafts/draft-document-state.ts — Whether somebody wrote in, or answered for, one document of a saved batch
+src/server/generation/drafts/draft-document-state.test.ts — Property test: an answer counts for its own document or company alone
+src/server/generation/drafts/has-answer.ts — True when anything was given in a part of what a draft keeps
 src/server/generation/drafts/wizard-draft-limit.ts — How many of the person's unfinished drafts the list of documents shows
 src/server/generation/drafts/has-older-wizard-drafts.ts — Whether the person has more saved drafts than the list shows
 src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, over nothing another window saved, audited
@@ -2904,6 +2909,7 @@ src/server/companies/shareholder-percentage.test.ts — Shareholder percentage m
 src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
 src/server/agreements/agreement-date-messages.test.ts — Agreement date messages: empty says what is missing, an impossible date shows an example
 src/server/agreements/day-of.ts — A day field for agreements: blank says what is missing, an impossible day gives the shared message
+src/server/agreements/may-start-agreement.ts — Whether this person may start a service agreement in Money
 src/server/calendar/holiday-messages.test.ts — Tests: a blank or made-up holiday date gets one plain message
 src/server/client-services/assign-year.test.ts — First year of assessment must be four digits
 src/server/client-services/roster-search-where.ts — The services a search text matches: service name, company name or UEN
@@ -3016,6 +3022,11 @@ src/server/generation/agreement/load-agreement-people.ts — The signers and aut
 src/server/generation/agreement/load-letter-agreement.ts — The agreement an Oakportal template prints; refuses a document without one
 src/server/generation/agreement/pick-agreement.ts — Which of the company's agreements a document is for: the chosen one, else the only one, else why there is none
 src/server/generation/agreement/with-chosen-agreement.ts — The typed values of a document with the dates and term of its agreement
+src/server/generation/agreement/load-agreed-values.ts — What an agreement gives a document by itself, by field, whatever was typed instead
+src/server/generation/agreement/silent-date-need.ts — What to look at in a draft without live fields that prints an effective date its agreement does not give
+src/server/generation/agreement/load-effective-dates.ts — What can give each of many documents its effective date, read together
+src/server/generation/agreement/agreement-date-texts.ts — An agreement's own effective date and its day of activation, as they print
+src/server/generation/agreement/silent-date-need.test.ts — Test: a Word file is asked about only when it has the field, a text only when it shows the day
 src/server/generation/agreement/chosen-agreements.ts — The answers for each document with the agreement it is made for
 src/server/generation/agreement/find-agreement-id.ts — The agreement of a document: the chosen one, else the one its letter belongs to
 src/server/generation/agreement/read-item-agreement.ts — The agreement a batch item was started with
@@ -3383,9 +3394,10 @@ src/server/generation/live/make-live-item.ts — The live document of one batch 
 src/server/generation/live/pick-live-answer.ts — The values a picked person or fee gives a live document; saves nothing
 src/server/generation/live/pick-live-people.ts — One person to add to a list of a live draft; saves nothing
 src/server/generation/live/print-live-html.ts — The printable page of a live document
+src/server/generation/live/print-opened-draft.ts — A file of a draft that opens otherwise than it was printed last, made as it opens
 src/server/generation/live/read-stored-live.ts — The live text and values of a stored document or version, checked; null for one that is not live (an older document, a Word file)
-src/server/generation/live/read-draft-live.ts — The live text of a draft, without the mistakes of an old conversion, and whether it had any
-src/server/generation/live/unseen-repair-problem.ts — Why a draft whose repair changes what prints may not be finalised before somebody opened and saved it
+src/server/generation/live/read-draft-live.ts — The live text of a draft as it opens: without the mistakes of an old conversion, with today's effective date, and what that changed
+src/server/generation/live/unseen-repair-problem.ts — Why a draft that opens otherwise than it was printed last may not be finalised before somebody opened and saved it
 src/server/generation/live/repair-draft.ts — A made document and its library sections without the mistakes of an old conversion, when it is made and when it is opened
 src/server/generation/live/refresh-letter-values.ts — Reads the values of a live engagement letter again, from its agreement and the company's records, into the letter's own text
 src/server/generation/live/refresh-live-people.ts — A live document with everybody as the records have them now, and who has left
@@ -3595,6 +3607,7 @@ src/server/generation/versions/keep-document-version.ts — Last step: keeps the
 src/server/generation/versions/lock-generated-document.ts — Locks one generated document's row until the transaction ends
 src/server/generation/versions/find-newest-version-number.ts — The number of a document's newest version, 0 when none is kept
 src/server/generation/versions/list-document-versions.ts — A document's versions, newest first, with who saved each
+src/server/generation/versions/load-renewals.ts — When documents took a newer text of their template, and that in words
 src/server/generation/versions/get-document-version.ts — One version of a document or NotFound
 src/server/generation/versions/compare-document-versions.ts — What differs between two versions, from the older to the newer
 src/server/generation/versions/read-version-blocks.ts — The words of one version to compare, or null when its Word file cannot be read
@@ -3838,3 +3851,5 @@ src/server/recycle-bin/list-bin-groups.ts — What went to the recycle bin toget
 src/server/generation/find-gone-templates.ts — Which of some templates cannot be used any more, with name and why
 src/server/generation/list-template-problems.ts — Why some templates cannot be made for lack of a section, for automations
 src/server/generation/sections/find-missing-sections.ts — The sections a document would lack, by name and why
+src/server/generation/sections/newer-template-helps.ts — The version a template has now, when a document can be made from it and not from the text its batch began with
+src/server/generation/sections/renew-batch-item.ts — Takes the template of one document of a batch as it is now, with the same answers and people

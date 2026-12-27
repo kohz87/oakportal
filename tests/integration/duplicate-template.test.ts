@@ -72,7 +72,7 @@ describe("duplicating a template", () => {
 
   it("copies everything but the name, id and version, at version 1, with one audit entry", async () => {
     const user = await person("dup-equal");
-    const made = await createTemplate(user.ctx, { name: "ZZ UX TEST Notice", description: "Made up", category: "NOTICE", pageSize: "LETTER", contentJson: { type: "doc", content: [paragraph(text("{{custom.venue}} {{> zz-scope}}"))] } });
+    const made = await createTemplate(user.ctx, { name: "ZZ UX TEST Notice", description: "Made up", category: "NOTICE", pageSize: "LETTER", contentJson: { type: "doc", content: [paragraph(text("{{custom.venue}}")), paragraph(text("{{> zz-scope}}"))] } });
     await saveTemplateFieldTypes(user.ctx, { templateId: made.value.id, fields: [{ key: "custom.venue", valueType: "choice", options: ["Office", "Online"] }] });
     await db.documentTemplate.update({
       where: { id: made.value.id },

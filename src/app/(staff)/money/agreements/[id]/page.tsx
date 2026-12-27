@@ -12,6 +12,8 @@ import { loadAgreement } from "@/server/agreements/load-agreement";
 import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
 import { loadReplaceChoices } from "@/server/agreements/load-replace-choices";
 import { loadWhoSignsAgreement } from "@/server/agreements/load-who-signs-agreement";
+import { BatchWaiting } from "../_components/BatchWaiting";
+import { batchBackHref } from "../_lib/batch-back-href";
 import { AgreementActivationCard } from "./_components/AgreementActivationCard";
 import { AgreementDraftEditor } from "./_components/AgreementDraftEditor";
 import { AgreementItemsCard } from "./_components/AgreementItemsCard";
@@ -23,8 +25,9 @@ import { ScopeProblemsCard } from "./_components/ScopeProblemsCard";
 export const metadata: Metadata = { title: "Service agreement · Oakportal" };
 
 // One service agreement: its terms, services and fees (editable while a draft), the letter, signing and activation.
-export default async function Page(props: { params: Promise<{ id: string }> }) {
+export default async function Page(props: { params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await props.params;
+  const batch = batchBackHref((await props.searchParams)?.back);
   let ctx: Ctx;
   try {
     ctx = await requireCtx();
@@ -57,11 +60,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHead
-        back="/money/agreements"
+        back={batch ?? "/money/agreements"}
         breadcrumb={<Link href={"/companies/" + view.primaryCompanyId + "?tab=billing&more=1#billing-fees"}>{view.primaryCompanyName}</Link>}
         title="Service agreement"
         subtitle={view.documentTitle}
       />
+      {batch ? <BatchWaiting href={batch} isStarted /> : null}
       <div className="grid min-340">
         <AgreementSummaryCard view={view} people={people} />
         <AgreementActivationCard view={view} />

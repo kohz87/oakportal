@@ -17,6 +17,8 @@ import type { GeneratedRow } from "./GeneratedTable";
 export interface GeneratedBulkBarProps {
   /** The ticked rows: made documents, and generations that have made nothing yet, which can only be discarded. */
   rows: readonly GeneratedRow[];
+  /** Who may make documents may also discard an unfinished generation (delete-wizard-draft.ts). */
+  canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
   canSend: boolean;
@@ -40,7 +42,7 @@ const MIN_REASON = 3;
 const UNREACHABLE = "Couldn't reach the server. Try again.";
 
 // The actions for the ticked rows. Only Delete is red; what is unfinished is discarded, in a plain button that says how many. A generation that has made nothing yet has nothing to finalise, archive, download, send or delete: it is left out of those and only discarded, and the bar says so. Each action says what it did to each document (the result dialog lists the ones left alone or refused).
-export function GeneratedBulkBar({ rows: ticked, canUpdate, canDelete, canSend, onDone, onClear }: GeneratedBulkBarProps) {
+export function GeneratedBulkBar({ rows: ticked, canCreate, canUpdate, canDelete, canSend, onDone, onClear }: GeneratedBulkBarProps) {
   const toast = useToast().toast;
   const router = useRouter();
   const rows = ticked.filter((row) => row.step === undefined);
@@ -153,7 +155,7 @@ export function GeneratedBulkBar({ rows: ticked, canUpdate, canDelete, canSend, 
               {busy === "delete" ? BUSY_LABEL.delete : unmade.length > 0 ? "Delete " + countNoun(count, "document") : "Delete"}
             </Button>
           ) : null}
-          {unmade.length > 0 ? (
+          {canCreate && unmade.length > 0 ? (
             <Button size="sm" disabled={busy !== null} onClick={() => setConfirm("discard")}>
               {busy === "discard" ? BUSY_LABEL.discard : "Discard " + unmade.length + " unfinished"}
             </Button>
@@ -161,7 +163,7 @@ export function GeneratedBulkBar({ rows: ticked, canUpdate, canDelete, canSend, 
           <Button size="sm" variant="ghost" disabled={busy !== null} onClick={onClear}>
             Clear
           </Button>
-          {count > 0 && unmade.length > 0 ? <span className="foot-note">{unmade.length + " not generated yet: can only be discarded"}</span> : null}
+          {count > 0 && unmade.length > 0 ? <span className="foot-note">{unmade.length + (canCreate ? " not generated yet: can only be discarded" : " not generated yet: left out")}</span> : null}
         </BulkBar>
       ) : null}
       <ConfirmDialog

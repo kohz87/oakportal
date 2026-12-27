@@ -10,6 +10,7 @@ vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("@/server/connectors/find-connector-in-use", () => ({ findConnectorInUse: async () => ({ connector: null }) }));
 vi.mock("../../_shared/read-company-scope", () => ({ readCompanyScope: async () => world.bar }));
 vi.mock("@/server/generation/signing/may-send-for-signing", () => ({ maySendForSigning: async () => true }));
+vi.mock("@/server/agreements/may-start-agreement", () => ({ mayStartAgreement: async () => true }));
 vi.mock("@/server/generation/find-generation-company", () => ({ findGenerationCompany: async () => null }));
 vi.mock("@/server/generation/list-generation-sources", () => ({ listGenerationSources: async () => ({ templates: [], companies: world.companies, presets: [] }) }));
 vi.mock("@/server/generation/drafts/find-made-from-draft", () => ({ findMadeFromDraft: async (_ctx: unknown, id: string) => (id === "made" ? "g1" : null) }));

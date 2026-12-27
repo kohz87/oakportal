@@ -149,6 +149,25 @@ describe("a missing section and a made document (integration)", () => {
     expect(await db.generatedDocument.count({ where: { workspaceId: t.workspaceId } })).toBe(0);
   });
 
+  // Regression: a section moved from Oakcloud, whose name has capitals, printed as its code.
+  it("a section named with capitals prints its words; a link that can't print is refused with its name, at Publish and for a template that has it already", async () => {
+    const t = await fixture("guard-code");
+    await t.clause("ZZ_Bank_Terms", "", "ZZ capital words");
+    const values = { templateIds: [t.template.id], companyIds: [t.company.id], fillDefaults: true, masterValues: { "resolution.date": "2026-12-26" } };
+    await t.publish(doc(section("a", [line("{{> ZZ_Bank_Terms}}")])));
+    const { batchId, items } = await startGenerationBatch(t.ctx, values);
+    await generateBatchItem(t.ctx, { batchId, itemId: items[0]!.itemId });
+    const { content } = await db.generatedDocument.findUniqueOrThrow({ where: { id: items[0]!.documentId } });
+    expect(content).toContain("ZZ capital words");
+    expect(content).not.toMatch(/\{\{|&gt;/);
+    const stray = doc(section("a", [line("ZZ see {{> ZZ_Bank_Terms}} here")]));
+    await expect(t.publish(stray)).rejects.toThrow("“ZZ_Bank_Terms” can't print where it stands in “ZZ a”");
+    await db.documentTemplate.update({ where: { id: t.template.id }, data: { contentJson: stray as Prisma.InputJsonValue } });
+    const before = await db.generatedDocument.count({ where: { workspaceId: t.workspaceId } });
+    await expect(startGenerationBatch(t.ctx, values)).rejects.toThrow("ZZ_Bank_Terms");
+    expect(await db.generatedDocument.count({ where: { workspaceId: t.workspaceId } })).toBe(before);
+  });
+
   it("a document that says a section is missing can't be finalised, also with a mark inside the notice", async () => {
     const t = await fixture("guard-notice");
     const { batchId, items } = await startGenerationBatch(t.ctx, { templateIds: [t.template.id], companyIds: [t.company.id], fillDefaults: true, masterValues: { "resolution.date": "2026-12-26" } });

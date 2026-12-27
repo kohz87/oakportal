@@ -10,6 +10,8 @@ import { runPrepareDocumentStep, NEEDS_COMPANY_TEXT } from "@/server/automations
 import { startBatchOnce } from "@/server/automations/actions/documents/start-batch-once";
 import { resumeStepWithCompany } from "@/server/automations/resume-step-with-company";
 import { problemsForPrepareDocument } from "@/server/automations/problems-for-prepare-document";
+import { getAutomationRun } from "@/server/automations/get-automation-run";
+import { listDocumentVersions } from "@/server/generation/versions/list-document-versions";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { claimedRecordStep } from "./helpers/claimed-record-step";
 import { AUTOMATION_GRANTS, makeBuilderFixture } from "./helpers/make-builder-fixture";
@@ -30,8 +32,8 @@ beforeEach(() => {
 });
 
 // A staff member who can also read and choose companies, so "Choose company" can be tried.
-async function setup(label: string) {
-  const fx = await makeBuilderFixture(label, [...AUTOMATION_GRANTS, ["companies", "READ"]]);
+async function setup(label: string, more: typeof AUTOMATION_GRANTS = []) {
+  const fx = await makeBuilderFixture(label, [...AUTOMATION_GRANTS, ["companies", "READ"], ...more]);
   workspaces.push(fx.workspaceId);
   return fx;
 }
@@ -135,6 +137,71 @@ describe("prepare a document", () => {
     expect(await db.documentGenerationBatch.count({ where: { id: batchId } })).toBe(1);
     expect(await db.generatedDocument.count({ where: { workspaceId: fx.workspaceId, templateId: template.id } })).toBe(1);
     expect((await db.generatedDocument.findFirstOrThrow({ where: { id: retry.outputRef } })).status).toBe("DRAFT");
+  });
+
+  // Regression: a step whose template could not be printed was refused on every Retry, also when the template was put right.
+  it("a template that was put right in Setup is taken as it is now by the retry", async () => {
+    const fx = await setup("prep-renew", [["generation", "READ"]]);
+    const text = (value: string) => ({ type: "paragraph", content: [{ type: "text", text: value }] });
+    const contentOf = (...lines: string[]) => ({ type: "doc", content: [{ type: "oakSection", attrs: newSectionAttrs("open", "ZZ open", "on"), content: lines.map(text) }] });
+    await db.templatePartial.create({ data: { workspaceId: fx.workspaceId, name: "zz-inner", displayName: "ZZ inner", content: "<p>inner words</p>", contentJson: { type: "doc", content: [text("inner words")] }, placeholders: [], createdById: fx.staff.userId } });
+    const [plain, stray, right] = [contentOf("Dear {{client_name}}"), contentOf("Dear {{client_name}}", "ZZ see {{> zz-inner}} here"), contentOf("Dear {{client_name}}", "{{> zz-inner}}")];
+    const template = await db.documentTemplate.create({ data: { workspaceId: fx.workspaceId, name: "ZZ UX TEST Renew", content: "", contentJson: plain, createdById: fx.staff.userId, isActive: true, placeholders: [] } });
+    const { category, compositionType, pageSize, name, version } = template;
+    const keep = (at: number, contentJson: object) => db.documentTemplateVersion.create({ data: { workspaceId: fx.workspaceId, templateId: template.id, version: at, name, category, compositionType, pageSize, content: "", contentJson, reason: "EDITED" } });
+    const response = await fx.addResponse({ answers: { client_name: "ZZ UX TEST Client" }, companyId: fx.staff.company.id });
+    const step = await prepareStep(fx, response.id, template.id);
+    pdf.htmlToPdf.mockRejectedValueOnce(new Error("ZZ UX TEST render failed"));
+    await expect(runPrepareDocumentStep(step.adapterInput)).rejects.toThrow();
+    // The text it was started with is one that was stored before such a link was refused.
+    await db.documentTemplateVersion.deleteMany({ where: { templateId: template.id } });
+    await keep(version, stray);
+    await db.documentTemplate.update({ where: { id: template.id }, data: { contentJson: stray } });
+    await expect(runPrepareDocumentStep(step.adapterInput)).rejects.toThrow("stands among other words");
+    await db.documentTemplate.update({ where: { id: template.id }, data: { contentJson: right, version: version + 1 } });
+    await keep(version + 1, right);
+
+    const out = await runPrepareDocumentStep(step.adapterInput);
+    const { content } = await db.generatedDocument.findUniqueOrThrow({ where: { id: out.outputRef! } });
+    expect(content).toContain("inner words");
+    expect(content).toContain("ZZ UX TEST Client");
+    expect(await db.generatedDocument.count({ where: { workspaceId: fx.workspaceId } })).toBe(1);
+
+    // Whoever looks at the run or at the document's history reads that it is another text than the one the batch was started with.
+    const told = "Made from version " + (version + 1) + " of the template; version " + version + " couldn't be printed";
+    expect((await listDocumentVersions(fx.staff.ctx, out.outputRef!)).map(({ renewed }) => renewed)).toEqual([told]);
+    await db.automationStepRun.updateMany({ where: { runId: step.adapterInput.runId }, data: { status: "SUCCEEDED", outputKind: out.outputKind, outputRef: out.outputRef } });
+    expect((await getAutomationRun(fx.staff.ctx, { runId: step.adapterInput.runId })).steps[0]!.outputFrom).toBe(told);
+  });
+
+  // Regression: the retry took a text that asks for more than the step gives, and ended as done with "chair" printed in the draft.
+  it("a template that was put right is taken only when a new step could take it", async () => {
+    const fx = await setup("prep-renew-checks");
+    const contentOf = (...lines: string[]) => ({ type: "doc", content: [{ type: "oakSection", attrs: newSectionAttrs("open", "ZZ open", "on"), content: lines.map((value) => ({ type: "paragraph", content: [{ type: "text", text: value }] })) }] });
+    await db.templatePartial.create({ data: { workspaceId: fx.workspaceId, name: "zz-inner", displayName: "ZZ inner", content: "<p>inner words</p>", contentJson: { type: "doc", content: contentOf("inner words").content[0]!.content }, placeholders: [], createdById: fx.staff.userId } });
+    const stray = contentOf("Dear {{client_name}}", "ZZ see {{> zz-inner}} here");
+    const template = await db.documentTemplate.create({ data: { workspaceId: fx.workspaceId, name: "ZZ UX TEST Renew checks", content: "", contentJson: contentOf("Dear {{client_name}}"), createdById: fx.staff.userId, isActive: true, placeholders: [] } });
+    const { category, compositionType, pageSize, name, version } = template;
+    const response = await fx.addResponse({ answers: { client_name: "ZZ UX TEST Client" }, companyId: fx.staff.company.id });
+    const step = await prepareStep(fx, response.id, template.id);
+    pdf.htmlToPdf.mockRejectedValueOnce(new Error("ZZ UX TEST render failed"));
+    await expect(runPrepareDocumentStep(step.adapterInput)).rejects.toThrow();
+    await db.documentTemplateVersion.deleteMany({ where: { templateId: template.id } });
+    const keep = async (at: number, contentJson: object) => {
+      await db.documentTemplateVersion.create({ data: { workspaceId: fx.workspaceId, templateId: template.id, version: at, name, category, compositionType, pageSize, content: "", contentJson, reason: "EDITED" } });
+      await db.documentTemplate.update({ where: { id: template.id }, data: { contentJson, version: at } });
+    };
+    await keep(version, stray);
+    await keep(version + 1, contentOf("Dear {{client_name}}", "{{> zz-inner}}", "ZZ chair {{chair}} signs"));
+    const item = () => db.documentGenerationBatchItem.findFirstOrThrow({ where: { workspaceId: fx.workspaceId } });
+    await expect(runPrepareDocumentStep(step.adapterInput)).rejects.toThrow("Map these placeholders in the step: chair.");
+    expect(await item()).toMatchObject({ templateVersion: version });
+    const run = (chair: string) => runPrepareDocumentStep({ ...step.adapterInput, config: { templateIds: [template.id], values: { client_name: "answer:client_name", chair } } });
+    await expect(run("answer:nobody")).rejects.toThrow("There is no answer yet for: chair.");
+    expect(await item()).toMatchObject({ templateVersion: version });
+    // Mapped since, the new question has its answer too, though the batch was started without it.
+    const { content } = await db.generatedDocument.findUniqueOrThrow({ where: { id: (await run("const:ZZ Chairperson")).outputRef! } });
+    expect(content.replace(/<[^>]*>/g, "")).toContain("ZZ chair ZZ Chairperson signs");
   });
 
   it("starting the same batch twice makes one batch (the second meets the unique id)", async () => {

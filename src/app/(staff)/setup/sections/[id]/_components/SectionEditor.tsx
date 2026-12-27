@@ -4,7 +4,9 @@ import { useState, type ReactNode } from "react";
 import { Button, ButtonLink, PageHead, Pill, UnsavedChangesGuard, useToast } from "@/components/ui";
 import { LibraryEditor } from "@/components/editor/LibraryEditor";
 import type { PartialOption } from "@/components/editor/PartialMenu";
+import { ZoomControl } from "@/components/editor/sheets/ZoomControl";
 import { selectedSignature } from "@/components/editor/selected-signature";
+import type { SeenZoom } from "@/lib/templates/sheets/sheet-zoom";
 import type { SectionUsers } from "@/server/templates/library/list-section-users";
 import { SignatureSettings } from "../../../templates/[id]/_components/SignatureSettings";
 import { sectionUsersText } from "../../_lib/section-users-text";
@@ -44,6 +46,7 @@ export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, vers
   const { toast } = useToast();
   const { values, open, set, dirty, error, pending, resets, save } = useSectionForm({ id, loaded, hasDraft, version, draftSavedAt });
   const [asking, setAsking] = useState(false);
+  const [seen, setSeen] = useState<SeenZoom | null>(null);
   const used = sectionUsersText(users);
   const settled = word ? "Still a Word file. Write its wording here, then publish it." : "Published. Documents already made never change.";
   const isOld = oldText !== null && !hasDraft;
@@ -84,6 +87,7 @@ export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, vers
         numberStop={values.settings.numberStop}
         repeat={values.settings.repeat}
         heading={values.header ?? ""}
+        onSeen={setSeen}
         side={(editor) => {
           const signature = canUpdate && editor && selectedSignature(editor.state);
           return (
@@ -102,10 +106,15 @@ export function SectionEditor({ id, title, loaded, oldText, word, hasDraft, vers
           ) : (
             <p className="tpl-status" role="status">{isOld ? "Older text. Check it, then publish it, so that templates can print it." : dirty || hasDraft ? "Not published yet." : settled}</p>
           )}
+          <ZoomControl seen={seen} />
           {dirty ? <Button disabled={pending} onClick={() => save("draft", () => toast("Draft saved."))}>Save draft</Button> : null}
           <Button variant="primary" disabled={pending || !(dirty || hasDraft || isOld)} onClick={askToPublish}>Publish</Button>
         </div>
-      ) : null}
+      ) : (
+        <div className="tpl-zoom-row">
+          <ZoomControl seen={seen} />
+        </div>
+      )}
       <PublishDialog open={asking} users={users} onConfirm={publish} onCancel={() => setAsking(false)} />
     </>
   );

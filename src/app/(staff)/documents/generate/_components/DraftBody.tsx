@@ -10,21 +10,18 @@ import { LetterNotMade } from "../../_lib/LetterNotMade";
 import { DocumentEditor } from "../../generated/[id]/_components/DocumentEditor";
 import { WordDocumentEditorLoader } from "../../generated/[id]/_components/WordDocumentEditorLoader";
 import { LiveEditor } from "../../generated/[id]/edit/_components/LiveEditor";
+import { DraftStops } from "./DraftStops";
 
 // The editor a made draft has: one with live fields beside its questions and sections, a Word document in the Word editor, an older one in the text editor. What keeps it from being finalised whatever is
-// filled in stands above it.
+// filled in stands above it, with the way to a place in its text.
 export async function DraftBody({ ctx, doc }: { ctx: Ctx; doc: Awaited<ReturnType<typeof getEditableDocument>> }) {
-  const stops = doc.stops.map((stop) => (
-    <p key={stop} className="form-error full" role="alert">
-      {stop}
-    </p>
-  ));
+  const stops = <DraftStops stops={doc.stops} isWord={doc.isWord} />;
   if (doc.live) {
     const beside = await loadLiveEditor(ctx, { documentId: doc.id, companyId: doc.companyId, live: doc.live });
     return (
       <>
         {stops}
-        <LiveEditor key={doc.id} documentId={doc.id} revision={doc.revision} live={doc.live} repaired={doc.repaired} stops={doc.stops} userId={ctx.userId} {...beside} />
+        <LiveEditor key={doc.id} documentId={doc.id} revision={doc.revision} live={doc.live} mended={doc.mended} dateNotice={doc.dateNotice} stops={doc.stops} userId={ctx.userId} {...beside} />
       </>
     );
   }

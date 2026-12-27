@@ -4,11 +4,13 @@ import { useState, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/useToast";
 import { liveSectionNodes } from "@/lib/live-doc/live-section-nodes";
+import { joinNames } from "@/lib/labels/join-names";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { changedTemplates } from "../_lib/changed-templates";
 import type { DocumentAt } from "../_lib/document-at";
 import { documentStops } from "../_lib/document-stops";
 import { isResolutionSection } from "@/lib/templates/resolutions/is-resolution-section";
+import { isStuckTemplate } from "../_lib/is-stuck-template";
 import { keepAsOwn } from "../_lib/keep-as-own";
 import { leaveOutResolutions } from "../_lib/leave-out-resolutions";
 import { leaveOutSection } from "../_lib/leave-out-section";
@@ -58,7 +60,10 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
   };
   const shown = company.documents.find((one) => one.templateId === at.templateId);
   const lost = shown?.lost ?? false;
-  const other = documentStops({ problems: company.problems.filter(({ given, sectionId }) => !given && !sectionId) }, at.templateId);
+  const bad = shown?.unprintable ?? [];
+  const changed = changedTemplates(state, { [at.companyId]: company });
+  const isStuck = (id: string) => id === at.templateId && isStuckTemplate(state, company, id);
+  const other = documentStops({ problems: company.problems.filter(({ given, sectionId, text }) => !given && !sectionId && !(text && isStuck(at.templateId))) }, at.templateId);
   const again = (next: (now: WizardState) => WizardState) => {
     change(next);
     void documents.read(at.companyId);
@@ -88,14 +93,22 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
           {message}
         </SetupNotice>
       ))}
-      {changedTemplates(state, { [at.companyId]: company }).map((id) => (
+      {changed.filter(isStuck).map((id) => (
+        <SetupNotice key={id} alert action="Use the template as it is now" onAction={() => readAgain(id)}>
+          <b>{templateName(id)}</b> was changed in Setup after this batch was started, and no document can be made from the text from before. Your answers and the people you picked stay.
+        </SetupNotice>
+      ))}
+      {changed.filter((id) => !isStuck(id)).map((id) => (
         <SetupNotice key={id} action="Read it again" onAction={() => readAgain(id)}>
           <b>{templateName(id)}</b> was changed in Setup after this batch was started. You still see the text from before, and it is what will be made. Reading it again keeps your answers and switches its sections as it says.
         </SetupNotice>
       ))}
       {lost ? (
         <SetupNotice alert action="Start from the new text" onAction={() => ask("Start from the new text?", [nameOf(at)], () => documents.forget((one) => one.companyId === at.companyId && one.templateId === at.templateId))}>
-          What you wrote in this document was for another text of its template, so the two could not be joined. You see your own version. Copy what you need, then start from the text as it is now.
+          {bad.length > 0
+            ? "You wrote in " + joinNames(bad.map((name) => "“" + name + "”")) + ", beside a place that can't be printed, so it could not be joined with the text its template has now."
+            : "What you wrote in this document was for another text of its template, so the two could not be joined."}{" "}
+          You see your own version. Copy what you need, then start from the text as it is now.
         </SetupNotice>
       ) : null}
       {company.problems.filter(({ given, templateId }) => given && templateId === at.templateId).map(({ message }) => (

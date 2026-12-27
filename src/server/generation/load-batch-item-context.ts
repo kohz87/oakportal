@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import { EFFECTIVE_DATE_KEY } from "@/lib/templates/agreement/is-signing-words";
 import { noResolutionPlaceText } from "@/lib/templates/resolutions/no-resolution-place-text";
 import { readItemResolutions } from "@/lib/templates/resolutions/read-item-resolutions";
 import { readItemArrangement } from "@/lib/templates/sections/read-item-arrangement";
@@ -44,7 +45,11 @@ export async function loadBatchItemContext(ctx: Ctx, batchId: string, itemId: st
   const mine = sources.find((one) => one.id === document.id)!;
   // The text of its template may not be the one it was started with (load-batch-templates.ts).
   if (mine.list === null && readItemResolutions(item.configuration)) throw new ValidationError(noResolutionPlaceText(mine.template.name));
+  // An engagement letter has its agreement's values in its batch; what became of the agreement since (its day of activation) is read from it.
+  const letterOf = await db.serviceAgreement.findFirst({ where: { generatedDocumentId: document.id }, select: { id: true } });
+  // The effective date in its batch is a copy of the agreement's, which nobody typed.
+  const typed = letterOf ? { ...mine.master, [EFFECTIVE_DATE_KEY]: readOwnValues(item.configuration)[EFFECTIVE_DATE_KEY] ?? "" } : mine.master;
   // master: the shared values, with those a person typed for this document only and those of the agreement chosen for it.
-  return { master: await withChosenAgreement(ctx, mine.master, readItemAgreement(item.configuration)), item, template: mine.template, templates: sources.map((one) => one.template), partials: new Map(sources.flatMap((one) => [...one.partials])), document: { ...document, companyId: document.companyId } };
+  return { master: await withChosenAgreement(ctx, typed, letterOf?.id ?? readItemAgreement(item.configuration)), item, template: mine.template, templates: sources.map((one) => one.template), partials: new Map(sources.flatMap((one) => [...one.partials])), document: { ...document, companyId: document.companyId } };
 }
 

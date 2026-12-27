@@ -3,6 +3,7 @@ import { DecorationSet } from "@tiptap/pm/view";
 import type { PageMargins } from "@/lib/templates/template-page-css";
 import type { SheetBox } from "@/lib/templates/sheets/sheet-box";
 import type { PrintedCopy, SheetBreak, SheetCut } from "@/lib/templates/sheets/sheet-types";
+import { sheetZoom, type SeenZoom, type SheetZoom } from "@/lib/templates/sheets/sheet-zoom";
 import { sumSheets } from "@/lib/templates/sheets/sum-sheets";
 import { drawSheets } from "./draw-sheets";
 import { hasCutTables } from "./has-cut-tables";
@@ -16,6 +17,7 @@ import { CUT, putOwnCut, type OwnCut } from "./put-own-cut";
 import { putOwnRoom, type OwnRoom } from "./put-own-room";
 import { SHEET_ROOMS } from "./sheet-rooms";
 import { sheetStyle } from "./sheet-style";
+import { topLine } from "./top-line";
 import { takeOutOwnCuts } from "./take-out-own-cuts";
 import { takeOutOwnRooms } from "./take-out-own-rooms";
 
@@ -27,9 +29,12 @@ export type SheetSetting = {
   footer: string;
   // What it prints now, and what that depends on beside the text of the editor.
   copy: (follows: boolean) => Promise<PrintedCopy>;
+  // How large somebody wants the sheets, and who is told how large they are.
+  zoom?: SheetZoom;
+  onSeen?: (seen: SeenZoom) => void;
 };
 export type SheetParts = { name: string; room: HTMLElement; paper: HTMLElement; layer: HTMLElement; style: HTMLStyleElement };
-export type RunningSheets = { follow: () => void; destroy: () => void };
+export type RunningSheets = { follow: () => void; resize: () => void; destroy: () => void };
 
 // The breaks follow this long after the last letter, and this long after the first at most.
 const PAUSE = 400;
@@ -51,15 +56,21 @@ export function runSheets(editor: Editor, { name, room, paper, layer, style }: S
   let isRuling = false;
   let isStale = false;
   let isGone = false;
+  let seen: SeenZoom | null = null;
+  // The width the sheets were laid out for, and the line that stood at the top of the window then.
+  let wide = 0;
+  let keep: (() => void) | null = null;
   const { view } = editor;
   const nameOf = (index: number) => name + "-" + index;
 
   // Sets every room so that its page starts on its sheet, and the sheets under the text.
   const settle = () => {
     if (isGone || view.isDestroyed || room.clientWidth === 0) return;
-    const { box, header, footer } = get();
-    const zoom = Math.min(1, room.clientWidth / box.width);
-    const flow = zoom < LEAST;
+    const { box, header, footer, zoom: wish = 1, onSeen } = get();
+    const fit = room.clientWidth / box.width;
+    const zoom = sheetZoom(wish, fit);
+    const flow = fit < LEAST;
+    if (seen?.zoom !== zoom || seen.fit !== fit) onSeen?.((seen = { zoom, fit, flow }));
     paper.style.zoom = flow || zoom === 1 ? "" : String(zoom);
     paper.style.setProperty("--oak-line", flow || zoom === 1 ? "0px" : -1 / (zoom * window.devicePixelRatio) + "px");
     paper.toggleAttribute("data-flow", flow);
@@ -90,6 +101,7 @@ export function runSheets(editor: Editor, { name, room, paper, layer, style }: S
       break;
     }
     paper.dataset.pages = String(pages);
+    wide = room.clientWidth;
   };
 
   const put = (found: { breaks: SheetBreak[]; cuts: SheetCut[]; pages: number }) => {
@@ -150,8 +162,20 @@ export function runSheets(editor: Editor, { name, room, paper, layer, style }: S
     timer = setTimeout(() => void rule(), Math.max(0, Math.min(PAUSE, waitingSince + MOST - performance.now())));
   };
 
+  // The page scrolled: not by a change of width, whose sheets are still to come.
+  const look = () => {
+    if (!view.isDestroyed && room.clientWidth === wide) keep = topLine(view);
+  };
+  window.addEventListener("scroll", look, { passive: true });
+
   // Everything that makes the text higher or lower is seen here before it is painted.
-  const watcher = new ResizeObserver(settle);
+  const watcher = new ResizeObserver(() => {
+    // Another width moves everything, and by now it has: the line that was at the top before comes back there.
+    const back = wide !== 0 && room.clientWidth !== wide ? keep : null;
+    settle();
+    if (back) back();
+    else look();
+  });
   watcher.observe(view.dom);
   watcher.observe(room);
   view.dom.addEventListener("compositionend", composed);
@@ -160,10 +184,17 @@ export function runSheets(editor: Editor, { name, room, paper, layer, style }: S
   void rule();
   return {
     follow: wait,
+    // The pages start where they did: the ruler has no zoom.
+    resize: () => {
+      const back = topLine(view);
+      settle();
+      back?.();
+    },
     destroy: () => {
       isGone = true;
       clearTimeout(timer);
       watcher.disconnect();
+      window.removeEventListener("scroll", look);
       view.dom.removeEventListener("compositionend", composed);
       paper.removeEventListener("click", press);
       ruler?.destroy();

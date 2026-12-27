@@ -25,6 +25,7 @@ import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { renderBatchItem } from "@/server/generation/render-batch-item";
 import { renderDocumentDocx } from "@/server/generation/render-document-docx";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
+import { listDocumentVersions } from "@/server/generation/versions/list-document-versions";
 import { convertWordTemplate } from "@/server/templates/convert-word/convert-word-template";
 import { getConversion } from "@/server/templates/convert-word/get-conversion";
 import { planTemplateSwitch } from "@/server/templates/switch/plan-template-switch";
@@ -232,6 +233,32 @@ describe.skipIf(!existsSync(chromePath()))("an engagement letter from an Oakport
     const warnings = (await validateEnvelopeForSend(staff.ctx, { envelopeId })).warnings.filter((one) => one.includes("scope of work"));
     expect(warnings).toEqual([expect.stringMatching(/line to sign or fill in inside the scope of work of Annual compliance, with no signature field\. Put one there/)]);
   }, 90_000);
+
+  // Regression: the letter was refused for the old text of its template on every press, also when that was put right.
+  it("is made from its template as it is now when the text it was started with can't be printed", async () => {
+    const draft = await createAgreementDraft(staff.ctx, body(madeId));
+    const { contentJson, version, name, category, compositionType, pageSize } = await db.documentTemplate.findUniqueOrThrow({ where: { id: madeId } });
+    const right = contentJson as unknown as TiptapNode;
+    const stray = { type: "paragraph", content: [{ type: "text", text: "ZZ see {{> ZZ_SOW}} here" }] };
+    const [first, ...rest] = right.content!;
+    const keep = async (at: number, json: TiptapNode) => {
+      const data = { contentJson: json as object };
+      await db.documentTemplateVersion.deleteMany({ where: { templateId: madeId, version: at } });
+      await db.documentTemplateVersion.create({ data: { ...data, workspaceId: staff.workspaceId, templateId: madeId, version: at, name, category, compositionType, pageSize, content: "", reason: "EDITED" } });
+      await db.documentTemplate.update({ where: { id: madeId }, data: { ...data, version: at } });
+    };
+    await keep(version, { ...right, content: [{ ...first!, content: [...first!.content!, stray] }, ...rest] });
+    await expect(generateEngagementLetter(staff.ctx, { agreementId: draft.agreementId })).rejects.toThrow("cannot be made: its section “ZZ_SOW”");
+    await keep(version + 1, right);
+    // Checked as for a new agreement: a template that is no engagement letter any more is not taken.
+    await db.documentTemplate.update({ where: { id: madeId }, data: { name: "ZZ UX TEST Notice", category: "OTHER" } });
+    await expect(generateEngagementLetter(staff.ctx, { agreementId: draft.agreementId })).rejects.toThrow("not an engagement letter");
+    expect(await document(draft.generatedDocumentId)).toMatchObject({ templateVersion: version, content: "" });
+    await db.documentTemplate.update({ where: { id: madeId }, data: { name, category } });
+    expect((await generateEngagementLetter(staff.ctx, { agreementId: draft.agreementId })).status).toBe("GENERATED");
+    expect(words((await document(draft.generatedDocumentId)).content)).toContain("ZZ Scope of Annual compliance.");
+    expect((await listDocumentVersions(staff.ctx, draft.generatedDocumentId)).map(({ renewed }) => renewed)).toEqual(["Made from version " + (version + 1) + " of the template; version " + version + " couldn't be printed"]);
+  }, 60_000);
 
   it("is refused without an agreement, in plain words", async () => {
     const started = await startGenerationBatch(staff.ctx, { templateIds: [madeId], companyIds: [staff.company.id], masterValues: {} });

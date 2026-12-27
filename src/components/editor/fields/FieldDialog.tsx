@@ -83,7 +83,7 @@ export function FieldDialog({ field, start = {}, isWords = false, others, taken,
   return (
     <Dialog open onClose={onClose} label={title}>
       <h2>{title}</h2>
-      <form onSubmit={submit} className="stack form-gap" noValidate>
+      <form onSubmit={submit} className="stack form-gap tpl-field-form" noValidate>
         {field ? null : <p className="foot-note">{isWords ? "The selected words become a field, and are its usual answer. It is asked beside each new document." : "Asked beside each new document, and printed where you put it. Until it is answered it stands out in orange."}</p>}
         <Field label="Name">
           <TextInput value={form.label} maxLength={100} placeholder="Loan amount" aria-invalid={problems.label ? true : undefined} onChange={(event) => set({ label: event.target.value })} />

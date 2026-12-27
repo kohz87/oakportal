@@ -39,6 +39,7 @@ import { scrollToPlace } from "../_lib/scroll-to-place";
 import { typedValue } from "../_lib/typed-value";
 import type { LiveDeskState } from "../_lib/use-live-desk";
 import { useSideInSight } from "../_lib/use-side-in-sight";
+import { withCodeProblems } from "../_lib/with-code-problems";
 import { BlankStepper } from "./BlankStepper";
 import { FieldPopover } from "./FieldPopover";
 import { LiveDetails } from "./LiveDetails";
@@ -73,6 +74,8 @@ export interface LiveDeskProps {
   needs?: readonly string[];
   /** Something the page says above keeps it from being complete. */
   stopped?: boolean;
+  /** The place somebody asked to be brought to: the question or list of people with this name, else its first blank. Another object each time. */
+  sought?: { key?: string; list?: string; blank?: boolean } | null;
   /** Set when other documents beside this one have blanks: Next blank goes there after the last one here. */
   onNextDocument?: (() => void) | null;
 }
@@ -83,10 +86,11 @@ const NO_MORE: readonly unknown[] = [];
 
 // The screen of a live document: its page with the formatting bar at the left, its people, sections and questions at the right, in that order. The whole scrolls as one page; on a phone one of the two shows at a time, with
 // a switch above them. Escape goes from a box to its place in the text, and a field in the text to its box.
-export function LiveDesk({ desk, asks, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, onNextDocument = null }: LiveDeskProps) {
+export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, extra, instead, needs, stopped, sought: wanted = null, onNextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
   const { editor, doc, live, popAt, setPopAt, change } = desk;
   const { state } = live;
+  const asks = withCodeProblems(given, state);
   const { sections } = desk;
   // Which side a phone shows; a wide screen has both.
   const [view, setView] = useState<"paper" | "side">("paper");
@@ -142,6 +146,29 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = null, onAd
     focusFirst(box);
     box.scrollIntoView({ block: "nearest" });
   };
+  const goToPlace = ({ key, list, blank }: NonNullable<LiveDeskProps["sought"]>) => {
+    const named = [key && "[data-live-key=" + CSS.escape(key) + "]", list && "[data-live-list=" + CSS.escape(list) + "]"].filter(Boolean).join();
+    const box = named ? side.current?.querySelector<HTMLElement>(named) : null;
+    if (!box) return blank || key ? void (instead ? firstBlankBox() : desk.nextBlank(true)) : undefined;
+    box.closest("details")?.setAttribute("open", "");
+    show("side");
+    // The very box something is wrong with, in a list of many.
+    const wrong = box.querySelector<HTMLElement>("[aria-invalid=true]");
+    if (wrong) wrong.focus({ preventScroll: true });
+    else focusFirst(box);
+    keepBoxClear(wrong ?? box);
+  };
+  const go = useRef(goToPlace);
+  useEffect(() => {
+    go.current = goToPlace;
+  });
+  // Once its text is there, and the page has laid over it what was read since.
+  const ready = editor !== null || Boolean(instead);
+  useEffect(() => {
+    if (!wanted || !ready) return;
+    const timer = setTimeout(() => go.current(wanted));
+    return () => clearTimeout(timer);
+  }, [wanted, ready]);
   const hasBox = (key: string) => [...shown.questions, ...shown.details].some((one) => one.key === key);
   const boxKey = (target: EventTarget | null) => (target instanceof Element ? (target.closest<HTMLElement>("[data-live-key]")?.dataset.liveKey ?? null) : null);
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {

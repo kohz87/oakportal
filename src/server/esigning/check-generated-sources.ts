@@ -21,7 +21,7 @@ export async function checkGeneratedSources(ctx: Ctx, envelopeId: string, client
   const vaultIds = rows.flatMap((row) => row.vaultDocumentId ?? []);
   const inVault = vaultIds.length === 0 ? [] : await db.document.findMany({ where: { id: { in: vaultIds }, deletedAt: null }, select: { id: true } });
   const ids = rows.flatMap((row) => row.generatedDocumentId ?? []);
-  const documents = ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids } }, select: { id: true, title: true, status: true, deletedAt: true, pdfFileId: true, content: true } });
+  const documents = ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids } }, select: { id: true, title: true, status: true, deletedAt: true, pdfFileId: true, content: true, liveState: true } });
   const pdfIds = documents.flatMap((row) => row.pdfFileId ?? []);
   const files = pdfIds.length === 0 ? [] : await db.storedFile.findMany({ where: { id: { in: pdfIds } }, select: { id: true, sha256: true } });
   const letters = client || ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids }, status: "FINALIZED", deletedAt: null }, select: { id: true, title: true, status: true, content: true, contentJson: true, liveState: true, metadata: true, docxFileId: true } });

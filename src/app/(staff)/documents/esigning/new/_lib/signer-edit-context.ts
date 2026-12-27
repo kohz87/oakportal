@@ -10,6 +10,8 @@ export interface SignerEditContext {
   person: SignerSource | null;
   /** The officers are still loading. */
   loading: boolean;
+  /** They could not be read. */
+  listFailed: boolean;
   canSaveContact: boolean;
   canUpdateContact: boolean;
   canLinkOfficer: boolean;

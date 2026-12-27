@@ -1,4 +1,5 @@
 import { ownValue } from "@/lib/own-value";
+import { typedCodeProblem } from "@/lib/templates/gone/typed-code-problem";
 import { isoFromText } from "./iso-from-text";
 import { formatPersonAnswer } from "./format-person-answer";
 import { parsePersonAmount } from "./parse-person-amount";
@@ -41,6 +42,12 @@ export function resolvePersonAnswers(input: {
           continue;
         }
         (target[person.key] ??= {})[field.key] = value;
+        const code = typedCodeProblem(value);
+        if (code) {
+          complete = false;
+          issues.push({ section, key: field.key, personKey: person.key, message: field.label + " for " + person.name + " (" + sectionName + "): " + code });
+          continue;
+        }
         if (field.made && field.type === "date" && !isoFromText(value)) issues.push({ section, key: field.key, personKey: person.key, message: field.label + " for " + person.name + " (" + sectionName + ") must be a date like 1 Dec 2026." });
         if (!numeric) continue;
         const amount = parsePersonAmount(value);

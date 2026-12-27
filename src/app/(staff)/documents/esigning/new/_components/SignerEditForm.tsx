@@ -26,6 +26,7 @@ export interface SignerEditFormProps {
 
 // Edits a signer's name and email in place; the role stays. A toggle, on by default, saves them to the linked contact, or to Contacts when there
 // is none, even when nothing changed (except an unchanged signer with no contact and no email, so no empty contact is made); never for the staff member's own signer or email. Enter saves, Escape cancels.
+// Saved while the officer list is still loading, it is kept and carried out once, when the list is here.
 export function SignerEditForm({ signer, others, context, onSave, onCancel, onPending, emailCompany }: SignerEditFormProps) {
   const [name, setName] = useState(signer.name);
   const [email, setEmail] = useState(signer.email);
@@ -33,6 +34,8 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
   const [flipped, setFlipped] = useState<boolean | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [queued, setQueued] = useState(false);
+  const busy = saving || queued;
   const nameId = useId();
   useReportPending(name !== signer.name || email !== signer.email, onPending);
   useEffect(() => {
@@ -60,7 +63,7 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
   const savesAsMain = mode === "update" && toggle && Boolean(emailCompany) && typed !== "" && typed !== signer.email.toLowerCase();
 
   async function save() {
-    if (saving || waiting) return;
+    if (busy) return;
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     if (trimmedName === "") return setProblem("Enter a name.");
@@ -68,6 +71,11 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
     const taken = others.find((other) => other.id !== signer.id && other.email.trim().toLowerCase() === trimmedEmail.toLowerCase());
     if (trimmedEmail !== "" && taken) return setProblem(taken.name + " already uses this email.");
     setProblem(null);
+    if (waiting) return setQueued(true);
+    await write(trimmedName, trimmedEmail);
+  }
+
+  async function write(trimmedName: string, trimmedEmail: string) {
     setSaving(true);
     const result = await saveSignerEdit({
       signer: { name: signer.name, email: signer.email, contactId: signer.contactId, officerId: signer.officerId },
@@ -85,6 +93,16 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
     onSave(result.patch, result.message);
   }
 
+  // The save that waited. The inputs were locked since, so it is what was asked for.
+  useEffect(() => {
+    if (!queued || waiting) return;
+    setQueued(false);
+    // Without the officer nothing can be saved to Contacts: said first, not done silently.
+    if (person === null && context.canSaveContact && context.canLinkOfficer) return setProblem((context.listFailed ? "The officer list could not be read" : "This officer is no longer in the company's list") + ", so nothing is saved yet. Press Save signer to change this envelope only.");
+    void write(name.trim(), email.trim());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the arrival of the list carries it out; the rest is read as it is then
+  }, [queued, waiting]);
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void save();
@@ -97,12 +115,12 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
   }
 
   return (
-    <form noValidate className="stack" onSubmit={onSubmit} onKeyDown={onKey} aria-label={"Edit " + signer.name} aria-busy={saving}>
+    <form noValidate className="stack" onSubmit={onSubmit} onKeyDown={onKey} aria-label={"Edit " + signer.name} aria-busy={busy}>
       <Field label="Name">
-        <TextInput id={nameId} value={name} readOnly={saving} onChange={(event) => setName(event.currentTarget.value)} />
+        <TextInput id={nameId} value={name} readOnly={busy} onChange={(event) => setName(event.currentTarget.value)} />
       </Field>
       <Field label="Email">
-        <TextInput type="email" value={email} readOnly={saving} onChange={(event) => setEmail(event.currentTarget.value)} />
+        <TextInput type="email" value={email} readOnly={busy} onChange={(event) => setEmail(event.currentTarget.value)} />
       </Field>
       {savesAsMain ? <p className="foot-note">Saved as their Main email</p> : null}
       <div className="acts">
@@ -122,12 +140,17 @@ export function SignerEditForm({ signer, others, context, onSave, onCancel, onPe
           {problem}
         </p>
       ) : null}
+      {queued ? (
+        <p className="foot-note" role="status">
+          The officer list is still loading. This is saved as soon as it is here.
+        </p>
+      ) : null}
       <div className="acts end">
         <Button onClick={onCancel} disabled={saving}>
           Cancel
         </Button>
-        <Button type="submit" variant="primary" disabled={saving || waiting}>
-          {saving ? "Saving…" : "Save signer"}
+        <Button type="submit" variant="primary" disabled={busy}>
+          {busy ? "Saving…" : "Save signer"}
         </Button>
       </div>
     </form>

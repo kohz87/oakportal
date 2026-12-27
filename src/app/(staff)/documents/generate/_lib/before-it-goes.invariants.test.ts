@@ -2,7 +2,9 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { DocumentSeal } from "@/lib/seal/document-seal";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { sealDifferences } from "@/lib/seal/seal-differences";
+import { makeLiveExample } from "../../../../../../tests/helpers/make-live-example";
 import { documentView, type DrawnDocument } from "./document-view";
 import { movedMessage } from "./moved-message";
 import { beforeGenerateText } from "./before-generate-text";
@@ -13,9 +15,11 @@ const seal = fc.record(Object.fromEntries(PARTS.map((part) => [part, fc.option(f
 type From = { clause: string; address: string; answer: string; number?: string };
 const from = fc.record({ clause: fc.constantFrom("one hundred", "nine thousand"), address: fc.constantFrom("ZZ 1", "ZZ 2"), answer: fc.constantFrom("a", "b") });
 const read = ({ clause, address, answer, number = "1" }: From, at: string): DrawnDocument => {
-  const live = { doc: { type: "doc", content: [{ type: "text", text: clause }] }, state: { fields: { address: { value: address, at }, answer: { value: answer, at } } } } as unknown as LiveDocument;
+  const line = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
+  const made = makeLiveExample({ type: "doc", content: [{ type: "oakSection", attrs: newSectionAttrs("one", "ZZ", "required"), content: [line(clause), line("{{address}}"), line("{{answer}}")] }] }, { address, answer });
+  const live: LiveDocument = { ...made, state: { ...made.state, fields: Object.fromEntries(Object.entries(made.state.fields).map(([key, field]) => [key, { ...field, at }])) } };
   const mark = (label: string, value: string) => ({ label, mark: value });
-  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, specs: [], made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, lost: false, aside: [] } };
+  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, specs: [], made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, agreed: {}, lost: false, aside: [] } };
 };
 
 describe("what is made is what the person had on the screen last", () => {
@@ -42,6 +46,43 @@ describe("what is made is what the person had on the screen last", () => {
     );
   });
 
+  it("what a document only holds is no change: nobody on record it does not list, no value it does not print, and only what it prints is named", () => {
+    fc.assert(
+      fc.property(from, from, fc.boolean(), fc.constantFrom("ZZ UEN 1", "ZZ UEN 2"), (before, now, joined, uen) => {
+        const [a, b] = [read(before, "2026-12-23T01:00:00Z"), read(now, "2026-12-23T02:00:00Z")];
+        const { live } = b.one;
+        const officers = joined ? [{ key: "officer:zz", idKey: null, fields: { "officer.name": { value: "ZZ New", source: "company" as const } } }] : [];
+        const held = { ...b, one: { ...b.one, live: { ...live, state: { ...live.state, people: { ...live.state.people, officers }, fields: { ...live.state.fields, "company.uen": { ...live.state.fields.address!, value: uen } } } }, read: { ...b.one.read, "list directors": { label: "the people on record", mark: String(joined) }, "record company.uen": { label: "UEN", mark: uen } } } };
+        expect(documentView(a, held).view === "seen").toBe(before.clause === now.clause && before.address === now.address && before.answer === now.answer);
+        if (before.clause !== now.clause || before.address !== now.address) expect(documentView(a, held).what).toEqual(documentView(a, b).what);
+      }),
+    );
+  });
+
+  it("an agreement or a list that is another one while every answer is the same is somebody else's doing", () => {
+    const before = read({ clause: "one hundred", address: "ZZ 1", answer: "a" }, "2026-12-23T01:00:00Z");
+    const now = { ...before, one: { ...before.one, agreementId: "zz-new", seal: { agreement: { label: "the agreement", mark: "2" } }, read: { ...before.one.read, agreement: { label: "the agreement", mark: "2" } } } };
+    expect(documentView(before, now)).toEqual({ view: "moved", what: ["the agreement"] });
+    expect(documentView(before, { ...now, stamp: "b" }).view).toBe("own");
+  });
+
+  // Join review, 28 Dec 2026: the effective date follows the agreement, and nothing in the reading said so.
+  it("a value of the agreement that changed elsewhere is named, also beside an answer of one's own, but not when something else was typed for it", () => {
+    fc.assert(
+      fc.property(from, from, fc.constantFrom("", "1 Jan 2027"), fc.constantFrom("", "1 Jan 2027", "3 Feb 2027"), fc.boolean(), fc.boolean(), (before, now, was, is, isTyped, isPrinted) => {
+        const dated = (drawn: DrawnDocument, agreed: string): DrawnDocument => {
+          const { live } = drawn.one;
+          const field = { ...live.state.fields.address!, value: isTyped ? "9 Sep 2027" : agreed, source: isTyped ? ("batch" as const) : ("agreement" as const) };
+          const doc = isPrinted ? { ...live.doc, content: JSON.parse(JSON.stringify(live.doc.content).replaceAll('"key":"address"', '"key":"agreement.effectiveDate"')) as typeof live.doc.content } : live.doc;
+          return { ...drawn, one: { ...drawn.one, live: { doc, state: { ...live.state, fields: { ...live.state.fields, "agreement.effectiveDate": field } } }, read: { wording: drawn.one.read.wording!, "agreed agreement.effectiveDate": { label: "Effective date", mark: agreed } } } };
+        };
+        const { view, what } = documentView(dated(read({ ...before, clause: "one", address: "ZZ 1" }, "2026-12-23T01:00:00Z"), was), dated(read({ ...now, clause: "one", address: "ZZ 1" }, "2026-12-23T02:00:00Z"), is));
+        if (was !== is && isPrinted && !isTyped) expect({ view, what }).toEqual({ view: "moved", what: ["Effective date"] });
+        if (was === is || isTyped) expect(view).toBe(before.answer === now.answer ? "seen" : "own");
+      }),
+    );
+  });
+
   it("another list of resolutions, or another agreement, is this person's own doing, and does not hide what somebody else changed", () => {
     fc.assert(
       fc.property(from, from, fc.boolean(), (before, now, agreement) => {
@@ -64,20 +105,19 @@ describe("what is made is what the person had on the screen last", () => {
     // Another ID number behind the same mask looks the same, and is not.
     const number = read({ clause: "one hundred", address: "ZZ 1", answer: "a", number: "2" }, "2026-12-23T01:00:00Z");
     expect(documentView(one, number)).toEqual({ view: "moved", what: ["an ID number"] });
-    expect(movedMessage([], "ZZ Letter for ZZ Co")).toBe("Something changed just now, and ZZ Letter for ZZ Co with it. Look at it again before you generate.");
-    expect(movedMessage(["the standard wording", "UEN"], "ZZ Letter")).toBe("The standard wording and UEN changed just now, and ZZ Letter with it. Look at it again before you generate.");
+    expect(movedMessage([], "ZZ Letter for ZZ Co")).toBe("Something changed in ZZ Letter for ZZ Co. Look at it again before you generate.");
+    expect(movedMessage(["the standard wording", "UEN"], "ZZ Letter")).toBe("The standard wording and the UEN changed in ZZ Letter. Look at it again before you generate.");
   });
 
   it("says every blank and every document nobody opened before they are made, and nothing where there is none", () => {
     fc.assert(
-      fc.property(fc.integer({ min: 1, max: 100 }), fc.nat(50), fc.nat(100), (documents, blanks, unopened) => {
-        const text = beforeGenerateText({ documents, open: [{ blanks, deadRefs: 0, needs: [] }], unopened });
-        expect(text.includes("complete")).toBe(blanks === 0 && unopened === 0);
-        expect(text.includes("still to fill in")).toBe(blanks > 0);
-        expect(text.includes(blanks + " orange field")).toBe(blanks > 0);
-        expect(text.includes(unopened + (unopened === 1 ? " document" : " documents") + " not opened yet")).toBe(unopened > 0);
+      fc.property(fc.integer({ min: 1, max: 100 }), fc.nat(50), fc.nat(9), fc.nat(100), (documents, blanks, needs, unopened) => {
+        const text = beforeGenerateText({ documents, open: [{ blanks, deadRefs: needs, needs: Array.from({ length: needs }, String) }], unopened });
+        expect(text.includes("complete")).toBe(blanks === 0 && needs === 0 && unopened === 0);
+        expect((/(\d+) to (fill in|settle)/.exec(text) ?? ["", "0"])[1]).toBe(String(blanks + 2 * needs));
+        expect((/(\d+) not opened/.exec(text) ?? ["", "0"])[1]).toBe(String(unopened));
       }),
     );
-    expect(beforeGenerateText({ documents: 1, open: [{ blanks: 1, deadRefs: 0, needs: [] }], unopened: 0 })).toBe("1 orange field still to fill in.");
+    expect(beforeGenerateText({ documents: 1, open: [{ blanks: 1, deadRefs: 0, needs: [] }], unopened: 0 })).toBe("1 to fill in");
   });
 });

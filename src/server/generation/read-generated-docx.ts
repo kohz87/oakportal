@@ -14,6 +14,7 @@ import { isImportedWordDocument } from "./is-imported-word-document";
 import { readImportedWordFile } from "./read-imported-word-file";
 
 const IMPORTED_WORD_MISSING = "The Word file for this document is missing. An administrator can restore Word files in Setup › Backup.";
+import { printOpenedDraft } from "./live/print-opened-draft";
 import { renderDocumentDocx } from "./render-document-docx";
 import { documentRefSchema } from "./schemas";
 
@@ -29,8 +30,12 @@ export async function readGeneratedDocx(ctx: Ctx, input: unknown): Promise<{ nam
   // An imported Oakcloud document's Word file is the document: served when it is the recorded file, ahead of anything saved since, and
   // never rebuilt from text. Missing or not the recorded file is a refusal that points to the restore.
   let imported = false;
+  // A draft that opens otherwise than it was printed last is made as it opens, and that file is not kept.
+  const opened = await printOpenedDraft(ctx, doc, (html) => renderDocumentDocx(ctx, { ...doc, content: html }));
   let stored: { name: string; bytes: Uint8Array } | null = null;
-  if (isImportedWordDocument(doc)) {
+  if (opened) {
+    stored = { name: sanitizeFileName(doc.title) + ".docx", bytes: opened };
+  } else if (isImportedWordDocument(doc)) {
     const importedBytes = await readImportedWordFile(doc);
     if (!importedBytes) throw new NotFoundError(IMPORTED_WORD_MISSING);
     stored = { name: sanitizeFileName(doc.title) + ".docx", bytes: importedBytes };
@@ -42,7 +47,7 @@ export async function readGeneratedDocx(ctx: Ctx, input: unknown): Promise<{ nam
     );
   }
   let result = stored;
-  let fileId = doc.docxFileId;
+  let fileId = opened ? null : doc.docxFileId;
   if (!result && isOakDocTemplate(doc.contentJson)) {
     // The Word file is the document: it is never rebuilt from text.
     throw new NotFoundError("The Word file for this document is missing. Generate the document again from Generate documents.");

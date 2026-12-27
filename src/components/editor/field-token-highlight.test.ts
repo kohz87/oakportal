@@ -9,7 +9,7 @@ const TEXT = "To {{company.name}} and {{> zz_terms}}.";
 const para = (text: string): JSONContent => ({ type: "paragraph", content: [{ type: "text", text }] });
 const open = (...content: JSONContent[]) => new Editor({ element: null, extensions: buildEditorExtensions({ sections: true }), content: { type: "doc", content } });
 const editor = open(para(TEXT));
-type Drawn = { class?: string; title?: string; "data-label"?: string };
+type Drawn = { class?: string; "data-key"?: string; "data-each"?: string; "data-zero"?: string; "data-label"?: string };
 // How each code is drawn, with the text from one letter to another selected (or the cursor before the first): its name, null for a code shown as it is.
 const drawn = (from: number, to = from, focused = true, { doc } = editor.state) => {
   let start = 0;
@@ -20,9 +20,9 @@ const drawn = (from: number, to = from, focused = true, { doc } = editor.state) 
 const names = (at: number, focused = true) => drawn(at, at, focused).map((one) => one["data-label"] ?? null);
 
 describe("the fields in a template's text", () => {
-  it("show their plain name on the ground of a filled in field, and a partial its code on another", () => {
-    expect(names(0)).toEqual(["Company name", null]);
-    expect(drawn(0).map((one) => one.class)).toEqual(["oak-field oak-field-filled tpl-token-named", "tpl-token"]);
+  it("show their plain name on the ground of a filled in field, and a link among words the notice that would print", () => {
+    expect(names(0)).toEqual(["Company name", "[missing section: zz_terms]"]);
+    expect(drawn(0).map((one) => one.class)).toEqual(["oak-field oak-field-filled tpl-token-named", "tpl-token tpl-token-named tpl-token-stray"]);
   });
 
   it("show the code while the cursor touches it, from edge to edge, and only in the text that has the focus", () => {
@@ -47,11 +47,11 @@ describe("the fields in a template's text", () => {
     );
     const fields = drawn(0, 0, false, state).filter((one) => one["data-label"]);
     expect(fields.map((one) => one.class!.includes("tpl-token-each"))).toEqual([true, false, false, true, false]);
-    expect(fields.map((one) => one.title)).toEqual(["{{director.name}}, for each director", "{{company.name}}", "{{director.name}}", "{{officer.name}}, for each officer", "{{officer.name}}"]);
+    expect(fields.map((one) => [one["data-key"], one["data-each"]])).toEqual([["director.name", "each director"], ["company.name", undefined], ["director.name", undefined], ["officer.name", "each officer"], ["officer.name", undefined]]);
   });
 
-  it("name in the tooltip the leading zero of a date", () => {
+  it("tell their card the leading zero of a date", () => {
     const { state } = open({ type: "paragraph", content: ["d", "dd"].map((date) => ({ type: "text", text: "{{resolutionDate}}", marks: [{ type: "fieldLook", attrs: { date, letterCase: null, paragraphs: false } }] })) });
-    expect(drawn(0, 0, false, state).map((one) => [one["data-label"], one.title])).toEqual([["Resolution date (25)", "{{resolutionDate}}"], ["Resolution date (25)", "{{resolutionDate}}, with a leading zero: 05"]]);
+    expect(drawn(0, 0, false, state).map((one) => [one["data-label"], one["data-zero"]])).toEqual([["Resolution date (25)", undefined], ["Resolution date (25)", "with a leading zero: 05"]]);
   });
 });

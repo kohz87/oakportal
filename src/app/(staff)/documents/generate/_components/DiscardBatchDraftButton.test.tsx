@@ -82,6 +82,18 @@ describe("DiscardBatchDraftButton", () => {
     expect(dialog(tree(props())).props.error).toBeNull();
   });
 
+  it("in a list, stands in the row's menu, and asks after the menu closed", () => {
+    const menu = tree(props({ title: "ZZ Batch" })).props.children[0];
+    expect(menu.props.label).toBe("More for ZZ Batch");
+    const close = vi.fn();
+    const item = menu.props.children(close);
+    expect(item.props.children).toBe("Discard draft");
+    item.props.onClick();
+    expect(close).toHaveBeenCalledOnce();
+    expect(dialog(tree(props({ title: "ZZ Batch" }))).props.open).toBe(true);
+    expect(remove).not.toHaveBeenCalled();
+  });
+
   it("disables the button when the batch is running", () => {
     expect(button(tree(props({ disabled: true }))).props.disabled).toBe(true);
   });

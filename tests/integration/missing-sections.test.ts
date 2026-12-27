@@ -97,7 +97,7 @@ describe("no document is made without one of its sections (integration)", () => 
     const t = await fixture("missing-start");
     await bin(t.foot.id);
     const page = await open(t, t.plain.id);
-    expect(page.problems).toEqual([{ templateId: t.plain.id, message: FOOT_IN_BIN }]);
+    expect(page.problems).toEqual([{ templateId: t.plain.id, message: FOOT_IN_BIN, text: true }]);
     expect(await refusal(t.start([t.plain.id]))).toBe(FOOT_IN_BIN);
     expect(await db.documentGenerationBatch.count({ where: { workspaceId: t.ws.id } })).toBe(0);
     // Another template goes on.

@@ -6,6 +6,7 @@ import type { PartialMap } from "@/lib/templates/render-types";
 import { composeResolutions } from "@/lib/templates/resolutions/compose-resolutions";
 import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
+import { typedLinkProblem } from "@/lib/templates/resolutions/typed-link-problem";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import type { BatchTemplate } from "../sections/load-batch-templates";
@@ -25,7 +26,7 @@ export async function composeBatchTemplate(ctx: Ctx, template: BatchTemplate, li
   for (const item of list.items) {
     if (item.on === false) continue;
     const wrong =
-      item.kind === "CUSTOM" ? (item.body.trim() === "" ? "It has no wording yet." : null)
+      item.kind === "CUSTOM" ? (item.body.trim() === "" ? "It has no wording yet." : typedLinkProblem(item.heading + "\n" + item.body))
       : word ? "A Word file takes in no section of the library. Write its wording here, or use the Oakportal version of the template."
       : (clauses.get(item.partialId)?.problem ?? null);
     if (wrong === null) continue;
@@ -33,6 +34,12 @@ export async function composeBatchTemplate(ctx: Ctx, template: BatchTemplate, li
     const message = "Resolution “" + (item.heading || "without a heading") + "” in " + template.name + " cannot be printed. " + wrong;
     if (!tell) throw new ValidationError(message);
     tell({ templateId: template.id, message, sectionId: "res-" + item.id });
+  }
+  const subject = typedLinkProblem(list.subject);
+  if (subject !== null) {
+    const message = "The subject line in " + template.name + " cannot be printed. " + subject;
+    if (!tell) throw new ValidationError(message);
+    tell({ templateId: template.id, message });
   }
   if (word) return { template: list.items.length > 0 ? { ...template, uses: template.uses.filter((use) => use.key !== RESOLUTIONS_TEXT_KEY) } : template, partials, off: [], problems, clauses: [] };
   const made = composeResolutions(template.contentJson as TiptapNode, list, clauses);

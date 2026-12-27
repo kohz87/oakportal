@@ -102,16 +102,26 @@ describe("a Word template in agreements, MCP and agent generation", () => {
     });
     const result = await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId });
     expect(result.status).toBe("GENERATED");
-    expect(result.missing).toEqual([]);
+    // GH15: the agreement names no effective date, so the letter asks for it and prints no other in its place.
+    expect(result.missing).toEqual(["agreement.effectiveDate"]);
     const doc = await db.generatedDocument.findFirstOrThrow({ where: { id: draft.generatedDocumentId } });
     expect(doc.pdfFileId).toBeNull();
     const xml = await (await JSZip.loadAsync((await readStoredFile(t.ctx, doc.docxFileId!)).bytes)).file("word/document.xml")!.async("string");
     expect(xml).toContain("Kopi Lane Holdings Pte Ltd");
-    expect(xml).toContain("25 Nov 2026");
+    expect(xml.match(/25 Nov 2026/g)).toHaveLength(1);
     expect(xml).toContain("2 years");
-    expect(xml).not.toContain("{{agreement");
+    expect(xml.match(/\{\{agreement[^}]*/g)).toEqual(["{{agreement.effectiveDate"]);
     expect(xml).not.toContain("{{signer.name}}");
     expect(xml.match(/Mei Ling Tan/g)?.length).toBe(2);
+  });
+
+  it("prints the answer in words as it stands, and takes no day for it", async () => {
+    const t = await setup("wa-words", ["company.name", "agreement.effectiveDate"]);
+    const started = await startGenerationBatch(t.ctx, { templateIds: [t.template.id], companyIds: [t.primary.id], masterValues: { "agreement.effectiveDate": "the date of signing" } });
+    expect(await renderBatchItem(t.ctx, { batchId: started.batchId, itemId: started.items[0]!.itemId })).toMatchObject({ status: "GENERATED", missing: [] });
+    const doc = await db.generatedDocument.findFirstOrThrow({ where: { id: started.items[0]!.documentId } });
+    const xml = await (await JSZip.loadAsync((await readStoredFile(t.ctx, doc.docxFileId!)).bytes)).file("word/document.xml")!.async("string");
+    expect(xml).toContain("the date of signing");
   });
 
   it("fills an engagement letter's services, fees and companies from the agreement", async () => {

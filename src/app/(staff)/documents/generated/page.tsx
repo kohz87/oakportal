@@ -40,7 +40,8 @@ export default async function Page({ searchParams }: PageProps) {
     companyId ? loadCompanyChoices(ctx, [companyId]) : null,
   ]);
   const companyLabel = companyId ? optionLabel(companyChoices, companyId) : null;
-  const [canUpdate, canDelete, canCreateEnvelope, canUpdateEnvelope] = await Promise.all([
+  const [canCreate, canUpdate, canDelete, canCreateEnvelope, canUpdateEnvelope] = await Promise.all([
+    hasPermission(ctx, "generation", "create"),
     hasPermission(ctx, "generation", "update"),
     hasPermission(ctx, "generation", "delete"),
     hasPermission(ctx, "esigning", "create"),
@@ -67,6 +68,7 @@ export default async function Page({ searchParams }: PageProps) {
       <section className="card" aria-label="Generated documents">
         <GeneratedTable rows={rows} sort={{ current: sort, baseHref: generatedListHref(filters), presorted: true }} statusFilter={filters.status} searchText={filters.q}
           companyLabel={companyLabel}
+          canCreate={canCreate}
           canUpdate={canUpdate}
           canDelete={canDelete}
           canSend={canCreateEnvelope && canUpdateEnvelope}

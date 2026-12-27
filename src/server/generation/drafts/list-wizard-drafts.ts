@@ -22,6 +22,8 @@ export type UnfinishedGeneration = {
   updatedAt: Date;
   /** Of the three steps the page has now. */
   step: number;
+  /** How many documents it will make: each template for each company, or for one while none is chosen. */
+  documentCount: number;
 };
 
 // The signed-in person's own unfinished generations in this workspace, newest first: those with a company when one is given, and those whose title, company or template has the words of q.
@@ -61,6 +63,7 @@ export async function listWizardDrafts(ctx: Ctx, { companyId, q = "" }: { compan
         signedAt: null,
         updatedAt: row.updatedAt,
         step: draftStep(state),
+        documentCount: state.templateIds.length * Math.max(1, state.companyIds.length),
       },
     ];
   });

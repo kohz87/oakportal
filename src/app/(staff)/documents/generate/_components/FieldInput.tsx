@@ -11,7 +11,9 @@ import { asksPastOrFutureDay } from "@/lib/time/asks-past-or-future-day";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { YES_NO_CHOICES } from "@/lib/templates/fields/yes-no-choices";
 import { formatFieldValue } from "@/lib/templates/fields/format-field-value";
+import { EFFECTIVE_DATE_KEY } from "@/lib/templates/agreement/is-signing-words";
 import type { AnswerMark } from "../../_live/_lib/answer-mark";
+import { EffectiveDateInput } from "./EffectiveDateInput";
 
 export interface FieldInputProps {
   spec: FieldSpec;
@@ -47,7 +49,9 @@ export function FieldInput({ spec, name, value, problem, placeholder, hint, mark
   const choices = value === "" || listed.some((choice) => choice.value === value) ? listed : [...listed, { value, label: value + " (not in the list)" }];
 
   const control =
-    spec.type === "date" ? (
+    spec.key === EFFECTIVE_DATE_KEY && spec.type === "date" ? (
+      <EffectiveDateInput name={name} value={value} invalid={invalid} describedBy={describedBy} onChange={onChange} />
+    ) : spec.type === "date" ? (
       <DateInput name={name} value={value} todayShortcut={!asksPastOrFutureDay(spec.label, spec.key)} aria-invalid={invalid} aria-describedby={describedBy} onChange={(event) => onChange(event.target.value)} />
     ) : spec.type === "time" ? (
       <TimeInput name={name} value={value} aria-invalid={invalid} aria-describedby={describedBy} onChange={(event) => onChange(event.target.value)} />

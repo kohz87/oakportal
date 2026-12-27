@@ -12,6 +12,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { uniqueFileNames } from "@/server/esigning/unique-file-names";
 import { findPdfFileId } from "./find-pdf-file-id";
 import { findSignedEnvelope } from "./find-signed-envelope";
+import { readDraftLive } from "./live/read-draft-live";
 import { loadLiveDocument } from "./load-live-document";
 import { readGeneratedPdf } from "./read-generated-pdf";
 import { ZIP_SKIP_TEXT, type ZipSkipCode } from "./zip-skip-text";
@@ -47,10 +48,13 @@ export async function buildGeneratedZip(
       continue;
     }
     const stored = await findPdfFileId(ctx, doc, await findSignedEnvelope(ctx, doc));
-    if (!stored) {
+    // A draft that opens otherwise than it was saved has a PDF, but not of what it shows now: opening it does not help, saving it does.
+    const isChanged = (await readDraftLive(ctx, doc)).repaired;
+    if (!stored || isChanged) {
       // Printing happens on the spot and is not saved: only a few per zip, so the page does not hang.
       if (printed >= MAX_ZIP_PRINTED) {
-        skipped.push({ id, title: doc.title, code: "print-limit", reason: ZIP_SKIP_TEXT["print-limit"] });
+        const code = isChanged ? "changed-draft" : "print-limit";
+        skipped.push({ id, title: doc.title, code, reason: ZIP_SKIP_TEXT[code] });
         continue;
       }
       printed++;

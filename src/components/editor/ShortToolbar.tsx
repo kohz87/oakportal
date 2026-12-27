@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import type { Editor } from "@tiptap/react";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
@@ -10,6 +10,9 @@ import { InsertFieldMenu } from "./InsertFieldMenu";
 import { ToolbarButton } from "./ToolbarButton";
 
 const ALIGNS = [["left", "Left", "Align left"], ["center", "Centre", "Align centre"], ["justify", "Justify", "Justify"]] as const;
+
+// As in templates.css.
+const LOW = "(max-height:640px)";
 
 export interface ShortToolbarProps {
   editor: Editor;
@@ -28,6 +31,16 @@ export interface ShortToolbarProps {
 // The toolbar of a section of the library, of a template and of a document: what most changes need, in one row, and the rest under More.
 export function ShortToolbar({ editor, fields = true, repeat, specs, mayChange, children }: ShortToolbarProps) {
   const [more, setMore] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  // On a low screen the rest lies over the paper (tpl-toolbar-more), so a press in the text puts it away.
+  useEffect(() => {
+    if (!more) return;
+    const press = (event: MouseEvent) => {
+      if (window.matchMedia(LOW).matches && event.target instanceof Element && !bar.current?.contains(event.target) && event.target.closest(".tpl-paper")) setMore(false);
+    };
+    document.addEventListener("mousedown", press);
+    return () => document.removeEventListener("mousedown", press);
+  }, [more]);
   const ask = {
     onClickCapture: (event: SyntheticEvent) => {
       if (!mayChange || mayChange(false)) return;
@@ -36,7 +49,7 @@ export function ShortToolbar({ editor, fields = true, repeat, specs, mayChange, 
     },
   };
   return (
-    <div className="tpl-toolbar tpl-toolbar-groups tpl-toolbar-wrap" role="toolbar" aria-label="Formatting">
+    <div className="tpl-toolbar tpl-toolbar-groups tpl-toolbar-wrap" role="toolbar" aria-label="Formatting" ref={bar}>
       <EditorHistoryButtons editor={editor} />
       <span className="tpl-group" {...ask}>
         <InlineStyleButtons editor={editor} />

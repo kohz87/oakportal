@@ -1,15 +1,18 @@
 import Link from "next/link";
-import { Card, EmptyState, StatusPill } from "@/components/ui";
+import { Card, EmptyState, Pill, StatusPill } from "@/components/ui";
+import { statusTone } from "@/components/ui/statusTone";
 import { formatDateTime } from "@/lib/time/format";
 import type { DocumentEnvelopeRow } from "@/server/generation/list-document-envelopes";
 import { envelopeStatusLabel } from "@/server/esigning/envelope-status-label";
 
 export interface DocumentEnvelopesCardProps {
   envelopes: DocumentEnvelopeRow[] | null;
+  /** Where the draft among them is worked on; null when there is none, or the person may not. */
+  draft?: { id: string; href: string } | null;
 }
 
-// The e-signing envelopes made from this document. null means the person may not read e-signing.
-export function DocumentEnvelopesCard({ envelopes }: DocumentEnvelopesCardProps) {
+// The e-signing envelopes this document is in, with every document in each. null means the person may not read e-signing.
+export function DocumentEnvelopesCard({ envelopes, draft = null }: DocumentEnvelopesCardProps) {
   return (
     <Card title="E-signing envelopes">
       {envelopes === null ? (
@@ -19,12 +22,20 @@ export function DocumentEnvelopesCard({ envelopes }: DocumentEnvelopesCardProps)
       ) : (
         <div className="list">
           {envelopes.map((envelope) => (
-            <Link key={envelope.id} className="li" href={"/documents/esigning/" + envelope.id} prefetch={false}>
+            <Link key={envelope.id} className="li gen-envelope" href={draft?.id === envelope.id ? draft.href : "/documents/esigning/" + envelope.id} prefetch={false}>
               <span className="a">
                 <b>{envelope.title}</b>
                 <span>{formatDateTime(envelope.createdAt)}</span>
               </span>
-              <StatusPill status={envelopeStatusLabel(envelope.status)} />
+              {envelope.status === "DRAFT" ? <Pill tone={statusTone("Draft")}>Draft, not sent</Pill> : <StatusPill status={envelopeStatusLabel(envelope.status)} />}
+              <span className="gen-envelope-docs">
+                {envelope.documents.map((one) => (
+                  <span key={one.id}>
+                    {one.name}
+                    {one.isThis ? <b> (this document)</b> : null}
+                  </span>
+                ))}
+              </span>
             </Link>
           ))}
         </div>

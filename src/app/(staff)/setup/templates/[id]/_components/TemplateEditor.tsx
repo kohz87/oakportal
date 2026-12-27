@@ -7,6 +7,7 @@ import { FormError } from "@/app/(staff)/_shared/FormError";
 import { SECTION_VIEW } from "@/components/editor/section-view";
 import { linkNodes } from "@/components/editor/link-nodes";
 import { RichEditor } from "@/components/editor/RichEditor";
+import { ZoomControl } from "@/components/editor/sheets/ZoomControl";
 import { Button, Dialog, PageHead, UnsavedChangesGuard, useToast } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { incomingClashes } from "@/lib/templates/own-fields/incoming-clashes";
@@ -15,6 +16,7 @@ import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import type { RunningChrome } from "@/lib/templates/letterhead-chrome";
+import type { SeenZoom } from "@/lib/templates/sheets/sheet-zoom";
 import type { TemplateSwitchKind } from "@/lib/templates/switch/template-switch-types";
 import type { PageMargins } from "@/lib/templates/template-page-css";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -26,6 +28,7 @@ import { unknownFieldsNote } from "../_lib/unknown-fields-note";
 import { useLibraryWords } from "../_lib/use-library-words";
 import { useTemplatePage } from "../_lib/use-template-page";
 import { PublishQuestions, type PublishQuestion } from "./PublishQuestions";
+import { SectionsSwitch } from "./SectionsSwitch";
 import { TemplateDetailsDialog } from "./TemplateDetailsDialog";
 import { TemplateScreenContext } from "./template-screen-context";
 import { TemplateSections } from "./TemplateSections";
@@ -62,6 +65,7 @@ export interface TemplateEditorProps {
 export function TemplateEditor({ template, doc, turned, notes = [], library, words: loaded, specs, workspaceMargins, letterhead = null, can, switchKind, actions, note, fieldTypes }: TemplateEditorProps) {
   const { toast } = useToast();
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [seen, setSeen] = useState<SeenZoom | null>(null);
   const [question, setQuestion] = useState<PublishQuestion | null>(null);
   const [checking, setChecking] = useState(false);
   const [showing, setShowing] = useState<"details" | "types" | null>(null);
@@ -147,6 +151,7 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
         initialJson={doc}
         onChange={page.setText}
         onReady={setEditor}
+        onSeen={setSeen}
         canEdit={can.update}
         paper={{ pageSize: values.pageSize, margins: workspaceMargins, letterhead }}
         sections={library.filter((one) => !one.stop)}
@@ -163,9 +168,16 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
           ) : (
             <p className="tpl-status" role="status">{saveStatusText({ pending: page.pending || checking, unpublished: page.canPublish, version: page.version, note: toKnow || undefined })}</p>
           )}
+          <SectionsSwitch editor={editor} />
+          <ZoomControl seen={seen} />
           <Button variant="primary" disabled={page.pending || checking || !page.canPublish} onClick={() => void publish()}>Publish</Button>
         </div>
-      ) : null}
+      ) : (
+        <div className="tpl-zoom-row">
+          <SectionsSwitch editor={editor} />
+          <ZoomControl seen={seen} />
+        </div>
+      )}
       <PublishQuestions
         question={question}
         pending={page.pending || checking}

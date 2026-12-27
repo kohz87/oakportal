@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import type { CompanyAnswers, CompanyQuestion, StoredCompanyAnswer } from "@/lib/templates/company-answers/company-answer-types";
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
 import { formatFieldValue } from "@/lib/templates/fields/format-field-value";
+import { typedCodeProblem } from "@/lib/templates/gone/typed-code-problem";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import { recordChangeProblem } from "@/lib/templates/record-fields/record-change-problem";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
@@ -59,6 +60,8 @@ export async function checkCompanyAnswers(
         if (answer.text) kept[key] = { text: formatFieldValue(answer.text, "fee").text };
         continue;
       }
+      const code = typedCodeProblem(answer.text);
+      if (code) throw new ValidationError(question.label + ": " + code);
       const details = Object.entries(answer.details ?? {}).filter(([name, value]) => value !== "" && question.details.some((detail) => detail.key === name));
       for (const [name, value] of details) {
         const detail = question.details.find((item) => item.key === name);

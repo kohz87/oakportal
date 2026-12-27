@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button, Chip, describeEmpty, EmptyState, Pager, SearchField } from "@/components/ui";
 import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
-import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
-import { wordFileHint } from "@/lib/templates/word-file-hint";
 import { fieldLabel } from "@/lib/labels/field-label";
 import { pageTemplates, TEMPLATE_PAGE_SIZE } from "../_lib/page-templates";
+import { templateAttention } from "../_lib/template-attention";
 import type { WizardPreset, WizardTemplate } from "../_lib/wizard-types";
 import { PickRow } from "./PickRow";
 import { SelectedCard } from "./SelectedCard";
+import { TemplatePreview } from "./TemplatePreview";
 
 export interface WizardTemplateStepProps {
   templates: WizardTemplate[];
@@ -29,6 +29,8 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
   const { templates, presets, selectedIds, category, query } = props;
   const categories = ["All", ...new Set(templates.map((template) => template.category))];
   const [page, setPage] = useState(1);
+  const [looked, setLooked] = useState<string | null>(null);
+  const preview = templates.find((template) => template.id === looked) ?? null;
   const shown = pageTemplates(templates, category, query, page);
   const empty = describeEmpty({
     noun: "templates",
@@ -111,15 +113,17 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
           />
         ) : (
           <div className="list">
-            {shown.rows.map(({ id, name, category: kind, wordFileMissing, wordFileState = null, wordNeeds = [] }) => {
-              const attention = wordFileMissing ? wordFileHint(wordFileState) : wordNeeds.length > 0 ? wordTemplateNeedsText(wordNeeds) : null;
-              return <PickRow key={id} name={name} kind={fieldLabel(kind)} attention={attention} picked={selectedIds.includes(id)} disabled={attention !== null} onToggle={() => props.onToggle(id)} />;
+            {shown.rows.map((template) => {
+              const { id, name, category: kind } = template;
+              const attention = templateAttention(template);
+              return <PickRow key={id} name={name} kind={fieldLabel(kind)} attention={attention} picked={selectedIds.includes(id)} disabled={attention !== null} onToggle={() => props.onToggle(id)} onPreview={() => setLooked(id)} />;
             })}
           </div>
         )}
         <Pager page={shown.page} pageSize={TEMPLATE_PAGE_SIZE} total={shown.total} baseHref="" noun={["template", "templates"]} label="Template pages" onPage={setPage} />
       </section>
       <SelectedCard noun={["document", "documents"]} items={selectedIds.flatMap((id) => templates.filter((template) => template.id === id))} empty="Nothing yet. Add a document from the list." onRemove={props.onToggle} />
+      <TemplatePreview template={preview} attention={preview && templateAttention(preview)} isPicked={looked !== null && selectedIds.includes(looked)} onToggle={() => looked !== null && props.onToggle(looked)} onClose={() => setLooked(null)} />
     </div>
   );
 }

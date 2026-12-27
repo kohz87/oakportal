@@ -6,7 +6,7 @@ import { NotFoundError } from "@/lib/errors";
 export async function findLetterBatchItem(ctx: Ctx, generatedDocumentId: string) {
   const item = await getScopedDb(ctx).documentGenerationBatchItem.findFirst({
     where: { generatedDocumentId },
-    select: { id: true, batchId: true, status: true },
+    select: { id: true, batchId: true, templateId: true, status: true },
   });
   if (!item) throw new NotFoundError("The engagement letter for this agreement could not be found.");
   return item;

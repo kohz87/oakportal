@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Transaction } from "@tiptap/pm/state";
 import { isHistoryTransaction } from "@tiptap/pm/history";
 import type { Editor } from "@tiptap/react";
+import { bringIntoSight } from "@/components/editor/bring-into-sight";
 import { addFields } from "@/components/editor/fields/add-fields";
 import { FieldClashDialog } from "@/components/editor/fields/FieldClashDialog";
 import { changeSection } from "@/components/editor/change-section";
@@ -15,6 +16,8 @@ import { removeSection } from "@/components/editor/remove-section";
 import { SECTION_VIEW } from "@/components/editor/section-view";
 import { selectedAgreement } from "@/components/editor/selected-agreement";
 import { selectedSignature } from "@/components/editor/selected-signature";
+import { useSectionsFolded } from "@/components/editor/use-sections-folded";
+import { wordsBox } from "@/components/editor/words-box";
 import { writeSection } from "@/components/editor/write-section";
 import { pieceRows } from "@/components/editor/piece-rows";
 import { setSection } from "@/components/editor/set-section";
@@ -78,10 +81,11 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
   const [clash, setClash] = useState<{ picked: LibrarySection[]; clashes: DefinitionClash[]; at: number } | null>(null);
   const [settings, setSettings] = useState<string | null>(null);
   const [said, setSaid] = useState("");
+  const [folded] = useSectionsFolded();
   // The section somebody just chose in the list. It is brought into sight once the list is drawn again: on a phone that stands above the paper, and moves it.
   const [sought, setSought] = useState<{ id: string } | null>(null);
   useEffect(() => {
-    if (sought) editor.view.dom.querySelector(".tpl-sec-on")?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (sought) bringIntoSight(wordsBox(editor.view.dom.querySelectorAll(".tpl-sec-on")), true);
   }, [editor, sought]);
   const { chosen = null, hot = null } = SECTION_VIEW.getState(editor.state) ?? {};
   const rows = templateRows(editor.state, library);
@@ -186,13 +190,15 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
       {words}
     </button>
   );
+  // Hidden by the button in the bar at the foot (SectionsSwitch.tsx). What is set beside a signature or an agreement still stands here.
+  const isFolded = folded && rows.length > 0;
   const rowOf = (id: string) => rows.find((one) => one.id === id)!;
   const open = rows.find((one) => one.id === settings);
   return (
     <>
       {signature ? <SignatureSettings key={signature.at} editor={editor} signature={signature} /> : null}
       {agreement ? <AgreementSettings key={agreement.at} editor={editor} agreement={agreement} /> : null}
-      <Card title="Sections" subtitle={rows.length > 0 ? "In the order they print. What is off leaves the paper; press its name to see it." : "Pick them from the library or write your own. They print in the order of this list."}>
+      {isFolded ? null : <Card title="Sections" subtitle={rows.length > 0 ? "In the order they print. What is off leaves the paper; press its name to see it." : "Pick them from the library or write your own. They print in the order of this list."}>
         <SectionRows
           rows={rows}
           chosen={chosen}
@@ -237,7 +243,7 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
             );
           }}
         />
-      </Card>
+      </Card>}
       {adding === null ? null : (
         <AddSectionDialog
           place="template"

@@ -84,6 +84,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
     myEmail: ctl.pickers.me?.email ?? "",
     person: personOf(signer),
     loading: officers.status === "loading",
+    listFailed: officers.status === "failed",
     canSaveContact: ctl.pickers.canSaveContact,
     canUpdateContact: ctl.pickers.canUpdateContact,
     canLinkOfficer: ctl.pickers.canLinkOfficer,

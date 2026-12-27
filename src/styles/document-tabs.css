@@ -4,7 +4,7 @@
 .doc-tabs-list{display:flex;gap:4px;min-width:0;flex:0 1 auto}
 .doc-tab{flex:0 1 230px;width:230px;min-width:0;min-height:58px;padding:9px 16px;border:0;border-radius:14px 14px 0 0;background:light-dark(#E9E9EE,#1A1A1F);color:var(--muted);font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
 .doc-tab:hover{color:var(--ink)}
-.doc-tab-name{display:flex;min-width:0;font-weight:600}.doc-tab-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.doc-tab-num{flex:none;white-space:pre}
+.doc-tab-name{display:flex;min-width:0;font-weight:600}.doc-tab-label{min-width:0;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}.is-compact .doc-tab-label{display:block;white-space:nowrap}.doc-tab-num{flex:none;white-space:pre}
 .doc-tab-note{display:block;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
 .doc-tab-mark{display:inline-flex;flex:none;justify-content:center;font-weight:700}
 .doc-tabs .is-todo{color:var(--orange)}.doc-tabs .is-done{color:var(--green)}

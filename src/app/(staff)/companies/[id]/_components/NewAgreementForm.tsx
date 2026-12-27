@@ -21,12 +21,14 @@ const ALL_WORD_TEMPLATES = "No templates can be used yet: the Word files for all
 export interface NewAgreementFormProps {
   companyId: string;
   options: AgreementFormOptions;
+  /** The batch of documents it is started for (batchBackHref), which the agreement page then leads back to. */
+  back?: string | null;
   /** Closes the dialog; the Cancel button shows only when this is given. */
   onCancel?: () => void;
 }
 
 // Starts a draft agreement. On success the server opens the agreement page, where fees and field values are completed.
-export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementFormProps) {
+export function NewAgreementForm({ companyId, options, back = null, onCancel }: NewAgreementFormProps) {
   const { state, pending, blocked, formProps } = useKeptForm<ActionState>(createAgreementAction, null);
   const errors = state && !state.ok ? state.fieldErrors : {};
   const bad = (key: string) => (errors[key] ? true : undefined);
@@ -43,6 +45,7 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
     <form {...formProps} className="co-form">
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       <input type="hidden" name="companyId" value={companyId} />
+      {back ? <input type="hidden" name="back" value={back} /> : null}
       <Field label="Engagement letter template">
         <SelectInput name="templateId" defaultValue={options.defaultTemplateId ?? undefined} options={templates.length ? templates : [{ value: "", label: "No engagement-letter templates yet. Mark one in Setup › Templates." }]} aria-invalid={bad("templateId")} />
         <FieldMessages name="templateId" messages={errors.templateId} />

@@ -92,6 +92,7 @@ tests/integration/agreement-form-browser.test.ts — The New agreement form in a
 tests/integration/agreement-replace-browser.test.ts — The Edit draft card in a real Chrome: somebody the agreement names is gone, and is replaced
 tests/integration/agreement-messages-browser.test.ts — Test in Chrome: what the letter and signing cards say, under buttons that keep their height, until the draft changes
 tests/integration/generated-list-browser.test.ts — The list of generated documents in a real Chrome: the whole title with its date at every width
+tests/integration/answers-and-signer-browser.test.ts — In a real Chrome: an effective date in words or as a date, and Enter in the signer form while the officer list loads
 tests/integration/agreement-lists-browser.test.ts — The same two cards in a real Chrome, and a table that repeats a row without gaps on the page, in print and in Word
 tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
 tests/integration/left-blank-details.test.ts — What documents of a converted template tell of the empty details of people, when made, edited and restored, and when a condition on one refuses them
@@ -154,6 +155,9 @@ tests/integration/mailbox-sync-stop.test.ts — a sync stops when the mailbox is
 tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
+tests/integration/generate-overview-browser.test.ts — Tests in Chrome: the overview and its links, what stands beside Generate and when it goes, a new agreement and back to the same batch, who may start one, a bar that keeps its place, 200% zoom, the look at a template
+tests/integration/generate-records-browser.test.ts — Tests in Chrome: records that change while a batch is open are what is made, and Generate says why it stops
+tests/integration/generate-agreement-date-browser.test.ts — Tests in Chrome: the agreement's date in Generate documents gives way to no blank, is named when it changed, and a code over the UEN is said
 tests/integration/generate-drafts-browser.test.ts — Tests: the draft of Generate documents in Chrome: two windows, failed saves, a reload
 tests/integration/generate-again-browser.test.ts — Tests: a draft come back to by Back, Forward or the list shows its newest words
 tests/integration/helpers/generate-browser-kit.ts — Generate documents open in Chrome for a test, with the presses and looks its tests share
@@ -164,7 +168,10 @@ tests/integration/setup-documents.test.ts — Tests: documents before they are m
 tests/integration/setup-resolutions.test.ts — Test: the resolutions of a document before it is made, and a template's old ones as sections of its list
 tests/integration/given-resolutions.test.ts — Resolutions given for a template without a place for them are refused by name on every road
 tests/integration/template-publish-guards.test.ts — Publishing never loses words, never lets a section without words through, and names automations that would stop
+tests/integration/template-links.test.ts — Tests: a link to a section that can't print is stopped where it is written, and a batch goes on with its template as it is now
+tests/integration/template-now-browser.test.ts — Tests in Chrome: a batch with an old text offers the template as it is now and keeps answers and words
 tests/integration/setup-agreement.test.ts — Tests: which agreement a document is for, and the true reason when a template gives no document
+tests/integration/effective-date.invariants.test.ts — Property tests: the effective date on paper is one the agreement or a person gave; drafts follow their agreement, on screen, in both files and before finalising
 tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
 tests/integration/generate-sections-browser.test.ts — Tests: the Sections card in Chrome
 tests/integration/document-sections.test.ts — Property and other tests: sections of a document before it is made, and older drafts
@@ -208,6 +215,7 @@ tests/integration/batch-envelope-halfway.test.ts — A stop while the documents 
 tests/integration/batch-envelope-not-shown.test.ts — What somebody else changed in a document nobody had on the screen is said first
 tests/integration/batch-envelope-orders.invariants.test.ts — Property test through the database: two tabs, changes by others and lost answers in random order; the envelope holds what the page that made it showed
 tests/integration/batch-envelope-seal.test.ts — An envelope holds what was sealed: renamed and rewritten drafts, files, rights, and the very file it was made with
+tests/integration/agreement-date-seal.test.ts — A letter whose effective date is its agreement's goes from the page to a finalised envelope with that date, or not at all
 tests/integration/batch-envelope-stops.test.ts — Each reason a company's envelope is not made, brought about for real, with a way on that succeeds
 tests/integration/batch-envelope-unseen.test.ts — What the page does not show and still stops an envelope: a contact's detail, the letterhead, an ID number behind its mask
 tests/integration/place-waiting-fields.test.ts — The boxes of an envelope made without signers are placed once somebody signs, once, with the rights, never over a person's
@@ -373,6 +381,8 @@ tests/template-editor-browser.test.ts — The template editor in Chrome: how fie
 tests/integration/template-sections-joins.test.ts — Integration: Add section's refusals, headings once, old conversions and old drafts of a template that became a list of sections, and one restored from the bin
 tests/template-sections-browser.test.ts — Test in Chrome: the list of a template's sections: switch, drag, arrow keys, menu, add, undo, publish, no sideways scrolling
 tests/template-insert-publish-browser.test.ts — Test in Chrome: the Insert menu names each section once, and Publish says which field nobody knows
+tests/template-editor-view-browser.test.ts — Test in Chrome: where a field goes in, its card, the size of the pages, the folded list, one row of tools, and nothing under the bars
+tests/missing-place-browser.test.ts — Tests in Chrome: the way from a refused draft to the place in its text
 tests/template-page-truth-browser.test.ts — Test in Chrome: the template page says only what it did, undoes each step, reads the library again and keeps rows in sight
 tests/template-preview-browser.test.ts — Test in Chrome: Preview PDF sends what is on the screen, and the ticks start as the rules decide
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
@@ -1245,6 +1255,7 @@ tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made
 tests/helpers/open-template-screen.ts — Puts the page of a template, or the editor of a library section, in Chrome without a server
 tests/helpers/resolution-live-cases.ts — Lists of resolutions in any order, on or off, and the documents they give, for property tests
 tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen breaks its lines where the made document does
+tests/effective-date-browser.test.ts — The effective date of a draft in Chrome: the banner and its way to the field, the press into the agreement, and the words and back
 tests/sheet-breaks-browser.test.ts — Property test in Chrome: every sheet of a live document has the words of that page of its PDF
 tests/sheet-editors-browser.test.ts — The same for a template, a section of the library and an older made document
 tests/sheet-print-browser.test.ts — The browser's own Print gives the sheets alone, each on a page

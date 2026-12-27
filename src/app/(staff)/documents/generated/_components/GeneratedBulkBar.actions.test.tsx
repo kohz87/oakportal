@@ -44,7 +44,7 @@ const FINAL_B = { id: "b", title: "ZZ UX TEST b", status: "FINALIZED" } as Gener
 const UNMADE_D = { id: "d", title: "ZZ UX TEST d", status: "DRAFT", step: 2 } as GeneratedRow;
 const ARCHIVED_C = { id: "c", title: "ZZ UX TEST c", status: "ARCHIVED" } as GeneratedRow;
 
-function mount(rows: GeneratedRow[]) {
+function mount(rows: GeneratedRow[], canCreate = true) {
   function elements(node: ReactNode): AnyElement[] {
     if (Array.isArray(node)) return node.flatMap(elements);
     if (!isValidElement(node)) return [];
@@ -52,7 +52,7 @@ function mount(rows: GeneratedRow[]) {
     return [element, ...elements(element.props.children)];
   }
   hooks.s = 0;
-  const all = elements(GeneratedBulkBar({ rows, canUpdate: true, canDelete: true, canSend: true, onDone: () => undefined, onClear: () => undefined }));
+  const all = elements(GeneratedBulkBar({ rows, canCreate, canUpdate: true, canDelete: true, canSend: true, onDone: () => undefined, onClear: () => undefined }));
   return { all, button: (label: string) => all.find((element) => element.props.children === label && "disabled" in element.props) };
 }
 
@@ -117,6 +117,13 @@ describe("GeneratedBulkBar actions", () => {
     const { all } = mount([UNMADE_D, { ...UNMADE_D, id: "e" }]);
     const words = all.filter((element) => "disabled" in element.props).map((element) => element.props.children);
     expect(words).toEqual(["Discard 2 unfinished", "Clear"]);
+  });
+
+  // The server refuses it (delete-wizard-draft.ts), so the button only led to an error.
+  it("offers no Discard to a person who may not make documents, and says that those rows are left out", () => {
+    const { all, button } = mount([FINAL_A, UNMADE_D], false);
+    expect(button("Discard 1 unfinished")).toBeUndefined();
+    expect(all.some((element) => element.props.children === "1 not generated yet: left out")).toBe(true);
   });
 
   // Regression: "Delete" and "Discard draft" stood side by side, both red.
