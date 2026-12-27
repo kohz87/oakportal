@@ -25,6 +25,6 @@ it("no style cuts a line of this bar but on a phone, where the page has the whol
   const css = (name: string) => readFileSync(join(process.cwd(), "src/styles", name), "utf8");
   expect(css("floating-bar.css")).toContain(".gen-nav .floatbar-hint { display: block;");
   expect(css("floating-bar.css")).not.toMatch(/\.floatbar-notice \{[^}]*(clamp|hidden|nowrap)/);
-  expect(css("floating-bar.css").match(/\.gen-short \{ display: inline; \}\n {2}\.gen-line \{ display: block; \}/g)).toHaveLength(2);
+  expect(css("floating-bar.css").match(/\.gen-short(?:, \.floatbar-short)? \{ display: inline; \}\n {2}\.gen-line \{ display: block; \}/g)).toHaveLength(2);
   expect(css("nav.css")).toContain("scroll-padding-bottom:calc(var(--foot-h,0px) + 12px)");
 });
