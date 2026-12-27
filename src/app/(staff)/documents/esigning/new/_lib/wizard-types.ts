@@ -99,4 +99,6 @@ export interface WizardState {
   placesWaiting?: boolean;
   /** Some fields stand where they were guessed when it was made ready elsewhere. */
   placesSuggested?: boolean;
+  /** Signers who were one person when the envelope was made and are two now, and the signers as they were read (PartedSigners). */
+  partedSigners?: { names: string[]; before: string };
 }

@@ -1,5 +1,6 @@
 import type { Page } from "puppeteer-core";
 import type { Ctx } from "@/lib/ctx/types";
+import { confirmSignersAction } from "@/app/(staff)/documents/esigning/new/actions/confirm-signers-action";
 import { listSignerEmailCompaniesAction } from "@/app/(staff)/documents/esigning/new/actions/list-signer-email-companies-action";
 import { loadDocumentPickers } from "@/app/(staff)/documents/esigning/new/_data/load-document-pickers";
 import { loadEnvelopeView } from "@/app/(staff)/documents/esigning/new/_data/load-envelope-view";
@@ -25,6 +26,7 @@ const PAGE_CODE = `
     <AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {}, prefetch() {} }}><ToastProvider><NewEnvelopeWizard {...props} /></ToastProvider></AppRouterContext.Provider>);
 `;
 const ACTIONS: Record<string, (input: never) => Promise<unknown>> = {
+  "confirm-signers-action": confirmSignersAction,
   "list-signer-email-companies-action": listSignerEmailCompaniesAction,
   "load-signer-sources-action": loadSignerSourcesAction,
   "save-fields-action": saveFieldsAction,

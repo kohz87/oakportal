@@ -196,6 +196,7 @@ src/server/companies/same-person/join-same-person.ts — "Yes, one person": link
 src/server/companies/same-person/undo-same-person.ts — Takes a join back from its history entry, with the contact that was made for it
 src/server/companies/same-person/joined-schema.ts — What the history keeps of a join, so that it can be undone
 src/server/companies/same-person/list-people-joined.ts — The joins of the last 30 days that still stand
+src/server/companies/same-person/list-drafts-of-join.ts — The draft envelopes made since a join with that person as a signer
 src/server/companies/same-person/contact-for-person.ts — The contact of a person whose entries have none: found by number and name, else made
 src/server/companies/same-person/is-contact-unused.ts — Whether nothing holds a contact and nobody worked on it since it was made
 src/server/companies/same-person/lock-company-people.ts — The lock everybody takes who links a company's posts and holdings to contacts
@@ -690,6 +691,8 @@ src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the o
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders (the rows and tab counts also follow a Company text)
+src/server/esigning/list-parted-signers.ts — The signers of a draft who were one person when it was made and are two now, until somebody looked
+src/server/esigning/confirm-signers.ts — "The signers are right": notes it in the envelope's history
 src/server/esigning/list-officer-groups.ts — the company's current officer ids grouped by person, in officer order (needs companies:read)
 src/server/esigning/list-pinned-signers.ts — the workspace's pinned signers with their email for the company (needs esigning:create and contacts:read)
 src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder, whether to offer Remind and documents of listed envelopes, names masked, one query per kind of data
@@ -3046,7 +3049,7 @@ src/server/generation/agreement/silent-date-need.test.ts — Test: a Word file i
 src/server/generation/agreement/chosen-agreements.ts — The answers for each document with the agreement it is made for
 src/server/generation/agreement/find-agreement-id.ts — The agreement of a document: the chosen one, else the one its letter belongs to
 src/server/generation/agreement/read-item-agreement.ts — The agreement a batch item was started with
-src/server/generation/agreement/list-agreement-documents.ts — The documents made for an agreement in Generate documents, for its page
+src/server/generation/agreement/list-agreement-documents.ts — The documents made for an agreement in Generate documents: which are its letters, and where each stands
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
 
@@ -3679,8 +3682,6 @@ src/server/esigning/anchors/match-signers.test.ts — Tests and property tests t
 src/server/esigning/anchors/match-signers.ts — Which signer each person of the signature blocks is: the one noted for the key, else by the same post, contact or ID number; everyone else is left out
 src/server/esigning/anchors/keep-signer-keys.ts — Notes in the envelope which signer the documents mean by which key
 src/server/esigning/anchors/read-signer-keys.ts — Reads that note for one signer
-src/server/esigning/anchors/ask-parted-signers.ts — After Undo of "Same person?": the drafts with one signer for both, whose second block is asked again
-src/server/esigning/anchors/parted-lines.ts — Reads which lines of a draft have to be asked again after two entries were taken apart
 src/server/esigning/anchors/find-unsure-signers.ts — The signers of an old draft envelope who stand on the block of somebody else of their name, asked about before it is sent
 src/server/esigning/anchors/block-who.ts — Whom a signature block is for, in words
 src/server/esigning/anchors/chosen-line.ts — The line of a block somebody chose the signer for, as it is kept

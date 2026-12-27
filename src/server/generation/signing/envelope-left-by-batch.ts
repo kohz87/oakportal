@@ -2,7 +2,6 @@ import { isRecord } from "@/lib/db/is-record";
 import type { PlaceNotes } from "@/server/esigning/read-place-notes";
 import { toInputJson } from "@/lib/db/to-input-json";
 import { SIGNER_KEYS } from "@/server/esigning/anchors/keep-signer-keys";
-import { PARTED_LINES } from "@/server/esigning/anchors/parted-lines";
 import { envelopeState } from "./envelope-state";
 
 const KEY = "leftByBatch";
@@ -17,8 +16,8 @@ export function envelopeLeftByBatch(db: Parameters<typeof envelopeState>[0], env
     return isRecord(row?.metadata) ? row.metadata : {};
   };
   const write = async (more: Record<string, unknown>): Promise<void> => {
-    const { [SIGNER_KEYS]: signerKeys, [PARTED_LINES]: parted, peopleBy } = await note();
-    await db.esigningEnvelope.updateMany({ where: { id: envelopeId, status: "DRAFT" }, data: { metadata: toInputJson({ [KEY]: await envelopeState(db, envelopeId), ...(peopleBy === undefined ? {} : { peopleBy }), ...(parted === undefined ? {} : { [PARTED_LINES]: parted }), ...(signerKeys === undefined ? {} : { [SIGNER_KEYS]: signerKeys }), ...more }) } });
+    const { [SIGNER_KEYS]: signerKeys, peopleBy } = await note();
+    await db.esigningEnvelope.updateMany({ where: { id: envelopeId, status: "DRAFT" }, data: { metadata: toInputJson({ [KEY]: await envelopeState(db, envelopeId), ...(peopleBy === undefined ? {} : { peopleBy }), ...(signerKeys === undefined ? {} : { [SIGNER_KEYS]: signerKeys }), ...more }) } });
   };
   return {
     keep: () => write({ [DONE]: false, [FOR]: documentIds }),

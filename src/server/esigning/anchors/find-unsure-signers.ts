@@ -10,7 +10,6 @@ import { chosenLine } from "./chosen-line";
 import { chosenSigners } from "./chosen-signers";
 import type { UnassignedBlock } from "./list-unassigned-blocks";
 import { loadEnvelopeAnchors } from "./load-envelope-anchors";
-import { partedLines } from "./parted-lines";
 
 /** block: the signature block they stand on, with the lines that have a box. */
 export type UnsureSigner = { recipientId: string; block: UnassignedBlock };
@@ -19,13 +18,9 @@ type Db = Parameters<typeof loadEnvelopeAnchors>[0] & Parameters<typeof loadKeyO
 
 // The signers of a draft envelope from before (no peopleBy: createEnvelopeDraft) who stand on the signature block of somebody else of their name: a name joined the two then, and the company's records now show two people (areTwoPeople: other
 // contacts or other ID numbers). Where the records say less, the draft stands as whoever made it saw it. So does a line somebody chose the signer for since (chosenSigners).
-// In any draft also the lines whose signer stood for two entries that were taken apart since (partedLines), unless the two are one again.
 export async function findUnsureSigners(db: Db, envelopeId: string): Promise<UnsureSigner[]> {
   const envelope = await db.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { status: true, metadata: true } });
-  if (envelope?.status !== "DRAFT") return [];
-  const parted = partedLines(envelope.metadata);
-  const isByRecord = isRecord(envelope.metadata) && envelope.metadata.peopleBy === "record";
-  if (isByRecord && Object.keys(parted).length === 0) return [];
+  if (envelope?.status !== "DRAFT" || (isRecord(envelope.metadata) && envelope.metadata.peopleBy === "record")) return [];
   const documents = await loadEnvelopeAnchors(db, envelopeId);
   if (documents.length === 0) return [];
   const [fields, signers] = await Promise.all([
@@ -46,15 +41,10 @@ export async function findUnsureSigners(db: Db, envelopeId: string): Promise<Uns
     for (const field of fields.filter((one) => one.documentId === documentId)) {
       const [anchor, signer] = [anchors.find(({ key }) => key === field.anchorKey), signers.find(({ id }) => id === field.recipientId)];
       const record = signer && recordOf(signer);
-      if (!anchor?.person || !record || chosen[chosenLine(documentId, anchor.key)] === signer.id) continue;
-      const isParted = parted[chosenLine(documentId, anchor.key)] === signer.id;
-      if (!isParted && (isByRecord || !isSameName(anchor.person.name, signer.name))) continue;
+      if (!anchor?.person || !record || chosen[chosenLine(documentId, anchor.key)] === signer.id || !isSameName(anchor.person.name, signer.name)) continue;
       const key = personRecordKey(anchor.person.key);
       const read = (records.get(key) ?? []).map(ownerOf).filter(({ hasRecord }) => hasRecord);
-      const people = read.length > 0 ? read : [ownerOf(key)];
-      const contactsOfSigner = [signer.contactId, ownerOf(record).contactId];
-      const isSigner = (one: (typeof people)[number]) => one.key === record || (one.contactId !== null && contactsOfSigner.includes(one.contactId));
-      if (isParted ? people.every(isSigner) : !people.some((one) => areTwoPeople([one], recordsOf(signer, record)))) continue;
+      if (!(read.length > 0 ? read : [ownerOf(key)]).some((one) => areTwoPeople([one], recordsOf(signer, record)))) continue;
       const block = anchor.key.slice(0, anchor.key.lastIndexOf("|"));
       const before = found.get(documentId + block + signer.id)?.block.boxes ?? [];
       found.set(documentId + block + signer.id, { recipientId: signer.id, block: { key: block, documentId, fileName, who: blockWho(anchor), personKey: null, page: anchor.page, boxes: [...before, anchorBox(anchor)] } });

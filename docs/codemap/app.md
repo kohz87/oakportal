@@ -1389,6 +1389,8 @@ src/app/(staff)/documents/esigning/new/_components/PickerDocumentList.tsx — th
 src/app/(staff)/documents/esigning/new/_components/PinToggle.test.tsx — Tests Pin and Unpin, their names, and the reason when someone cannot be pinned
 src/app/(staff)/documents/esigning/new/_components/PinToggle.tsx — the Pin or Unpin button beside a person, with the reason when they cannot be pinned
 src/app/(staff)/documents/esigning/new/_components/PinnedCard.test.tsx — Tests the pinned card: header with pin icon, count and (i), loading, failed, empty, a person with a plus and a More menu, and the check mark
+src/app/(staff)/documents/esigning/new/_components/PartedSigners.tsx — The line over the signers that one of them is two people now, with "The signers are right"
+src/app/(staff)/documents/esigning/new/actions/confirm-signers-action.ts — "The signers are right" on step 2
 src/app/(staff)/documents/esigning/new/_components/PinnedCard.tsx — step 2: the compact Pinned signers card (pin icon, count, an (i) saying what pinned signers are), one PinnedRow each
 src/app/(staff)/documents/esigning/new/_components/PinnedRow.tsx — one pinned person: name over email, a plus to add (a check mark once added) and a More menu holding Unpin
 src/app/(staff)/documents/esigning/new/_components/PinnedRow.test.tsx — Tests the row's name, email, plus, check mark and More menu markup

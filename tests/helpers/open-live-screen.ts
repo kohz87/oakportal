@@ -42,7 +42,7 @@ const ACTIONS: Record<string, string> = {
   "pick-live-sections-action": `export const pickLiveSectionsAction = async (input) => (window.asked.push(input), window.piece ? { ok: true, section: window.piece } : { ok: false, error: "ZZ not prepared.", fieldErrors: {} });`,
   "load-same-person-action": `export const loadSamePersonAction = async () => (window.same ? { ok: true, known: window.same } : { ok: false, error: "ZZ not prepared.", fieldErrors: {} });`,
   "join-same-person-action": `export const joinSamePersonAction = async ({ keys }) => { const { name } = window.same.questions.find((one) => one.keys.join() === keys.join()); window.asked.push(keys); window.same = { ...window.same, questions: [] }; return { ok: true, joined: { joinId: "j1", name, contactId: "c1", entryKeys: keys } }; };`,
-  "undo-same-person-action": `export const undoSamePersonAction = async () => ({ ok: true, parted: { name: "", draftCount: 0, drafts: [] } });`,
+  "undo-same-person-action": `export const undoSamePersonAction = async () => ({ ok: true });`,
   "search-party-contacts-action": `export const searchPartyContactsAction = async () => ({ ok: true, parties: window.picks.found ?? [] });`,
 };
 

@@ -2,11 +2,9 @@
 import "./load-test-env";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Ctx } from "@/lib/ctx/types";
-import { encryptIdNumber } from "@/lib/crypto/id-number/encrypt-id-number";
-import { hashIdNumber } from "@/lib/crypto/id-number/hash-id-number";
-import { idNumberLast4 } from "@/lib/crypto/id-number/id-number-last4";
-import { idNumberPrefix } from "@/lib/crypto/id-number/id-number-prefix";
 import { db } from "@/lib/db/client";
+import { addOfficer } from "@/server/companies/add-officer";
+import { addShareholder } from "@/server/companies/add-shareholder";
 import { getCompany } from "@/server/companies/get-company";
 import { idNumberFields } from "@/server/companies/id-number-fields";
 import { joinSamePerson } from "@/server/companies/same-person/join-same-person";
@@ -31,7 +29,7 @@ beforeAll(async () => {
   t = await makeGenerateFixture("same-person");
   companyId = t.companies[0]!.id;
   base = { workspaceId: t.ws.id, companyId };
-  editor = await withRights([["companies", "READ"], ["companies", "UPDATE"], ["contacts", "CREATE"], ["contacts", "READ"]]);
+  editor = await withRights([["companies", "READ"], ["companies", "CREATE"], ["companies", "UPDATE"], ["contacts", "CREATE"], ["contacts", "READ"]]);
 }, 60_000);
 beforeEach(async () => {
   await db.companyOfficer.deleteMany({ where: { companyId } });
@@ -57,7 +55,7 @@ describe("one name twice on a company's record", () => {
   it("is asked, said once, holds for every list and paper, and can be undone", async () => {
     const contact = await makeRecordContact(t.ws.id, { name: NAME });
     const [post, holding] = [await director({ contactId: contact.id }), await holder()];
-    expect((await asked()).map(({ text, mergeOnly }) => [text, mergeOnly])).toEqual([[NAME + " is here twice: Director, and Shareholder recorded by name only.", false]]);
+    expect((await asked()).map(({ text, mergeOnly }) => [text, mergeOnly])).toEqual([["The name " + NAME + " is here twice: Director, no ID number; Shareholder, no ID number.", false]]);
     const { joinId } = await join();
     expect(await contactsOf()).toEqual([contact.id, contact.id]);
     expect(await loadSamePerson(editor, { companyId })).toMatchObject({ questions: [], joined: [{ joinId, name: NAME }] });
@@ -91,33 +89,24 @@ describe("one name twice on a company's record", () => {
     expect((await join()).contactId).toBe(again.contactId);
   });
 
-  it("a full stop after a number is asked, and the contact gets the number that shows one", async () => {
-    const post = await director({ number: "S7654321F" });
-    await holder({ number: "S7654321F." });
-    const { contactId } = await join();
-    // Taken over as it is stored, the encrypted text too: nothing was decrypted.
-    const { idNumberEncrypted, idNumberPrefix, idNumberLast4, idNumberHash } = post;
-    expect(await db.contact.findUnique({ where: { id: contactId } })).toMatchObject({ idNumberEncrypted, idNumberPrefix, idNumberLast4, idNumberHash });
-  });
-
-  // Counterexample found (review, M5): short numbers that differ were "both recorded by name only", and a yes joined the two.
-  it.each([["short", "E1234567", "E7654321"], ["one short", "E1234567", "S1234567D"], ["whole", "S1234567D", "S7654321F"]])("numbers that are not the same, %s: said, not asked, and refused", async (_, one, two) => {
+  // Counterexamples found (review, M5 and M6): short numbers that differ were "both recorded by name only", and whole ones that end alike "written differently"; a yes joined the two.
+  it.each([["E1234567", "E7654321"], ["E1234567", "S1234567D"], ["S1234567D", "S7654321F"], ["S1234567D", "T7654567D"], ["S1234567D", "S1234567D."], ["SXXXX567D", "S1234567D"]])("%s and %s are two: not asked, and refused", async (one, two) => {
     const [post, holding] = [await director({ number: one }), await holder({ number: two })];
-    expect((await asked()).map(({ text, notSame }) => [text, notSame])).toEqual([[NAME + " is here twice: Director, and Shareholder. Their ID numbers are not the same.", true]]);
-    await expect(joinSamePerson(editor, { companyId, keys: ["officer:" + post.id, "shareholder:" + holding.id] })).rejects.toThrow("ID numbers are not the same");
+    expect(await asked()).toEqual([]);
+    await expect(joinSamePerson(editor, { companyId, keys: ["officer:" + post.id, "shareholder:" + holding.id] })).rejects.toThrow("ID numbers are not the same, so they are two people");
     expect(await contactsOf()).toEqual([null, null]);
   });
 
-  // Rows from before the mask was refused. Counterexample found (review, S9): "*****567D" was another number, and two signers without a question.
-  it.each(["*****567D", "SXXXX567D", "****4567D"])("%s stored before is asked about beside the whole number, and the contact gets no number nobody chose", async (mask) => {
-    const masked = { idNumberEncrypted: encryptIdNumber(mask), idNumberPrefix: idNumberPrefix(mask), idNumberLast4: idNumberLast4(mask), idNumberHash: hashIdNumber(mask) };
-    const post = await director({ number: "S9999567D" });
-    await db.companyShareholder.update({ where: { id: (await holder()).id }, data: masked });
-    expect((await asked()).map(({ text }) => text)).toEqual([NAME + " is here twice: Director, and Shareholder. Their ID numbers are written differently."]);
-    const { contactId } = await join();
-    expect([null, post.idNumberHash]).toContain((await db.contact.findUniqueOrThrow({ where: { id: contactId } })).idNumberHash);
-    expect(await contactsOf()).toEqual([contactId, contactId]);
-    await db.contact.delete({ where: { id: contactId } }).catch(() => undefined);
+  it("says what each holds, and of a contact's number only to somebody who may read contacts", async () => {
+    const contact = await makeRecordContact(t.ws.id, { name: NAME });
+    await db.contact.update({ where: { id: contact.id }, data: { identificationType: "NRIC", ...idNumberFields("S3456789A") } });
+    await director({ contactId: contact.id });
+    await holder();
+    const said = async (ctx: Ctx) => (await asked(ctx))[0]!.text;
+    expect(await said(editor)).toContain("Director, ID ending 789A; Shareholder, no ID number.");
+    expect(await said(await withRights([["companies", "READ"]]))).toContain("Director, an ID number in the contacts; Shareholder, no ID number.");
+    await db.companyOfficer.updateMany({ where: { companyId }, data: { contactId: null, ...idNumberFields("E1234567") } });
+    expect(await said(editor)).toContain("Director, an ID number that can't be compared; Shareholder, no ID number.");
   });
 
   // Counterexample found (review, S10): the contact was looked for by the exact order of the name, and its number was "under another name".
@@ -141,7 +130,7 @@ describe("one name twice on a company's record", () => {
     } finally {
       vi.useRealTimers();
     }
-    expect(await undoSamePerson(editor, { companyId, joinId })).toEqual({ name: NAME, draftCount: 0, drafts: [] });
+    expect(await undoSamePerson(editor, { companyId, joinId })).toEqual({ name: NAME });
   });
 
   it("pressed twice at once it makes one contact", async () => {
@@ -172,8 +161,15 @@ describe("one name twice on a company's record", () => {
     await expect(join()).rejects.toThrow("Merge the two contacts");
   });
 
-  it.each(["-", "N/A", "TBC", "S****567D", "SXXXX567D", "sxxx x567d", "S••••567D", "S1234****"])("“%s” typed as a number is stored as none", (typed) => {
-    expect(idNumberFields(typed)).toEqual(idNumberFields(null));
+  it.each(["-", "N/A", "TBC", "S****567D", "SXXXX567D", "sxxx x567d", "S••••567D", "S1234****"])("“%s” typed as a number is refused at its field", async (idNumber) => {
+    await expect(addOfficer(editor, { companyId, role: "DIRECTOR", name: NAME, idNumber })).rejects.toMatchObject({ fieldErrors: { idNumber: [expect.stringContaining("isn't a whole ID number")] } });
+    await expect(addShareholder(editor, { companyId, name: NAME, idNumber })).rejects.toMatchObject({ fieldErrors: { idNumber: [expect.stringContaining("isn't a whole ID number")] } });
+    expect(await contactsOf()).toEqual([]);
+  });
+
+  it("a whole number is taken as it is typed", async () => {
+    await addOfficer(editor, { companyId, role: "DIRECTOR", name: NAME, idNumber: "s1234 567-d" });
+    expect(await db.companyOfficer.findFirst({ where: { companyId } })).toMatchObject({ idNumberLast4: "567D" });
   });
 
   it("needs the right to edit the company, and to add a contact where one is made", async () => {

@@ -23,7 +23,6 @@ export function useSameSigners(ctl: WizardControls, onChanged: () => void) {
     now.current.setFields(next.fields, false);
   };
   const same = useSamePerson(ctl.state.companyId, {
-    envelopeId: ctl.state.envelopeId,
     onJoined: (joined) => {
       const { signers } = now.current.state;
       const next = mergeSameSigners(signers, now.current.latestFields(), joined);

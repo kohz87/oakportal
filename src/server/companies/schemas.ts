@@ -49,7 +49,9 @@ const percentText = z
   .optional();
 const uenInput = z.string().trim().toUpperCase().regex(/^[0-9A-Z]{8,10}$/, "Enter a valid UEN: 8 to 10 letters and numbers with no spaces, for example 202512345A.");
 const postalCode = z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit postal code.");
-const idNumberText = z.string().trim().min(1).max(40).nullable().optional();
+// "N/A" and "S****567D" are no ID numbers: they have no digit, or a sign that stands in the place of digits.
+const isWholeNumber = (text: string) => /\p{Nd}/u.test(text) && !/[*•●∙·…×_?#]|X{3}/i.test(text.replace(/[\s-]+/g, ""));
+const idNumberText = z.string().trim().min(1).max(40).refine(isWholeNumber, "This isn't a whole ID number. Type all of it, or leave it empty.").nullable().optional();
 
 export const companyIdOnlySchema = z.object({ companyId: idSchema });
 

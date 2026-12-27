@@ -134,8 +134,6 @@ src/lib/contacts/are-two-people.ts — Whether two groups of records are known t
 src/lib/contacts/are-two-people.test.ts — Tests for areTwoPeople
 src/lib/contacts/have-other-numbers.ts — Whether the ID numbers recorded of two people are known to differ
 src/lib/contacts/same-person/person-entry.ts — A post or holding of a company as the question "Same person?" reads it
-src/lib/contacts/same-person/compare-numbers.ts — What the stored ID numbers of two people say of each other: none, the same, alike or other
-src/lib/contacts/same-person/compare-numbers.test.ts — Tests and a property test for compareNumbers
 src/lib/contacts/same-person/why-not-one-person.ts — Why nobody can say of two people that they are one: another name, number, nationality or kind, or two contacts
 src/lib/contacts/same-person/same-person-questions.ts — What a company's page asks about its people: each pair of one name that nothing decides
 src/lib/contacts/same-person/same-person-questions.test.ts — Tests and a property test of the questions: a yes to each comes to an end

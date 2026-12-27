@@ -1,6 +1,7 @@
 
 import type { Ctx } from "@/lib/ctx/types";
 import { getEnvelope } from "@/server/esigning/get-envelope";
+import { listPartedSigners } from "@/server/esigning/list-parted-signers";
 import type { EnvelopeViewData } from "../_lib/envelope-view-data";
 import { loadDocumentCompanies } from "./load-document-companies";
 
@@ -67,5 +68,6 @@ export async function loadEnvelopeView(ctx: Ctx, envelopeId: string): Promise<En
       copyCcOnCompletion: view.copyCcOnCompletion,
       saveToSharePoint: view.saveToSharePoint,
     },
+    partedSigners: view.status === "DRAFT" && view.companyId ? await listPartedSigners(ctx, view.id, view.companyId) : [],
   };
 }

@@ -19,15 +19,17 @@ export function SummaryPeopleCard({ companyId, view, same }: SummaryPeopleCardPr
   const holders = view.shareholders.filter((h) => h.isCurrent);
   const href = "/companies/" + companyId + "?tab=profile";
   const nameOnly = (h: (typeof holders)[number]) => (!h.contactId && !h.hasIdNumber && officers.some((o) => isSameName(o.name, h.name)) ? " · recorded by name only" : "");
+  // Two people of one name are told apart by the end of their ID numbers.
+  const ending = (one: { name: string; personKey: string; idNumberLast4: string | null }) => (one.idNumberLast4 && [...officers, ...holders].some((o) => o.personKey !== one.personKey && isSameName(o.name, one.name)) ? " · ID ending " + one.idNumberLast4 : "");
   const rows = [
     ...officers.map((o) => {
       const held = holders.find((h) => h.personKey === o.personKey);
       const share = held?.percentageHeld ? " · " + held.percentageHeld + "% shareholder" : "";
-      return { key: "o" + o.id, title: o.name, subtitle: humanizeEnum(o.role) + share };
+      return { key: "o" + o.id, title: o.name, subtitle: humanizeEnum(o.role) + share + ending(o) };
     }),
     ...holders
       .filter((h) => !officers.some((o) => o.personKey === h.personKey))
-      .map((h) => ({ key: "h" + h.id, title: h.name, subtitle: "Shareholder" + (h.percentageHeld ? " · " + h.percentageHeld + "%" : "") + nameOnly(h) })),
+      .map((h) => ({ key: "h" + h.id, title: h.name, subtitle: "Shareholder" + (h.percentageHeld ? " · " + h.percentageHeld + "%" : "") + nameOnly(h) + ending(h) })),
   ];
   return (
     <Card title="People" subtitle="Officers and shareholders">
