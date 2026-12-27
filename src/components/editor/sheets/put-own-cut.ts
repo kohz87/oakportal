@@ -8,7 +8,7 @@ export type OwnCut = { name: string; box: () => Element | null; cut: SheetCut };
 // Lets a long word break inside a block the editor draws by itself, as one piece, where the PDF breaks it. The same as place-cuts.ts does with the editor's own text.
 export function putOwnCut({ name, box: find, cut }: OwnCut): void {
   const box = find();
-  if (!box || "bare" in cut) return;
+  if (!box || "bare" in cut || "cell" in cut) return;
   const first = findLetter(box, "width" in cut ? 0 : cut.from);
   if ("width" in cut) {
     const table = first && ("text" in first ? first.text.parentElement! : first.element).closest("table");

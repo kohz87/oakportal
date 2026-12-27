@@ -11,6 +11,7 @@ export function placeCuts(view: EditorView, cuts: readonly SheetCut[], name: str
   const { doc } = view.state;
   const marks: Decoration[] = [];
   const own: OwnCut[] = [];
+  const widened = new Set<number>();
   const mark = (from: number, to: number, look: string) => from < to && marks.push(Decoration.inline(from, to, { class: look }, { key: look }));
   cuts.forEach((cut, index) => {
     const node = doc.nodeAt(cut.at);
@@ -20,6 +21,17 @@ export function placeCuts(view: EditorView, cuts: readonly SheetCut[], name: str
     const inOwn = (place: OwnCut["box"], one: SheetCut = cut) => own.push({ name: name + "-" + index, box: place, cut: one });
     if (box.classList.contains("tpl-link-line")) return inOwn(() => shown()?.previousElementSibling ?? null);
     if ("bare" in cut) return void marks.push(Decoration.node(cut.at, cut.at + node.nodeSize, { class: "oak-bare" }, { key: "bare" }));
+    if ("cell" in cut) {
+      const $at = doc.resolve(cut.at);
+      const depth = Array.from({ length: $at.depth }, (_, up) => $at.depth - up).find((one) => $at.node(one).type.name === "table");
+      // The table, its row, its cell. Another table finds its columns by itself.
+      if (depth === undefined || ($at.node(depth).attrs.look as { cut?: number } | null)?.cut === undefined) return;
+      const wide = (at: number, name: string, px: number) => marks.push(Decoration.node($at.before(at), $at.after(at), { class: name, style: "--" + name + ":" + px + "px" }, { key: name + px }));
+      wide(depth + 2, "oak-col", cut.cell);
+      if (!widened.has($at.before(depth))) wide(depth, "oak-cols", cut.wide);
+      widened.add($at.before(depth));
+      return;
+    }
     if ("width" in cut) {
       const $at = doc.resolve(cut.at);
       const depth = Array.from({ length: $at.depth }, (_, up) => $at.depth - up).find((one) => $at.node(one).type.name === "table");

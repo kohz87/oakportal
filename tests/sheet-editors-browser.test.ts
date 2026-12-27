@@ -11,6 +11,7 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { editedDocumentHtml } from "@/server/generation/edited-document-html";
 import { readEditableHtml } from "@/server/generation/read-editable-html";
 import { wrapDocumentHtml } from "@/server/generation/wrap-document-html";
+import { cutTableSections } from "./helpers/cut-table-sections";
 import { openTemplateScreen, type TemplateScreenProps } from "./helpers/open-template-screen";
 import { readPdfPages } from "./helpers/read-pdf-pages";
 import { readSheetPages } from "./helpers/read-sheet-pages";
@@ -68,10 +69,12 @@ describe.skipIf(!existsSync(chromePath()))("the sheets of a template, a section 
       section("lib", { numbered: true }, line("{{> zz_long}}")),
       section("off", { use: "off" }, line("ZZ off " + words(60))),
       section("next", { pageBreakBefore: true }, line("{{director.name}}, " + words(30)), line(words(30, 3), "9pt")),
+      // A table in pieces, whose last one is off.
+      ...cutTableSections({ id: "t", cut: 1, head: ["ZZ Name", "ZZ Role", "ZZ Email"], row: ["{{director.name}} " + words(30), words(90), "{{director.email}}"], total: "ZZ Total", widths: [null, null, null] }).map((one, at) => ({ ...one, attrs: { ...one.attrs, repeat: null, ...(at === 2 ? { use: "off" } : {}) } })),
       section("services", {}, line("ZZ Services"), { type: "oakAgreement", attrs: { prints: { part: "services", startsPage: false } } }),
       section("end", {}, ...Array.from({ length: 7 }, (_, at) => line(words(60, at))), line("I agree."), signature),
     ];
-    const page = await openTemplate({ contentJson: { type: "doc", content: parts }, words: { zz_long: LONG } });
+    const page = await openTemplate({ contentJson: { type: "doc", attrs: { letter: "now" }, content: parts }, words: { zz_long: { ...LONG, attrs: { letter: "now" } } } });
     const contentJson = { type: "doc", attrs: { letter: "now" }, content: parts.filter((one) => one.attrs!.use !== "off") };
     const zzLong = { ...LONG, attrs: { letter: "now" } };
     await expectSame(page, nameMissingFields(renderTemplateHtml({ contentJson, data: {}, partials: [{ name: "zz_long", contentJson: zzLong }], agreement: NAMED_AGREEMENT, namesBlanks: true })));

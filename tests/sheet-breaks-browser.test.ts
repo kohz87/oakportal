@@ -11,6 +11,7 @@ import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import { sheetBox } from "@/lib/templates/sheets/sheet-box";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { wrapDocumentHtml } from "@/server/generation/wrap-document-html";
+import { cutTableSections } from "./helpers/cut-table-sections";
 import { makeLiveExample } from "./helpers/make-live-example";
 import { openLiveScreen, type LiveScreenProps } from "./helpers/open-live-screen";
 import { readPdfPages } from "./helpers/read-pdf-pages";
@@ -19,7 +20,7 @@ import { readSheetPages } from "./helpers/read-sheet-pages";
 const WORDS = "the company hereby resolves consideration under agreement directors shall authorised notwithstanding any of and to be ZZ".split(" ");
 // Addresses and names without a space, which the PDF breaks in a narrow column and leaves whole in a wide one.
 const LONGS = ["zz.person.with.a.long.name@example.test", "https://zz.example.test/reports/2026/annual-returns/board_papers/final", "Zz" + "abcdefghij".repeat(7), "{{zzMail}}", "({{zzMail}})", "{{zzMail}}/{{zzVenue}}"];
-const DATA = { zzVenue: "10 Kopi Lane", zzMail: "zz.accounts.of.the.whole.group@subsidiary.example.test", company: { name: "ZZ Kopi Lane Holdings Pte. Ltd." }, zzLong: Array.from({ length: 150 }, (_, at) => WORDS[(at * 5) % WORDS.length]).join(" ") };
+const DATA = { zzVenue: "10 Kopi Lane", zzMail: "zz.accounts.of.the.whole.group@subsidiary.example.test", company: { name: "ZZ Kopi Lane Holdings Pte. Ltd." }, "repeat.directors": Array.from({ length: 17 }, (_, at) => ({ key: "officer:" + at, values: { "director.name": "ZZ Person" + " Longer".repeat(at % 4), "director.email": "zz.person." + "of.the.group.".repeat(at % 3) + "n@example.test" } })), zzLong: Array.from({ length: 150 }, (_, at) => WORDS[(at * 5) % WORDS.length]).join(" ") };
 const words = (minLength: number, maxLength: number) => fc.array(fc.constantFrom(...WORDS), { minLength, maxLength }).map((all) => all.join(" "));
 const paragraph = (min: number, max: number) =>
   fc.tuple(words(min, max), fc.constantFrom("", "", "", " {{company.name}} ZZ", " {{zzLong}}"), fc.constantFrom(null, "justify"), fc.constantFrom(null, null, null, "8pt", "14pt")).map(([text, field, textAlign, fontSize]): TiptapNode => ({
@@ -42,6 +43,14 @@ const block: fc.Arbitrary<TiptapNode> = fc.oneof(
   { weight: 1, arbitrary: fc.constant({ type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name", "date"], purpose: null, place: null } }) },
   { weight: 1, arbitrary: fc.constant({ type: "horizontalRule" }) },
 );
+// A table with a row for each director, which the editor holds in pieces and the PDF prints as one.
+const cutTable = fc.record({
+  numbered: fc.boolean(),
+  head: fc.tuple(words(1, 3), words(1, 12), words(1, 3)).map((all): string[] => all),
+  row: fc.tuple(fc.constantFrom("{{director.name}}", "{{director.name}} ZZ"), words(1, 40), fc.constantFrom("{{director.email}}", "{{director.email}} {{director.name}}", "ZZ", ...LONGS.slice(0, 3))).map((all): string[] => all),
+  total: fc.option(words(1, 14)),
+  widths: fc.constantFrom<(number | null)[]>([null, null, null], [null, null, null], [90, 200, 190], [90, null, null]),
+});
 const section = fc.record({ numbered: fc.boolean(), pageBreakBefore: fc.integer({ min: 0, max: 4 }).map((one) => one === 0), content: fc.array(block, { minLength: 1, maxLength: 7 }) });
 // An inch is a whole number of points and of pixels, where a page of Letter and one of A4 are rounded differently.
 const side = (min: number, max: number) => fc.oneof(fc.integer({ min, max }), fc.constantFrom(12.7, 25.4));
@@ -112,10 +121,12 @@ describe.skipIf(!existsSync(chromePath()))("the sheets of a document in Chrome",
   it("every sheet has the words of the page of the PDF with its number, and is as high as the paper", async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.array(section, { minLength: 4, maxLength: 8 }), fc.option(letter, { nil: undefined }), fc.option(margins, { nil: undefined }), margins, fc.constantFrom("A4" as const, "A4" as const, "LETTER" as const), fc.constantFrom(null, null, LETTERHEAD),
-        async (sections, font, own, house, pageSize, letterhead) => {
+        fc.array(section, { minLength: 4, maxLength: 8 }), fc.option(cutTable), fc.option(letter, { nil: undefined }), fc.option(margins, { nil: undefined }), margins, fc.constantFrom("A4" as const, "A4" as const, "LETTER" as const), fc.constantFrom(null, null, LETTERHEAD),
+        async (sections, people, font, own, house, pageSize, letterhead) => {
+          const written = sections.map(({ content, ...attrs }, at): TiptapNode => ({ type: "oakSection", attrs: { id: "s" + at, title: "ZZ " + at, use: "on", rule: null, repeat: null, ...attrs }, content }));
+          if (people) written.splice(2, 0, ...cutTableSections({ id: "t", cut: 1, ...people }));
           const live = makeLiveExample(
-            { type: "doc", attrs: { letter: "now", ...(font ? { page: font } : {}), ...(own ? { margins: own } : {}) }, content: sections.map(({ content, ...attrs }, at) => ({ type: "oakSection", attrs: { id: "s" + at, title: "ZZ " + at, use: "on", rule: null, repeat: null, ...attrs }, content })) },
+            { type: "doc", attrs: { letter: "now", ...(font ? { page: font } : {}), ...(own ? { margins: own } : {}) }, content: written },
             DATA,
           );
           await show({ live, made: live, source: null, paper: { pageSize, margins: house, letterhead } });
