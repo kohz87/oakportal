@@ -872,6 +872,7 @@ scripts/e2e/lib/sign-as-client.mjs — signs a link in a fresh browser session w
 scripts/e2e/lib/sign-in.mjs — staff sign-in from CHECK_EMAIL and CHECK_PASSWORD
 scripts/e2e/lib/sign-form-question.mjs — signs a public form's signature question by typing a name in its dialog
 scripts/e2e/flows/f20-setup-to-signed.mjs — E2E: a batch from the first choice to the check page: "Today", own wording, its envelope in e-signing, sent, signed, certificate and signature ID
+tests/scripts/build-types.test.ts — Tests that a build type-checks the whole app and none of its tests
 tests/scripts/clear-old-build-types.test.ts — Tests that a build starts without the type files of older builds and touches nothing else
 tests/scripts/e2e-sign-form-question.test.ts — Tests that the browser flows' signing step matches the words on screen
 tests/integration/forms-id-reason.test.ts — Test: a refused ID number says why and is never shown back

@@ -558,6 +558,7 @@ Each test was seen to fail with its fix taken out.
 | Nothing said that the name of a numbered section prints as its heading | heading-note.test.ts |
 | Opening a draft that had words of its own saved it again, so the window it was being typed in was told another had changed it | same-wording.test.ts, tests/integration/generate-again-browser.test.ts |
 | An install that was built before could not build an update that takes a page away: the older build of the public program still named it | tests/scripts/clear-old-build-types.test.ts |
+| A build checked the types of the tests too and could run out of the 4 GB Node gives it | tests/scripts/build-types.test.ts |
 
 ## Fields and templates looked at together, 27 Dec 2026
 
