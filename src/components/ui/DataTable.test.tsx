@@ -92,7 +92,8 @@ describe("DataTable", () => {
     const html = renderToStaticMarkup(<DataTable columns={[columns[1]!]} rows={[{ select: "", name: long, amount: 1 }]} rowActions={() => <a href="/edit">Edit</a>} />);
     expect(html).toContain('<span class="cell-clip">' + long + "</span>");
     expect(html).toContain('data-full="' + long + '"');
-    expect(html).toContain('<th class="num act fx">');
+    // Regression: nothing stood over the buttons of the templates and sections lists.
+    expect(html).toContain('<th class="num act fx">Action</th>');
     expect(html).toContain('<td class="num act fx"><a href="/edit">Edit</a></td>');
   });
   it("gives long text in a table with set widths its hover title from the start, and leaves short text to TruncationTitles", () => {

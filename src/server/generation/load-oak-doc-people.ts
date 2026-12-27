@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { OakDocPeople } from "@/lib/templates/oak-doc/oak-doc-types";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
+import { storedAgreementPeople } from "@/server/agreements/stored-agreement-people";
 import { findAgreementId, type AgreementOf } from "./agreement/find-agreement-id";
 import { contactPerson } from "./contact-person";
 import { loadContactDetails } from "./load-contact-details";
@@ -31,17 +32,24 @@ export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string } & 
     const contact = contacts.find((row) => row.id === link.contactId);
     return contact ? [{ relationship: link.relationship, contact }] : [];
   });
-  const signerIds = Array.isArray(agreement?.signerContactIds) ? (agreement.signerContactIds as unknown[]).filter((id): id is string => typeof id === "string") : [];
+  const { signerIds, representatives } = storedAgreementPeople(agreement);
+  const signerContactIds = signerIds.flatMap((id) => (id.startsWith("contact:") ? [id.slice("contact:".length)] : []));
+  // Also one who is not in the contacts any more, as an officer who left: the agreement still names them, and says so (list-gone-people.ts).
+  const signerContacts = signerContactIds.length ? await db.contact.findMany({ where: { id: { in: signerContactIds } }, select: CONTACT_SELECT }) : [];
   const signerOfficers = signerIds.length ? await db.companyOfficer.findMany({ where: { id: { in: signerIds } }, select: OFFICER_SELECT }) : [];
   const details = await loadContactDetails(ctx, [
     ...links.map((link) => link.contact.id),
+    ...signerContacts.map((contact) => contact.id),
     ...[...officers, ...signerOfficers].flatMap((officer) => (officer.contactId ? [officer.contactId] : [])),
   ]);
-  const snapshots = Array.isArray(agreement?.authorizedRepresentativeSnapshots) ? (agreement.authorizedRepresentativeSnapshots as Record<string, unknown>[]) : [];
   return {
     contacts: links.map((link) => contactPerson(link, details)),
     officers: officers.map((officer) => officerPerson(officer, details)),
-    signers: signerIds.flatMap((id) => signerOfficers.filter((officer) => officer.id === id).map((officer) => officerPerson(officer, details))),
-    representatives: snapshots.map(representativePerson),
+    signers: signerIds.flatMap((id) => [
+      ...signerOfficers.filter((officer) => officer.id === id).map((officer) => officerPerson(officer, details)),
+      // From the contacts: the post their link to the company says, or none.
+      ...signerContacts.filter((contact) => "contact:" + contact.id === id).map((contact) => ({ ...contactPerson({ relationship: linkRows.find((link) => link.contactId === contact.id)?.relationship ?? "", contact }, details), recordKey: id, fromContacts: true as const })),
+    ]),
+    representatives: representatives.map(representativePerson),
   };
 }

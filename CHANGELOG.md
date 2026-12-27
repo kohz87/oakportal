@@ -35,9 +35,15 @@
 - The fields of a template stand at the top of that menu, to use again, rename everywhere at once, change or remove. A search finds any field. Saved to the library, a section takes its fields along; when a template has one of the same name for something else, you are asked. Copied words take their fields along too.
 - A numbered resolution whose words print for each person is one section in the list, with one switch. Its heading prints once. Older templates show it so when you open them; documents already made never change.
 - The settings of a numbered section say that its name is printed as its heading.
+- Add section asks for whom a section prints: once, or for each director, shareholder, signer of an agreement and so on, also for a numbered resolution. Signatures can be for the signers or representatives of an agreement. The settings of a section show it at once, no longer under More.
+- "Preview PDF" of a template prints what is on your screen, also what is not published yet.
+- A field pasted as {{company.name}} becomes the field, never a web link. A link you put on a field stays. Braces that name no field are listed beside what is still needed in a document.
 - The people of a document can be put in order: drag a name, or use Move up and Move down. That order prints, and is the order of the signers in e-signing. Under a name stands the post that counts for that list.
 - A service agreement has two lists of its own: who signs for the client, and the authorised representatives in its table. Each can be switched, ordered and added to, also with somebody new; an email or phone number that is missing is orange and can be typed there, but the letter can go without. A representative who signs a specimen signature is asked to sign too, and somebody who has left the company is named before the letter is sent. In a letter already made, open it to change them (unlock a finalised one first); the agreement itself stays as it is.
 - A table with a row for each person stands as one table while you edit, as it prints, and in the PDF its columns stand under each other, as wide as their words need, also when the Word file gave them no widths.
+- The page of a service agreement names everybody who will sign, and offers the letter to open once there is one. A new agreement lists each person once with their posts, and takes people from your contacts too. When somebody it names has left the company or your contacts since, the page says so and lets you choose who takes their place; everything else can still be saved.
+- A signature block for each director prints the post they hold, such as Nominee director. Documents already made stay as they are.
+- "Nothing missing" and "Ready to send" no longer stand beside something worth a look. The list of documents shows whole titles, and its red button is only for Delete.
 - The list of documents: every row can be ticked, also unfinished drafts, which "Discard drafts" throws away together. Each row ends in one button under "Action", as in the e-signing list.
 
 ### Earlier changes

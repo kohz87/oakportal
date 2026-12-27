@@ -126,6 +126,22 @@ describe("fields made in a text", () => {
     expect(linkedClash(doc([amount], section("a", clauseLine("zz_loan")), section("b", clauseLine("zz_outer"))), words)).toBeNull();
   });
 
+  // Once the wording of both is read. That the page reads it before it asks is held by tests/own-fields-browser.test.ts ("asks the first time too").
+  it("with one name clash exactly when they ask for different things, whichever of the two texts comes first and wherever it stands", () => {
+    const kind = fc.oneof(fc.constantFrom("text", "number", "currency", "date", "boolean", "person").map((type) => ({ type })), fc.constantFrom(["ZZ a", "ZZ b"], ["ZZ a"]).map((options) => ({ type: "choice", options })));
+    fc.assert(
+      fc.property(kind, kind, fc.boolean(), (one, other, isLinked) => {
+        const made = ([first, second]: object[]) => {
+          const library = new Map([first, second].map((is, i) => ["zz_" + i, doc([{ key: "bank_name", label: "Bank name", ...is } as FieldDefinition], line("ZZ {{bank_name}}"))]));
+          const text = isLinked ? doc([], section("a", clauseLine("zz_0"))) : doc([{ key: "bank_name", label: "Bank name", ...first } as FieldDefinition], section("a", line("{{bank_name}}")));
+          return incomingClashes(text, library, [], ["zz_1"]).length;
+        };
+        const isOther = JSON.stringify(one) !== JSON.stringify(other);
+        expect([made([one, other]), made([other, one])]).toEqual(isOther ? [1, 1] : [0, 0]);
+      }),
+    );
+  });
+
   it("become the section's own when both are asked, and then nothing clashes", () => {
     const text = doc([amount], section("a", line("{{amount}}")));
     const clashes = incomingClashes(text, words, [], ["zz_outer"]);

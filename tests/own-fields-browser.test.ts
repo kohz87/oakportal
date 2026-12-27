@@ -96,6 +96,27 @@ describe.skipIf(!existsSync(chromePath()))("fields made in a template, in Chrome
     expect(new Set(await shown())).toEqual(new Set(["Sum", "Sum (ZZ Loan)"]));
   });
 
+  // Regression: the first add went in without a word, because the wording that had just come in was not looked at yet; only after Undo was it known.
+  it("asks the first time too, when the page had not read the wording of the section before, and again after Undo", async () => {
+    const here = { type: "doc", attrs: { fields: [{ key: "sum", label: "Sum", type: "choice", options: ["ZZ one", "ZZ two"] }] }, content: [section("one", "Opening", {}, line("ZZ {{sum}}"))] };
+    await show({ contentJson: here, sections: LIBRARY });
+    await page.evaluate(() => void Object.assign(window, { fresh: { zz_loan: { type: "doc", attrs: { fields: [{ key: "sum", label: "Sum", type: "text" }] }, content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ pieces {{sum}}" }] }] } } }));
+    const add = async () => {
+      await button("Add section");
+      await press("::-p-xpath(//div[contains(@class,'modal')]//label[contains(.,'ZZ Loan')])");
+      await press("::-p-xpath(//div[contains(@class,'modal')]//button[normalize-space(.)='Add'])");
+    };
+    for (let time = 0; time < 2; time++) {
+      await add();
+      expect(await seen()).toContain("Two fields with one name");
+      expect(await text()).not.toContain("ZZ pieces");
+      await button("Ask once");
+      expect(await text()).toContain("ZZ pieces");
+      await press(".tpl-toolbar [aria-label^=Undo]");
+      expect(await text()).not.toContain("ZZ pieces");
+    }
+  });
+
   const field = (type: FieldDefinition["type"]): FieldDefinition => ({ key: "sum", label: "Sum lent", type });
   // What the browser puts on the clipboard for all of the text, as Ctrl+C does, and the same pasted at the end of another one.
   const copyAll = () => page.evaluate(() => {
@@ -108,17 +129,41 @@ describe.skipIf(!existsSync(chromePath()))("fields made in a template, in Chrome
       done(data.getData("text/html"));
     }, 60));
   });
-  const paste = async (html: string) => {
+  const paste = async (html: string, as = "text/html", how: "paste" | "drop" = "paste") => {
     await press(".tpl-paper .ProseMirror p");
     await page.keyboard.press("End");
-    await page.evaluate((copied) => {
+    await page.evaluate((copied, type, way) => {
       const data = new DataTransfer();
-      data.setData("text/html", copied);
-      document.querySelector(".tpl-paper .ProseMirror")!.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-    }, html);
+      data.setData(type, copied);
+      const last = [...document.querySelectorAll(".tpl-paper .ProseMirror p")].at(-1)!;
+      const { left, top } = last.getBoundingClientRect();
+      last.dispatchEvent(way === "drop" ? new DragEvent("drop", { dataTransfer: data, clientX: left + 5, clientY: top + 5, bubbles: true, cancelable: true }) : new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    }, html, as, how);
     await settle();
   };
   const seen = () => page.$eval("body", (one) => (one as HTMLElement).innerText);
+
+  // A section that only follows the library names no field itself, and the page it goes to may not know its wording yet.
+  it.each(["paste", "drop"] as const)("asks for a copied section that follows the library too: %s", async (how) => {
+    await show({ contentJson: { type: "doc", content: [section("loan", "ZZ Loan", {}, line("{{> zz_loan}}")), section("end", "End", {}, line("ZZ end"))] } });
+    const html = await copyAll();
+    await show({ contentJson: { type: "doc", attrs: { fields: [field("date")] }, content: [section("two", "Term", {}, line("ZZ from {{sum}}."))] } });
+    await page.evaluate(() => void Object.assign(window, { fresh: { zz_loan: { type: "doc", attrs: { fields: [{ key: "sum", label: "Sum lent", type: "currency" }] }, content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ pieces {{sum}}" }] }] } } }));
+    await paste(html, "text/html", how);
+    expect(await seen()).toContain("Two fields with one name");
+    expect(await text()).not.toContain("zz_loan");
+    await button("Ask both");
+    expect(await text()).toContain("ZZ pieces");
+    expect(new Set(await shown())).toEqual(new Set(["Sum lent", "Sum lent (ZZ Loan)"]));
+  });
+
+  // Regression: "company.name" was taken for a web address, and the braces printed.
+  it.each([["text/plain", "Plain {{director.name}} and {{company.name}} pasted"], ["text/html", '<p>Mail {{<a href="http://company.name">company.name</a>}} and <b>{{company</b>.name}} pasted</p>']])("a field that is pasted as %s is the field, and no link", async (as, copied) => {
+    await show({ contentJson: { type: "doc", content: [section("two", "Term", {}, line("ZZ "))] } });
+    await paste(copied, as);
+    expect(await shown()).toHaveLength(2);
+    expect(await page.$$(".tpl-paper .ProseMirror a")).toHaveLength(0);
+  });
 
   it("goes with its words from a template to a section of the library and back, asks when the name is taken, and nothing else on a clipboard makes one", async () => {
     await show({ contentJson: { type: "doc", attrs: { fields: [field("currency")] }, content: [section("one", "Opening", {}, line("ZZ {{sum}} lent."))] } });

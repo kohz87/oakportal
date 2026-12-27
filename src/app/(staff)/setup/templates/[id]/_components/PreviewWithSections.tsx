@@ -1,35 +1,57 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Dialog } from "@/components/ui";
-import { Icon } from "@/components/ui/Icon";
-import { buttonClasses } from "@/components/ui/buttonClasses";
-import { ownValue } from "@/lib/own-value";
+import { useContext, useRef, useState } from "react";
+import { Button, Dialog, useToast } from "@/components/ui";
+import { dropEmptyLooks } from "@/lib/templates/block-look/drop-empty-looks";
 import type { SectionDecision, SectionTicks } from "@/lib/templates/sections/decide-sections";
 import { describeSectionUse } from "@/lib/templates/sections/describe-section-use";
+import { listSections } from "@/lib/templates/sections/list-sections";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { groupAttrs } from "@/lib/templates/sections/parts/group-attrs";
 import { groupParts } from "@/lib/templates/sections/parts/group-parts";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { sectionTicksQuery } from "@/lib/templates/sections/section-ticks-query";
+import { decidePreviewSectionsAction } from "../actions/decide-preview-sections-action";
+import { TemplateScreenContext, type TemplateScreen } from "./template-screen-context";
 
 export interface PreviewWithSectionsProps {
+  /** Where the text is sent to be printed. */
   href: string;
-  /** The sections as they were last published: the preview prints the published template. */
-  sections: readonly SectionAttrs[];
-  /** What prints for the sample company before anything is ticked by hand, one for each section. */
-  decisions: readonly SectionDecision[];
-  /** What the fields of the template are called, by key. */
-  names?: Readonly<Record<string, string>>;
 }
 
-// Preview PDF for a template with sections: tick the ones to print, so each combination can be checked. The ticks start as the rules and
+type Asking = { screen: TemplateScreen; sections: SectionAttrs[]; decisions: SectionDecision[] };
+
+// Preview PDF: prints the template as it is on the screen, also what is not published yet. With sections, tick the ones to print, so each combination can be checked. The ticks start as the rules and
 // defaults decide for the sample company, and the preview prints exactly what is ticked.
-export function PreviewWithSections({ href, sections, decisions, names = {} }: PreviewWithSectionsProps) {
-  const nameOf = (key: string) => ownValue(names, key) ?? ruleFieldLabel(key);
-  const [open, setOpen] = useState(false);
+export function PreviewWithSections({ href }: PreviewWithSectionsProps) {
+  const read = useContext(TemplateScreenContext);
+  const { toast } = useToast();
+  const form = useRef<HTMLFormElement>(null);
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const [busy, setBusy] = useState(false);
   const [changed, setChanged] = useState<SectionTicks>({});
+  // The text goes along with the request: in a form, so that the PDF opens in a tab of its own like any other.
+  const print = ({ doc, pageSize }: TemplateScreen, ticks: SectionTicks) => {
+    const sent: Record<string, string> = { contentJson: JSON.stringify(dropEmptyLooks(doc)), pageSize, ticks: sectionTicksQuery(ticks) };
+    for (const input of form.current!.querySelectorAll("input")) input.value = sent[input.name] ?? "";
+    form.current!.submit();
+  };
+  const press = async () => {
+    if (!read || busy) return;
+    const screen = read();
+    // The editor's attributes are objects without a prototype, which the server refuses: as text and back they are plain.
+    const sections = JSON.parse(JSON.stringify(listSections(dropEmptyLooks(screen.doc)).map(({ attrs }) => attrs))) as SectionAttrs[];
+    if (sections.length === 0) return print(screen, {});
+    setBusy(true);
+    const answer = await decidePreviewSectionsAction(sections).catch(() => ({ ok: false as const, error: "Couldn't reach the server. Check your connection and try again." }));
+    setBusy(false);
+    if (!answer.ok) return toast(answer.error);
+    setChanged({});
+    setAsking({ screen, sections, decisions: answer.decisions });
+  };
+  const { sections = [], decisions = [] } = asking ?? {};
+  const nameOf = (key: string) => asking?.screen.names.get(key) ?? ruleFieldLabel(key);
   // What stands under a numbered heading goes with it, so it has no tick of its own.
   const rows = groupParts(sections, (one) => one).map(groupAttrs);
   const ticks: SectionTicks = Object.fromEntries(
@@ -38,12 +60,17 @@ export function PreviewWithSections({ href, sections, decisions, names = {} }: P
   const unanswered = [...new Set(decisions.flatMap((one) => (one.by !== "required" && one.askField ? [nameOf(one.askField)] : [])))];
   return (
     <>
-      <Button icon="eye" onClick={() => setOpen(true)}>
+      <Button icon="eye" disabled={busy} onClick={() => void press()}>
         Preview PDF
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} label="Preview PDF" keepWhenTyped>
+      <form ref={form} hidden action={href} method="post" target="_blank">
+        <input type="hidden" name="contentJson" />
+        <input type="hidden" name="pageSize" />
+        <input type="hidden" name="ticks" />
+      </form>
+      <Dialog open={asking !== null} onClose={() => setAsking(null)} label="Preview PDF" keepWhenTyped>
         <h2>Preview PDF</h2>
-        <p>Tick the sections to print. The preview shows the template as last published, with the sample company.</p>
+        <p>Tick the sections to print. The preview shows the template as it is on your screen, with the sample company.</p>
         <div className="list">
           {rows.map((section) => (
             <label key={section.id} className="li wiz-pick">
@@ -64,11 +91,9 @@ export function PreviewWithSections({ href, sections, decisions, names = {} }: P
         {unanswered.length > 0 ? <p className="foot-note">The sample company has no answer for {unanswered.join(", ")}, so a section with that rule starts as it is set in the template.</p> : null}
         <div className="acts end">
           <Button onClick={() => setChanged({})}>Reset ticks</Button>
-          {/* A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched. */}
-          <a href={href + sectionTicksQuery(ticks)} target="_blank" rel="noopener" className={buttonClasses({ variant: "primary" })}>
-            <Icon name="eye" size={16} />
+          <Button variant="primary" icon="eye" onClick={() => asking && print(asking.screen, ticks)}>
             Open preview
-          </a>
+          </Button>
         </div>
       </Dialog>
     </>

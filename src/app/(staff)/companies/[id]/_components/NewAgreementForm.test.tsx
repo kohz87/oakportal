@@ -2,11 +2,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 
+vi.mock("../../../documents/generate/actions/search-party-contacts-action", () => ({ searchPartyContactsAction: async () => ({ ok: true, parties: [] }) }));
 vi.mock("../actions/create-agreement-action", () => ({ createAgreementAction: async () => null }));
 
 const { NewAgreementForm } = await import("./NewAgreementForm");
 
-const BASE: AgreementFormOptions = { defaultTemplateId: null, templates: [], variants: [], relatedCompanies: [], officers: [{ id: "o1", name: "Mei Ling Tan", role: "DIRECTOR" }] } as unknown as AgreementFormOptions;
+const BASE: AgreementFormOptions = { defaultTemplateId: null, templates: [], variants: [], relatedCompanies: [], officers: [{ id: "o1", name: "Mei Ling Tan", role: "Nominee director, secretary", key: "contact:c9" }] } as unknown as AgreementFormOptions;
 const missing = { id: "w1", name: "Engagement letter", wordTemplate: true, wordFileMissing: true };
 const ready = { id: "w2", name: "Consent letter", wordTemplate: true, wordFileMissing: false };
 const plain = { id: "p1", name: "Plain letter", wordTemplate: false, wordFileMissing: false };
@@ -51,6 +52,16 @@ describe("NewAgreementForm templates", () => {
     expect(html).toContain("Agreement date");
     expect(html).toContain("Mei Ling Tan");
     expect(html).not.toContain("no current officers");
+    // Regression: the post stood there raw ("nominee_director").
+    expect(html).toContain("Mei Ling Tan · Nominee director, secretary");
+  });
+
+  // Regression: the letter offered the contacts, its agreement did not.
+  it("offers the contacts beside the officers to who may read them, also while there is no officer", () => {
+    const show = (more: object) => renderToStaticMarkup(<NewAgreementForm companyId="c1" options={{ ...BASE, templates: [plain], ...more } as AgreementFormOptions} />);
+    expect(show({}).match(/Add from the contacts</g)).toBeNull();
+    expect(show({ canPickContacts: true }).match(/Add from the contacts</g)).toHaveLength(2);
+    expect(show({ canPickContacts: true, officers: [] })).toContain("Agreement date");
   });
 
   it("keeps the older wording when there are no templates at all", () => {

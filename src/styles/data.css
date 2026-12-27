@@ -186,3 +186,6 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 @media(min-width:768px) and (min-height:561px),(min-width:901px){.t-scroll[data-over] table.t th.act,.t-scroll[data-over] table.t td.act,.t-scroll[data-over] table.t tr.click td.act{position:sticky;right:0;z-index:2;background:var(--row-bg,var(--card));box-shadow:-10px 0 8px -8px rgba(0,0,0,.12)}}
 /* Phones and narrow windows: a row is a card, so a long name in a row link stops at three lines. */
 @media(max-width:767.98px),(max-width:900px) and (max-height:560px){.cell-clip,.cell-wrap,.t td.w-nowrap .cell-clip,.t td.w-nowrap .cell-wrap{max-width:100%}table.t td{min-width:0}table.t td.tx a.row-link,table.t td.tx .cell-stack>a.row-link{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:100%}}
+/* A name whose end tells rows apart (the date of a generated document) is never cut, and its column stays wide enough to read: the least important column goes first (ScrollBox). */
+table.t td .cell-wrap>a.row-link:has(>.name-whole){display:block;-webkit-line-clamp:none;overflow:visible}
+@media(min-width:768px){.t td.w-grow .cell-wrap:has(.name-whole){min-width:16rem}}

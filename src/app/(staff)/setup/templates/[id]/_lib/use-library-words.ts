@@ -19,13 +19,16 @@ export function useLibraryWords({ templateId, editor, loaded, labelOf }: { templ
   const shown = useRef(new Map(words));
   // Those the text on screen prints, as the last reading found them.
   const printed = useRef<ReadonlySet<string>>(new Set());
+  // The editor hears of it at once, not when the page is drawn again: what is asked of the wording right after it came in, such as which fields clash, is asked there.
+  const tell = (next: Words) => {
+    if (editor && SECTION_VIEW.getState(editor.state)?.words !== next) editor.view.dispatch(editor.state.tr.setMeta(SECTION_VIEW, { words: next }).setMeta("addToHistory", false));
+  };
   const put = (next: Words) => {
     now.current = next;
     setWords(next);
+    tell(next);
   };
-  useEffect(() => {
-    editor?.view.dispatch(editor.state.tr.setMeta(SECTION_VIEW, { words }).setMeta("addToHistory", false));
-  }, [editor, words]);
+  useEffect(() => tell(now.current), [editor]); // eslint-disable-line react-hooks/exhaustive-deps -- every later change is told by put
   // Somebody put these in just now, and sees them.
   const learn = (more: Record<string, TiptapNode>) => {
     for (const [name, wording] of Object.entries(more)) shown.current.set(name, wording);

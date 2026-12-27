@@ -7,7 +7,8 @@ import { FieldMessages } from "../../../_shared/FieldMessages";
 export interface CheckGroupProps {
   name: string;
   legend: string;
-  options: readonly { value: string; label: string }[];
+  /** ticked: ticked from the start, for one just added to the list. */
+  options: readonly { value: string; label: string; ticked?: true }[];
   emptyText: ReactNode;
   /** Shown under a search that matches nothing, for example "No company matches." */
   noMatchText?: string;
@@ -66,7 +67,7 @@ export function CheckGroup({ name, legend, options, emptyText, noMatchText = "No
             name={name}
             value={option.value}
             aria-invalid={errors && errors.length > 0 && index === 0 ? true : undefined}
-            {...(searchable ? { checked: ticked.has(option.value), onChange: (e: React.ChangeEvent<HTMLInputElement>) => toggle(option.value, e.target.checked) } : {})}
+            {...(searchable ? { checked: ticked.has(option.value), onChange: (e: React.ChangeEvent<HTMLInputElement>) => toggle(option.value, e.target.checked) } : { defaultChecked: option.ticked })}
           />
           <span>
             <b>{option.label}</b>

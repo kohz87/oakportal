@@ -2,6 +2,7 @@ import { Editor, type JSONContent } from "@tiptap/core";
 import { NodeSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { openPoints } from "@/lib/live-doc/open-points";
 import { addPerson } from "@/lib/live-doc/people/add-person";
 import { removePerson } from "@/lib/live-doc/people/remove-person";
 import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
@@ -73,5 +74,16 @@ describe("people in the editor of a live document", () => {
     put(editor, { ...live, state: setField(live.state, { key: "role", person }, { value: "Chair", source: "person", sourceNote: null, idKey: null, at: "2026-12-23T05:00:00.000Z", byId: null }) });
     expect(nextBlankPos(editor.state)).toBeNull();
     expect(lines()[2]).toEqual({ text: "Chair", mark: "filled" });
+  });
+
+  // Regression: where empty details print nothing, the block of somebody without a post showed "Role" as a blank to fill, though it printed no such line.
+  it.each([[true, []], [false, ["blank"]]])("a signature block of somebody without a post asks for it only where the document does (empty details print nothing: %s)", (hides, marks) => {
+    const doc = { type: "doc", ...(hides ? { attrs: { emptyDetails: "nothing" } } : {}), content: [{ type: "oakSection", attrs: { ...newSectionAttrs("sign", "ZZ Sign", "on"), repeat: "directors" as const }, content: [{ type: "oakSignature", attrs: { role: "{{director.role}}", fields: ["signature", "name"] } }] }] };
+    const live = makeLiveExample(doc, { [LIST]: [row("a"), row("b", "")] });
+    const [a, b] = live.doc.content!.map((one) => liveSignatureLines(live.state, String(one.attrs!.id), { role: "{{director.role}}", fields: ["signature", "name"] }).slice(1));
+    expect(a).toEqual([{ text: "ZZ a", mark: "filled" }, { text: "Director", mark: "filled" }]);
+    expect(b![0]).toEqual({ text: "ZZ b", mark: "filled" });
+    expect(b!.slice(1).filter(({ text }) => text !== "").map(({ mark }) => mark)).toEqual(marks);
+    expect(openPoints(live).blanks).toBe(marks.length);
   });
 });

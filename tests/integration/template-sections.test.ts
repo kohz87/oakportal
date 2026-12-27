@@ -12,6 +12,7 @@ import { updateTemplate } from "@/server/templates/update-template";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { db } from "@/lib/db/client";
+import { makeRole } from "./helpers/make-role";
 import { makeVaultUser } from "./helpers/make-vault-user";
 
 const printed = vi.hoisted(() => ({ html: "" }));
@@ -74,6 +75,41 @@ describe("sections in templates (integration)", () => {
     await expect(renderTemplatePdf(other.ctx, value.id, { b: true })).rejects.toBeInstanceOf(NotFoundError);
     const blind = await makeVaultUser("template-sections-blind", []);
     await expect(renderTemplatePdf(blind.ctx, value.id)).rejects.toBeInstanceOf(PermissionError);
+  });
+
+  // Regression: the preview printed what was last published, so a new template came out blank.
+  it("previews the text and page of the screen instead, reads them as strictly as a save, and stores nothing", async () => {
+    const user = await makeVaultUser("template-sections-screen", GRANTS);
+    await db.company.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Kopi Pte. Ltd.", uen: "ZZ2A00001K" } });
+    const { value } = await createTemplate(user.ctx, { ...BASE, contentJson: doc(para("ZZ published")) });
+    const onScreen = doc(section("n", "ZZ typed now for {{company.name}}"), section("o", "ZZ off", { use: "on" }));
+    await renderTemplatePdf(user.ctx, value.id, { o: false }, { contentJson: onScreen, pageSize: "LETTER" });
+    expect(printed.html).toMatch(/ZZ typed now for (?!\{\{)/);
+    expect(printed.html).not.toMatch(/ZZ published|ZZ off/);
+    for (const wrong of [{ contentJson: undefined, pageSize: "A4" }, { contentJson: onScreen, pageSize: "A0" }, { contentJson: doc({ type: "oakSection", attrs: {}, content: [] }), pageSize: "A4" }]) await expect(renderTemplatePdf(user.ctx, value.id, {}, wrong)).rejects.toBeInstanceOf(ValidationError);
+    expect((await getTemplate(user.ctx, value.id)).version).toBe(value.version);
+    const other = await makeVaultUser("template-sections-screen-other", GRANTS);
+    await expect(renderTemplatePdf(other.ctx, value.id, {}, { contentJson: onScreen, pageSize: "A4" })).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  // Regression: the wording of any section of the library printed for whoever put its name in the text on the screen.
+  it("previews of the library only what somebody may read: with no right to it, what the stored template follows, with those inside", async () => {
+    const user = await makeVaultUser("template-sections-secret", GRANTS);
+    const make = (name: string, text: string) => db.templatePartial.create({ data: { workspaceId: user.workspaceId, name, content: "", contentJson: doc(...text.split("|").map(para)), placeholders: [], category: "OTHER", createdById: user.userId } });
+    await make("zz_secret", "ZZ SECRET wording");
+    await make("zz_inner", "ZZ INNER wording");
+    await make("zz_open", "ZZ OPEN wording|{{> zz_inner}}");
+    const { value } = await createTemplate(user.ctx, { ...BASE, contentJson: doc(section("a", "{{> zz_open}}")) });
+    const shown = async (ctx: typeof user.ctx, ...names: string[]) => {
+      await renderTemplatePdf(ctx, value.id, {}, { contentJson: doc(...names.map((name, i) => section("s" + i, "{{> " + name + "}}"))), pageSize: "A4" });
+      return ["SECRET", "OPEN", "INNER"].filter((word) => printed.html.includes("ZZ " + word));
+    };
+    expect(await shown(user.ctx, "zz_secret", "zz_open")).toEqual(["OPEN", "INNER"]);
+    expect(await shown(user.ctx, "zz_secret", "zz_inner")).toEqual(["INNER"]);
+    await renderTemplatePdf(user.ctx, value.id);
+    expect(printed.html).toMatch(/ZZ OPEN wording.*ZZ INNER wording/s);
+    const reader = { ...user.ctx, roleId: (await makeRole(user.workspaceId, [...GRANTS, ["partials", "READ"]])).id };
+    expect(await shown(reader, "zz_secret")).toEqual(["SECRET"]);
   });
 
   it("a blank reads in the PDF preview and in a partial's as in the editor: its name on green, with how its date prints", async () => {

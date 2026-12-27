@@ -16,7 +16,8 @@ export function AgreementLetterCard({ view }: { view: LoadedAgreementView }) {
         <Pill tone={view.documentStatus === "FINALIZED" ? "green" : "amber"}>
           {view.documentStatus === "FINALIZED" ? "Final" : "Draft"}
         </Pill>
-        <Link href={generatedDocumentHref(view.generatedDocumentId)}>Open the letter</Link>
+        {/* Before it is rendered there is nothing to open. */}
+        {view.letterReady || view.letterHasText ? <Link href={generatedDocumentHref(view.generatedDocumentId)}>Open the letter</Link> : null}
       </div>
       {lined.length > 0 ? (
         <p className="form-warn" role="note">

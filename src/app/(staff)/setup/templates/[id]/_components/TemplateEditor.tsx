@@ -10,6 +10,7 @@ import { RichEditor } from "@/components/editor/RichEditor";
 import { Button, Dialog, PageHead, UnsavedChangesGuard, useToast } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { incomingClashes } from "@/lib/templates/own-fields/incoming-clashes";
+import { specsNow } from "@/lib/templates/own-fields/specs-now";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
@@ -25,6 +26,7 @@ import { useLibraryWords } from "../_lib/use-library-words";
 import { useTemplatePage } from "../_lib/use-template-page";
 import { PublishQuestions, type PublishQuestion } from "./PublishQuestions";
 import { TemplateDetailsDialog } from "./TemplateDetailsDialog";
+import { TemplateScreenContext } from "./template-screen-context";
 import { TemplateSections } from "./TemplateSections";
 import { TurnedNote } from "./TurnedNote";
 
@@ -91,6 +93,10 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
       },
     );
   };
+  const screen = () => {
+    const now = (editor?.getJSON() as TiptapNode | undefined) ?? doc;
+    return { doc: now, pageSize: values.pageSize, names: new Map(specsNow(now, words, specs).map(({ key, label }) => [key, label])) };
+  };
   const letter = pageLetterOf(editor?.state.doc.toJSON() ?? doc) ?? DEFAULT_LETTER;
   const about = [TEMPLATE_CATEGORY_LABELS[values.category] ?? values.category, PAGE_SIZE_OPTIONS.find((one) => one.value === values.pageSize)?.label, DOCUMENT_FONTS[letter.font].label + " " + letter.sizePt].join(", ");
   const entry = (label: string, what: "details" | "types", close: () => void) => (
@@ -114,7 +120,7 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
         subtitle={(template.isActive ? "" : "Turned off, so it can't be picked for new documents. ") + about + ". Green words fill in from the company record."}
         actions={
           <>
-            {actions}
+            <TemplateScreenContext value={screen}>{actions}</TemplateScreenContext>
             <TemplateMoreMenu
               templateId={template.id}
               name={template.name}
@@ -143,6 +149,7 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
         sections={library.filter((one) => !one.stop)}
         specs={specs}
         onLibrary={(name) => void putLibrary(name)}
+        onNeed={need}
         say={say}
         side={(ready) => <TemplateSections editor={ready} templateId={template.id} library={library} words={words} onNeed={need} onFresh={fresh} onWords={learn} specs={specs} canEdit={can.update} canShare={can.share} />}
       />

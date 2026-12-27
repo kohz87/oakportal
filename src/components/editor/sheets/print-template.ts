@@ -3,6 +3,7 @@ import { NAMED_AGREEMENT } from "@/lib/templates/agreement/named-agreement";
 import { blockLine } from "@/lib/templates/block-line";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { nameMissingFields } from "@/lib/templates/name-missing-fields";
+import { findJoinedTables } from "../find-joined-tables";
 import { editorFieldNames } from "../fields/editor-field-names";
 import { EACH_CLOSE_LINE, EACH_OPEN_LINE, PARTIAL_LINE } from "@/lib/templates/placeholder-token";
 import { renderTemplateBody } from "@/lib/templates/render-template-body";
@@ -30,9 +31,14 @@ export function printTemplate(doc: ProseNode, words: ReadonlyMap<string, TiptapN
       return [{ ...block, content: [{ type: "text", text: text.replace("ea", "e" + JOINER + "a") }] }];
     });
   const tagged = withRule(tagPlaces(doc, doc.toJSON() as TiptapNode, 0), follows);
-  const content = (tagged.content ?? []).flatMap((node) => {
-    if (node.type !== OAK_SECTION) return settle([node]);
-    const blocks = settle(node.content ?? []);
+  // A section is printed once here, so what repeats is marked before (join-repeated-tables.ts).
+  const joined = findJoinedTables(doc).below;
+  const offsetOf = (parent: ProseNode, count: number) => parent.content.content.slice(0, count).reduce((sum, { nodeSize }) => sum + nodeSize, 0);
+  const starts = doc.content.content.map((_, index) => offsetOf(doc, index));
+  const content = (tagged.content ?? []).flatMap((node, index) => {
+    if (node.type !== OAK_SECTION) return settle([joined.has(starts[index]!) ? { ...node, attrs: { ...node.attrs, goesOn: true } } : node]);
+    const [section, at] = [doc.child(index), starts[index]!];
+    const blocks = settle((node.content ?? []).map((block, own) => (joined.has(at + 1 + offsetOf(section, own)) ? { ...block, attrs: { ...block.attrs, goesOn: true } } : block)));
     return (node.attrs as SectionAttrs).use === "off" ? [] : [{ ...node, attrs: { ...node.attrs, use: "required", rule: null, repeat: null, posts: null }, content: blocks }];
   });
   return { body: nameMissingFields(renderTemplateBody({ ...tagged, content }, {}, new Map(), "preview", {}, NAMED_AGREEMENT, names), null, names), font: pageLetterOf(tagged) ?? "gelasio", ownNumbers: false };

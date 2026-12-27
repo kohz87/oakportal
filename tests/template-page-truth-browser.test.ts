@@ -165,7 +165,7 @@ describe.skipIf(!existsSync(chromePath()))("the template page says and undoes wh
     await press(".secs-add");
     await button("Write your own");
     await page.select(".modal select[name=kind]", "SIGNATURES");
-    expect(await page.$$eval(".modal select[name=signs] option", (all) => all.map((one) => one.textContent))).toEqual(["Director", "Shareholder", "Officer", "Nobody (one block)"]);
+    expect(await page.$$eval(".modal select[name=signs] option", (all) => all.map((one) => one.textContent))).toEqual(["Director", "Shareholder", "Officer", "Signer of the agreement", "Authorised representative of the agreement", "Nobody (one block)"]);
     await button("Add section", 'div[contains(@class,"modal")]');
     expect((await names()).at(-1)).toBe("Signatures");
     expect(await page.$eval(".secs-item.on", (one) => one.textContent)).toContain("for each director");
@@ -173,6 +173,36 @@ describe.skipIf(!existsSync(chromePath()))("the template page says and undoes wh
     await button("Publish");
     const made = (JSON.parse((await sent()).at(-1)!.contentJson) as TiptapNode).content!.at(-1)!;
     expect([made.attrs!.repeat, made.attrs!.use, made.content!.map((one) => one.type)]).toEqual(["directors", "required", ["oakSignature"]]);
+  });
+
+  // Regression: for whom a section prints could only be set after it was there, under Settings and then More.
+  it("writes a numbered resolution for each director in one go, one row of the list whose heading prints once, and its settings show it at once", async () => {
+    await open();
+    await press(".secs-add");
+    await button("Write your own");
+    await page.type(".modal input", "ZZ Appointment");
+    await page.type(".modal textarea", "that they be appointed.");
+    await page.select(".modal select[name=repeat]", "directors");
+    expect(await page.$eval(".modal", (one) => one.textContent)).toContain("Its heading prints once, its words for each.");
+    await button("Add section", 'div[contains(@class,"modal")]');
+    expect((await names()).at(-1)).toBe("1. ZZ Appointment");
+    expect(await page.$eval(".secs-item.on", (one) => one.textContent)).toContain("for each director");
+    await button("Publish");
+    const made = (JSON.parse((await sent()).at(-1)!.contentJson) as TiptapNode).content!.slice(-2);
+    expect(made.map(({ attrs }) => [attrs!.numbered, attrs!.repeat, attrs!.partOf ?? null])).toEqual([[true, null, null], [false, "directors", made[0]!.attrs!.id]]);
+    await menu("1. ZZ Appointment", "Settings");
+    expect(await page.$$eval(".modal label", (all) => all.filter((one) => one.checkVisibility()).map((one) => one.querySelector("select")?.selectedOptions[0]?.textContent ?? null).filter(Boolean))).toContain("For each director");
+  });
+
+  it("makes a signature block for each signer of the agreement, and says when that prints", async () => {
+    await open();
+    await press(".secs-add");
+    await button("Write your own");
+    await page.select(".modal select[name=kind]", "SIGNATURES");
+    await page.select(".modal select[name=signs]", "signers");
+    expect(await page.$eval(".modal", (one) => one.textContent)).toContain("Only for a letter made with New agreement.");
+    await button("Add section", 'div[contains(@class,"modal")]');
+    expect(await page.$eval(".secs-item.on", (one) => one.textContent)).toContain("for each signer of the agreement");
   });
 
   it("says that a section follows the library to somebody who can't read it, and that it is gone only when it is", async () => {

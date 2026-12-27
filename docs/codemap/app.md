@@ -1247,6 +1247,7 @@ src/app/(staff)/documents/esigning/_components/AnchoredLayer.tsx — A button an
 src/app/(staff)/documents/esigning/_components/AnchoredLayer.test.tsx — Tests the layer: closed button, Escape, outside click, focus return, scrolling and staying inside the page
 src/app/(staff)/documents/esigning/_components/RowAction.tsx — The one button of a row: Continue, Remind or View
 src/app/(staff)/documents/_lib/RowActionLink.tsx — The button at the end of a row of the documents and e-signing lists: Continue or View
+src/app/(staff)/documents/_lib/LetterNotMade.tsx — In place of an agreement's letter that is not made yet: where it is made, with the way to its agreement
 src/app/(staff)/documents/esigning/_components/RowAction.test.tsx — Tests each button and where it leads
 src/app/(staff)/documents/esigning/_components/RemindButton.tsx — The list's Remind: preview who is emailed and whose links to copy; send only on confirm, offered only when an email would go
 src/app/(staff)/documents/esigning/_components/RemindButton.test.tsx — Tests that one click never sends, Confirm does, and there is no Confirm when no email would go
@@ -1644,6 +1645,7 @@ src/app/(staff)/documents/esigning/new/_lib/overlapping-fields.test.ts — Tests
 src/app/(staff)/documents/esigning/new/_lib/page-marks.ts — where each page has fields, in the signer's colour, for the thumbnails
 src/app/(staff)/documents/esigning/new/_lib/page-marks.test.ts — Tests page marks
 src/app/(staff)/documents/esigning/new/_lib/problem-target.ts — which step and place fixes a problem that stops sending
+src/app/(staff)/documents/esigning/new/_lib/send-verdict.ts — What the last step says of an envelope with nothing to fix: ready, or worth a look first
 src/app/(staff)/documents/esigning/new/_lib/problem-target.test.ts — Tests problem target
 src/app/(staff)/documents/esigning/new/_lib/record-field-edit.ts — adds one field edit to the history and drops the redo list
 src/app/(staff)/documents/esigning/new/_lib/record-field-edit.test.ts — Tests record field edit
@@ -2535,9 +2537,11 @@ src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.test.t
 src/app/(staff)/money/agreements/[id]/_components/AgreementDraftEditor.tsx — Editor for a draft agreement: the letter fields and the fee lines
 src/app/(staff)/money/agreements/[id]/_components/AgreementItemsCard.tsx — Services card of an agreement: the service items and their fees
 src/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard.tsx — Card for the agreement letter: generate it and see the missing details
+src/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard.test.tsx — Regression: no letter to open before there is one
 src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.tsx — Card to send the agreement letter for signing and follow the envelope
 src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.test.tsx — Tests what the card says of shared-link and emailed signers
 src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.tsx — Agreement card: the primary company and the agreement's key facts
+src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.test.tsx — Regression: everybody who signs is named, representative or not
 src/app/(staff)/money/agreements/[id]/_components/GenerateLetterButton.tsx — Generate letter button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/SendForSigningButton.tsx — Send for signing button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/AddJoinedButton.tsx — Puts whoever joined the company since the letter was made into it
@@ -2554,6 +2558,7 @@ src/app/(staff)/money/agreements/[id]/actions/generate-letter-action.ts — Gene
 src/app/(staff)/money/agreements/[id]/actions/send-for-signing-action.ts — Send for signing server action for the agreements screen.
 src/app/(staff)/money/agreements/[id]/actions/terminate-agreement-action.ts — Terminate agreement server action for the agreements screen.
 src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.ts — Update agreement draft server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.test.ts — Saves the people of the draft, or those ticked where they are chosen again
 
 ## src/app/(staff)/money/agreements/_lib
 src/app/(staff)/money/agreements/_lib/agreement-effective-text.ts — the one effective date text the agreement page shows (set date, else activation day, else on signing)
@@ -3153,8 +3158,8 @@ src/app/(staff)/setup/templates/[id]/_components/SectionRuleFields.tsx — The f
 src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The answer that turns it on: picked from a list when the field has fixed answers, else a test with words
 src/app/(staff)/setup/templates/[id]/_components/NewQuestionField.tsx — Adds a question that only decides a section
 src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Split at its headings", for a section with headings: shows the sections, then makes them
-src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF for a template with sections: starts with what the rules give for the sample company, and prints what is ticked
-src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.test.tsx — Test: a tick starts as its rule decides and one click changes it
+src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF: sends what is on the screen to be printed, with the sections that are ticked; the ticks start with what the rules give for the sample company
+src/app/(staff)/setup/templates/[id]/_components/template-screen-context.ts — Lets the buttons in the head of the page ask for the text, page size and field names on the screen
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test: the Automatic choice keeps S$ in capitals
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
@@ -3198,12 +3203,14 @@ src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.ts — The options t
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet. Refuses when the page is out of date.
 src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — Server action: publishes a template, details and text (refuses a save with no page version; returns the new one)
 src/app/(staff)/setup/templates/[id]/actions/load-section-wordings-action.ts — Server action: the wording of sections of the library that are about to go in
+src/app/(staff)/setup/templates/[id]/actions/decide-preview-sections-action.ts — Which sections of the template on screen print for the sample company before anything is ticked
 src/app/(staff)/setup/templates/[id]/actions/share-section-action.ts — Server action: puts a section of the template in the library and gives back the link to it
 src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Test: the three template saves pass the page's version on and refuse a missing or bad one
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
 
 ## src/app/(staff)/setup/templates/[id]/preview
-src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF, with the sections ticked in the link (?on=, ?off=)
+src/app/(staff)/setup/templates/[id]/preview/route.ts — Template rendered as PDF. GET: as last published, with the sections ticked in the link (?on=, ?off=); POST: the text on the screen
+src/app/(staff)/setup/templates/[id]/preview/route.test.ts — Tests: the link prints the published template, the form what is on the screen; a form of another site is refused
 src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a Word template, saved by the browser.
 
 ## src/app/(staff)/setup/templates/_components

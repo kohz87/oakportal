@@ -5,6 +5,7 @@ import { askedSpecs } from "@/lib/templates/own-fields/asked-specs";
 import { definitionClashes, type DefinitionClash } from "@/lib/templates/own-fields/definition-clashes";
 import type { FieldDefinition } from "@/lib/templates/own-fields/field-definition-schema";
 import { linkedDefinitions } from "@/lib/templates/own-fields/linked-definitions";
+import { linkedNames } from "@/lib/templates/own-fields/linked-names";
 import { ownSectionWithFields } from "@/lib/templates/own-fields/own-section-with-fields";
 import { specDefinition } from "@/lib/templates/own-fields/spec-definition";
 import { textFieldKeys } from "@/lib/templates/own-fields/text-field-keys";
@@ -15,14 +16,14 @@ import { addFields } from "./add-fields";
 // put: "both" gives a field that clashes a name of its own, "one" asks as the text here does.
 export type FieldPaste = { clashes: DefinitionClash[]; put: (state: EditorState, way: "one" | "both") => Transaction };
 
-// Copied words that go in where the cursor is, with what the fields made in their text are (came), in one step for Undo; null when none of these is named in them, and they go in like any others. What clashes with the
-// text here is told first. A link to the library brings its own fields, so they are looked at too.
+// Copied words that go in where the cursor is, with what the fields made in their text are (came), in one step for Undo; null when none of these is named in them and nothing in them follows the library: they go in like any
+// others. What clashes with the text here is told first. A link to the library brings its own fields, so they are looked at too, also when the words name none themselves.
 export function pasteWithFields(state: EditorState, slice: Slice, came: readonly FieldDefinition[], { words, specs }: { words: PartialMap; specs: readonly FieldSpec[] }): FieldPaste | null {
   const nodes = (slice.content.toJSON() ?? []) as TiptapNode[];
   const piece: TiptapNode = { type: "doc", content: nodes };
   const named = new Set(textFieldKeys(piece));
   const made = came.filter(({ key }) => named.has(key));
-  if (made.length === 0) return null;
+  if (made.length === 0 && linkedNames(piece, words).length === 0) return null;
   const here = askedSpecs(state.doc.toJSON() as TiptapNode, words, specs);
   const coming = new Map([...made, ...linkedDefinitions(piece, words).map(({ field }) => field)].reverse().map((field) => [field.key, field]));
   const clashes = definitionClashes(here, coming.values());

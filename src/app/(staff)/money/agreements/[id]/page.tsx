@@ -10,6 +10,8 @@ import { listReturnedScopes } from "@/server/agreements/list-returned-scopes";
 import { listScopeProblems } from "@/server/agreements/list-scope-problems";
 import { loadAgreement } from "@/server/agreements/load-agreement";
 import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
+import { loadReplaceChoices } from "@/server/agreements/load-replace-choices";
+import { loadWhoSignsAgreement } from "@/server/agreements/load-who-signs-agreement";
 import { AgreementActivationCard } from "./_components/AgreementActivationCard";
 import { AgreementDraftEditor } from "./_components/AgreementDraftEditor";
 import { AgreementItemsCard } from "./_components/AgreementItemsCard";
@@ -51,6 +53,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     hasPermission(ctx, "billing", "update"),
     hasPermission(ctx, "partials", "read"),
   ]);
+  const [people, choices] = await Promise.all([loadWhoSignsAgreement(ctx, view, envelope), view.status === "DRAFT" ? loadReplaceChoices(ctx, view) : null]);
   return (
     <>
       <PageHead
@@ -60,11 +63,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         subtitle={view.documentTitle}
       />
       <div className="grid min-340">
-        <AgreementSummaryCard view={view} />
+        <AgreementSummaryCard view={view} people={people} />
         <AgreementActivationCard view={view} />
       </div>
       <ScopeProblemsCard agreementId={id} problems={scopeProblems} returned={returned} canChange={canUpdate && ctx.actor !== "agent"} status={view.status} canOpen={canOpen} />
-      {view.status === "DRAFT" ? <AgreementDraftEditor view={view} /> : <AgreementItemsCard view={view} />}
+      {view.status === "DRAFT" ? <AgreementDraftEditor view={view} choices={choices} /> : <AgreementItemsCard view={view} />}
       <div className="grid min-340">
         <AgreementLetterCard view={view} />
         <AgreementSigningCard view={view} envelope={envelope} />

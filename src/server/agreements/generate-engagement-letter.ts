@@ -10,16 +10,19 @@ import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { loadFieldNames } from "@/server/generation/live/load-field-names";
 import { refreshLetterValues } from "@/server/generation/live/refresh-letter-values";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
+import { gonePeopleText } from "@/lib/templates/agreement/gone-people-text";
 import { assertAgreementDraft } from "./assert-agreement-draft";
 import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
+import { listGonePeople } from "./list-gone-people";
 import { agreementRefSchema } from "./schemas";
+import { storedAgreementPeople } from "./stored-agreement-people";
 
 const letterSchema = agreementRefSchema.extend({ addJoined: z.boolean().default(false) });
 
 // Renders the engagement letter from the current draft agreement. Each call brings a draft letter up to date with the agreement: a letter with
 // live fields has its values read again and keeps what was written in it, and people says who was taken out of it because they left the company and who joined it since;
-// those (joined) are put in with addJoined. Any other is made again. A finalised letter is not touched.
+// those (joined) are put in with addJoined. people also names whom the agreement still has though they are gone (list-gone-people.ts). Any other is made again. A finalised letter is not touched.
 export async function generateEngagementLetter(
   ctx: Ctx,
   input: unknown,
@@ -31,7 +34,7 @@ export async function generateEngagementLetter(
   const scoped = getScopedDb(ctx);
   const agreement = await scoped.serviceAgreement.findFirst({
     where: { id: data.agreementId },
-    select: { id: true, status: true, generatedDocumentId: true },
+    select: { id: true, status: true, generatedDocumentId: true, primaryCompanyId: true, authorizedRepresentativeSnapshots: true, signerContactIds: true },
   });
   if (!agreement) throw new NotFoundError("Agreement not found.");
   assertAgreementDraft(agreement);
@@ -58,5 +61,7 @@ export async function generateEngagementLetter(
       summary: "Generated the engagement letter" + (result.missing.length ? " (" + countNoun(result.missing.length, "placeholder") + " missing)" : ""),
     }),
   );
-  return { status: result.status, missing: result.missing, blank: result.blank, names: await loadFieldNames(ctx, agreement.generatedDocumentId, result.blank), message: result.message, people: refreshed?.people ?? "", left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
+  const gone = gonePeopleText(await listGonePeople(ctx, agreement.primaryCompanyId, storedAgreementPeople(agreement)));
+  const people = [refreshed?.people, gone && gone + " Choose who takes their place under Edit draft."].filter(Boolean).join(" ");
+  return { status: result.status, missing: result.missing, blank: result.blank, names: await loadFieldNames(ctx, agreement.generatedDocumentId, result.blank), message: result.message, people, left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
 }

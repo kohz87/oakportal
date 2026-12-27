@@ -558,3 +558,19 @@ Each test was seen to fail with its fix taken out.
 | Nothing said that the name of a numbered section prints as its heading | heading-note.test.ts |
 | Opening a draft that had words of its own saved it again, so the window it was being typed in was told another had changed it | same-wording.test.ts, tests/integration/generate-again-browser.test.ts |
 | An install that was built before could not build an update that takes a page away: the older build of the public program still named it | tests/scripts/clear-old-build-types.test.ts |
+
+## Fields and templates looked at together, 27 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| The first section added with a field of the same name for something else went in without a question; after Undo it asked | tests/own-fields-browser.test.ts, own-fields.invariants.test.ts |
+| A copied section that follows the library mixed its fields with those of the template it went to | tests/own-fields-browser.test.ts |
+| A pasted {{company.name}} became a web link, printed as raw braces, and the page said "Nothing missing" | pasted-fields.invariants.test.ts, whole-tokens.invariants.test.ts |
+| For whom a section prints could not be said when it was added | tests/template-page-truth-browser.test.ts, written-sections.test.ts |
+| "Preview PDF" printed the last published version without saying so, and a new template came out blank | tests/template-preview-browser.test.ts, tests/integration/template-sections.test.ts |
+| "Preview PDF" printed the wording of any section of the library for somebody who may not read it | tests/integration/template-sections.test.ts |
+| A real web link on a field vanished at once, when typing beside it, and when a stored text was read | pasted-fields.invariants.test.ts, whole-tokens.invariants.test.ts |
+| An agreement that names a deleted contact, or somebody who left office, refused every save, and its letter left the contact out without a word | tests/integration/agreement-people.test.ts, tests/integration/agreement-replace-browser.test.ts |
+| A longer table above a table with one row for each person printed as one table with it | join-repeated-tables.test.ts |
+| A signature block showed "Role" as a blank to fill where empty details print nothing | live-people-editing.test.ts |
+| A draft agreement whose stored people were no lists could not be saved | tests/integration/agreement-people.test.ts, stored-agreement-people.test.ts |
