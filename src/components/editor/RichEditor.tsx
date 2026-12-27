@@ -1,20 +1,19 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
-import { cx } from "@/components/ui/cx";
+import { useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
-import { letterVars } from "@/lib/templates/letter/letter-vars";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { readLetter } from "@/lib/templates/letter/read-letter";
-import { marginVars } from "@/lib/templates/margins/margin-vars";
+import type { Paper } from "@/lib/templates/margins/paper";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
-import type { PageMargins } from "@/lib/templates/template-page-css";
 import { buildEditorExtensions } from "./editor-extensions";
 import type { PartialOption } from "./PartialMenu";
 import { pieceRanges } from "./piece-ranges";
+import { SECTION_VIEW } from "./section-view";
+import { SheetPaper } from "./sheets/SheetPaper";
 import { TemplateToolbar } from "./TemplateToolbar";
 import { useSideHeight } from "./use-side-height";
 
@@ -28,8 +27,8 @@ export interface RichEditorProps {
   say: (words: string) => void;
   /** What stands beside the text: the list of its sections. */
   side: (editor: Editor) => ReactNode;
-  /** The page it prints on: its size, and the margins of a text without its own. */
-  paper: { pageSize: string; margins: PageMargins };
+  /** The page it prints on. */
+  paper: Paper;
   /** Somebody who may not change templates reads the text. */
   canEdit: boolean;
   /** Given the editor once it is there, for controls that stand elsewhere on the screen. */
@@ -58,6 +57,7 @@ export function RichEditor({ initialJson, onChange, sections, onLibrary, say, si
     },
   });
   const letter = pageLetterOf(editor?.state.doc);
+  const words = editor ? SECTION_VIEW.getState(editor.state)?.words : undefined;
   const isEmpty = editor !== null && editor.state.doc.textContent.trim() === "" && !pieceRanges(editor.state.doc).some((one) => one.attrs);
   return (
     <div className="tpl-two tpl-follow" style={paper.pageSize === "LETTER" ? LETTER_WIDTH : undefined}>
@@ -66,10 +66,17 @@ export function RichEditor({ initialJson, onChange, sections, onLibrary, say, si
       </div>
       <div className="tpl-editor">
         {canEdit ? <TemplateToolbar editor={editor} page={letter ?? DEFAULT_LETTER} sections={sections} onLibrary={onLibrary} say={say} /> : null}
-        <div className={cx("tpl-paper", isEmpty && "tpl-paper-empty")} style={{ ...letterVars(letter), ...marginVars(ownMarginsOf(editor?.state.doc) ?? paper.margins) }}>
+        <SheetPaper
+          className={isEmpty ? "tpl-paper-empty" : undefined}
+          editor={editor}
+          paper={paper}
+          letter={letter}
+          margins={ownMarginsOf(editor?.state.doc)}
+          copy={async (follows) => (await import("./sheets/print-template")).printTemplate(editor!.state.doc, SECTION_VIEW.getState(editor!.state)?.words ?? new Map(), follows)}
+          follows={[words]}
+        >
           {isEmpty ? <p className="tpl-start">Nothing here yet. Add the first section, and it shows here as it prints.</p> : null}
-          <EditorContent editor={editor} />
-        </div>
+        </SheetPaper>
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
 "use client";
 
-import { EditorContent } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { DocumentToolbar } from "@/components/editor/DocumentToolbar";
 import { readLiveEditor } from "@/components/editor/read-live-editor";
+import { SheetPaper } from "@/components/editor/sheets/SheetPaper";
 import { writeOwnText } from "@/components/editor/write-own-text";
 import { useDismiss } from "@/components/shell/useDismiss";
 import { Card } from "@/components/ui/Card";
@@ -17,10 +17,8 @@ import { liveQuestions } from "@/lib/live-doc/live-questions";
 import { openPoints } from "@/lib/live-doc/open-points";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import { noResolutionNeed } from "@/lib/live-doc/sections/no-resolution-need";
-import { letterVars } from "@/lib/templates/letter/letter-vars";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
-import { marginVars } from "@/lib/templates/margins/margin-vars";
 import type { Paper } from "@/lib/templates/margins/paper";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
@@ -76,6 +74,8 @@ export interface LiveDeskProps {
 
 const NOTHING = {};
 const NOBODY: readonly Party[] = [];
+// Its pages depend on nothing but its text and values, which are both in the editor.
+const NO_MORE: readonly unknown[] = [];
 
 // The screen of a live document: its page with the formatting bar at the left, its people, sections and questions at the right, in that order. The whole scrolls as one page; on a phone one of the two shows at a time, with
 // a switch above them. Escape goes from a box to its place in the text, and a field in the text to its box.
@@ -193,9 +193,7 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, on
         {instead ?? <DocumentToolbar editor={editor} page={page ?? DEFAULT_LETTER} />}
         <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} more={onNextDocument !== null} typed={instead === undefined} onNext={nextBlank} />
         <div className="live-pane" hidden={instead !== undefined}>
-          <div className="tpl-paper live-paper" style={{ ...letterVars(page), ...marginVars(ownMarginsOf(live.doc) ?? paper.margins) }}>
-            <EditorContent editor={editor} />
-          </div>
+          <SheetPaper className="live-paper" editor={editor} paper={paper} letter={page} margins={ownMarginsOf(live.doc)} copy={async (follows) => (await import("@/components/editor/sheets/print-live")).printLive(editor!.state.doc, follows)} follows={NO_MORE} />
         </div>
       </div>
       <div className="live-side" ref={side} role="region" aria-label="People, sections and questions of this document" onKeyDown={onKey}>

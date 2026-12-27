@@ -5,7 +5,7 @@ import { readLiveField } from "@/lib/live-doc/read-live-field";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { printFieldLook } from "@/lib/templates/field-look/print-field-look";
 import { deadRefText } from "@/lib/templates/numbering/dead-ref-text";
-import { OAK_FIELD, OAK_REF, OAK_SECTION, OAK_SIGNATURE, type FieldAttrs, type SectionAttrs, type SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { OAK_FIELD, OAK_REF, OAK_SECTION, OAK_SIGNATURE, type FieldAttrs, type SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { FieldShown } from "./field-node";
 import type { SignatureShown } from "./live-signature-node";
@@ -15,7 +15,7 @@ import { numberDecorations } from "./number-decorations";
 import { textBlockKey } from "./text-block-key";
 
 // What the editor of a live document draws over the text: each field's value on green or, on orange, its name; the lines of each signature block; the numbers; what each reference points
-// to; where a section starts a new page; and a line beside each paragraph that is no longer as it was made (made holds how those read).
+// to; and a line beside each paragraph that is no longer as it was made (made holds how those read).
 export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null): DecorationSet {
   const state = doc.attrs.live as LiveState | null;
   if (!state) return DecorationSet.empty;
@@ -49,8 +49,7 @@ export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null
       else add({ "data-label": target.number ?? target.title, title: target.title });
     } else if (type === OAK_SIGNATURE) {
       add({ class: "tpl-sign" }, { signLines: liveSignatureLines(state, section, node.attrs as SignatureAttrs) });
-    } else if (type === OAK_SECTION && (node.attrs as SectionAttrs).pageBreakBefore) add({ class: "tpl-sec-page" });
-    else if (node.isTextblock && made && node.content.size > 0 && !made.has(textBlockKey(node))) add({ class: "oak-own" });
+    } else if (node.isTextblock && made && node.content.size > 0 && !made.has(textBlockKey(node))) add({ class: "oak-own" });
   });
   return DecorationSet.create(doc, found);
 }

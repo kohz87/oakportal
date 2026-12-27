@@ -6,6 +6,8 @@ import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { chromePath } from "@/lib/pdf/chrome-path";
 import { FONT_KEYS } from "@/lib/templates/letter/document-fonts";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
+import { printedTextWidth } from "@/lib/templates/sheets/printed-text-width";
+import { sheetBox } from "@/lib/templates/sheets/sheet-box";
 import type { TiptapMark, TiptapNode } from "@/lib/templates/tiptap-types";
 import { wrapDocumentHtml } from "@/server/generation/wrap-document-html";
 import { makeLiveExample } from "./helpers/make-live-example";
@@ -82,7 +84,9 @@ describe.skipIf(!existsSync(chromePath()))("the page of a live document in Chrom
         await show({ live, made: live, source: null, paper: { pageSize, margins: own ? { top: 25, right: 20, bottom: 25, left: 20 } : margins } });
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         const width = await page.$eval(".tpl-paper .ProseMirror", (el) => el.getBoundingClientRect().width);
-        expect(Math.abs(width - (((pageSize === "LETTER" ? 215.9 : 210) - left - right) * 96) / 25.4)).toBeLessThan(0.5);
+        // The width Chrome prints: whole points, up to the next pixel; with margins of its own the millimetres.
+        const printed = sheetBox({ pageSize, margins, own, textWidthMm: printedTextWidth(pageSize, margins, "gelasio") });
+        expect(Math.abs(width - printed.textWidth)).toBeLessThan(0.1);
         await showMade(wrapDocumentHtml(renderLiveHtml(live), pageLetterOf(live.doc) ?? undefined));
         const [shown, made, narrower, wider] = [await shapes(), await shapes(width), await shapes(width - 1), await shapes(width + 1)];
         for (const [at, [height, end]] of shown.entries()) {
@@ -103,6 +107,8 @@ describe.skipIf(!existsSync(chromePath()))("the page of a live document in Chrom
     await show({ live, made: live, source: null, paper: { pageSize: "LETTER", margins: { top: 25, right: 20, bottom: 25, left: 20 } } });
     for (const width of [900, 1000, 1100]) {
       await setRoom(width + "px");
+      // The paper is made smaller before the browser paints.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0))));
       const [side, paper, right] = await page.evaluate(() => {
         const [one, two] = [".live-side", ".tpl-paper"].map((name) => document.querySelector(name)!.getBoundingClientRect());
         return [one!.width, two!.width, one!.right];
