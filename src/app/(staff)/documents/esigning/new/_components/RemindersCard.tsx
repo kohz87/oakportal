@@ -8,6 +8,8 @@ import { ToggleRow } from "./ToggleRow";
 
 export interface RemindersCardProps {
   delivery: WizardDelivery;
+  /** Email is not set up here. */
+  mailOff?: boolean;
   onChange: (patch: Partial<WizardDelivery>) => void;
 }
 
@@ -15,10 +17,10 @@ export interface RemindersCardProps {
 const FIRST_BEFORE_DAYS = 2;
 
 // Two optional reminders, both off by default and independent of each other: regular ones, and one before the link
-// expires. Both go by email to signers who have not signed yet, so on a manual link the card is not shown. What was
+// expires. Both go by email to signers who have not signed yet, so on a manual link, and where email is not set up, the card is not shown. What was
 // chosen is kept for a change back to email.
-export function RemindersCard({ delivery, onChange }: RemindersCardProps) {
-  if (delivery.method === "link") return null;
+export function RemindersCard({ delivery, mailOff = false, onChange }: RemindersCardProps) {
+  if (mailOff || delivery.method === "link") return null;
   const neverExpires = delivery.expiryDays === 0;
   const before = neverExpires ? null : delivery.remindBeforeDays;
   return (

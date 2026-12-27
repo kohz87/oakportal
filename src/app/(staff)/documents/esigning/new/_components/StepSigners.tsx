@@ -20,6 +20,7 @@ import type { GroupLetter, WizardSigner } from "../_lib/wizard-types";
 import { ContactSearchCard } from "./ContactSearchCard";
 import { ManualSignerForm } from "./ManualSignerForm";
 import { OfficerSourcesCard } from "./OfficerSourcesCard";
+import { PartedSigners } from "./PartedSigners";
 import { PinnedCard } from "./PinnedCard";
 import { PinToggle } from "./PinToggle";
 import { SelfSignerButton } from "./SelfSignerButton";
@@ -114,6 +115,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
         </p>
       ) : null}
       {state.placesWaiting ? <p className="foot-note">Next suggests where each person signs. {autoPlaceAbout({ aiOn: ctl.pickers.aiOn === true, aiNeedsDefault: ctl.pickers.aiNeedsDefault, canSetUpConnectors: ctl.pickers.canSetUpConnectors })}.</p> : null}
+      <PartedSigners ctl={ctl} />
       <SamePersonQuestions same={same} names={[...state.signers, ...officers.people].map(({ name }) => name)} />
       {note ? (
         <p className="foot-note esg-amber" role="status">

@@ -196,6 +196,7 @@ src/server/companies/same-person/join-same-person.ts — "Yes, one person": link
 src/server/companies/same-person/undo-same-person.ts — Takes a join back from its history entry, with the contact that was made for it
 src/server/companies/same-person/joined-schema.ts — What the history keeps of a join, so that it can be undone
 src/server/companies/same-person/list-people-joined.ts — The joins of the last 30 days that still stand
+src/server/companies/same-person/list-drafts-of-join.ts — The draft envelopes made since a join with that person as a signer
 src/server/companies/same-person/contact-for-person.ts — The contact of a person whose entries have none: found by number and name, else made
 src/server/companies/same-person/is-contact-unused.ts — Whether nothing holds a contact and nobody worked on it since it was made
 src/server/companies/same-person/lock-company-people.ts — The lock everybody takes who links a company's posts and holdings to contacts
@@ -335,6 +336,8 @@ src/server/generation/assert-draft-document.ts — Only drafts can be rendered o
 src/server/generation/assert-not-out-for-signing.ts — Refuses to unlock or change a document that sits in an envelope that is out for signing
 src/server/generation/batch-status-rollup.test.ts — tests for batch status rollup
 src/server/generation/batch-status-rollup.ts — A batch is COMPLETED when every item is generated, PARTIAL when some are, and DRAFT before any
+src/server/generation/title-without-company.ts — The title of a document where the company is said already: without company and date
+src/server/generation/title-without-company.test.ts — Property test: takes off what buildDocumentTitle put on, and nothing else
 src/server/generation/build-document-title.test.ts — tests for build document title
 src/server/generation/build-document-title.ts — The title of a new document: "Appointment of Corp Sec - Kopi Lane Holdings - 27 Nov 2026"
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
@@ -690,6 +693,8 @@ src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the o
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders (the rows and tab counts also follow a Company text)
+src/server/esigning/list-parted-signers.ts — The signers of a draft who were one person when it was made and are two now, until somebody looked
+src/server/esigning/confirm-signers.ts — "The signers are right": notes it in the envelope's history
 src/server/esigning/list-officer-groups.ts — the company's current officer ids grouped by person, in officer order (needs companies:read)
 src/server/esigning/list-pinned-signers.ts — the workspace's pinned signers with their email for the company (needs esigning:create and contacts:read)
 src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder, whether to offer Remind and documents of listed envelopes, names masked, one query per kind of data
@@ -723,6 +728,11 @@ src/server/esigning/person-user-id.ts — Writes that change envelopes need a si
 src/server/esigning/prepare-agent-envelope-schema.ts — Input for prepare_envelope: documents and signer contact ids only, never an address
 src/server/esigning/prepare-agent-envelope.ts — Starts a draft envelope for an agent, keeping its always-CC copies, never sends it, and returns its send problems and warnings
 src/server/esigning/prepare-agent-envelope.test.ts — Tests that an agent gets the print warnings without email addresses
+src/server/esigning/drafts-without-signers.ts — Which envelopes are drafts that nobody signs yet
+src/server/esigning/letter-agreements.ts — Reads which agreements the letters in an envelope go out for
+src/server/esigning/note-letter-agreement.ts — Notes with an envelope which agreement a letter from Generate documents goes out for
+src/server/esigning/write-envelope-recipients.ts — Writes the signers and CC of a draft in the caller's transaction
+src/server/esigning/put-envelope-document.ts — Writes a document that was read and checked into a draft envelope, with its boxes, in the caller's transaction
 src/server/esigning/read-page-count.ts — Page count of a PDF
 src/server/esigning/recipient-placement.ts — E-signing: recipient placement
 src/server/esigning/remove-envelope-document.ts — Takes a document out of a draft
@@ -2714,9 +2724,7 @@ src/server/generation/drafts/discard-wizard-drafts.ts — Discards several own d
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
 src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
-src/server/generation/drafts/load-draft-documents.ts — The companies and documents of one unfinished batch, with how far each is, for its row in the list
-src/server/generation/drafts/draft-document-state.ts — Whether somebody wrote in, or answered for, one document of a saved batch
-src/server/generation/drafts/draft-document-state.test.ts — Property test: an answer counts for its own document or company alone
+src/server/generation/drafts/load-draft-documents.ts — The companies and documents of one unfinished batch, for its row in the list
 src/server/generation/drafts/has-answer.ts — True when anything was given in a part of what a draft keeps
 src/server/generation/drafts/wizard-draft-limit.ts — How many of the person's unfinished drafts the list of documents shows
 src/server/generation/drafts/has-older-wizard-drafts.ts — Whether the person has more saved drafts than the list shows
@@ -3046,7 +3054,7 @@ src/server/generation/agreement/silent-date-need.test.ts — Test: a Word file i
 src/server/generation/agreement/chosen-agreements.ts — The answers for each document with the agreement it is made for
 src/server/generation/agreement/find-agreement-id.ts — The agreement of a document: the chosen one, else the one its letter belongs to
 src/server/generation/agreement/read-item-agreement.ts — The agreement a batch item was started with
-src/server/generation/agreement/list-agreement-documents.ts — The documents made for an agreement in Generate documents, for its page
+src/server/generation/agreement/list-agreement-documents.ts — The documents made for an agreement in Generate documents: which are its letters, and where each stands
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
 

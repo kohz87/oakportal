@@ -2,6 +2,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -15,11 +16,12 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 const MAX_ATTEMPTS = 3;
 
 // Starts a draft envelope, optionally for a company (null means ad hoc). The certificate id is retried on a clash.
-// A caller that must never make two gives the id (batchEnvelopeId): the database then takes the first one only.
+// A caller that must never make two gives the id (batchEnvelopeId): the database then takes the first one only. instead and fill run in its transaction, before and after the row is
+// written: instead takes the caller's locks and may name an envelope that is there already, fill puts something in the new one, so that an empty one never stays.
 export async function createEnvelopeDraft(
   ctx: Ctx,
   input: unknown,
-  options: { id?: string } = {},
+  options: { id?: string; instead?: (tx: ScopedTx) => Promise<string | null>; fill?: (tx: ScopedTx, envelopeId: string) => Promise<void> } = {},
 ): Promise<{ envelopeId: string }> {
   const data = parseOrThrow(createEnvelopeDraftSchema, input);
   // The prepare_envelope act ctx carries the token creator's id, so the draft is theirs.
@@ -37,6 +39,8 @@ export async function createEnvelopeDraft(
   for (let attempt = 1; ; attempt += 1) {
     try {
       return await scoped.$transaction(async (tx) => {
+        const there = await options.instead?.(tx);
+        if (there) return { envelopeId: there };
         const row = await tx.esigningEnvelope.create({
           data: {
             ...(options.id ? { id: options.id } : {}),
@@ -60,6 +64,7 @@ export async function createEnvelopeDraft(
           summary: "Started envelope " + data.title,
         });
         await writeEnvelopeEvent(tx, ctx, { envelopeId: row.id, action: "CREATED" });
+        await options.fill?.(tx, row.id);
         return { envelopeId: row.id };
       });
     } catch (err) {

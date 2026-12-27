@@ -72,7 +72,9 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     if (ctl.hasPending) setLeaving(() => action);
     else action();
   };
-  const nav = wizardNavFor(state, ctl.busy !== null);
+  const mailOff = pickers.mailOff === true;
+  const makesLinks = mailOff || state.delivery.method === "link";
+  const nav = wizardNavFor(state, ctl.busy !== null, mailOff);
   const forward = () => {
     if (state.step === 5) return void ctl.send();
     wentNext();
@@ -134,10 +136,10 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
         back={nav.back}
         primaryLabel={nav.primaryLabel}
         shortLabel={nav.shortLabel}
-        primaryIcon={state.step === 5 ? (state.delivery.method === "link" ? "link" : "send") : undefined}
+        primaryIcon={state.step === 5 ? (makesLinks ? "link" : "send") : undefined}
         reason={nav.reason}
         busy={ctl.busy !== null}
-        working={ctl.busy === "send" ? (state.delivery.method === "link" ? "Creating links…" : "Sending…") : undefined}
+        working={ctl.busy === "send" ? (makesLinks ? "Creating links…" : "Sending…") : undefined}
         onBack={() =>
           unlessTyped(() => {
             if (!nav.back) return;

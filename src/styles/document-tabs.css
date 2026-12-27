@@ -22,3 +22,5 @@
 .pop .doc-tabs-item{display:flex;align-items:flex-start;gap:9px;height:auto;padding-block:8px;text-align:left;white-space:normal}.doc-tabs-item>.doc-tab-mark{min-width:18px}.doc-tabs-item-text{display:block;min-width:0;overflow-wrap:anywhere}
 /* The panel's corner under the first tab is square. */
 .doc-tabs+.doc-panel{border-top-left-radius:0}
+/* A low window (200% zoom): two lines of the name instead of three, for the tabs stand between the head and the document. */
+@media(min-width:600.02px) and (max-height:560px){.doc-tab{min-height:44px;padding:5px 12px;font-size:13px;line-height:1.25}.doc-tab-label{-webkit-line-clamp:2}.doc-tab-note{margin-top:0;font-size:12px}}

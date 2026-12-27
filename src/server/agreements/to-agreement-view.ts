@@ -53,6 +53,7 @@ export type AgreementView = {
   generatedDocumentId: string;
   documentTitle: string;
   documentStatus: string;
+  documentMadeAt: string;
   letterReady: boolean;
   /** The letter has been made, also when its PDF could not be. */
   letterHasText: boolean;
@@ -86,6 +87,7 @@ export function toAgreementView(row: AgreementRow): AgreementView {
     generatedDocumentId: row.generatedDocument.id,
     documentTitle: row.generatedDocument.title,
     documentStatus: row.generatedDocument.status,
+    documentMadeAt: row.generatedDocument.madeAt.toISOString(),
     letterReady: row.generatedDocument.pdfFileId !== null,
     letterHasText: row.generatedDocument.hasText,
     representatives: people.representatives,

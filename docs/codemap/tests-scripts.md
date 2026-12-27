@@ -91,6 +91,7 @@ tests/integration/agreement-people.test.ts — The agreement page names whom sen
 tests/integration/agreement-form-browser.test.ts — The New agreement form in a real Chrome: somebody added from the contacts
 tests/integration/agreement-replace-browser.test.ts — The Edit draft card in a real Chrome: somebody the agreement names is gone, and is replaced
 tests/integration/agreement-messages-browser.test.ts — Test in Chrome: what the letter and signing cards say, under buttons that keep their height, until the draft changes
+tests/integration/row-menu-browser.test.ts — The "…" menu of a table row in a real Chrome: over the rows below, whole, at every width
 tests/integration/generated-list-browser.test.ts — The list of generated documents in a real Chrome: the whole title with its date at every width
 tests/integration/answers-and-signer-browser.test.ts — In a real Chrome: an effective date in words or as a date, and Enter in the signer form while the officer list loads
 tests/integration/agreement-lists-browser.test.ts — The same two cards in a real Chrome, and a table that repeats a row without gaps on the page, in print and in Word
@@ -182,6 +183,7 @@ tests/integration/draft-sections.invariants.test.ts — Property tests: sections
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/ask-for-code.ts — Makes a signer of a sent envelope enter a one-time code
 tests/integration/helpers/applied-boxes.ts — the posted "on" answers for every signature and initials box of one signer
 tests/integration/helpers/keep-fields-off.ts — takes one signer's fields off one document, so that signer does not sign it
 tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off, default or not (made-up secret)
@@ -221,10 +223,13 @@ tests/integration/batch-envelope-seal.test.ts — An envelope holds what was sea
 tests/integration/agreement-date-seal.test.ts — A letter whose effective date is its agreement's goes from the page to a finalised envelope with that date, or not at all
 tests/integration/batch-envelope-stops.test.ts — Each reason a company's envelope is not made, brought about for real, with a way on that succeeds
 tests/integration/batch-envelope-ticked.test.ts — An envelope takes the ticked documents alone; half-made and closed ones, and presses from two windows
+tests/integration/agreement-letter-choice.test.ts — Which letter of an agreement goes for signing: by template, never by name; its wording, one envelope at the same moment, rights
 tests/integration/agreement-letters-listed.test.ts — Property test: which letters of agreements are in the list, counts and search; and what was made for an agreement
 tests/integration/person-once-in-lists.test.ts — Two entries are one person only by contact, or by ID number and name: lists, print, e-mails and signers (property test)
 tests/integration/one-person-by-number.test.ts — One person by number and name in every list: placeholders and one number under two names join nobody
 tests/integration/same-person-question.test.ts — "Same person?" on the server: joined, undone, refused, once at the same moment, by right
+tests/integration/same-person-envelopes.test.ts — Drafts made while two entries were one: named before Undo, sent as they are, and a line at the signers until somebody looked
+tests/integration/helpers/question-read-whole.ts — What is cut, beside or outside in the questions "Same person?" as Chrome draws them
 tests/integration/same-person-browser.test.ts — The whole way of "Same person?" in Chrome: Generate documents, then an envelope whose two signers become one, and Undo
 tests/integration/old-people-keys.test.ts — Drafts, batches and documents from before with a key that stood for two entries
 tests/integration/never-two-drafts.test.ts — A made document is in one draft envelope at most

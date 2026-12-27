@@ -40,7 +40,10 @@ import { setLiveValues } from "@/app/(staff)/documents/_live/_lib/set-live-value
 import { typedValue } from "@/app/(staff)/documents/_live/_lib/typed-value";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
+import { loadAgreement } from "@/server/agreements/load-agreement";
+import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
 import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-signing";
+import { listAgreementDocuments } from "@/server/generation/agreement/list-agreement-documents";
 import { pickLivePeople } from "@/server/generation/live/pick-live-people";
 import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
@@ -181,6 +184,39 @@ describe.skipIf(!existsSync(chromePath()))("who is asked to sign a service agree
     await expect(makeBatchEnvelope(staff.ctx, { batchId, companyId: staff.company.id, documentIds: [documentId], seal: { documents: {}, signers: null } })).rejects.toThrow("ZZ Chew is no longer on the company’s record");
     expect((await finalOf(documentId)).status).toBe("DRAFT");
   }, 60_000);
+
+  // Regression (second walk, A): "Prepare for signing" made a second letter and a second envelope for an agreement whose letter had been made in Generate documents.
+  it("a letter made in Generate documents counts as the agreement's: its envelope is gone on with, of several one is chosen, and signing it leaves the agreement a draft", async () => {
+    const { agreementId, generatedDocumentId } = await createAgreementDraft(staff.ctx, body());
+    const make = async () => {
+      const { batchId, items } = await startGenerationBatch(staff.ctx, { templateIds: [templateId], companyIds: [staff.company.id], fillDefaults: true, own: { [staff.company.id]: { [templateId]: { agreementId } } } });
+      expect(await generateBatchItem(staff.ctx, { batchId, itemId: items[0]!.itemId })).toMatchObject({ status: "GENERATED" });
+      return items[0]!.documentId;
+    };
+    const stands = async () => (await listAgreementDocuments(staff.ctx, agreementId)).map(({ id, isLetter, envelope }) => [id, isLetter, envelope?.where ?? null]);
+    const first = await make();
+    expect(await stands()).toEqual([[first, true, null]]);
+    const { envelopeId } = await sendAgreementForSigning(staff.ctx, { agreementId });
+    expect(await stands()).toEqual([[first, true, "In a draft envelope"]]);
+    expect((await asked(envelopeId)).map(([name]) => name)).toEqual(["ZZ Ang", "ZZ Bala"]);
+    expect(await sendAgreementForSigning(staff.ctx, { agreementId })).toEqual({ envelopeId });
+    expect((await finalOf(generatedDocumentId)).content).toBe("");
+
+    const second = await make();
+    await expect(sendAgreementForSigning(staff.ctx, { agreementId })).rejects.toThrow("Choose what is to be signed");
+    await expect(sendAgreementForSigning(staff.ctx, { agreementId, letterId: "zz-none" })).rejects.toThrow("Choose what is to be signed");
+    expect(await sendAgreementForSigning(staff.ctx, { agreementId, letterId: first })).toEqual({ envelopeId });
+    const other = await sendAgreementForSigning(staff.ctx, { agreementId, letterId: second });
+    expect(other.envelopeId).not.toBe(envelopeId);
+    expect(await db.esigningEnvelopeDocument.count({ where: { generatedDocumentId: { in: [first, second, generatedDocumentId] } } })).toBe(2);
+
+    await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "SENT" } });
+    expect(await stands()).toEqual([[second, true, "In a draft envelope"], [first, true, "Out for signing"]]);
+    await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED", completedAt: new Date() } });
+    expect((await stands())[1]).toEqual([first, true, "Signed"]);
+    expect(await onEnvelopeCompleted(staff.ctx, envelopeId)).toEqual({ agreementId: null, activated: false });
+    expect(await loadAgreement(staff.ctx, agreementId)).toMatchObject({ status: "DRAFT", signedAt: null, letterSigned: false });
+  }, 90_000);
 
   it("the same person is refused a second time in one list: by their post, as a contact, or typed with the same email", async () => {
     await db.companyOfficer.update({ where: { id: officers[2]!.id }, data: { isCurrent: true, cessationDate: null } });

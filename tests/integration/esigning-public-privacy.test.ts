@@ -15,6 +15,7 @@ import { submitSignature } from "@/server/esigning/public/submit-signature";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
+import { askForCode } from "./helpers/ask-for-code";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { sentFieldEnvelope } from "./helpers/sent-field-envelope";
@@ -55,7 +56,7 @@ async function build(label: string, requiresAccessCode: boolean) {
   await setEnvelopeRecipients(staff.ctx, {
     envelopeId,
     signingOrder: "PARALLEL",
-    recipients: [{ name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", requiresAccessCode, documentIds: [open, secret] }],
+    recipients: [{ name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", documentIds: [open, secret] }],
   });
   await autoPlaceSignatureFields(staff.ctx, { envelopeId });
   await setEnvelopeDelivery(staff.ctx, {
@@ -63,6 +64,7 @@ async function build(label: string, requiresAccessCode: boolean) {
     notifySignersOnCompletion: false, copyCcOnCompletion: false, attachCertificate: false, saveToSharePoint: false,
   });
   const sent = await sendEnvelope(staff.ctx, { envelopeId });
+  if (requiresAccessCode) await askForCode(sent.links[0]!.recipientId);
   const url = sent.links[0]!.url;
   const link = (await resolveSigningToken(decodeURIComponent(url.slice(url.lastIndexOf("/s/") + 3))))!;
   return { staff, envelopeId, link, ctx: publicSigningCtx(link.workspaceId, "Mei Ling Tan", link.recipientId) };

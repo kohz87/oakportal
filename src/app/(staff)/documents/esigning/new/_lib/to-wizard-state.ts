@@ -60,6 +60,7 @@ export function toWizardState(view: EnvelopeViewData): WizardState {
       saveToSharePoint: delivery.saveToSharePoint,
     },
     activeSignerId: signers[0]?.id ?? null,
+    ...(view.partedSigners?.length ? { partedSigners: { names: view.partedSigners, before: JSON.stringify(signers) } } : {}),
   };
   return { ...state, step: firstOpenStep(state) };
 }

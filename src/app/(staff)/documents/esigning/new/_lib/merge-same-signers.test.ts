@@ -28,6 +28,18 @@ describe("two signers who are one person", () => {
     );
   });
 
+  // Counterexample found (second walk): after Yes the signer was only "Director", though they sign as shareholder too.
+  it("have both posts, once each, until Undo", () => {
+    const roles = (a: string, b: string) => {
+      const merged = mergeSameSigners([{ ...director, role: a }, signer("b", { role: b })], [], JOINED)!;
+      return [merged.signers[0]!.role, ...partSameSigners(merged.signers, merged.fields, merged)!.signers.map(({ role }) => role)];
+    };
+    expect(roles("Director", "Shareholder")).toEqual(["Director, Shareholder", "Director", "Shareholder"]);
+    expect(roles("Director, Secretary", "Secretary")).toEqual(["Director, Secretary", "Director, Secretary", "Secretary"]);
+    expect(roles("Signer", "Shareholder")).toEqual(["Shareholder", "Signer", "Shareholder"]);
+    expect(roles("Signer", "Signer")).toEqual(["Signer", "Signer", "Signer"]);
+  });
+
   it("stay two when somebody has to look: other addresses, another record, or three of the name", () => {
     expect(mergeSameSigners([director, signer("b", { email: "other@example.com" })], [], JOINED)).toBeNull();
     expect(mergeSameSigners([director, signer("b", { contactId: "c9" })], [], JOINED)).toBeNull();

@@ -14,6 +14,7 @@ export function holdPlace(view: EditorView): () => void {
   const held = pos;
   const before = topOf(held);
   return () => {
+    if (view.dom.getBoundingClientRect().height === 0) return;
     const moved = topOf(held) - before;
     if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: "instant" });
   };

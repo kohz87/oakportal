@@ -7,6 +7,7 @@ import type { DocumentTab } from "@/components/ui/document-tab-types";
 import { DocumentTabs } from "@/components/ui/DocumentTabs";
 import { draftWorkflowHref } from "@/lib/links/draft-workflow-href";
 import { generatedDocumentHref } from "@/lib/links/generated-document-href";
+import { titleWithoutCompany } from "@/server/generation/title-without-company";
 import type { DraftWorkflow } from "@/server/generation/workflow/load-draft-workflow";
 import { SaveBarNext, type EditorNow } from "../../generated/[id]/_lib/save-bar-next";
 import type { DocumentState } from "../_lib/document-state";
@@ -71,7 +72,9 @@ export function DraftWorkflowDesk({ documentId, documents, batchId, canSend, chi
     const is = companyStanding(known);
     return known.length < all.length && is.mark === "done" ? { said: null, mark: "none" } : is;
   };
-  const tabs = own.map(({ id, title, status, toDo }): DocumentTab => ({ id, name: title, ...(status === "FINALIZED" ? { state: "done", note: "Finalised" } : toDo === null ? { state: "none", note: "Draft" } : toDo > 0 ? { state: "todo", note: toDo + " to fill in", count: toDo } : { state: "done", note: "Complete" }) }));
+  // The company stands above the tabs; two that would read the same keep their whole titles.
+  const names = own.map(({ title, companyName }) => titleWithoutCompany(title, companyName));
+  const tabs = own.map(({ id, title, status, toDo }, at): DocumentTab => ({ id, name: names.indexOf(names[at]!) === names.lastIndexOf(names[at]!) ? names[at]! : title, ...(status === "FINALIZED" ? { state: "done", note: "Finalised" } : toDo === null ? { state: "none", note: "Draft" } : toDo > 0 ? { state: "todo", note: toDo + " to fill in", count: toDo } : { state: "done", note: "Complete" }) }));
   const companies = [...new Map(documents.map(({ companyId, companyName }) => [companyId, companyName]))].map(([id, name]) => ({ id, name, ...standing(documents.filter(({ companyId }) => companyId === id)) }));
   const line = envelopes.rows[now.companyId];
   return (

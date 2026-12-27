@@ -337,15 +337,17 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     <>
       {/* While drafts are being made, leaving or reloading would cut the batch short. A link keeps what was typed last by itself. */}
       <UnsavedChangesGuard dirty={busy || unmade || (!stopped && draft.isUnsaved && state.step > 1) || (draft.failed && !reading)} isDirtyNow={() => !stopped && state.step > 1 && draft.isUnsavedNow()} dialog={!slow && (busy || unmade || draft.failed)} />
-      <PageHead
-        // From step 2 on the bar at the foot has its own Back: one Back only.
-        back={state.step === 1 ? "/documents/generated" : undefined}
-        breadcrumb={<Link href="/documents/generated">Document generation</Link>}
-        title="Generate documents"
-        subtitle={made ? undefined : state.step === 1 ? "Choose the documents" : state.step === 2 ? "Choose who they are for" : state.companyIds.length === 1 ? companyName(state.companyIds[0]!) : undefined}
-      />
-      <div className="steps-line">
-        <Stepper steps={steps} current={state.step} onStep={(step) => goTo(step as WizardState["step"])} />
+      <div className="gen-top">
+        <PageHead
+          // From step 2 on the bar at the foot has its own Back: one Back only.
+          back={state.step === 1 ? "/documents/generated" : undefined}
+          breadcrumb={<Link href="/documents/generated">Document generation</Link>}
+          title="Generate documents"
+          subtitle={made ? undefined : state.step === 1 ? "Choose the documents" : state.step === 2 ? "Choose who they are for" : state.companyIds.length === 1 ? companyName(state.companyIds[0]!) : undefined}
+        />
+        <div className="steps-line">
+          <Stepper steps={steps} current={state.step} onStep={(step) => goTo(step as WizardState["step"])} />
+        </div>
       </div>
       {clash && !made ? <DraftClashNotice clash={clash} busy={busy || reading} onNewer={loadNewer} onMine={keepMine} /> : null}
       {leftOut && !made ? (

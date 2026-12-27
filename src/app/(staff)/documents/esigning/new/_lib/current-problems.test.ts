@@ -46,6 +46,12 @@ describe("currentProblems", () => {
     expect(result).toEqual([expect.objectContaining({ code: "ACCESS_CODE_EMAIL_REQUIRED", recipientId: "r1" })]);
   });
 
+  it("asks for no address where email is not set up, and for the plain link instead of a code", () => {
+    const now = (patch: Partial<WizardDelivery>) => currentProblems([], { signers: [signer("")], delivery: delivery(patch) }, true).map((problem) => problem.code);
+    expect(now({ method: "email" })).toEqual([]);
+    for (const method of ["email", "link"] as const) expect(now({ method, access: "code" })).toEqual(["CODE_WITHOUT_EMAIL"]);
+  });
+
   it("asks only for EMAIL_REQUIRED with email delivery, and nothing once switched back to links", () => {
     const emailing = currentProblems([], { signers: [signer("")], delivery: delivery({ method: "email", access: "code" }) });
     expect(emailing.map((problem) => problem.code)).toEqual(["EMAIL_REQUIRED"]);

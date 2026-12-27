@@ -20,5 +20,5 @@ export async function loadSamePerson(ctx: Ctx, input: unknown): Promise<SamePers
   const db = getScopedDb(ctx);
   const company = mayRead ? await db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { id: true } }) : null;
   if (!company) return { questions: [], joined: [], ...rights };
-  return { questions: samePersonQuestions(await loadPersonEntries(db, companyId)), joined: mayJoin ? await listPeopleJoined(db, companyId) : [], ...rights };
+  return { questions: samePersonQuestions(await loadPersonEntries(db, companyId, mayReadContacts)), joined: mayJoin ? await listPeopleJoined(db, companyId, await hasPermission(ctx, "esigning", "read")) : [], ...rights };
 }

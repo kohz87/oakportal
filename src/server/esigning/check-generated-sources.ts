@@ -3,13 +3,14 @@ import { getScopedDb } from "@/lib/db/scoped";
 import type { ScopedTx } from "@/lib/db/scoped-types";
 import { letterScopeProblem } from "@/server/generation/agreement/letter-scope-problem";
 import { missingNoticeProblem } from "@/server/generation/missing-notice-problem";
+import { letterAgreements } from "./letter-agreements";
 import { signedSourceProblem } from "./signed-source-problem";
 
 export type EnvelopeSource = { id: string; fileName: string; originalHash: string; generatedDocumentId: string | null; problem: string | null; toRead: boolean | null };
 
 // An envelope's documents in order, each with why it cannot be sent as it stands (problem). A document made in Oakportal can
 // have one, and a vault file that is in the recycle bin; uploads and SharePoint files are the envelope's own copies. The send passes its own transaction, so the check and the send are made
-// together; hold the documents' locks first (lockGeneratedDocument). What a letter says of its scopes of work is looked at only without one, before it: a change of them unlocks the letter,
+// together; hold the documents' locks first (lockGeneratedDocument). What a letter says of its scopes of work is looked at only without one, before it: a change of them unlocks the agreement's own letter,
 // which the send does see.
 export async function checkGeneratedSources(ctx: Ctx, envelopeId: string, client?: ScopedTx): Promise<EnvelopeSource[]> {
   const db = client ?? getScopedDb(ctx);
@@ -26,7 +27,12 @@ export async function checkGeneratedSources(ctx: Ctx, envelopeId: string, client
   const files = pdfIds.length === 0 ? [] : await db.storedFile.findMany({ where: { id: { in: pdfIds } }, select: { id: true, sha256: true } });
   const letters = client || ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids }, status: "FINALIZED", deletedAt: null }, select: { id: true, title: true, status: true, content: true, contentJson: true, liveState: true, metadata: true, docxFileId: true } });
   const scopes = new Map<string, string | null>();
-  for (const letter of letters) scopes.set(letter.id, await letterScopeProblem(ctx, letter));
+  // A letter made in Generate documents that goes out for an agreement is compared with that one, as the agreement's own is.
+  const agreements = letterAgreements(letters.length === 0 ? null : (await db.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { metadata: true } }))?.metadata);
+  for (const letter of letters) {
+    const agreementId = agreements[letter.id];
+    scopes.set(letter.id, await letterScopeProblem(ctx, letter, typeof agreementId === "string" ? agreementId : undefined));
+  }
   const missing = new Map<string, string | null>();
   for (const document of documents) missing.set(document.id, await missingNoticeProblem(db, document));
   return rows.map(({ vaultDocumentId, ...row }) => {

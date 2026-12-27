@@ -11,7 +11,7 @@ export function partSameSigners(signers: readonly WizardSigner[], fields: readon
   if (!now) return null;
   const id = localId();
   const { before, left } = merged;
-  const back = { ...now, contactId: before.contactId, officerId: before.officerId, email: now.email === one.email ? before.email : now.email, address: now.address === one.address ? before.address : now.address };
+  const back = { ...now, contactId: before.contactId, officerId: before.officerId, role: now.role === one.role ? before.role : now.role, email: now.email === one.email ? before.email : now.email, address: now.address === one.address ? before.address : now.address };
   const rest = signers.map((signer) => (signer.id === now.id ? back : signer));
   return {
     signers: [...rest.slice(0, merged.at), { ...left, id }, ...rest.slice(merged.at)],

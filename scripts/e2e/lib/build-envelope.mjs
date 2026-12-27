@@ -26,7 +26,7 @@ export async function buildEnvelope(page, signerName, signerEmail) {
   await clickUntil(page.getByRole("button", { name: "Next: delivery and rules" }), email);
   await email.click();
   await page.locator("select").filter({ hasText: "Signing link only" }).selectOption({ label: "Signing link only" });
-  const send = page.getByRole("button", { name: /^Send to 1 signer/ });
+  const send = page.getByRole("button", { name: "Get the links to send yourself" });
   await clickUntil(page.getByRole("button", { name: /^Next: review/ }), send);
   return send;
 }
