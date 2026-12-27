@@ -10,8 +10,7 @@ import type { SectionDecision } from "@/lib/templates/sections/decide-sections";
 import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
 import { readItemAgreement } from "../agreement/read-item-agreement";
 import { letterFieldValues } from "../agreement/letter-field-values";
-import { itemPeople } from "../person-answers/item-people";
-import { itemPersonAnswers } from "../person-answers/item-person-answers";
+import { loadItemPicks } from "../people/load-item-picks";
 import { loadRepeatPeople, type RepeatPeople } from "../repeats/load-repeat-people";
 import { documentSpecs } from "../sources/document-specs";
 import { batchQuestions } from "../sources/batch-questions";
@@ -59,6 +58,7 @@ export async function loadItemParts(
   const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values, record: answers.record.values });
   const { printed, asked } = fieldsInUse(template.uses, decisions);
   const typed = { ...formatFieldValues(master, specs).values, ...filled, ...answers.values };
+  const picked = await loadItemPicks(ctx, companyId, configuration);
   const people = await loadRepeatPeople(ctx, {
     companyId,
     documentId: input.documentId,
@@ -68,8 +68,8 @@ export async function loadItemParts(
     on: new Set(decisions.filter((one) => one.on).map((one) => one.id)),
     partials: input.partials,
     placeholders: template.placeholders,
-    picks: itemPeople(configuration),
-    answers: itemPersonAnswers(configuration),
+    picks: picked.people,
+    answers: picked.personAnswers,
     master,
     tell: input.tell && ((problem) => input.tell!({ templateId: template.id, ...problem })),
   }).catch((err: unknown): RepeatPeople => {

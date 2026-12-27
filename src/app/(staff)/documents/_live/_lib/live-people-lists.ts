@@ -44,15 +44,21 @@ export function livePeopleLists(state: LiveState, offered: Readonly<Record<strin
     const here = state.people[list]!;
     const known: LivePerson[] = [...here, ...(state.removedPeople[list] ?? [])];
     const nameOf = (one: LivePerson) => one.fields.name?.value || one.fields.heading?.value || (repeat === "resolutions" ? "Resolution without a heading" : "Without a name");
-    const keys = [...new Set([...peopleOrder(state, list), ...(parties ?? []).map((party) => party.key)])].filter((key) => parties?.some((one) => one.key === key) || known.some((one) => personRecordKey(one.key) === key));
+    // Somebody who is in it by their post or holding is not offered once more by their contact.
+    const isBy = (party: Party, key: string) => party.key === key || everyone?.find((one) => one.key === party.key)?.records?.includes(key) === true;
+    const free = (parties ?? []).filter((party) => !known.some((one) => isBy(party, personRecordKey(one.key))));
+    const keys = [...new Set([...peopleOrder(state, list), ...free.map((party) => party.key)])].filter((key) => free.some((one) => one.key === key) || known.some((one) => personRecordKey(one.key) === key));
     const rows = keys.map((key): LivePeopleRow => {
-      const party = parties?.find((one) => one.key === key);
+      const party = parties?.find((one) => isBy(one, key));
       const person = known.find((one) => personRecordKey(one.key) === key);
       // What the paper prints for them; without that, the posts the list is for.
       const role = person?.fields.role?.value.trim();
       const elsewhere = party ? undefined : everyone?.find((one) => one.key === key || one.records?.includes(key));
       const recorded = person && isFromCompany(person);
-      const note = isNewPerson(key) ? role || "Typed for this document" : person?.other ? "Typed here in place of a listed person" : party || elsewhere ? (repeat !== "contacts" && role) || (party ?? elsewhere)!.roles.join(", ") : (isAgreement ? everyone : parties) && recorded ? "Not on the company record any more" : person && repeat !== "resolutions" && !recorded ? "From the contacts" : "";
+      const post = isNewPerson(key) ? role || "Typed for this document" : person?.other ? "Typed here in place of a listed person" : party || elsewhere ? (repeat !== "contacts" && role) || (party ?? elsewhere)!.roles.join(", ") : (isAgreement ? everyone : parties) && recorded ? "Not on the company record any more" : person && repeat !== "resolutions" && !recorded ? "From the contacts" : "";
+      // Two people of one name are told apart.
+      const detail = person?.other ? undefined : (party ?? elsewhere)?.detail;
+      const note = [post, detail].filter(Boolean).join(", ");
       return { key, name: person ? nameOf(person) : party!.name, note, on: here.some((one) => personRecordKey(one.key) === key), added: isAgreement || (!party && !person?.other && repeat !== "resolutions" && (elsewhere !== undefined || !recorded)) };
     });
     const title = (repeat === "resolutions" ? "Resolutions" : peopleListLabel(patterns[0]!.attrs)) + (signs && !isAgreement ? " who sign" : "");

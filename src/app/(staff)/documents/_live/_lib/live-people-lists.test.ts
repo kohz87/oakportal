@@ -40,6 +40,19 @@ describe("livePeopleLists", () => {
     expect(livePeopleLists(made.state, {})[0]!.title).toBe("Directors");
   });
 
+  it("offers nobody a second time who is in it by their post or holding from before it was linked to their contact", () => {
+    const { state } = live(false);
+    const now = { ...party("contact:t", "ZZ A"), roles: ["Director", "Shareholder"] };
+    const [list] = livePeopleLists(state, { [LIST]: [now] }, [{ ...now, records: ["officer:a", "shareholder:s"] }]);
+    expect(list!.rows.map((one) => [one.key, one.on, one.added])).toEqual([["officer:a", true, false], ["officer:gone", true, false]]);
+  });
+
+  it("tells two people of one name apart in words", () => {
+    const { state } = live(false);
+    const [list] = livePeopleLists(state, { [LIST]: [{ ...party("contact:x", "ZZ Same"), roles: ["Director"], detail: "NRIC no. S••••567D" }, { ...party("shareholder:y", "ZZ Same"), roles: ["Shareholder"], detail: "Passport no. K••••777Z" }] });
+    expect(list!.rows.filter(({ name }) => name === "ZZ Same").map(({ note }) => note)).toEqual(["Director, NRIC no. S••••567D", "Shareholder, Passport no. K••••777Z"]);
+  });
+
   it("says the post that prints, and never one that does not count for the list", () => {
     const { state } = live(true);
     state.people[LIST]![0]!.fields.role = { value: "Director", source: "company" };
@@ -47,6 +60,11 @@ describe("livePeopleLists", () => {
     expect(livePeopleLists(state, { [LIST]: listed })[0]!.rows.filter((one) => one.key !== "officer:gone").map((one) => one.note)).toEqual(["Director", "Director"]);
     const contacts = offeredParties(partyRule("repeat.contacts")!, "officers", [{ ...party("officer:a", "ZZ"), roles: ["CEO", "DIRECTOR"], sources: ["officers"], corporate: false }]);
     expect(contacts[0]!.roles).toEqual(["Ceo", "Director"]);
+    // Regression: one who only holds shares stood in a list of contacts without a word, and a director's shares were not said.
+    const both = { ...party("officer:a", "ZZ"), roles: ["DIRECTOR"], sources: ["officers" as const, "shareholders" as const], corporate: false };
+    expect(offeredParties(partyRule("repeat.contacts")!, "officers", [both])[0]!.roles).toEqual(["Director", "Shareholder"]);
+    expect(offeredParties(partyRule("repeat.contacts")!, "shareholders", [{ ...both, roles: [], sources: ["shareholders"] }])[0]!.roles).toEqual(["Shareholder"]);
+    expect(offeredParties(partyRule("repeat.directors")!, "officers", [both])[0]!.roles).toEqual(["Director"]);
     const holders = offeredParties(partyRule("repeat.shareholders")!, "shareholders", [{ ...party("officer:a", "ZZ"), roles: ["DIRECTOR"], sources: ["shareholders"], corporate: true }]);
     expect(holders[0]!.roles).toEqual(["Shareholder"]);
   });

@@ -27,9 +27,12 @@ describe("findSameSigner", () => {
     expect(findSameSigner(list, { contactId: null, name: "Someone else", email: "  mei.ling@kopi.EXAMPLE " })?.id).toBe("a");
   });
 
-  it("matches the same name, ignoring case and spaces, when no contact or email settles it", () => {
-    const list = [signer("a", { name: "Mei Ling Tan" })];
-    expect(findSameSigner(list, { contactId: null, name: "  mei ling tan ", email: "" })?.id).toBe("a");
+  // Regression (M1b): a person recorded by name only was taken for the signer of that name, with that one's email.
+  it("never takes somebody for a signer because of the name", () => {
+    for (const known of [signer("a", {}), signer("a", { contactId: "c1", email: "mei.one@kopi.example" }), signer("a", { officerId: "o1" })]) {
+      expect(findSameSigner([known], { contactId: null, name: "Mei Ling Tan", email: "" })).toBeNull();
+      expect(findSameSigner([known], { contactId: "c2", name: "Mei Ling Tan", email: "", officerIds: ["o2"] })).toBeNull();
+    }
   });
 
   it("returns null when nothing matches", () => {
@@ -53,11 +56,6 @@ describe("findSameSigner", () => {
     expect(findSameSigner(list, { contactId: "c2", name: "Mei Ling Tan", email: "" })).toBeNull();
   });
 
-  it("matches by name when the new person has neither a contact nor an email", () => {
-    const list = [signer("a", { contactId: "c1", email: "mei.one@kopi.example" })];
-    expect(findSameSigner(list, { contactId: null, name: "Mei Ling Tan", email: "" })?.id).toBe("a");
-  });
-
   it("matches one of the person's officer records, whatever the name or email", () => {
     const list = [signer("a", { officerId: "o2", name: "ZZ UX TEST Old spelling" })];
     expect(findSameSigner(list, { contactId: null, name: "ZZ UX TEST New spelling", email: "new@kopi.example", officerIds: ["o1", "o2"] })?.id).toBe("a");
@@ -66,10 +64,4 @@ describe("findSameSigner", () => {
   it("keeps apart two officers with one name: a signer from another record is someone else", () => {
     const list = [signer("a", { officerId: "o1", name: "ZZ UX TEST Namesake" })];
     expect(findSameSigner(list, { contactId: null, name: "ZZ UX TEST Namesake", email: "", officerIds: ["o2"] })).toBeNull();
-  });
-
-  it("still matches by name when no officer records are given", () => {
-    const list = [signer("a", { officerId: "o1", name: "ZZ UX TEST Namesake" })];
-    expect(findSameSigner(list, { contactId: null, name: "ZZ UX TEST Namesake", email: "" })?.id).toBe("a");
-  });
-});
+  });});

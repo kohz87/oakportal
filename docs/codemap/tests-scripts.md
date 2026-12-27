@@ -220,6 +220,11 @@ tests/integration/batch-envelope-orders.invariants.test.ts — Property test thr
 tests/integration/batch-envelope-seal.test.ts — An envelope holds what was sealed: renamed and rewritten drafts, files, rights, and the very file it was made with
 tests/integration/agreement-date-seal.test.ts — A letter whose effective date is its agreement's goes from the page to a finalised envelope with that date, or not at all
 tests/integration/batch-envelope-stops.test.ts — Each reason a company's envelope is not made, brought about for real, with a way on that succeeds
+tests/integration/batch-envelope-ticked.test.ts — An envelope takes the ticked documents alone; half-made and closed ones, and presses from two windows
+tests/integration/agreement-letters-listed.test.ts — Property test: which letters of agreements are in the list, counts and search; and what was made for an agreement
+tests/integration/person-once-in-lists.test.ts — Two entries are one person only by contact or ID number: lists, print, e-mails and signers (property test)
+tests/integration/old-people-keys.test.ts — Drafts, batches and documents from before with a key that stood for two entries
+tests/integration/never-two-drafts.test.ts — A made document is in one draft envelope at most
 tests/integration/batch-envelope-unseen.test.ts — What the page does not show and still stops an envelope: a contact's detail, the letterhead, an ID number behind its mask
 tests/integration/place-waiting-fields.test.ts — The boxes of an envelope made without signers are placed once somebody signs, once, with the rights, never over a person's
 tests/integration/batch-envelope.test.ts — One draft envelope for each company with its documents, signers and boxes: made once, never sent, finished after half a press
@@ -392,6 +397,9 @@ tests/library-in-text-browser.test.ts — Tests in Chrome: a section of the libr
 tests/field-keys-browser.test.ts — Tests in Chrome: the arrow keys, an input method and typing beside a field of a template
 tests/switched-off-buttons-browser.test.ts — Test in Chrome: no kind of button changes under the mouse while it is switched off
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
+tests/envelope-dialog-browser.test.ts — The dialog before an envelope is made, in Chrome: ticks, what is sent, retries, and four window sizes
+tests/envelope-names-browser.test.ts — The envelopes card of a document in Chrome: whole names, clear of the pill
+tests/foot-bars-browser.test.ts — The foot menu and every bar over it in Chrome, at 200% zoom, on phones and tablets
 tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
 tests/intake-asked-browser.test.ts — An intake link shows its item at once at every width, above the list where the two do not fit beside each other, in Chrome
 tests/intake-link-browser.test.ts — Links an intake item to a company and contact found by search, by id, in Chrome

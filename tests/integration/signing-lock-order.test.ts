@@ -181,7 +181,11 @@ describe("changing a document against sending it", () => {
   it("two envelopes with the same documents in opposite order are sent at once without waiting for each other in a circle", async () => {
     const [one, two] = [await finalDocument(), await finalDocument()];
     for (let round = 0; round < 3; round++) {
-      const envelopes = [await readyEnvelope([one, two]), await readyEnvelope([two, one])];
+      // Two drafts with one document are from before that was refused (assertInNoOtherDraft): the first is out of the way while the second is made.
+      const first = await readyEnvelope([one, two]);
+      await db.esigningEnvelope.update({ where: { id: first }, data: { status: "VOIDED" } });
+      const envelopes = [first, await readyEnvelope([two, one])];
+      await db.esigningEnvelope.update({ where: { id: first }, data: { status: "DRAFT" } });
       expect((await Promise.allSettled(envelopes.map((envelopeId) => send(one, envelopeId)))).map((result) => result.status)).toEqual(["fulfilled", "fulfilled"]);
     }
   }, 60_000);

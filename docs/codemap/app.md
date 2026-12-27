@@ -1533,7 +1533,8 @@ src/app/(staff)/documents/esigning/new/_lib/field-key-action.ts — what a key p
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.test.ts — Tests for field preset for
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.ts — preset for a field kind
 src/app/(staff)/documents/esigning/new/_lib/find-same-signer.test.ts — Tests how a person already in the signer list is recognised, shared names included
-src/app/(staff)/documents/esigning/new/_lib/find-same-signer.ts — the signer already listed for a person: by contact, officer record, email, then name where one side has neither
+src/app/(staff)/documents/esigning/new/_lib/find-same-signer.ts — the signer already listed for a person: by contact, officer record or email, never by name
+src/app/(staff)/documents/generate/_components/DraftWorkflowDesk.test.tsx — Tests that a half-made envelope is gone on with and no second one is offered
 src/app/(staff)/documents/esigning/new/_lib/first-open-step.test.ts — Tests which step a saved draft reopens on
 src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.test.ts — Tests for generated blocked reason
 src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.ts — Why a generated document cannot be added yet (not finalised)
@@ -2070,6 +2071,7 @@ src/app/(staff)/documents/generate/_components/WizardNav.tsx — The batch's flo
 src/app/(staff)/documents/generate/_components/PickRow.tsx — One line of a list to pick from: the name, what it is in small grey, what needs attention if anything does, a look at it, and Add or Added
 src/app/(staff)/documents/generate/_components/SelectedCard.tsx — "Selected": what was picked in a step, in order, with how many and a button to take each out; keeps the keyboard in the list
 src/app/(staff)/documents/generate/_components/EnvelopeLine.tsx — Under a company's documents: its envelope with the way there, or why there is none with the ways on
+src/app/(staff)/documents/generate/_components/EnvelopeDialog.tsx — Asks which of a company's documents go in an envelope, before they are finalised
 src/app/(staff)/documents/generate/_lib/before-generate-text.ts — The short count beside Back at the last step: how many documents still need something, in the overview's words and numbers, or that they are complete
 src/app/(staff)/documents/generate/_lib/still-open-text.ts — What documents still need, in the words and numbers of the overview, without those that are complete
 src/app/(staff)/documents/generate/_lib/company-standing.ts — How the documents of one company stand together, for the list of the companies

@@ -5,9 +5,11 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
+import { madeDocumentsOf } from "./made-documents-of";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { placeAnchoredFields } from "./anchors/place-anchored-fields";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
+import { assertInNoOtherDraft } from "./assert-in-no-other-draft";
 import { assertNotAlreadyPicked } from "./assert-not-already-picked";
 import { ensureGeneratedPdf } from "@/server/generation/ensure-generated-pdf";
 import { lockGeneratedDocument } from "@/server/generation/versions/lock-generated-document";
@@ -50,6 +52,7 @@ export async function addEnvelopeDocument(
     if (source.kind === "SHAREPOINT") await assertNotAlreadyPicked(ctx, envelope.id, source.itemId);
     resolved = { fileName: source.file.name, bytes: source.file.bytes, vaultDocumentId: null, generatedDocumentId: null };
   }
+  const made = await madeDocumentsOf(getScopedDb(ctx), [resolved]);
   const pageCount = await readPageCount(resolved.bytes);
   const originalHash = createHash("sha256").update(resolved.bytes).digest("hex");
 
@@ -61,8 +64,9 @@ export async function addEnvelopeDocument(
 
   try {
     return await getScopedDb(ctx).$transaction(async (tx) => {
-      if (resolved.generatedDocumentId) await lockGeneratedDocument(tx, ctx.workspaceId, resolved.generatedDocumentId);
+      for (const id of made) await lockGeneratedDocument(tx, ctx.workspaceId, id);
       await holdDraftEnvelope(tx, ctx.workspaceId, envelope.id);
+      await assertInNoOtherDraft(tx, ctx, made, envelope.id);
       const last = await tx.esigningEnvelopeDocument.aggregate({
         where: { envelopeId: envelope.id },
         _max: { sortOrder: true },

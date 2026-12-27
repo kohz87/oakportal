@@ -90,13 +90,14 @@ describe("a generated document without a stored PDF", () => {
     expect(audits).toBe(1);
   });
 
-  it("keeps the same fingerprint when added to a second envelope, without printing again", async () => {
+  it("keeps the same fingerprint when added to a second envelope after the first was closed, without printing again", async () => {
     const doc = await makeFinalisedDocument("Shared minutes", wrapDocumentHtml("<p>Kopi Lane Holdings shares the minutes.</p>"));
     const first = await addEnvelopeDocument(staff.ctx, {
       envelopeId: await makeDraftEnvelope("Minutes first"),
       source: { kind: "GENERATED", generatedDocumentId: doc.id },
     });
     const printsAfterFirst = mocks.prints;
+    await db.esigningEnvelope.updateMany({ where: { workspaceId: staff.workspaceId, title: "Minutes first" }, data: { status: "VOIDED" } });
     const second = await addEnvelopeDocument(staff.ctx, {
       envelopeId: await makeDraftEnvelope("Minutes second"),
       source: { kind: "GENERATED", generatedDocumentId: doc.id },

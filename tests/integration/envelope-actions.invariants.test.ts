@@ -21,10 +21,10 @@ const PUTS_RIGHT: Record<EnvelopeAction, readonly StopKind[]> = {
   open: ["blank", "unfinished"],
   take: ["changed"],
   anew: ["gone", "file"],
-  drafts: ["discarded", "crowded", "cancelled"],
+  drafts: ["crowded", "cancelled", "taken"],
   restart: ["purged", "crowded", "cancelled"],
   // A lost answer or a fault of the moment is over by then.
-  again: ["unknown"],
+  again: ["unknown", "taken"],
 };
 
 describe("the ways on from a company without its envelope", () => {

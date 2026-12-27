@@ -228,7 +228,7 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
         ...(answers ? { companyAnswers: answers } : {}),
         // Which sections this document has and why, so making it later, or again, gives the same ones.
         ...(decisions.length > 0 ? { sections: decisions.map(({ id, on, by }) => ({ id, on, by })) } : {}),
-        ...(document.picks ? { people: document.picks } : {}),
+        ...(document.picks ? { people: document.picks, peopleBy: "record" } : {}),
         ...(document.agreement?.chosen ? { agreementId: document.agreement.chosen } : {}),
         // What its resolutions are, so making it later, or again, gives the same ones.
         ...(document.resolutions.list ? { resolutions: document.resolutions.list } : {}),

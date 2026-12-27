@@ -28,7 +28,7 @@ export async function findAnswerPerson(
   const { question, answer, company, place = "On Generate documents" } = input;
   const key = answer.person;
   for (const group of peopleForQuestion(question, company.people)) {
-    const person = group.people.find((item) => item.key === key)?.records[group.heading];
+    const person = group.people.find((item) => item.key === key || item.recordKeys.includes(key))?.records[group.heading];
     if (person) return { person, origin: "listed", contactsNeeded: group.heading === "contacts" };
   }
   const former = await findFormerPerson(ctx, { companyId: company.companyId, key, since: input.since });

@@ -2,6 +2,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { escapeLike } from "@/lib/db/escape-like";
 import { getScopedDb } from "@/lib/db/scoped";
+import { cancelledLetterWhere } from "./cancelled-letter-where";
+import { listedLetterWhere } from "./listed-letter-where";
 
 const NAME_MATCH_LIMIT = 200;
 
@@ -16,12 +18,12 @@ export interface GeneratedListFilters {
 // The Prisma where of the generated documents list. Search matches the title, the company name or the template name.
 export async function generatedListWhere(ctx: Ctx, filters: GeneratedListFilters): Promise<Prisma.GeneratedDocumentWhereInput> {
   const db = getScopedDb(ctx);
-  const where: Prisma.GeneratedDocumentWhereInput = { deletedAt: null };
+  const where: Prisma.GeneratedDocumentWhereInput = { deletedAt: null, ...listedLetterWhere() };
   if (filters.ids) where.id = { in: filters.ids };
   if (filters.companyId) where.companyId = filters.companyId;
   if (filters.batchId) where.batchItem = { batchId: filters.batchId };
-  // Archived documents stay out of "all"; they show only under the Archived filter.
-  where.status = filters.status === "all" ? { not: "ARCHIVED" } : filters.status;
+  // Archived documents stay out of "all"; they show only under the Archived filter, and so does the letter of a cancelled draft.
+  where.AND = filters.status === "ARCHIVED" ? { OR: [{ status: "ARCHIVED" }, cancelledLetterWhere()] } : { status: filters.status === "all" ? { not: "ARCHIVED" } : filters.status, NOT: cancelledLetterWhere() };
   const term = filters.q.trim();
   if (term) {
     const like = escapeLike(term);

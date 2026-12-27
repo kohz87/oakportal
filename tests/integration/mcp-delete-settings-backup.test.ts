@@ -139,7 +139,8 @@ describe("bin proposals", () => {
       const { proposalId } = (await deleteRecordProposalTool.run(s.agent, { kind, id, reason: "Made-up test reason" })) as Run;
       if (kind === "partial") {
         const { title, fields } = await db.proposal.findUniqueOrThrow({ where: { id: proposalId }, include: { fields: true } });
-        expect([title, fields[0]?.label]).toEqual(["Move to the recycle bin: Scope of work", "Move section Scope of work to the recycle bin"]);
+        // The fields have no order of their own.
+        expect([title, fields.map(({ label }) => label)]).toEqual(["Move to the recycle bin: Scope of work", expect.arrayContaining(["Move section Scope of work to the recycle bin"])]);
       }
       await acceptAllFields(s.approver, { proposalId });
       await applyAccepted(s.approver, proposalId);

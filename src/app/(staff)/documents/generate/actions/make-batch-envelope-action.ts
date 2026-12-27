@@ -12,6 +12,8 @@ export interface MakeBatchEnvelopeInput {
   batchId: string;
   companyId: string;
   documentIds: string[];
+  /** The company's documents of the batch that stay out of it. */
+  leftOut?: string[];
   /** Of what this page showed, by the documents' ids; a document it did not show as it will be is not in it. */
   seal: { documents: CompanySeal["documents"]; signers: DocumentSeal | null };
   /** The names it lists them under, by their ids. */

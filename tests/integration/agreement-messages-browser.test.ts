@@ -13,8 +13,9 @@ const CODE = `
   import { AgreementLetterCard } from "@/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard";
   import { AgreementSigningCard } from "@/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard";
   const view = { id: "zz", status: "DRAFT", documentTitle: "ZZ letter", documentStatus: "DRAFT", generatedDocumentId: "d", letterReady: false, letterHasText: false, agreementDate: "2026-12-01", effectiveDate: null, termMonths: 12, entities: [], items: [], representatives: [], signerOfficerIds: ["contact:c9"] };
+  const documents = [{ id: "g1", title: "ZZ UX TEST Engagement letter for corporate secretarial and accounting services - ZZ UX TEST Lantern Holdings Pte. Ltd. - 28 Dec 2026", status: "DRAFT" }];
   const root = createRoot(document.getElementById("app"));
-  window.show = (changes) => root.render(<AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {} }}><ToastProvider><div className="grid min-340"><AgreementLetterCard view={{ ...view, ...changes }} /><AgreementSigningCard view={{ ...view, ...changes }} envelope={null} /></div></ToastProvider></AppRouterContext.Provider>);
+  window.show = (changes) => root.render(<AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {} }}><ToastProvider><div className="grid min-340"><AgreementLetterCard view={{ ...view, ...changes }} documents={documents} /><AgreementSigningCard view={{ ...view, ...changes }} envelope={null} /></div></ToastProvider></AppRouterContext.Provider>);
   window.show({});
 `;
 const REFUSED = "ZZ UX TEST Leaver is not in the contacts any more. Choose who takes their place under Edit draft. The engagement letter still has blanks. Open the letter and fill them in, then send it again.";
@@ -44,6 +45,8 @@ describe.skipIf(!existsSync(chromePath()))("what the cards of a draft agreement 
     await page.waitForFunction(() => document.body.innerText.includes("Missing letter detail") && document.body.innerText.includes("Left blank"));
     if (process.env.ZZ_SHOT) await page.screenshot({ path: process.env.ZZ_SHOT + "/messages-" + width + ".png", fullPage: true });
     expect(await heights()).toEqual(before);
+    // The name of a document made in Generate documents is whole, inside its card.
+    expect(await page.$eval(".agreement-documents a", (link) => link.getBoundingClientRect().right <= link.closest(".card")!.getBoundingClientRect().right - 19 && getComputedStyle(link).textOverflow !== "ellipsis" && link.parentElement!.scrollHeight <= link.parentElement!.clientHeight + 1)).toBe(true);
     // Nothing stands out of its card, whose padding is 20 pixels.
     expect(await page.$$eval(".card", (all) => all.map((card) => card.getBoundingClientRect().bottom - Math.max(...[...card.querySelectorAll("p,button")].map((one) => one.getBoundingClientRect().bottom)) >= 19))).toEqual([true, true]);
     // The press itself changes where the letter stands, and its message stays.

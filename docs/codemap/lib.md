@@ -125,8 +125,8 @@ src/lib/contacts/countries.ts — the countries offered for nationality and coun
 src/lib/contacts/country-aliases.ts — nationality words and short forms that stand for a country, for the cleanup
 src/lib/contacts/format-phone.test.ts — Tests for format-phone
 src/lib/contacts/format-phone.ts — shows a phone number in one format (+65 8849 5113)
-src/lib/contacts/group-same-person.test.ts — Tests which officer records are one person
-src/lib/contacts/group-same-person.ts — groupSamePerson(): records of one person, by contact, then ID number, then name when neither exists (joining the one contact of that name)
+src/lib/contacts/group-same-person.test.ts — Tests and a property test: one person only by contact or ID number, never by name
+src/lib/contacts/group-same-person.ts — groupSamePerson(): THE rule of who is one person, for lists, print, e-mail and signers: the same contact or the same ID number, never a name
 src/lib/contacts/map-nationality-to-country.test.ts — Tests for map-nationality-to-country
 src/lib/contacts/map-nationality-to-country.ts — the country a free-text nationality stands for, or null
 src/lib/contacts/order-for-company.test.ts — Tests that order
@@ -1921,6 +1921,11 @@ src/lib/templates/party/legacy-answers-to-picks.test.ts — Tests for legacy-ans
 src/lib/templates/party/legacy-answers-to-picks.ts — Moves answers saved by name onto people keys
 src/lib/templates/party/merge-parties.test.ts — Tests for merge-parties
 src/lib/templates/party/merge-parties.ts — One line per person across officers and shareholders
+src/lib/templates/party/whose-rows.ts — Whose each post and holding of a company is, by the rule of groupSamePerson
+src/lib/templates/party/part-old-picks.ts — The picks of an old draft, whose key stood for everybody of one name, as a key for each record
+src/lib/templates/party/part-old-picks.test.ts — Tests and a property test of that
+src/lib/templates/party/tell-apart.ts — What tells people of one name apart, in words: masked ID, email, address or nationality
+src/lib/templates/party/whose-rows.invariants.test.ts — Property test: two rows are one person only by contact or ID number
 src/lib/templates/party/party-rule.test.ts — Tests for party-rule
 src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
 src/lib/templates/party/document-list-rule.ts — The same for a list of one document, which may choose anybody as signer or representative of an agreement
@@ -2313,7 +2318,10 @@ src/lib/live-doc/people/moved-people-text.ts — Says who left the company, who 
 src/lib/live-doc/people/moved-people-text.test.ts — Tests that sentence
 src/lib/live-doc/people/person-sign-key.ts — Who a person is in the keys of their signature lines
 src/lib/live-doc/people/replace-person.ts — Makes a listed person somebody else: no ID number, no match by record
-src/lib/live-doc/people/same-listed-person.ts — Whether two rows of a company's list are one person
+src/lib/live-doc/people/joined-listed-people.ts — Who of a written-out list is not yet in a document, paired by whose record each row is
+src/lib/live-doc/people/joined-listed-people.test.ts — Tests for joinedListedPeople
+src/lib/live-doc/people/read-from.ts — The post or holding a document read somebody from, when their key names another record
+src/lib/live-doc/people/records-of-keys.ts — Those records for every key of a document
 src/lib/live-doc/people/drop-listed-person.ts — Takes a person out of a list an {{#each}} wrote out, line by line
 src/lib/live-doc/people/entry-field.ts — The field {{director.name}} is in one person's copy; null when it is not about the entry
 src/lib/live-doc/people/follow-people.ts — The stored document with its people changed as in the edited one, for comparing the rest

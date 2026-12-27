@@ -42,7 +42,8 @@ export function AgreementCompanyPicker({ options, companyId, back = null }: Agre
         {missing ? <FieldMessages name="companyId" messages={[NO_CLIENT_CHOSEN]} /> : null}
       </Field>
       <div className="acts">
-        <Button type="submit" variant="primary">{companyId ? "Change client" : "Continue"}</Button>
+        {/* With a client chosen, the main button is the one that starts the agreement, in the form below. */}
+        <Button type="submit" variant={companyId ? "default" : "primary"}>{companyId ? "Change client" : "Continue"}</Button>
       </div>
     </form>
   );

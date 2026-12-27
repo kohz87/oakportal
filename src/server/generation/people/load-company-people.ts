@@ -18,7 +18,7 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string | null): Pro
     const records = new Map(groupPartyRows(rows).map((group) => [group.key, partyRecordKeys(group.rows)]));
     const parties = mergeParties(rows);
     const from = (source: "officers" | "shareholders") => parties.filter((party) => party.sources.includes(source));
-    return offeredTo({ officers: from("officers"), shareholders: from("shareholders") }).map((party) => ({ ...party, roles: party.roles.map(formatOfficerRole), records: records.get(party.key)! }));
+    return offeredTo({ officers: from("officers"), shareholders: from("shareholders") }).map((party) => ({ ...party, roles: [...party.roles, ...(party.sources.includes("shareholders") ? ["SHAREHOLDER"] : [])].map(formatOfficerRole), records: records.get(party.key)! }));
   } catch (err) {
     if (err instanceof NotFoundError) return null;
     throw err;

@@ -14,18 +14,18 @@ import { officerPerson } from "../officer-person";
 import { OFFICER_SELECT } from "../officer-select";
 import { shareholderPerson } from "../people/shareholder-person";
 import { PERSON_CONTACT_SELECT } from "./person-contact-select";
-import { splitNamesakes } from "./split-namesakes";
 
 const DIRECTOR_ROLES: readonly string[] = ["DIRECTOR", "MANAGING_DIRECTOR", "ALTERNATE_DIRECTOR", "NOMINEE_DIRECTOR"];
 
 // A person with the record each heading they fit reads from, so "director" prints the director's post and not another one. Server only.
-export type CompanyPersonRecord = CompanyPerson & { records: Partial<Record<PersonHeading, OakDocPerson>> };
+// recordKeys: the keys of their own posts and holdings, by which an answer from before their ID number was known to be a contact's names them.
+export type CompanyPersonRecord = CompanyPerson & { records: Partial<Record<PersonHeading, OakDocPerson>>; recordKeys: string[] };
 
 // contactsHidden: the person asking may not read contacts, so what comes from there must not be shown to them (listCompanyPeople).
 export type CompanyPeople = { companyId: string; companyName: string; people: CompanyPersonRecord[]; contactsHidden: boolean };
 
-// The current people of one company: officers in office today, shareholders and its contacts. One person has one key across the lists; two
-// people who share a name stay two. Nobody who has left office is in it. For the server's own use: the browser gets listCompanyPeople.
+// The current people of one company: officers in office today, shareholders and its contacts. One person has one key across the lists
+// (groupPartyRows); two who share a name stay two. Nobody who has left office is in it. For the server's own use: the browser gets listCompanyPeople.
 export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<CompanyPeople> {
   await requirePermission(ctx, "companies", "read");
   const db = getScopedDb(ctx);
@@ -47,7 +47,7 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
   ]);
   const contactIds = [...officers, ...holders, ...links].flatMap((row) => (row.contactId ? [row.contactId] : []));
   const [contacts, details] = await Promise.all([
-    db.contact.findMany({ where: { id: { in: contactIds }, deletedAt: null }, select: PERSON_CONTACT_SELECT }),
+    db.contact.findMany({ where: { id: { in: contactIds }, deletedAt: null }, select: { ...PERSON_CONTACT_SELECT, idNumberHash: true } }),
     loadContactDetails(ctx, contactIds),
   ]);
   const contactOf = new Map(contacts.map((contact) => [contact.id, contact]));
@@ -56,12 +56,11 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
     ...officers.map((row) => ({ id: row.id, source: "officers" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: row.role as string, address: row.address })),
     ...holders.map((row) => ({ id: row.id, source: "shareholders" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: row.shareClass, address: row.address })),
     ...linked.map((link) => ({ id: link.contactId, source: "contacts" as const, contactId: link.contactId, idNumberHash: null, name: contactOf.get(link.contactId)!.fullName, role: "", address: null })),
-  ];
+  ].map((row) => ({ ...row, contactIdNumberHash: contactOf.get(row.contactId ?? "")?.idNumberHash ?? null }));
   const people = groupPartyRows(rows)
-    .flatMap((group) => splitNamesakes(group.rows))
-    .map((group): CompanyPersonRecord => {
+    .map(({ key, rows: group }): CompanyPersonRecord => {
       const first = group[0]!;
-      const contact = first.contactId ? contactOf.get(first.contactId) : undefined;
+      const contact = key.startsWith("contact:") ? contactOf.get(key.slice("contact:".length)) : undefined;
       const corporateContact = contact?.contactType === "CORPORATE" ? contact : undefined;
       const records: Partial<Record<PersonHeading, OakDocPerson>> = {};
       for (const row of group) {
@@ -76,13 +75,16 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
       const shown = contactsHidden ? known.filter((person) => person !== records.contacts) : known;
       const own = [...officers, ...holders].find((row) => group.some((item) => item.id === row.id) && row.idNumberLast4) ?? (contactsHidden ? undefined : contact);
       const numbered = own ? maskedId(own.idNumberPrefix, own.idNumberLast4) : null;
+      const address = shown.find((person) => person.address)?.address ?? "";
+      const isNameOnly = group.every((row) => !row.contactId && !row.idNumberHash);
       return {
-        key: first.contactId ? "contact:" + first.contactId : (first.source === "officers" ? "officer:" : "shareholder:") + first.id,
+        key,
+        recordKeys: group.flatMap(({ source, id }) => (source === "contacts" ? [] : [(source === "officers" ? "officer:" : "shareholder:") + id])),
         name: first.name,
         headings: Object.keys(records) as PersonHeading[],
         corporate: corporateContact !== undefined || known.some((person) => person.isCorporate),
         // An ID number, e-mail or address that only the contact holds is contacts data.
-        detail: numbered ?? ((!contactsHidden && known.find((person) => person.email)?.email) || shown.find((person) => person.address)?.address || ""),
+        detail: numbered ?? (isNameOnly ? "recorded by name only" + (address ? ", " + address : "") : (!contactsHidden && known.find((person) => person.email)?.email) || address),
         records,
       };
     })

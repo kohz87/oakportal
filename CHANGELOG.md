@@ -52,7 +52,7 @@
 - A date typed in a document whose agreement has none stands "Only in this document". Who may edit the agreement can press "Put it into the agreement too". When that unlocks a finalised letter, it asks first and names the letter.
 - A zip of PDFs says when a draft was left out because it changed since it was last saved, and that saving it helps.
 - The list of documents: Continue is the button of every draft, also of a batch you saved before generating. Discard is in the "…" menu beside it. "Show 4 documents" opens the batch in place, with its companies, documents and how far each is.
-- The page of a document names every document in its envelopes and says when one is not sent. "Continue draft" is then the main button, and "Start another envelope" makes a second one.
+- The page of a document names every document in its envelopes and says when one is not sent. "Continue draft" is then the main button. A document is never in two unsent envelopes: e-signing names the one it is in, and "Finish the envelope" opens one that was left half made, also for a colleague.
 - E-signing: Enter in the form of a signer while the officer list is still loading is kept, and saved once when the list is here.
 - Generate documents starts its third step with an overview: every company and document with its whole name and what it still needs. Press one to go to the very place. Its line has the counts and the choice of the company; the table opens by itself only where the paper has room under it, and stays as you leave it. The line and the bar beside Generate say the same numbers.
 - What keeps documents from being made is said in one place, the bar beside Generate, in one sentence that is the link to its place. While that place is seen and says it, the bar only names it; on a phone the sentence stands over the document. An answer in a section you switched off stops nothing. It goes once it is settled or you go back a step.
@@ -79,6 +79,11 @@
 - A template that is still empty is not offered in Generate documents.
 - A button that is switched off no longer changes under the mouse.
 - A run of an automation and the history of a document say when a newer text of the template was used.
+- "Create envelope in e-signing" on a document asks first which documents of the company go in. Only the ticked ones are finalised, and nothing is sent yet. A document that is in an envelope opens that one; one that stopped halfway can be finished or opened. Once an envelope is voided or discarded, a new one can be made.
+- The list of documents leaves out the letter of an agreement until it is made. The letter of a cancelled draft is under Archived, and says so. The page of an agreement names the documents made for it in Generate documents.
+- Two entries are one person only with the same contact or the same ID number. Shares entered with only a name stand by themselves ("Shareholder, recorded by name only") and never take a director's email or signature. Link the contact, or enter the ID number, to join them. Older drafts open with the people they had; who signs is asked again where that is no longer sure.
+- At 200% zoom the bar of an envelope sits at the foot in one row, and no count covers a name in the foot menu.
+- Long company and envelope names wrap instead of being cut.
 
 ### Earlier changes
 

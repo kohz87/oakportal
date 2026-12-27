@@ -172,11 +172,11 @@ describe.skipIf(!existsSync(chromePath()))("the envelope of a batch holds what w
     expect(await db.document.count({ where: { workspaceId: t.ws.id } })).toBe(0);
   }, 120_000);
 
-  it("one that is sent, voided, declined or expired is only shown the way to, with its status: nothing of it changes", async () => {
+  it("one that is sent or signed is only shown the way to, with its status: nothing of it changes", async () => {
     const made = await make([t.papers], [t.companies[0]!], key());
     const press = () => makeBatchEnvelope(ctx, input(made, 0, t.companies));
     const { envelopeId: id } = await press();
-    for (const [status, said] of [["SENT", "Sent"], ["EXPIRED", "Expired"], ["DECLINED", "Declined"], ["VOIDED", "Voided"], ["COMPLETED", "Completed"]] as const) {
+    for (const [status, said] of [["SENT", "Sent"], ["IN_PROGRESS", "In progress"], ["COMPLETED", "Completed"]] as const) {
       await db.esigningEnvelope.update({ where: { id }, data: { status } });
       const before = await envelopes();
       expect(await press()).toMatchObject({ status: "ready", envelopeId: id, notice: "This envelope is not a draft any more. Its status is: " + said + "." });

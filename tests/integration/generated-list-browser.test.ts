@@ -12,7 +12,7 @@ const CODE = `
   import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
   import { ToastProvider } from "@/components/ui/Toast";
   import { GeneratedTable } from "@/app/(staff)/documents/generated/_components/GeneratedTable";
-  const rows = ${JSON.stringify(TITLES)}.map((title, at) => ({ id: "g" + at, title, status: at ? "FINALIZED" : "DRAFT", companyName: "ZZ UX TEST Lantern Holdings Pte. Ltd.", templateName: "ZZ Letter", createdByName: "ZZ Marcus Tan", finalizedAt: null, signedAt: null, updatedAt: new Date("2026-12-27T04:00:00Z") }));
+  const rows = ${JSON.stringify(TITLES)}.map((title, at) => ({ id: "g" + at, title, status: at ? "FINALIZED" : "DRAFT", companyName: at ? "ZZ UX TEST Lantern Holdings Pte. Ltd." : "ZZ UX TEST Kopi Lane Corporate Secretarial and Accounting Services Holdings Pte. Ltd.", templateName: "ZZ Letter", createdByName: "ZZ Marcus Tan", finalizedAt: null, signedAt: null, updatedAt: new Date("2026-12-27T04:00:00Z") }));
   createRoot(document.getElementById("app")).render(<AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {}, prefetch() {} }}><ToastProvider><GeneratedTable canCreate rows={rows} sort={{ baseHref: "/documents/generated", presorted: true }} toolbar={null} statusFilter="all" searchText="" /></ToastProvider></AppRouterContext.Provider>);
 `;
 
@@ -29,7 +29,7 @@ describe.skipIf(!existsSync(chromePath()))("the generated documents list in Chro
   it("shows the whole title, date and all, at every width, and nothing scrolls sideways", async () => {
     await page.setViewport({ width: 1000, height: 900 });
     const load = await showScreenCode(page, { code: CODE, action: (name) => "export const " + name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()) + " = async () => ({ ok: true });", address: "/documents/generated" });
-    for (const width of [1440, 1200, 1000, 820, 390]) {
+    for (const width of [1920, 1440, 1200, 1000, 820, 720, 390]) {
       await page.setViewport({ width, height: 900 });
       await load();
       await page.waitForSelector(".name-whole");
@@ -40,10 +40,19 @@ describe.skipIf(!existsSync(chromePath()))("the generated documents list in Chro
           return name.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom + 1 || box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
         }).length,
         sideways: [...document.querySelectorAll<HTMLElement>("html, .t-scroll")].filter((box) => box.scrollWidth > box.clientWidth + 1).length,
+        company: [...document.querySelectorAll<HTMLElement>(".gen-company")].map((name) => {
+          const range = document.createRange();
+          const broken = [...name.firstChild!.textContent!.matchAll(/\S+/g)].filter(({ 0: word, index }) => (range.setStart(name.firstChild!, index), range.setEnd(name.firstChild!, index + word.length), range.getClientRects().length > 1)).length;
+          const box = name.closest("td")!.getBoundingClientRect();
+          const own = name.getBoundingClientRect();
+          return { text: name.innerText, cut: getComputedStyle(name).textOverflow === "ellipsis" || own.right > box.right + 1 || own.bottom > box.bottom + 1 || name.scrollHeight > name.clientHeight + 1 || name.parentElement!.scrollWidth > name.parentElement!.clientWidth + 1, broken };
+        }),
         narrow: Math.min(...[...document.querySelectorAll<HTMLElement>(".name-whole")].map((name) => name.closest("td")!.clientWidth)),
       }));
       expect(seen, width + " px").toMatchObject({ cut: 0, sideways: 0 });
       expect(seen.narrow, width + " px").toBeGreaterThan(200);
+      // Regression: the company was cut at 34 characters, so two companies of one group looked the same.
+      expect(seen.company, width + " px").toEqual(["ZZ UX TEST Kopi Lane Corporate Secretarial and Accounting Services Holdings", "ZZ UX TEST Lantern Holdings"].map((text) => ({ text, cut: false, broken: 0 })));
       if (process.env.ZZ_SHOT) await page.screenshot({ path: process.env.ZZ_SHOT + "/list-" + width + ".png" });
     }
   }, 60_000);

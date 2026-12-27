@@ -51,7 +51,7 @@ export function PartySourceList({ parties, chosenKeys, single, name, label, onTo
             <label className="check-row">
               <input type={single ? "radio" : "checkbox"} name={name} checked={chosenKeys.includes(party.key)} onChange={() => onToggle(party)} />
               <span className="party-name">{party.name}</span>
-              {party.roles.length > 0 ? <span className="sub">{party.roles.join(", ")}</span> : null}
+              {party.roles.length > 0 || party.detail ? <span className="sub">{[...party.roles, ...(party.detail ? [party.detail] : [])].join(", ")}</span> : null}
               {party.corporate ? <Pill tone="grey">Company</Pill> : null}
             </label>
           </li>

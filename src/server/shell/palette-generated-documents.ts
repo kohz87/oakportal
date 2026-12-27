@@ -2,6 +2,8 @@ import type { Ctx } from "@/lib/ctx/types";
 import { escapeLike } from "@/lib/db/escape-like";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { cancelledLetterWhere } from "@/server/generation/cancelled-letter-where";
+import { listedLetterWhere } from "@/server/generation/listed-letter-where";
 import { loadCompanyNames } from "@/server/vault/load-company-names";
 
 // Up to `limit` generated documents (not archived or deleted) whose title contains the text, newest first, with the company name for
@@ -9,7 +11,7 @@ import { loadCompanyNames } from "@/server/vault/load-company-names";
 export async function paletteGeneratedDocuments(ctx: Ctx, search: string, limit: number) {
   await requirePermission(ctx, "generation", "read");
   const rows = await getScopedDb(ctx).generatedDocument.findMany({
-    where: { deletedAt: null, status: { not: "ARCHIVED" }, title: { contains: escapeLike(search), mode: "insensitive" } },
+    where: { deletedAt: null, ...listedLetterWhere(), AND: { NOT: cancelledLetterWhere() }, status: { not: "ARCHIVED" }, title: { contains: escapeLike(search), mode: "insensitive" } },
     orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
     take: limit,
     select: { id: true, title: true, status: true, companyId: true },
