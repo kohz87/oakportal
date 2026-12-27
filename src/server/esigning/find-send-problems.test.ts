@@ -91,6 +91,16 @@ describe("findSendProblems", () => {
     expect(findSendProblems(withEmail)).toEqual([]);
   });
 
+  it("needs no address where email is not set up, but refuses a one-time code once, naming the way out", () => {
+    const people = (requiresAccessCode: boolean) => snapshot({
+      mailOff: true, deliveryMethod: "EMAIL",
+      recipients: ["r1", "r2"].map((id) => ({ id, name: "ZZ " + id, type: "SIGNER", email: null, requiresAccessCode, signingOrder: null, signingGroup: null })),
+      fields: ["r1", "r2"].map((recipientId) => ({ recipientId, documentId: "d1", type: "SIGNATURE" })),
+    });
+    expect(findSendProblems(people(false))).toEqual([]);
+    expect(findSendProblems(people(true))).toEqual([{ code: "CODE_WITHOUT_EMAIL", message: expect.stringContaining("choose “Signing link only”") }]);
+  });
+
   it("needs a step for sequential and a group for mixed signing", () => {
     expect(findSendProblems(snapshot({ signingOrder: "SEQUENTIAL" })).map((p) => p.code)).toContain("SIGNING_ORDER_MISSING");
     expect(findSendProblems(snapshot({ signingOrder: "MIXED" })).map((p) => p.code)).toContain("GROUP_MISSING");

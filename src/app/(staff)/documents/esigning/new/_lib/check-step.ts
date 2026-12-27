@@ -7,9 +7,9 @@ export type OpenPlaces = { unsignedBlocks: boolean; guessed: boolean };
 
 // The step an envelope that was made ready elsewhere opens at: the first that needs somebody, else the check before it is sent. Signers comes first for an email that is missing and for a
 // signature block nobody signs, which that step names.
-export function checkStep(state: Pick<WizardState, "documents" | "signers" | "fields" | "delivery">, { unsignedBlocks, guessed }: OpenPlaces): WizardStepNumber {
+export function checkStep(state: Pick<WizardState, "documents" | "signers" | "fields" | "delivery">, { unsignedBlocks, guessed }: OpenPlaces, mailOff = false): WizardStepNumber {
   const open = firstOpenStep(state);
   if (open < 3) return open;
-  if (unsignedBlocks || currentProblems([], state).length > 0) return 2;
+  if (unsignedBlocks || currentProblems([], state, mailOff).some((problem) => problem.recipientId)) return 2;
   return open === 3 || guessed ? 3 : 5;
 }

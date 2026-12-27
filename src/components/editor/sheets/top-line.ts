@@ -15,7 +15,8 @@ export function topLine(view: EditorView): (() => void) | null {
     // Between two sheets the nearest text lies elsewhere.
     if (bottom < from || top > y + STEP) continue;
     return () => {
-      if (pos > view.state.doc.content.size) return;
+      // Nothing to keep in sight while the paper is hidden: its people are shown instead, on a small screen.
+      if (pos > view.state.doc.content.size || view.dom.getBoundingClientRect().height === 0) return;
       const moved = view.coordsAtPos(pos).top - top;
       if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: "instant" });
     };

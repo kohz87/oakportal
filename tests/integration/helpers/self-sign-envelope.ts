@@ -7,6 +7,7 @@ import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { saveSignatureSpecimen } from "@/server/profile/save-signature-specimen";
+import { askForCode } from "./ask-for-code";
 import { makeVaultUser } from "./make-vault-user";
 import { strokePng } from "./stroke-png";
 
@@ -48,7 +49,7 @@ export async function selfSignEnvelope(options: SelfSignOptions) {
     source: { kind: "UPLOAD", file: { name: "ZZ UX TEST Share transfer.pdf", bytes: await doc.save() } },
     visibility: "EVERYONE",
   });
-  const mine = { name: "ZZ UX TEST Mei Ling", email, requiresAccessCode: options.requiresAccessCode ?? false };
+  const mine = { name: "ZZ UX TEST Mei Ling", email, requiresAccessCode: false };
   const theirs = { name: "ZZ UX TEST Wei Ming", email: OTHER_EMAIL, requiresAccessCode: false };
   const people = options.other === "first" ? [theirs, mine] : options.other === "after" ? [mine, theirs] : [mine];
   await setEnvelopeRecipients(staff.ctx, {
@@ -91,6 +92,7 @@ export async function selfSignEnvelope(options: SelfSignOptions) {
     saveToSharePoint: false,
   });
   await sendEnvelope(staff.ctx, { envelopeId });
+  if (options.requiresAccessCode) await askForCode(recipientId);
   const fields = await db.esigningDocumentFieldDefinition.findMany({ where: { envelopeId, recipientId }, select: { id: true, type: true } });
   const idsOf = (type: string) => fields.filter((field) => field.type === type).map((field) => field.id);
   return { staff, email, envelopeId, recipientId, otherRecipientId, idsOf };

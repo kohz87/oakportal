@@ -60,6 +60,6 @@ export default async function Page({ searchParams }: PageProps) {
   }
   if (view.status !== "DRAFT") redirect("/documents/esigning/" + envelopeId);
   const saved = { ...toWizardState(view), ...(await loadPlaceNotes(ctx, envelopeId)) };
-  const initial = firstParam(params.check) === "1" ? { ...saved, step: checkStep(saved, await loadOpenPlaces(ctx, envelopeId)) } : saved;
+  const initial = firstParam(params.check) === "1" ? { ...saved, step: checkStep(saved, await loadOpenPlaces(ctx, envelopeId), pickers.mailOff) } : saved;
   return <NewEnvelopeWizard initial={initial} pickers={pickers} prefill={null} backHref={backHref} />;
 }

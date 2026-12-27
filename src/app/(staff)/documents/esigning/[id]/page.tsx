@@ -38,6 +38,7 @@ import { SignNowNotice } from "./_components/SignNowNotice";
 import { SignNowPrompt } from "./_components/SignNowPrompt";
 import { SummaryCard } from "./_components/SummaryCard";
 import { VoidEnvelopeForm } from "./_components/VoidEnvelopeForm";
+import { codeWithoutEmail } from "./_lib/code-without-email";
 import { copyRows } from "./_lib/copy-rows";
 import { downloadFailureText } from "./_lib/download-failure-text";
 import { envelopeBackHref } from "./_lib/envelope-back-href";
@@ -109,6 +110,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         return null;
       })
     : null;
+  const stuckOnCode = transport?.kind === "outbox" ? codeWithoutEmail(envelope.recipients, selfSign?.recipientId ?? null) : null;
   // Where the after-send prompt leaves the address: the same page without "sent".
   const kept = new URLSearchParams();
   for (const key of ["back", "emailFailed", "emailMaybeSent"]) {
@@ -154,6 +156,11 @@ export default async function Page({ params, searchParams }: PageProps) {
       />
       {closure ? <ClosedNotice closure={closure} /> : null}
       <ScoreWorkingSlot resource="esigning" resourceId={envelope.id} />
+      {stuckOnCode ? (
+        <p role="alert" className="form-error full">
+          {stuckOnCode}
+        </p>
+      ) : null}
       <EmailFailedNotice
         names={waitingNames(problems.failed)}
         maybeSentNames={waitingNames(problems.maybeSent)}

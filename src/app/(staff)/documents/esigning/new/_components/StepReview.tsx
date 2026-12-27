@@ -42,10 +42,11 @@ export function StepReview({ ctl }: { ctl: WizardControls }) {
         {state.envelopeId ? <OutboundCard envelopeId={state.envelopeId} /> : null}
       </div>
       <aside className="side-col wiz-side">
-        <ReviewSummaryCard state={state} sharePointOn={ctl.pickers.sharePointOn} />
+        <ReviewSummaryCard state={state} sharePointOn={ctl.pickers.sharePointOn} mailOff={ctl.pickers.mailOff} />
         <ProblemsList
           problems={ctl.problems}
           checked={ctl.checked}
+          mailOff={ctl.pickers.mailOff}
           warnings={ctl.warnings}
           overlaps={overlapNotes(state.documents, state.fields)}
           onFix={fix}

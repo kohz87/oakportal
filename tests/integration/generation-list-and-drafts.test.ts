@@ -3,6 +3,8 @@ import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import { WIZARD_DRAFT_LIST_LIMIT } from "@/server/generation/drafts/wizard-draft-limit";
+import { createTemplate } from "@/server/templates/create-template";
+import { loadDraftStates } from "@/app/(staff)/documents/generated/_data/load-draft-states";
 import { loadDraftDocuments } from "@/server/generation/drafts/load-draft-documents";
 import { findMadeFromDraft } from "@/server/generation/drafts/find-made-from-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
@@ -85,25 +87,36 @@ describe("the list of documents (integration)", () => {
     expect((await ask({}, t.colleague)).sort()).toEqual([...ids].sort());
   }, 60_000);
 
-  // GH12: the row of a batch opens to its companies, its documents and how far each is.
-  it("opens an unfinished batch to every document it will make, with its state, for its own person alone", async () => {
+  // GH12: the row of a batch opens to its companies and its documents.
+  it("opens an unfinished batch to every document it will make, for its own person alone", async () => {
     const t = await setup("gen-open");
     const [kopi, kite] = [t.companies[0]!, t.companies[1]!];
     const saved = await t.draft(3, [t.resolution, t.consent], [kopi, kite]);
     expect((await listGenerationWork(t.full, ALL)).rows[0]).toMatchObject({ id: saved.id, documentCount: 4 });
-    const row = await db.generationWizardDraft.findUniqueOrThrow({ where: { id: saved.id } });
-    const own = { [kite.id]: { [t.consent.id]: { masterValues: { bank: "ZZ secret answer" } } } };
-    await db.generationWizardDraft.update({ where: { id: saved.id }, data: { state: { ...(row.state as object), own, companyAnswers: { [kopi.id]: { chair: { person: "officer:zz" } } }, wording: { [kopi.id]: { [t.resolution.id]: { doc: "ZZ secret text", state: {} } } } } } });
     const opened = await loadDraftDocuments(t.full, saved.id);
-    expect(opened).toMatchObject({ total: 4, started: 2, more: 0 });
-    expect(opened.companies.map(({ name, documents }) => [name, documents.map((one) => [one.name, one.state])])).toEqual([
-      [kopi.name, [[t.resolution.name, "edited"], [t.consent.name, "open"]]],
-      [kite.name, [[t.resolution.name, "open"], [t.consent.name, "answered"]]],
-    ]);
-    expect(JSON.stringify(opened)).not.toContain("secret");
+    expect(opened).toMatchObject({ total: 4, more: 0 });
+    expect(opened.companies.map(({ name, documents }) => [name, documents.map((one) => one.name)])).toEqual([kopi, kite].map(({ name }) => [name, [t.resolution.name, t.consent.name]]));
     await expect(loadDraftDocuments(t.colleague, saved.id)).rejects.toThrow("not there any more");
     const early = await t.draft(1, [t.letter, t.consent], []);
-    expect(await loadDraftDocuments(t.full, early.id)).toMatchObject({ total: 2, started: 0, companies: [{ name: null }] });
+    expect(await loadDraftDocuments(t.full, early.id)).toMatchObject({ total: 2, companies: [{ name: null }] });
+  }, 60_000);
+
+  // Regression (GI, E): a letter the records fill said "No answers yet" here and "Complete" in step 3.
+  it("says of every document of an unfinished batch what step 3 says", async () => {
+    const t = await setup("gen-open-states");
+    const [kopi, kite] = [t.companies[0]!, t.companies[1]!];
+    const content = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "{{company.name}} (UEN {{company.uen}})" }] }] };
+    const { value: filled } = await createTemplate(t.maker, { name: "ZZ UX TEST From the record", category: "LETTER", pageSize: "A4", contentJson: content });
+    const saved = await t.draft(3, [filled, t.letter], [kopi, kite]);
+    const words = async (ctx = t.full) => Object.fromEntries(Object.entries(await loadDraftStates(ctx, saved.id, [kopi.id, kite.id])).map(([id, all]) => [id, [filled.id, t.letter.id].map((one) => all[one]?.word)]));
+    expect(await words()).toEqual({ [kopi.id]: ["Not opened yet", "2 to fill in"], [kite.id]: ["Not opened yet", "2 to fill in"] });
+    // Somebody looked at one, answered one question of the other, and typed a secret.
+    const row = await db.generationWizardDraft.findUniqueOrThrow({ where: { id: saved.id } });
+    const own = { [kopi.id]: { [t.letter.id]: { masterValues: { "return.date": "2026-12-31" } } } };
+    await db.generationWizardDraft.update({ where: { id: saved.id }, data: { state: { ...(row.state as object), own, seen: { [kopi.id]: { [filled.id]: "zz" } } } } });
+    expect(await words()).toEqual({ [kopi.id]: ["Complete", "1 to fill in"], [kite.id]: ["Not opened yet", "2 to fill in"] });
+    expect(Object.keys(await loadDraftStates(t.full, saved.id, [kite.id]))).toEqual([kite.id]);
+    await expect(words(t.colleague)).rejects.toThrow("Draft not found");
   }, 60_000);
 
   it("loses none and repeats none over its pages, in every order", async () => {

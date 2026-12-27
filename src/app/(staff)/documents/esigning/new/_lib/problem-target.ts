@@ -1,4 +1,5 @@
 // Which step and place fixes a problem that stops sending, so a link in the problems list can take the person there.
+import { CODE_WITHOUT_EMAIL } from "@/server/esigning/find-email-problems";
 import type { SendProblem } from "../actions/send-problem";
 import type { WizardState, WizardStepNumber } from "./wizard-types";
 
@@ -39,6 +40,7 @@ export function problemTarget(problem: SendProblem, state: Pick<WizardState, "do
         focusId: "wizard-page",
       };
     case "EXPIRY_PASSED":
+    case CODE_WITHOUT_EMAIL:
       return { step: 4, patch: {}, focusId: "wizard-expiry" };
     default:
       return null;

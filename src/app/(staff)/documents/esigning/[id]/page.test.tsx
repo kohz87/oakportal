@@ -100,6 +100,14 @@ describe("a signer no email is recorded for", () => {
   });
 });
 
+// Regression (GJ, M1): the page said nothing, and the signer waited for a code that never came.
+it("says of an envelope sent with a one-time code that the signer can't get it, only where email is not set up", async () => {
+  world.envelope = { ...SENT, recipients: [{ ...MEI, requiresAccessCode: true }, AHMAD] };
+  expect(await render()).not.toContain("one-time code");
+  world.transport = "outbox";
+  expect(await render()).toContain("Mei Ling Tan can’t open this envelope: it asks for a one-time code by email, and email is not set up here.");
+});
+
 describe("the Back button", () => {
   const backLink = (html: string) => /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Back</.exec(html)?.[1]?.replaceAll("&amp;", "&");
 

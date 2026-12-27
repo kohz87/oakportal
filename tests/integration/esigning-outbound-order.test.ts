@@ -20,7 +20,8 @@ let staff: Awaited<ReturnType<typeof makeVaultUser>>;
 beforeAll(async () => {
   storageDir = await mkdtemp(join(tmpdir(), "oakportal-outbound-order-"));
   process.env.STORAGE_PATH = storageDir;
-  process.env.MAIL_MODE = "outbox";
+  // Email is set up: only read here, nothing is sent.
+  process.env.MAIL_MODE = "smtp";
   staff = await makeVaultUser("esign-outbound-order", SIGNING_GRANTS);
 });
 

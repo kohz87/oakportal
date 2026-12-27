@@ -238,7 +238,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     saveFailed,
     error,
     // The email rules follow the settings on screen, not the last save.
-    problems: currentProblems(fields.problems, state),
+    problems: currentProblems(fields.problems, state, pickers.mailOff),
     warnings: fields.warnings,
     blocks: fields.blocks,
     assignBlock: fields.assignBlock,

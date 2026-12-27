@@ -14,6 +14,7 @@ import { documentPlaceOf } from "../_lib/document-place-of";
 import { lacksAgreement } from "../_lib/lacks-agreement";
 import { nextWithBlanks } from "../_lib/next-with-blanks";
 import type { SetupDocuments } from "../_lib/use-setup-documents";
+import { useStaysPut } from "../_lib/use-stays-put";
 import type { WizardState } from "../_lib/wizard-types";
 import { BatchOverview } from "./BatchOverview";
 import { CompanySwitch } from "./CompanySwitch";
@@ -55,6 +56,7 @@ export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, late
   const one = company?.documents.find(({ templateId }) => templateId === at.templateId);
   const next = nextWithBlanks(state, documents.companies, at);
   const top = useRef<HTMLDivElement>(null);
+  const staysPut = useStaysPut(top);
   const isMade = one !== undefined;
   // A place in the document is found by its desk; without one, this is the top of the document.
   useEffect(() => {
@@ -64,20 +66,20 @@ export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, late
     // Once for each time somebody asks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sought]);
-  // A low window (200% zoom) has no room for the paper under the head of the page, so the step opens at the document there, after its heading took the focus.
+  // A low window (200% zoom) has no room for the paper under the head of the page, so the step opens at the document there, after its heading took the focus; not when somebody uses the page by then.
   // The button of a document that cannot be made yet is never under the bar.
   const isRead = company !== undefined;
   const hasOpened = useRef(false);
   useEffect(() => {
     if (!isRead) return;
     const timer = setTimeout(() => {
-      if (!hasOpened.current && window.innerHeight <= LOW) top.current?.scrollIntoView({ block: "start" });
+      if (!hasOpened.current && window.innerHeight <= LOW && !staysPut()) top.current?.scrollIntoView({ block: "start" });
       hasOpened.current = true;
       const way = top.current?.querySelector(".doc-panel .btn");
       if (way) keepBoxClear(way);
     });
     return () => clearTimeout(timer);
-  }, [isRead, at.companyId, at.templateId]);
+  }, [isRead, at.companyId, at.templateId, staysPut]);
   const stateOf = batchStateOf(state, documents, at);
   const tabs = state.templateIds.map((id): DocumentTab => {
     const { kind, word, count } = stateOf({ companyId: at.companyId, templateId: id });

@@ -14,7 +14,7 @@ import { personCtx } from "./helpers/person-ctx";
 // What the walk through the demo of 28 December 2026 found at the last step, measured in the frame of the app.
 describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in Chrome", () => {
   const kit = generateBrowserKit("generate-first-screen", true);
-  const { now, start, quiet, wait, said, button, doc, company, fill } = kit;
+  const { now, start, quiet, wait, said, button, doc, company, fill, tick } = kit;
   const line = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
   const make = async (name: string, content: object[]) => (await createTemplate(now.t.maker, { name, category: "CONTRACT", pageSize: "A4", contentJson: { type: "doc", content } } as never)).value;
   const secretary = () => make("ZZ UX TEST Resolution to appoint a corporate secretary of the company", [line("{{company.name}}"), { type: "oakSection", attrs: { ...newSectionAttrs("who", "Corporate secretary to be appointed", "required"), repeat: "contacts" }, content: [line("{{contact.name}} is appointed.")] }]);
@@ -31,7 +31,7 @@ describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in C
 
   it("two companies and four documents leave 250 px of the paper at 1440x900 and some at 200%, whatever the bar says", async () => {
     const [who, needs] = [await secretary(), await contract()];
-    for (const [width, height, least] of [[1440, 900, 250], [1920, 1080, 250], [720, 450, 40]] as const) {
+    for (const [width, height, least] of [[1440, 900, 250], [1920, 1080, 250], [720, 450, 120]] as const) {
       await now.page.setViewport({ width, height });
       for (const list of [[who, now.t.letter, needs, now.t.consent], [now.t.letter, who, needs, now.t.consent]]) {
         await start(list, now.t.companies);
@@ -43,6 +43,67 @@ describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in C
       }
     }
   }, 240_000);
+
+  // Regression (GI, point 8): the heading, the steps and tabs of three lines left no line of the paper on the first screen at 200%.
+  it("in a low window the heading and the steps are one line, the first lines of the paper are on the first screen, and scrolled it has more than half of the window", async () => {
+    const long = await make("ZZ UX TEST Notice of annual general meeting of all members", Array.from({ length: 30 }, (_, n) => line("Line " + n + " for {{company.name}}")));
+    await now.page.setViewport({ width: 720, height: 450 });
+    for (const [list, companies] of [[[long, now.t.letter, await contract(), now.t.consent], now.t.companies], [[long], now.t.companies.slice(0, 1)]] as const) {
+      await start([...list], [...companies]);
+      const bar = (await at(".gen-nav")).top;
+      const lines = await now.page.$$eval(".tpl-paper .ProseMirror p", (all) => all.map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+      expect(lines.filter(({ top, bottom }) => top >= 0 && bottom <= bar).length).toBeGreaterThanOrEqual(3);
+      const before = (await at(".live-view")).top;
+      const tools = await now.page.$eval(".tpl-toolbar", (one) => one.getBoundingClientRect().height);
+      await now.page.evaluate(() => document.querySelectorAll<HTMLElement>(".live-view [role=tab]")[1]!.click());
+      await wait(200);
+      // The page does not jump: the switch moves up by the tools of the paper alone, which the people have not.
+      expect(Math.abs((await at(".live-view")).top - before)).toBeLessThanOrEqual(tools + 6);
+      await now.page.evaluate(() => document.querySelectorAll<HTMLElement>(".live-view [role=tab]")[0]!.click());
+      await wait(200);
+      const [title, ...steps] = await now.page.$$eval(".gen-top :is(h1,.step)", (all) => all.map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+      expect(steps).toHaveLength(3);
+      for (const { top, bottom } of steps) expect(Math.abs((top + bottom - title!.top - title!.bottom) / 2)).toBeLessThan(4);
+      // Each step is still a button with its name.
+      expect(await now.page.$$eval(".gen-top .step", (all) => all.map((one) => one.textContent))).toEqual(["✓Documents", "✓Companies", "3Fill in and edit"]);
+      await now.page.evaluate(() => document.querySelector(".tpl-paper")!.scrollIntoView({ block: "start" }));
+      await wait(300);
+      expect(await free()).toBeGreaterThan(225);
+    }
+    await now.page.click(".gen-top .step.done");
+    await wait();
+    expect(await now.page.$eval(".gen-top .step.on", (one) => one.textContent)).toBe("1Documents");
+  }, 120_000);
+
+  // Regression (GJ, S2): the jump to the document came after the reading, and took away what somebody had pressed or gone to meanwhile.
+  it("in a low window the step opens at the document only while nobody uses the page", async () => {
+    await now.page.setViewport({ width: 720, height: 450 });
+    const focused = () => now.page.evaluate(() => { const { top, bottom } = document.activeElement!.getBoundingClientRect(); return { seen: top >= 0 && bottom <= innerHeight, y: scrollY }; });
+    const slowly = async (meanwhile: () => Promise<void>) => {
+      await now.screen.open();
+      await tick(now.t.letter.id, "template");
+      await button("Next: companies");
+      for (const { id } of now.t.companies) await tick(id, "company");
+      await now.page.evaluate(() => {
+        const page = window as unknown as { askServer(...of: string[]): Promise<string> };
+        const ask = page.askServer;
+        page.askServer = async (...of) => { await new Promise((done) => setTimeout(done, 1500)); return ask(...of); };
+      });
+      await button("Next: fill in and edit");
+      await now.page.waitForSelector(".fill-step");
+      await meanwhile();
+      await now.page.waitForSelector(".tpl-paper .ProseMirror", { timeout: 15_000 });
+      await quiet();
+    };
+    await slowly(async () => {});
+    expect((await focused()).y).toBeGreaterThan(50);
+    await slowly(() => now.page.focus('select[aria-label="Company"]'));
+    expect(await focused()).toEqual({ seen: true, y: 0 });
+    await slowly(() => now.page.click(".overview button"));
+    expect((await focused()).seen).toBe(true);
+    await slowly(() => now.page.keyboard.press("Tab"));
+    expect((await focused()).seen).toBe(true);
+  }, 120_000);
 
   it("Start an agreement is above the bar, on arriving and by a press on its cell", async () => {
     await mayStart();

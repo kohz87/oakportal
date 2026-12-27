@@ -24,6 +24,7 @@ import { loadCompletionBundle } from "@/server/esigning/public/load-completion-b
 import { notifyActivatedSigners } from "@/server/esigning/public/notify-activated-signers";
 import { notifySenderOfDecline } from "@/server/esigning/public/notify-sender-of-decline";
 import { sendDueSigningReminders } from "@/server/esigning/public/send-due-signing-reminders";
+import { askForCode } from "./helpers/ask-for-code";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makePdfBytes } from "./helpers/make-pdf-bytes";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -103,6 +104,16 @@ async function countEvents(envelopeId: string, action: string) {
 }
 
 describe("mail off (outbox only)", () => {
+  // Regression (GJ, M1): such an envelope was sent, the code went to the local outbox, and the signer could never sign.
+  it("sendEnvelope refuses an envelope that asks for a one-time code and names the way out; with the plain link it goes, also without an address", async () => {
+    const { envelopeId, recipientIds } = await emailEnvelope(["Koh Pei"], "PARALLEL");
+    await askForCode(recipientIds[0]!);
+    await expect(sendEnvelope(staff.ctx, { envelopeId })).rejects.toThrow(/email is not set up here.*choose “Signing link only”/);
+    expect(await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId }, select: { status: true } })).toEqual({ status: "DRAFT" });
+    await db.esigningEnvelopeRecipient.update({ where: { id: recipientIds[0] }, data: { requiresAccessCode: false, accessMode: "EMAIL_LINK", email: null } });
+    expect((await sendEnvelope(staff.ctx, { envelopeId })).links).toHaveLength(1);
+  });
+
   it("sendEnvelope writes the link to the outbox, reports the signer as not emailed, and records EMAIL_FAILED with mailOff", async () => {
     const { envelopeId } = await emailEnvelope(["Mei Ling Tan"], "PARALLEL");
     const result = await sendEnvelope(staff.ctx, { envelopeId });
@@ -216,6 +227,10 @@ describe("mail off (outbox only)", () => {
     // The sender, who is on no signer's row, has one of their own.
     expect(plan.people.filter((person) => person.key !== "sender").map((person) => person.name)).toEqual(["Tan Wei", "Sim Yao"]);
     expect(plan.people.filter((person) => person.key === "sender")).toHaveLength(1);
+    // Nobody is promised an email (GJ, S1).
+    const said = plan.people.flatMap((person) => person.receives.map((line) => line.text));
+    expect(said).toContain("Manual link, now");
+    for (const gone of ["Invitation email now", "On completion"]) expect(said).not.toContain(gone);
   });
 
   it("the certificate events leave out the emailed-false reminder and say signing link created, not sent for signature", async () => {

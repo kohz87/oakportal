@@ -12,15 +12,14 @@ import type { PickedAnswer } from "./answer-from-values";
 import type { DocumentAt } from "./document-at";
 import { documentAtKey } from "./document-at-key";
 import { documentOfKey } from "./document-of-key";
-import { documentTrace } from "./document-trace";
 import { documentView, type DocumentView, type DrawnDocument } from "./document-view";
-import { isMovedSince } from "./is-moved-since";
 import { keepChange } from "./keep-change";
 import { keptWording } from "./kept-wording";
 import { ownAnswers } from "./own-answers";
 import { pickedValues } from "./picked-values";
 import { putAdded } from "./put-added";
 import { READING_CHANGED } from "./reading-changed-text";
+import { savedView } from "./saved-view";
 import { setOwnDocument } from "./set-own-document";
 import { setupInput } from "./setup-input";
 import { takeReading } from "./take-reading";
@@ -94,9 +93,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
     const one = company?.documents.find(({ templateId }) => templateId === at.templateId);
     if (!one) return { view: "new", what: [] };
     const drawn = before[documentAtKey(at)];
-    const trace = drawn ? undefined : ownValue(ownValue(latest().seen, at.companyId), at.templateId);
-    if (trace !== undefined) return { view: isMovedSince(trace, documentTrace(one)) ? "moved" : "seen", what: [] };
-    return documentView(drawn, { one, stamp: company!.stamp });
+    return (drawn ? null : savedView(latest().seen, at, one)) ?? documentView(drawn, { one, stamp: company!.stamp });
   }, [opened, latest]);
 
   // Reads one company's documents, or ahead, before somebody waits for them. Null once the page holds them as the answers are now; else why not, in words.

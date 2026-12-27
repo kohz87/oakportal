@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { isMailOff } from "@/lib/mail/is-mail-off";
 import { DEFAULT_CLIENTS_FOLDER } from "@/lib/graph/graph-constants";
 import { linkedFolderLabel } from "@/lib/sharepoint/linked-folder-label";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -58,6 +59,7 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
     canSetUpConnectors,
     // Whoever is in the wizard is who will send, as the review step also takes it.
     senderMailed: senderPersonOf(me) !== null,
+    mailOff: await isMailOff(ctx),
     linksOn: publicBaseUrl() !== undefined,
     linkedFolders,
   };

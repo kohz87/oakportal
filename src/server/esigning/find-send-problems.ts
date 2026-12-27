@@ -29,6 +29,8 @@ export interface SendSnapshot {
   title?: string;
   companyName?: string | null;
   companyDeleted?: boolean;
+  // Email is not set up here.
+  mailOff?: boolean;
   // problem: why a document cannot be sent as it stands (checkGeneratedSources), when it was changed since it was added.
   // toRead: it goes along to be read, so it needs no signature.
   documents: { id: string; fileName: string; problem?: string | null; toRead?: boolean | null }[];
@@ -71,6 +73,7 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
   if (signers.length === 0) {
     problems.push({ code: "NO_SIGNERS", message: "Add at least one signer." });
   }
+  if (snapshot.mailOff) problems.push(...findEmailProblems({ deliveryMethod: "SHARE_LINK", mailOff: true, signers }));
   // Who signs what follows from the fields: a document needs one signature from a signer (unless it goes along to be read), a signer needs one somewhere.
   const signerIds = new Set(signers.map((signer) => signer.id));
   const signatures = snapshot.fields.filter((field) => field.type === "SIGNATURE" && signerIds.has(field.recipientId));
@@ -84,7 +87,7 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
     }
   }
   for (const signer of signers) {
-    problems.push(...findEmailProblems({ deliveryMethod: snapshot.deliveryMethod === "EMAIL" ? "EMAIL" : "SHARE_LINK", signers: [signer] }));
+    if (!snapshot.mailOff) problems.push(...findEmailProblems({ deliveryMethod: snapshot.deliveryMethod === "EMAIL" ? "EMAIL" : "SHARE_LINK", signers: [signer] }));
     if (snapshot.signingOrder === "SEQUENTIAL" && signer.signingOrder === null) {
       problems.push({ code: "SIGNING_ORDER_MISSING", message: signer.name + " has no signing step.", recipientId: signer.id });
     }

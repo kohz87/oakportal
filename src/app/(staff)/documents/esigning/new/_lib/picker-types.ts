@@ -41,6 +41,8 @@ export interface DocumentPickers {
   canSetUpConnectors?: boolean;
   /** The person using the wizard has an address a completion copy can be mailed to. */
   senderMailed: boolean;
+  /** Email is not set up here: nothing is mailed, and the person sends each signer’s link. */
+  mailOff?: boolean;
   /** Large files can go as download links: a public base URL is set (as the completion mail decides). */
   linksOn: boolean;
   /** The signed-in person, for "I'm signing this document" on the Signers step. */

@@ -60,11 +60,13 @@ describe.skipIf(!existsSync(chromePath()))("the generated documents list in Chro
   // GH12: a saved batch had Discard as its only button, and nothing said what is in it.
   it("opens a batch in its row, with its companies, documents and their states, and has Discard in a menu that is whole", async () => {
     const batchPage = await browser.newPage();
-    const documents = (states: string[]) => states.map((state, at) => ({ id: "t" + at, name: ["ZZ UX TEST Directors’ resolution", "ZZ UX TEST Consent to act as director"][at], state }));
-    const draft = { total: 4, started: 2, more: 0, companies: [{ id: "c1", name: "ZZ UX TEST Lantern Holdings Pte. Ltd.", documents: documents(["edited", "open"]) }, { id: "c2", name: "ZZ UX TEST Kite Pte. Ltd.", documents: documents(["answered", "open"]) }] };
+    const documents = ["ZZ UX TEST Directors’ resolution", "ZZ UX TEST Consent to act as director"].map((name, at) => ({ id: "t" + at, name }));
+    const draft = { total: 4, more: 0, companies: [{ id: "c1", name: "ZZ UX TEST Lantern Holdings Pte. Ltd.", documents }, { id: "c2", name: "ZZ UX TEST Kite Pte. Ltd.", documents }] };
+    const [todo, fresh, done] = [{ kind: "todo", word: "2 to fill in", count: 2 }, { kind: "new", word: "Not opened yet", count: 0 }, { kind: "done", word: "Complete", count: 0 }];
+    const answers: Record<string, object> = { "load-draft-documents-action": { ok: true, draft }, "load-draft-states-action": { ok: true, states: { c1: { t0: done, t1: fresh }, c2: { t0: todo, t1: fresh } } } };
     const row = '{ id: "d1", title: "ZZ UX TEST Directors’ resolution and 1 more", status: "DRAFT", step: 3, documentCount: 4, companyName: "2 companies", templateName: "2 templates", createdByName: "ZZ Marcus Tan", finalizedAt: null, signedAt: null, updatedAt: new Date("2026-12-27T04:00:00Z") }';
     const code = CODE.replace("rows={rows}", "rows={[" + row + ", ...rows]}");
-    const action = (name: string) => "export const " + name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()) + " = async () => (" + (name.startsWith("load-draft") ? JSON.stringify({ ok: true, draft }) : "{ ok: true }") + ");";
+    const action = (name: string) => "export const " + name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()) + " = async () => (" + JSON.stringify(answers[name] ?? { ok: true }) + ");";
     const load = await showScreenCode(batchPage, { code, action, address: "/documents/generated" });
     for (const width of [1920, 1440, 720, 390]) {
       await batchPage.setViewport({ width, height: 900 });
@@ -92,7 +94,7 @@ describe.skipIf(!existsSync(chromePath()))("the generated documents list in Chro
         }
       }
       expect(seen, width + " px").toMatchObject({ action: "Continue", menu: "Discard draft", isWhole: true, sideways: 0 });
-      expect(seen.text).toBe("2 of 4 documents have saved work. ZZ UX TEST Lantern Holdings Pte. Ltd. ZZ UX TEST Directors’ resolution Text edited ZZ UX TEST Consent to act as director No answers yet ZZ UX TEST Kite Pte. Ltd. ZZ UX TEST Directors’ resolution Answers saved ZZ UX TEST Consent to act as director No answers yet");
+      expect(seen.text).toBe("4 documents: 1 to fill in, 2 not opened yet, 1 complete. ZZ UX TEST Lantern Holdings Pte. Ltd. ZZ UX TEST Directors’ resolution ✓ Complete ZZ UX TEST Consent to act as director Not opened yet ZZ UX TEST Kite Pte. Ltd. ZZ UX TEST Directors’ resolution 2 to fill in ZZ UX TEST Consent to act as director Not opened yet");
     }
     await batchPage.close();
   }, 60_000);

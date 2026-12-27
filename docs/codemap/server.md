@@ -336,6 +336,8 @@ src/server/generation/assert-draft-document.ts — Only drafts can be rendered o
 src/server/generation/assert-not-out-for-signing.ts — Refuses to unlock or change a document that sits in an envelope that is out for signing
 src/server/generation/batch-status-rollup.test.ts — tests for batch status rollup
 src/server/generation/batch-status-rollup.ts — A batch is COMPLETED when every item is generated, PARTIAL when some are, and DRAFT before any
+src/server/generation/title-without-company.ts — The title of a document where the company is said already: without company and date
+src/server/generation/title-without-company.test.ts — Property test: takes off what buildDocumentTitle put on, and nothing else
 src/server/generation/build-document-title.test.ts — tests for build document title
 src/server/generation/build-document-title.ts — The title of a new document: "Appointment of Corp Sec - Kopi Lane Holdings - 27 Nov 2026"
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
@@ -2718,9 +2720,7 @@ src/server/generation/drafts/discard-wizard-drafts.ts — Discards several own d
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
 src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
-src/server/generation/drafts/load-draft-documents.ts — The companies and documents of one unfinished batch, with how far each is, for its row in the list
-src/server/generation/drafts/draft-document-state.ts — Whether somebody wrote in, or answered for, one document of a saved batch
-src/server/generation/drafts/draft-document-state.test.ts — Property test: an answer counts for its own document or company alone
+src/server/generation/drafts/load-draft-documents.ts — The companies and documents of one unfinished batch, for its row in the list
 src/server/generation/drafts/has-answer.ts — True when anything was given in a part of what a draft keeps
 src/server/generation/drafts/wizard-draft-limit.ts — How many of the person's unfinished drafts the list of documents shows
 src/server/generation/drafts/has-older-wizard-drafts.ts — Whether the person has more saved drafts than the list shows

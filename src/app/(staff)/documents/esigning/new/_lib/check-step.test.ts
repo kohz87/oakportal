@@ -16,6 +16,7 @@ describe("checkStep", () => {
     expect(checkStep(state({ signers: [], fields: [] }), none)).toBe(2);
     // An email that is missing comes before the places.
     expect(checkStep(state({ signers: [signer("a"), signer("b", "")], fields: [] }), { unsignedBlocks: false, guessed: true })).toBe(2);
+    expect(checkStep(state({ signers: [signer("a"), signer("b", "")] }), none, true)).toBe(5);
     expect(checkStep(state({ fields: [box("a")] }), none)).toBe(3);
     expect(checkStep(state({}), { ...none, guessed: true })).toBe(3);
     // A signature block nobody signs is named on Signers, whether the other places were guessed or not.

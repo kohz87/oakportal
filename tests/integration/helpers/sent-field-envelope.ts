@@ -9,6 +9,7 @@ import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeFields } from "@/server/esigning/set-envelope-fields";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
+import { askForCode } from "./ask-for-code";
 import { appliedBoxes } from "./applied-boxes";
 import { makePdfBytes } from "./make-pdf-bytes";
 import { strokePng } from "./stroke-png";
@@ -41,11 +42,10 @@ export async function sentFieldEnvelope(staff: { ctx: Ctx; workspaceId: string; 
   const { recipients } = await setEnvelopeRecipients(staff.ctx, {
     envelopeId,
     signingOrder: input.order,
-    recipients: input.signers.map(({ name, code, group }, at) => ({
+    recipients: input.signers.map(({ name, group }, at) => ({
       name,
       email: "zz.signer" + at + "@kopi.example",
       type: "SIGNER" as const,
-      requiresAccessCode: code ?? false,
       order: input.order === "SEQUENTIAL" ? at + 1 : null,
       group: input.order === "MIXED" ? (group ?? "A") : null,
       documentIds: [],
@@ -72,6 +72,7 @@ export async function sentFieldEnvelope(staff: { ctx: Ctx; workspaceId: string; 
     notifySignersOnCompletion: false, copyCcOnCompletion: false, attachCertificate: true, saveToSharePoint: false,
   });
   if (!input.draft) await sendEnvelope(staff.ctx, { envelopeId });
+  for (const [at, { code }] of input.signers.entries()) if (code) await askForCode(signerIds[at]!);
   const definitions = await db.esigningDocumentFieldDefinition.findMany({ where: { envelopeId } });
   const ctxOf = (signer: number) => publicSigningCtx(staff.workspaceId, "Signer", signerIds[signer]!);
   const consent = async (signer: number) => recordConsent(ctxOf(signer), { recipientId: signerIds[signer]!, sessionVersion: await sessionVersionOf(signerIds[signer]!), envelopeId, accessVerified: true, ...from, now: new Date() });

@@ -4,6 +4,7 @@ import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
+import { askForCode } from "./ask-for-code";
 import { makePdfBytes } from "./make-pdf-bytes";
 import { makeVaultUser } from "./make-vault-user";
 import { SIGNING_GRANTS } from "./signing-constants";
@@ -27,7 +28,6 @@ export async function sentSigningEnvelope(label: string, options: { requiresAcce
         name: "Mei Ling Tan",
         email: "mei.ling@kopi.example",
         type: "SIGNER",
-        requiresAccessCode: options.requiresAccessCode,
         documentIds: [added.envelopeDocumentId],
       },
       ...(options.secondSigner
@@ -47,6 +47,7 @@ export async function sentSigningEnvelope(label: string, options: { requiresAcce
     saveToSharePoint: false,
   });
   const sent = await sendEnvelope(staff.ctx, { envelopeId });
+  if (options.requiresAccessCode) await askForCode(recipients[0]!.id);
   return {
     staff,
     envelopeId,

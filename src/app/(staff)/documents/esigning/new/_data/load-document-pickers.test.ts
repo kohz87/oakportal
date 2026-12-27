@@ -10,6 +10,8 @@ const world = vi.hoisted(() => ({ members: [] as { id: string; name: string; ema
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => world.connector }));
 vi.mock("@/lib/workspace/get-esigning-cc-emails", () => ({ getEsigningCcEmails: async () => ["records@example.com"] }));
 vi.mock("@/lib/workspace/list-workspace-members", () => ({ listWorkspaceMembers: async () => world.members }));
+const mail = vi.hoisted(() => ({ kind: "outbox" as string | null }));
+vi.mock("@/lib/mail/resolve-mail-transport", () => ({ resolveMailTransport: async () => (mail.kind ? { kind: mail.kind } : Promise.reject(new Error("unreadable"))) }));
 vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ companySharePointFolder: { findMany: world.findLinks } }) }));
 describe("the always-CC addresses", () => {
   it("come with the pickers, for the workspace of the person", async () => {
@@ -136,5 +138,16 @@ describe("the AI connector", () => {
     expect(pickers.aiNeedsDefault).toBe(true);
     ai.needsDefault = false;
     expect((await loadDocumentPickers({} as never)).aiNeedsDefault).toBe(false);
+  });
+});
+
+describe("whether email is set up", () => {
+  it("is off only when mail goes to the local outbox; a way out that cannot be read counts as set up", async () => {
+    const off = async () => (await loadDocumentPickers({ userId: "u1" } as never)).mailOff;
+    expect(await off()).toBe(true);
+    mail.kind = "graph";
+    expect(await off()).toBe(false);
+    mail.kind = null;
+    expect(await off()).toBe(false);
   });
 });
