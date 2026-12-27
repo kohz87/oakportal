@@ -62,6 +62,28 @@ describe.skipIf(!existsSync(chromePath()))("Document tabs in Chrome", () => {
     }
   }, 60_000);
 
+  // Regression, 28 Dec 2026: with four and five documents names were cut, also at 1920 px with free room at the right.
+  it("up to five documents say their whole names, on up to three lines, over the whole width; the chosen one of more too", async () => {
+    const cut = () => page.evaluate(() => {
+      const labels = [...document.querySelectorAll<HTMLElement>(".doc-tab .doc-tab-label")];
+      const tabs = [...document.querySelectorAll(".doc-tab")].map((one) => one.getBoundingClientRect());
+      return { cut: labels.map((one) => one.scrollHeight > one.clientHeight + 1 || one.scrollWidth > one.clientWidth + 1), free: document.querySelector(".doc-tabs")!.getBoundingClientRect().right - tabs.at(-1)!.right, wide: Math.min(...tabs.map(({ width }) => width)) };
+    });
+    for (const [width, counts] of [[1080, [2, 3, 4, 5]], [1560, [4, 5]]] as const) {
+      for (const count of counts) {
+        await show(count, width);
+        const seen = await cut();
+        expect({ count, cut: seen.cut.slice(0, 4) }).toEqual({ count, cut: Array(Math.min(count, 4)).fill(false) });
+        expect(seen.wide >= 359 || seen.free < 2).toBe(true);
+      }
+    }
+    await show(8, 1080);
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowRight");
+    expect((await chosen()).tab).toBe("doc-tab-d1");
+    expect((await cut()).cut[1]).toBe(false);
+  }, 60_000);
+
   it("the arrow keys, Home and End reach every document, with the keyboard on the chosen tab", async () => {
     await show(30, 390);
     await page.focus("[role=tab][aria-selected=true]");

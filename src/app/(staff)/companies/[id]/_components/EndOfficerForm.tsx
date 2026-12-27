@@ -1,5 +1,6 @@
 "use client";
 
+import { endSentence } from "@/lib/labels/end-sentence";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useEffect, type ReactNode } from "react";
 import { Button, DateInput, Field } from "@/components/ui";
@@ -29,7 +30,7 @@ export function EndOfficerForm({ companyId, officerId, name, onDone, children }:
     <form {...formProps} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="officerId" value={officerId} />
-      <p className="foot-note">{"Ends the appointment of " + name + ". The row stays in the history."}</p>
+      <p className="foot-note">{endSentence("Ends the appointment of " + name) + " The row stays in the history."}</p>
       <Field label="Cessation date">
         <DateInput name="cessationDate" required />
         <FieldErrorText name="cessationDate" errors={errors.cessationDate} />

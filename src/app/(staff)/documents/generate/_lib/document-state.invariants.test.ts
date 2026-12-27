@@ -41,7 +41,7 @@ it("a line is gone as soon as its cause is, and it names its company", () => {
   const company = (problems: object[]) => ({ problems, specs: [], lists: [{ section: "secretaries", label: "Secretary" }], agreements: {}, versions: {}, documents: [] }) as unknown as OpenedCompany;
   const waiting = { a: company([]), b: company([{ key: "secretaries", templateId: "t2", message: "Choose who to list under Secretary." }]) };
   const [stop, ...more] = setupBlockers(state, waiting, names);
-  expect(stop).toEqual({ text: "ZZ Company b: Choose who to list under Secretary.", short: "ZZ Company b: Secretary", to: { companyId: "b", templateId: "t2", key: "secretaries" } });
+  expect(stop).toEqual({ text: "ZZ Company b: Choose who to list under Secretary.", short: "ZZ Company b: Secretary", here: "Still to settle here: Secretary", said: "Choose who to list under Secretary.", to: { companyId: "b", templateId: "t2", key: "secretaries" } });
   expect(more).toEqual([]);
   expect(setupBlockers(state, { ...waiting, b: company([]) }, names)).toEqual([]);
   // A company that was taken out of the batch.
@@ -54,5 +54,7 @@ it("a complete document nobody opened says so, until it is on the screen", () =>
   const at = { companyId: "a", templateId: "t1" };
   expect(documentState({ state, company, at, view: "new" }).word).toBe("Not opened yet");
   expect(documentState({ state, company, at, view: "new", isShown: true }).word).toBe("Complete");
+  expect(documentState({ state, company, at, view: "moved" }).word).toBe("Changed since you looked");
+  expect(documentState({ state, company, at, view: "moved", isShown: true }).word).toBe("Complete");
   expect(documentState({ state, company: undefined, at, view: "new", hasFailed: true }).word).toBe("Could not be read");
 });

@@ -21,6 +21,7 @@ import { setupInput } from "./setup-input";
 import { setupBlockers } from "./setup-blockers";
 import type { useToldStop } from "./use-told-stop";
 import type { SetupDocuments } from "./use-setup-documents";
+import { wasOpened } from "./was-opened";
 import type { RunRow, WizardState } from "./wizard-types";
 
 export interface CreateBatchOptions {
@@ -54,7 +55,7 @@ export function useCreateBatch({ latest, change, documents, at, draft, canSend, 
   const [batchId, setBatchId] = useState<string | null>(null);
   const [phase, setPhase] = useState<"open" | "checking" | "running" | "finished">("open");
   const [seals, setSeals] = useState<PageSeals>({});
-  // The documents made though they were not on the screen as they are, by documentAtKey.
+  // The documents made though nobody ever opened them (wasOpened), by documentAtKey.
   const [unopened, setUnopened] = useState<string[]>([]);
 
   // The companies somebody saw something of. The rest was only read to say how it stands.
@@ -84,7 +85,7 @@ export function useCreateBatch({ latest, change, documents, at, draft, canSend, 
     if (answer) return answer;
     const state = latest();
     const all = state.companyIds.flatMap((companyId) => state.templateIds.map((templateId) => ({ companyId, templateId })));
-    setUnopened(all.filter((to) => documents.viewOf(to).view !== "seen").map(documentAtKey));
+    setUnopened(all.filter((to) => !wasOpened(state, to, documents.viewOf(to).view)).map(documentAtKey));
     if (!canSend) return null;
     const read = await readPageSeals(state, shown());
     if (typeof read === "string") return untilAnswered(read);

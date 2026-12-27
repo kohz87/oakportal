@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ValidationError } from "@/lib/errors";
 import type { CompanyQuestion, StoredCompanyAnswer } from "@/lib/templates/company-answers/company-answer-types";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
+import { questionsInUse } from "@/lib/templates/company-answers/questions-in-use";
 import { withDefaultAnswers } from "@/lib/templates/company-answers/with-default-answers";
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
@@ -40,7 +41,7 @@ import { checkSetupPicks } from "./check-setup-picks";
 import { fillSetupDefaults, type FilledSetup } from "./fill-setup-defaults";
 import type { OwnDocumentAnswers } from "./own-answers-schema";
 import { setupListProblems } from "./setup-list-problems";
-import type { TellProblem } from "./tell-problem";
+import type { SetupProblem, TellProblem } from "./tell-problem";
 
 export type BatchArgs = Omit<z.output<typeof startGenerationBatchSchema>, "people"> & { people?: Record<string, Record<string, string[]>> };
 
@@ -130,7 +131,13 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
   const anyRecordKey = new Set([...recordKeys.values()].flatMap((keys) => [...keys]));
   // The page keeps what was answered for a document that was taken out of the batch again: nobody asks that now. From anyone else it is a mistake, and refused.
   const asked = (answers: BatchArgs["companyAnswers"][string]) => (args.fillDefaults ? Object.fromEntries(Object.entries(answers).filter(([key]) => anyRecordKey.has(key) || allQuestions.some((question) => question.key === key))) : answers);
-  const check = (companyId: string, answers: BatchArgs["companyAnswers"][string], templateId?: string, mine = questions) => checkSetupAnswers(ctx, { companyId, answers: asked(answers), questions: mine, recordKeys: anyRecordKey, templateId }, tell);
+  // What is wrong with an answer waits until it is known which questions each document asks (refuse). A choice that is gone is told at once.
+  type Given = { companyId: string; answers: BatchArgs["companyAnswers"][string]; questions: typeof questions; templateId?: string };
+  const waiting: { given: Given; problem: SetupProblem }[] = [];
+  const check = (companyId: string, answers: BatchArgs["companyAnswers"][string], templateId?: string, mine = questions) => {
+    const given: Given = { companyId, answers: asked(answers), questions: mine, templateId };
+    return checkSetupAnswers(ctx, { ...given, recordKeys: anyRecordKey }, (problem) => (tell && problem.gone ? tell(problem) : void waiting.push({ given, problem })));
+  };
   const resolve = async (companyId: string, answers: Answers, mine = questions) => {
     const { values, record } = await resolveCompanyAnswers(ctx, { companyId, answers, questions: mine, since: new Date() });
     return { id: companyId, answers: values, record: record.values };
@@ -179,6 +186,19 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
     }
     const document = { ...planned, agreement, source, specs: mySpecs, questions: myQuestions, resolutions: { list, leftOut, clauses: read, problems, raw: templatesRaw.get(source.id) }, decisions, master, answers, picks: people || ownPicks ? Object.fromEntries(Object.entries({ ...picks[companyId], ...ownPicks }).map(([tag, keys]) => [tag, inPeopleOrder(keys, mine?.peopleOrder?.[tag] ?? [])])) : null, order: mine?.peopleOrder ?? {} };
     plan.push({ document, asked: fieldsInUse(source.uses, decisions).asked, mine, ownValues, isApart: mine !== undefined || other.size > 0 });
+  }
+  // An answer nobody is asked for now, as its section is off, prints nothing and stops nothing.
+  for (const { given, problem } of waiting) {
+    const key = problem.key!;
+    const isKnown = anyRecordKey.has(key) || given.questions.some((question) => question.key === key);
+    const isAsked = plan.some(({ document, asked: keys }) => {
+      if (document.company.id !== given.companyId || document.source.id !== (given.templateId ?? document.source.id)) return false;
+      const all = new Set([...keys, ...(isOakDocTemplate(document.source.contentJson) ? (recordKeys.get(document.source.id) ?? []) : [])]);
+      return all.has(key) || questionsInUse(given.questions, all).some((question) => question.key === key);
+    });
+    if (isKnown && !isAsked) continue;
+    if (tell) tell(problem);
+    else await checkSetupAnswers(ctx, { ...given, answers: { [key]: given.answers[key]! }, recordKeys: anyRecordKey });
   }
   // A value must suit the type its template sets or stores (a date must be a date). A type only guessed from the name never refuses, and
   // neither does a value that only sections left out would use.

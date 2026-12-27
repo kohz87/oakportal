@@ -156,6 +156,8 @@ tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touc
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
 tests/integration/generate-overview-browser.test.ts — Tests in Chrome: the overview and its links, what stands beside Generate and when it goes, a new agreement and back to the same batch, who may start one, a bar that keeps its place, 200% zoom, the look at a template
+tests/integration/generate-first-screen-browser.test.ts — Tests in Chrome, in the frame of the app: the paper on the first screen of filling in, the table that folds, what is said once, and what counts as opened after a saved draft
+tests/integration/generate-reason-seen-browser.test.ts — Tests in Chrome: a Generate that is off has its whole reason on the screen once wherever the person stands, a phone's bar, a saved look, a changed record and a long company name
 tests/integration/generate-records-browser.test.ts — Tests in Chrome: records that change while a batch is open are what is made, and Generate says why it stops
 tests/integration/generate-agreement-date-browser.test.ts — Tests in Chrome: the agreement's date in Generate documents gives way to no blank, is named when it changed, and a code over the UEN is said
 tests/integration/generate-drafts-browser.test.ts — Tests: the draft of Generate documents in Chrome: two windows, failed saves, a reload
@@ -165,6 +167,7 @@ tests/integration/helpers/mark-old-conversion.ts — Marks a test template as ma
 tests/integration/old-drafts.invariants.test.ts — Property tests: any old draft that opens can be saved unchanged and finalised, and nothing prints unseen
 tests/integration/open-points.test.ts — Tests that page, Finalise, envelope, automation and Score say the same of what is open
 tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
+tests/integration/answers-nobody-asks.test.ts — Tests that an answer in a section that is off stops no document, and is checked when the section comes on (integration)
 tests/integration/setup-resolutions.test.ts — Test: the resolutions of a document before it is made, and a template's old ones as sections of its list
 tests/integration/given-resolutions.test.ts — Resolutions given for a template without a place for them are refused by name on every road
 tests/integration/template-publish-guards.test.ts — Publishing never loses words, never lets a section without words through, and names automations that would stop
@@ -1389,6 +1392,7 @@ tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a h
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see
 tests/decrypt-importers.test.ts — Only named files may import the ID number decrypt
 tests/leaving-by-back-browser.test.ts — Tests: Back, Back twice, Forward and Log out ask on a page with unsaved work, in Chrome, with the Navigation API and without
+tests/kept-form-redirect-browser.test.ts — Tests in Chrome: a page a form's action leads to opens at its top
 tests/insert-date-browser.test.ts — Tests: a date and its look picked in Insert field, in Chrome
 tests/integration/forms-canvas-actions.test.ts — Test: builder canvas actions on questions
 tests/integration/forms-conditions-groups.test.ts — Test: saving show or hide rules made of groups

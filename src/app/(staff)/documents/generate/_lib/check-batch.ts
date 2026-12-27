@@ -3,6 +3,7 @@ import { joinNames } from "@/lib/labels/join-names";
 import type { BatchStop } from "./batch-stop";
 import { changedTemplates } from "./changed-templates";
 import type { DocumentAt } from "./document-at";
+import { documentOfKey } from "./document-of-key";
 import { LOST_CONTACT } from "./lost-contact-text";
 import { movedMessage } from "./moved-message";
 import { READING_CHANGED } from "./reading-changed-text";
@@ -33,7 +34,7 @@ export async function checkBatch({ latest, documents, at, companyName, templateN
   try {
     const seen = changedTemplates(latest(), documents.opened());
     const drawn = documents.drawn();
-    const looked = new Set(Object.keys(drawn).map((name) => name.split("|")[0]!));
+    const looked = new Set([...Object.keys(drawn).map((name) => documentOfKey(name).companyId), ...Object.keys(latest().seen)]);
     const waiting = new Set(blockers().map(({ to }) => to?.companyId));
     for (const companyId of latest().companyIds) {
       if (!looked.has(companyId) && !waiting.has(companyId) && companyId !== at?.companyId && documents.isCurrent(companyId)) continue;

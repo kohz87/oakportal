@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { DocumentTab } from "@/components/ui/document-tab-types";
 import { DocumentTabs } from "@/components/ui/DocumentTabs";
-import { companyBlanks } from "../_lib/company-blanks";
+import { batchStateOf } from "../_lib/batch-state-of";
+import { keepBoxClear } from "../../_live/_lib/keep-box-clear";
+import { companyStanding } from "../_lib/company-standing";
 import type { DocumentAt } from "../_lib/document-at";
 import type { DocumentPlace, SoughtPlace } from "../_lib/document-place";
 import { documentPlaceOf } from "../_lib/document-place-of";
-import { documentState } from "../_lib/document-state";
 import { lacksAgreement } from "../_lib/lacks-agreement";
 import { nextWithBlanks } from "../_lib/next-with-blanks";
 import type { SetupDocuments } from "../_lib/use-setup-documents";
@@ -38,13 +39,16 @@ export interface FillStepProps {
   userId: string | null;
   /** The drafts are being started: what is on the screen now is what they get, so nothing can be typed. */
   busy: boolean;
+  /** Why the documents cannot be made, over the document (StopLine). */
+  reason?: ReactNode;
 }
 
 const PANEL = "fill-panel";
+const LOW = 560;
 
-// Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under an overview of them all and a list of the companies. The documents of the
+// Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under an overview of them all with the list of the companies in its line. The documents of the
 // company on the screen are read first.
-export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, latest, change, documents, templateName, companyName, userId, busy }: FillStepProps) {
+export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, latest, change, documents, templateName, companyName, userId, busy, reason }: FillStepProps) {
   const known = documents.companies[at.companyId];
   // What was read before anybody looked is not shown: it is read again first.
   const company = known?.ahead ? undefined : known;
@@ -60,25 +64,43 @@ export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, late
     // Once for each time somebody asks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sought]);
-  const stateOf = (of: DocumentAt) =>
-    documentState({ state, company: documents.companies[of.companyId], at: of, view: documents.viewOf(of).view, isShown: of.companyId === at.companyId && of.templateId === at.templateId, hasFailed: documents.hasFailed(of.companyId) });
-  // One that cannot be made has no number: nothing filled in here completes it.
-  const blanksOf = (companyId: string, templateId: string) => {
-    const { kind, count } = stateOf({ companyId, templateId });
-    return kind === "stopped" || kind === "lost" || kind === "reading" || kind === "failed" ? null : count;
-  };
+  // A low window (200% zoom) has no room for the paper under the head of the page, so the step opens at the document there, after its heading took the focus.
+  // The button of a document that cannot be made yet is never under the bar.
+  const isRead = company !== undefined;
+  const hasOpened = useRef(false);
+  useEffect(() => {
+    if (!isRead) return;
+    const timer = setTimeout(() => {
+      if (!hasOpened.current && window.innerHeight <= LOW) top.current?.scrollIntoView({ block: "start" });
+      hasOpened.current = true;
+      const way = top.current?.querySelector(".doc-panel .btn");
+      if (way) keepBoxClear(way);
+    });
+    return () => clearTimeout(timer);
+  }, [isRead, at.companyId, at.templateId]);
+  const stateOf = batchStateOf(state, documents, at);
   const tabs = state.templateIds.map((id): DocumentTab => {
     const { kind, word, count } = stateOf({ companyId: at.companyId, templateId: id });
     return { id, name: templateName(id), note: word, state: kind === "done" ? "done" : kind === "reading" || kind === "new" ? "none" : "todo", ...(count > 0 ? { count } : {}) };
   });
   return (
     <div className="fill-step" inert={busy}>
-      <BatchOverview companyIds={state.companyIds} templateIds={state.templateIds} companyName={companyName} templateName={templateName} stateOf={stateOf} at={at} onGo={(to, is) => onGo(documentPlaceOf(state, documents.companies[to.companyId], to, is))} />
-      <CompanySwitch
-        companies={state.companyIds.map((id) => ({ id, name: companyName(id), blanks: companyBlanks(state.templateIds.map((templateId) => blanksOf(id, templateId))) }))}
-        companyId={at.companyId}
-        onCompany={(companyId) => onAt({ companyId, templateId: at.templateId })}
-      />
+      <BatchOverview
+        companyIds={state.companyIds}
+        templateIds={state.templateIds}
+        companyName={companyName}
+        templateName={templateName}
+        stateOf={stateOf}
+        at={at}
+        onGo={(to, is) => onGo(documentPlaceOf(state, documents.companies[to.companyId], to, is))}
+      >
+        <CompanySwitch
+          companies={state.companyIds.map((id) => ({ id, name: companyName(id), ...companyStanding(state.templateIds.map((templateId) => stateOf({ companyId: id, templateId }))) }))}
+          companyId={at.companyId}
+          onCompany={(companyId) => onAt({ companyId, templateId: at.templateId })}
+        />
+      </BatchOverview>
+      {reason}
       <div ref={top} tabIndex={-1} className="fill-document" role="group" aria-label={templateName(at.templateId) + " for " + companyName(at.companyId)}>
         {documents.error ? (
           <div className="li boxed" role="alert">
@@ -105,7 +127,7 @@ export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, late
                 documents={documents}
                 nameOf={templateName}
                 userId={userId}
-                onNextDocument={next ? () => onGo({ ...next, blank: true }) : null}
+                nextDocument={next && { name: templateName(next.templateId) + (next.companyId === at.companyId ? "" : " for " + companyName(next.companyId)), onGo: () => onGo({ ...next, blank: true }) }}
                 sought={sought}
               />
             ) : documents.error ? null : company && !documents.stale && documents.loading !== at.companyId && lacksAgreement(company, at.templateId) ? (

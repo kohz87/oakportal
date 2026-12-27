@@ -26,6 +26,18 @@ import { startPageBatch } from "@/server/generation/start-page-batch";
 import { listLibrarySections } from "@/server/templates/library/list-library-sections";
 import { showScreenCode } from "./show-screen-code";
 
+// The frame of the app around it, for what is measured from the top or the foot of the window.
+const SHELL_CODE = `
+  import { PathnameContext, SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+  import { AppShell } from "@/components/shell/AppShell";
+  const query = new URLSearchParams();
+  const none = async () => {};
+  document.getElementById("app").className = "";
+  const frame = (screen) => <PathnameContext.Provider value="/documents/generate"><SearchParamsContext.Provider value={query}>
+    <AppShell user={{ name: "ZZ Preparer", role: "Staff" }} workspaces={[{ id: "zz", name: "ZZ UX TEST" }]} currentWorkspaceId="zz" onSwitchWorkspace={none} companies={[]} currentCompanyId="all" badges={{}} notifications={[]} notificationScope="zz:zz" signOut={none} newItems={[]}>{screen}</AppShell>
+  </SearchParamsContext.Provider></PathnameContext.Provider>;
+`;
+
 const PAGE_CODE = `
   import "@/styles/index.css";
   import { createRoot } from "react-dom/client";
@@ -39,7 +51,7 @@ const PAGE_CODE = `
   const refresh = async () => { if (wasLeft && root) { const props = JSON.parse(await window.readAgain(location.search)); if (root) window.openScreen(props); } };
   window.leaveScreen = () => { root.unmount(); root = null; wasLeft = true; };
   window.openScreen = (props) => (root ??= createRoot(document.getElementById("app"))).render(
-    <AppRouterContext.Provider value={{ push(href) { window.went.push(href); }, replace(href) { window.went.push(href); }, refresh() { void refresh(); }, prefetch() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><GeneratePage {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
+    <AppRouterContext.Provider value={{ push(href) { window.went.push(href); }, replace(href) { window.went.push(href); }, refresh() { void refresh(); }, prefetch() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}>{frame(<GeneratePage {...props} />)}</DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
 `;
 
 // A link of the app does not load a page: the router is told, and a page that is already there stays as it is. By itself it would load one here, where there is no router of Next.
@@ -82,7 +94,7 @@ export type GenerateScreen = {
 };
 
 // Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network.
-export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<GenerateScreen> {
+export async function openGenerateScreen(page: Page, ctx: () => Ctx, isFramed = false): Promise<GenerateScreen> {
   const asked: string[] = [];
   let answered = 0;
   const screen: Pick<GenerateScreen, "fail" | "lose" | "cut" | "stop"> = { fail: null, lose: null, cut: false, stop: null };
@@ -131,9 +143,9 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     return ask(name, json).finally(() => answered++);
   });
   const load = await showScreenCode(page, {
-    code: PAGE_CODE,
+    code: (isFramed ? SHELL_CODE : "const frame = (screen) => screen;") + PAGE_CODE,
     address: "/documents/generate",
-    instead: { "render-pdf-pages": DRAW_CODE, "next/link": LINK_CODE },
+    instead: { "render-pdf-pages": DRAW_CODE, "next/link": LINK_CODE, "search-company-options-action": "export const searchCompanyOptionsAction = async () => [];" },
     action: (name) => "export const " + name.replace(/-([a-z])/g, (_all, letter: string) => letter.toUpperCase()) + " = async (input) => JSON.parse(await window.askServer(" + JSON.stringify(name) + ", JSON.stringify(input)));",
   });
   const read = async (props: Partial<GeneratePageProps>) => {

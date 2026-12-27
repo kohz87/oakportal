@@ -5,6 +5,8 @@ import type { DocumentSeal } from "@/lib/seal/document-seal";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { sealDifferences } from "@/lib/seal/seal-differences";
 import { makeLiveExample } from "../../../../../../tests/helpers/make-live-example";
+import type { DocumentState } from "./document-state";
+import { overviewText } from "./overview-text";
 import { documentView, type DrawnDocument } from "./document-view";
 import { movedMessage } from "./moved-message";
 import { beforeGenerateText } from "./before-generate-text";
@@ -109,15 +111,18 @@ describe("what is made is what the person had on the screen last", () => {
     expect(movedMessage(["the standard wording", "UEN"], "ZZ Letter")).toBe("The standard wording and the UEN changed in ZZ Letter. Look at it again before you generate.");
   });
 
-  it("says every blank and every document nobody opened before they are made, and nothing where there is none", () => {
+  // Regression, 28 Dec 2026: the table said "6 not opened yet" where the bar said "7 not opened", and "2 to fill in" where the bar said "6 to settle".
+  it("the bar says the words and the numbers of the overview, of every document that is not complete", () => {
+    const kinds = { stopped: "Cannot be made yet", lost: "Look at your wording", failed: "Could not be read", todo: "3 to fill in", changed: "Changed since you looked", new: "Not opened yet", reading: "Checking…", done: "Complete" } as const;
+    const state = fc.constantFrom(...(Object.keys(kinds) as (keyof typeof kinds)[])).map((kind): DocumentState => ({ kind, word: kinds[kind], count: kind === "todo" ? 3 : 0 }));
     fc.assert(
-      fc.property(fc.integer({ min: 1, max: 100 }), fc.nat(50), fc.nat(9), fc.nat(100), (documents, blanks, needs, unopened) => {
-        const text = beforeGenerateText({ documents, open: [{ blanks, deadRefs: needs, needs: Array.from({ length: needs }, String) }], unopened });
-        expect(text.includes("complete")).toBe(blanks === 0 && needs === 0 && unopened === 0);
-        expect((/(\d+) to (fill in|settle)/.exec(text) ?? ["", "0"])[1]).toBe(String(blanks + 2 * needs));
-        expect((/(\d+) not opened/.exec(text) ?? ["", "0"])[1]).toBe(String(unopened));
+      fc.property(fc.array(state, { minLength: 2, maxLength: 40 }), (states) => {
+        const [table, bar] = [overviewText(states), beforeGenerateText(states)];
+        const parts = table.slice(table.indexOf(": ") + 2).split(", ").filter((part) => !part.endsWith(" complete"));
+        if (parts.length > 0) expect(bar).toBe("Documents: " + parts.join(", "));
+        expect(/ complete\.$/.test(bar)).toBe(states.every(({ kind }) => kind === "done"));
       }),
     );
-    expect(beforeGenerateText({ documents: 1, open: [{ blanks: 1, deadRefs: 0, needs: [] }], unopened: 0 })).toBe("1 to fill in");
+    expect(beforeGenerateText([{ kind: "todo", word: "3 to fill in", count: 3 }])).toBe("3 to fill in");
   });
 });

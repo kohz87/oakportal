@@ -251,20 +251,27 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(failures).toEqual([]);
   }, 60_000);
 
-  it("Next blank goes on to the next document, and the switch counts the blanks of each", async () => {
-    await start([t.consent, t.letter]);
-    expect(await page.$$eval(".doc-tabs [role=tab]", (all) => all.map((one) => one.getAttribute("aria-label")))).toEqual([expect.stringMatching(/Consent to act, \d to fill in$/), expect.stringMatching(/Cover letter, 2 to fill in$/)]);
-    await fill("meeting.date", "2027-01-15");
-    await fill("effective.date", "2027-01-15");
-    for (let left = 0; left < 5 && (await page.$eval(".doc-tabs .on", (el) => el.textContent!)).includes("Consent"); left += 1) {
+  it("Next blank goes round in its document while it has one, then a button that names the next document leads there", async () => {
+    await start([t.letter, t.consent]);
+    expect(await page.$$eval(".doc-tabs [role=tab]", (all) => all.map((one) => one.getAttribute("aria-label")))).toEqual([expect.stringMatching(/Cover letter, 2 to fill in$/), expect.stringMatching(/Consent to act, \d to fill in$/)]);
+    const shown = () => page.$eval(".doc-tabs .on", (el) => el.textContent!);
+    for (let press = 0; press < 3; press += 1) {
       // The line above the text is under the toolbar while the page is scrolled.
       await page.evaluate(() => scrollTo(0, 0));
       await button("Next blank");
       await wait(300);
       await page.keyboard.press("Escape");
       await wait(100);
+      expect(await shown()).toContain("Cover letter");
     }
-    expect(await page.$eval(".doc-tabs .on", (el) => el.textContent!)).toContain("Cover letter");
+    await fill("meeting.date", "2027-01-15");
+    await fill("return.date", "2027-01-20");
+    await quiet();
+    await page.evaluate(() => scrollTo(0, 0));
+    expect(await page.$eval(".live-strip", (el) => (el as HTMLElement).innerText)).toMatch(/^Nothing missing\s+Go to ZZ UX TEST Consent to act/);
+    await button("Go to ZZ UX TEST Consent to act");
+    await quiet();
+    expect(await shown()).toContain("Consent to act");
     expect(failures).toEqual([]);
   }, 60_000);
 

@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/labels/end-sentence";
 import type { Ctx } from "@/lib/ctx/types";
 import type { ScopedTx } from "@/lib/db/scoped-types";
 import { ConflictError } from "@/lib/errors";
@@ -20,5 +21,5 @@ export async function assertNoEnvelopesOut(tx: ScopedTx, ctx: Ctx, companyId: st
   const what = "This company has " + countNoun(out.length, "envelope") + " out for signing";
   if (!(await hasPermission(ctx, "esigning", "read"))) throw new ConflictError(what + ". Ask somebody who works with e-signing to void " + (out.length === 1 ? "it" : "them") + ", or wait until all have signed.");
   const more = out.length > MAX_NAMED ? " and " + (out.length - MAX_NAMED) + " more" : "";
-  throw new ConflictError(what + ": " + out.slice(0, MAX_NAMED).map((one) => one.title).join(", ") + more + ". Void " + (out.length === 1 ? "it" : "them") + ", or wait until all have signed.");
+  throw new ConflictError(endSentence(what + ": " + out.slice(0, MAX_NAMED).map((one) => one.title).join(", ") + more) + " Void " + (out.length === 1 ? "it" : "them") + ", or wait until all have signed.");
 }

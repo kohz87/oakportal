@@ -75,6 +75,8 @@ export interface WizardState {
   own: OwnAnswers;
   /** The documents somebody wrote in, without the values the records and the answers give, by company then template. */
   wording: Record<string, Record<string, LiveDocument>>;
+  /** A trace of each document that was on somebody's screen (documentTrace), by company then template, so that a draft that is gone on with knows them and tells what changed since. */
+  seen: Record<string, Record<string, string>>;
   /** The version of each template the documents are read from. */
   versions: Record<string, number>;
   /** People found by searching the contacts, kept so their names can be shown again. */
@@ -97,6 +99,7 @@ export const INITIAL_WIZARD_STATE: WizardState = {
   people: {},
   own: {},
   wording: {},
+  seen: {},
   versions: {},
   pickedContacts: {},
 };

@@ -56,7 +56,7 @@ describe("buildBizfileFlags", () => {
 
   it("flags a UEN already held by another company as a possible duplicate", () => {
     const flags = buildBizfileFlags({ extractedUen: "201900001Z", companyUen: "201900001Z", otherCompanyName: "Harbourline Logistics Pte. Ltd." });
-    expect(flags).toEqual(["This UEN is already on another company in this workspace: Harbourline Logistics Pte. Ltd.. Possible duplicate."]);
+    expect(flags).toEqual(["This UEN is already on another company in this workspace: Harbourline Logistics Pte. Ltd. Possible duplicate."]);
   });
 });
 

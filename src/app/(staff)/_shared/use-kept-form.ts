@@ -10,6 +10,7 @@ import { markBadInput } from "./mark-bad-input";
 import { showHiddenFieldErrors } from "./show-hidden-field-errors";
 import { submitterHasOwnAction } from "./submitter-has-own-action";
 import { useSavedToast } from "./use-saved-toast";
+import { useTopAfterRedirect } from "./use-top-after-redirect";
 
 const NO_KEYS: string[] = [];
 
@@ -28,6 +29,7 @@ const NO_KEYS: string[] = [];
 //    message marked data-field-error="<key>" (FieldMessages, FieldError, FieldErrors and FieldErrorText do it when given the key)
 //    is hidden, and exactly those keys are dropped from the returned state; focus and the saved toast still follow the result
 //    the server sent.
+//  - A page the action leads to with redirect() opens at its top.
 // Spread formProps onto the <form> and give the submit button disabled={blocked}. The action must still say which fields
 // failed (fieldErrors) and render each message inside its Field, so focus can find it.
 //  - saved is the toast shown when the save works ("Account added"); a form that redirects uses setFlashMessage on the server instead.
@@ -35,6 +37,7 @@ export function useKeptForm<S extends FormStateLike>(action: (previous: S, formD
   const [state, dispatch, pending] = useActionState<S, FormData>(action as (previous: Awaited<S>, formData: FormData) => Promise<S>, initial as Awaited<S>);
   const ref = useRef<HTMLFormElement>(null);
   useSavedToast(state, saved, ref);
+  useTopAfterRedirect(pending);
   const saving = useRef(false);
   const [clearedIn, setClearedIn] = useState<{ result: unknown; keys: string[] }>({ result: state, keys: [] });
   const cleared = clearedIn.result === state ? clearedIn.keys : NO_KEYS;

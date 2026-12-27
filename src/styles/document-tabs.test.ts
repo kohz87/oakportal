@@ -13,7 +13,8 @@ describe("document tabs", () => {
     expect(css.match(/\.doc-tab-num\{([^}]*)\}/)![1]).toContain("flex:none");
   });
 
-  it("two documents keep the width of two tabs: none grows past 230px", () => {
-    expect(css).toMatch(/\.doc-tab\{flex:0 1 230px;width:230px;/);
+  it("the tabs share the width there is, and none grows past 360px; low ones keep the chosen name whole", () => {
+    expect(css).toMatch(/\.doc-tab\{flex:1 1 0;max-width:360px;/);
+    expect(css).toContain(".is-compact .doc-tab.on .doc-tab-label{display:-webkit-box;white-space:normal}");
   });
 });

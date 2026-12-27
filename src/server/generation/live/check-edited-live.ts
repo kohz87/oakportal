@@ -1,7 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { ValidationError } from "@/lib/errors";
 import { findLiveChangeProblem } from "@/lib/live-doc/find-live-change-problem";
-import { listCodeAnswers } from "@/lib/live-doc/list-code-answers";
+import { askedCodeAnswers } from "@/lib/live-doc/asked-code-answers";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { maskTypedIds, type TypedIds } from "@/lib/live-doc/mask-typed-ids";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
@@ -21,8 +21,8 @@ export async function checkEditedLive(
   const problem = findLiveChangeProblem(before, checked, await loadNewPeople(ctx, { before, after: checked, companyId }));
   if (problem) throw new ValidationError(problem);
   // One of an older draft may stay until somebody changes it: finalising asks for that (missing-notice-problem.ts).
-  const had = listCodeAnswers(before.state);
-  const code = listCodeAnswers(checked.state).find((one) => !had.some((old) => old.key === one.key && old.person?.key === one.person?.key && old.value === one.value));
+  const had = askedCodeAnswers(before);
+  const code = askedCodeAnswers(checked).find((one) => !had.some((old) => old.key === one.key && old.person?.key === one.person?.key && old.value === one.value));
   if (code) throw new ValidationError(code.label + ": " + code.problem);
   await assertNobodyDoubled(ctx, { before, after: checked, companyId });
   await assertLiveIdOwners(ctx, { before, after: checked, companyId, typedIds: known });

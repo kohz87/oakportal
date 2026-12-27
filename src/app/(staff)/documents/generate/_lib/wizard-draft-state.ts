@@ -4,11 +4,12 @@ import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import { normaliseFieldValue } from "@/lib/templates/fields/normalise-field-value";
 import { answersApart } from "./answers-apart";
 import { draftKeeps } from "./draft-keeps";
+import { seenInDraft } from "./seen-in-draft";
 import { validSectionTicks } from "./valid-section-ticks";
 import type { WizardCompany, WizardState, WizardTemplate } from "./wizard-types";
 import { INITIAL_WIZARD_STATE } from "./wizard-types";
 
-type SavedState = { step: number; steps?: 2 | 3 } & Pick<WizardState, "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "sectionTicks" | "people" | "pickedContacts" | "own" | "wording" | "versions" | "sendKey">>;
+type SavedState = { step: number; steps?: 2 | 3 } & Pick<WizardState, "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "sectionTicks" | "people" | "pickedContacts" | "own" | "wording" | "seen" | "versions" | "sendKey">>;
 
 // The wizard state to start from when a saved draft is resumed. Templates that no longer exist or are Word templates without their Word file, and companies that no longer exist, are dropped,
 // and the step falls back so the person never lands on a step they cannot use. Answers its documents shared go to each of them (answersApart).
@@ -41,6 +42,7 @@ export function wizardStateFromDraft(saved: SavedState, templates: readonly Wiza
     pickedContacts: saved.pickedContacts ?? {},
     own: byDocument(saved.own),
     wording: byDocument(saved.wording),
+    seen: byDocument(seenInDraft(saved)),
     versions,
     ...(saved.sendKey === undefined ? {} : { sendKey: saved.sendKey }),
     personAnswers: Object.fromEntries(Object.entries(saved.personAnswers ?? {}).filter(([companyId]) => companyIds.includes(companyId))),

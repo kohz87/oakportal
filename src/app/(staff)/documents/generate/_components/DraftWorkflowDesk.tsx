@@ -9,7 +9,8 @@ import { draftWorkflowHref } from "@/lib/links/draft-workflow-href";
 import { generatedDocumentHref } from "@/lib/links/generated-document-href";
 import type { DraftWorkflow } from "@/server/generation/workflow/load-draft-workflow";
 import { SaveBarNext, type EditorNow } from "../../generated/[id]/_lib/save-bar-next";
-import { companyBlanks } from "../_lib/company-blanks";
+import type { DocumentState } from "../_lib/document-state";
+import { companyStanding, type CompanyStanding } from "../_lib/company-standing";
 import { envelopeHref } from "../_lib/envelope-href";
 import { madeRow } from "../_lib/made-row";
 import { useBatchEnvelopes } from "../_lib/use-batch-envelopes";
@@ -48,8 +49,14 @@ export function DraftWorkflowDesk({ documentId, documents, batchId, canSend, chi
   const isDraft = now.status === "DRAFT";
   const buttons = <DraftNextSteps documentId={documentId} isDraft={isDraft} leave={leave} canSend={canSend} envelope={batchId ? { busy: envelopes.busy, make } : null} />;
   const tell = useMemo(() => (next: EditorNow | null) => void (editor.current = next), []);
+  // Of a Word draft nobody knows here what is left, so a company with one is never called complete.
+  const standing = (all: typeof documents): CompanyStanding => {
+    const known = all.flatMap(({ status, toDo }): DocumentState[] => (status === "FINALIZED" || toDo === 0 ? [{ kind: "done", word: "Complete", count: 0 }] : toDo === null ? [] : [{ kind: "todo", word: toDo + " to fill in", count: toDo }]));
+    const is = companyStanding(known);
+    return known.length < all.length && is.mark === "done" ? { said: null, mark: "none" } : is;
+  };
   const tabs = own.map(({ id, title, status, toDo }): DocumentTab => ({ id, name: title, ...(status === "FINALIZED" ? { state: "done", note: "Finalised" } : toDo === null ? { state: "none", note: "Draft" } : toDo > 0 ? { state: "todo", note: toDo + " to fill in", count: toDo } : { state: "done", note: "Complete" }) }));
-  const companies = [...new Map(documents.map(({ companyId, companyName }) => [companyId, companyName]))].map(([id, name]) => ({ id, name, blanks: companyBlanks(documents.filter(({ companyId }) => companyId === id).map(({ status, toDo }) => (status === "FINALIZED" ? 0 : toDo))) }));
+  const companies = [...new Map(documents.map(({ companyId, companyName }) => [companyId, companyName]))].map(([id, name]) => ({ id, name, ...standing(documents.filter(({ companyId }) => companyId === id)) }));
   const line = envelopes.rows[now.companyId];
   return (
     <>
