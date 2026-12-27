@@ -47,9 +47,11 @@ export async function f20SetupToSigned(page) {
     await page.getByRole("button", { name: "Generate", exact: true }).click();
     await page.getByText("2 generated").waitFor({ timeout: 60000 });
     await page.getByRole("button", { name: "Create envelope in e-signing" }).click();
-    // One company: straight to its envelope, at the signers, because the director has no email yet.
+    // One company: straight to its envelope. Nothing is missing (without email set up no address is asked for), so it opens at the review; the address is added at the signers for the outbox.
     await page.waitForURL(/\/documents\/esigning\/new\?envelope=.*check=1/, { timeout: 60000 });
     const signerEmail = "e2e.director." + state.stamp + "@example.test";
+    await page.getByRole("button", { name: "Get the links to send yourself" }).waitFor({ timeout: 30000 });
+    await page.getByRole("button", { name: /Signers$/ }).first().click();
     await clickUntil(page.getByRole("button", { name: "Edit " + state.officerName }), page.getByLabel("Email", { exact: true }));
     await page.getByLabel("Email", { exact: true }).fill(signerEmail);
     await page.getByLabel("Email", { exact: true }).press("Enter");
@@ -57,6 +59,7 @@ export async function f20SetupToSigned(page) {
     // The box is on the signature block already.
     await page.getByRole("button", { name: "Next: place fields" }).click();
     await clickUntil(page.getByRole("button", { name: "Next: delivery and rules" }), page.getByRole("tab", { name: "Email the signers" }));
+    await page.getByRole("tab", { name: "Email the signers" }).click();
     await page.locator("select").filter({ hasText: "Signing link only" }).selectOption({ label: "Signing link only" });
     const send = page.getByRole("button", { name: "Get the links to send yourself" });
     await clickUntil(page.getByRole("button", { name: /^Next: review/ }), send);
