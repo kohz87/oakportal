@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { countNoun } from "@/lib/labels/count-noun";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
+import { batchStateOf } from "../_lib/batch-state-of";
 import type { DocumentAt } from "../_lib/document-at";
-import { documentState } from "../_lib/document-state";
 import { documentStops } from "../_lib/document-stops";
 import { lacksAgreement } from "../_lib/lacks-agreement";
 import { lostText } from "../_lib/lost-text";
@@ -28,11 +28,11 @@ export interface CompanyChecksProps {
 // Beside the choice of companies: which document cannot be made for which company, before anything is filled in, by the same answer the next step gives (documentState). A missing service agreement is said
 // once, for all companies that have none.
 export function CompanyChecks({ state, documents, companyName, templateName, onStart, onGo }: CompanyChecksProps) {
+  const stateOf = batchStateOf(state, documents, null);
   const all = state.companyIds.flatMap((companyId) =>
     state.templateIds.map((templateId) => {
       const at = { companyId, templateId };
-      const company = documents.companies[companyId];
-      return { at, company, is: documentState({ state, company, at, view: documents.viewOf(at).view, hasFailed: documents.hasFailed(companyId) }).kind };
+      return { at, company: documents.companies[companyId], is: stateOf(at).kind };
     }),
   );
   const stopped = all.filter(({ is }) => is === "stopped" || is === "lost");

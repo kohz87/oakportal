@@ -17,23 +17,25 @@ describe("which documents are tabs", () => {
     );
   });
 
-  it("what is shown fits, with room for each low tab beside the chosen one, and 130 px for each of two lines", () => {
+  it("what is shown fits, with room for each low tab beside the chosen one, and 150 px for each with its whole name", () => {
     fc.assert(
       fc.property(strips, (strip) => {
         const { compact, shown, rest } = fitDocumentTabs(strip);
         const gaps = 4 * (shown.length - 1);
-        const need = compact ? (strip.width < 500 ? 170 : 230) + (strip.width < 500 ? 72 : 94) * (shown.length - 1) + gaps + (rest.length > 0 ? 90 : 0) : shown.length === 1 ? 0 : 130 * shown.length + gaps;
+        const need = compact ? (strip.width < 500 ? 170 : 230) + (strip.width < 500 ? 72 : 94) * (shown.length - 1) + gaps + (rest.length > 0 ? 90 : 0) : shown.length === 1 ? 0 : 150 * shown.length + gaps;
         // Under 260 px the chosen tab gives way itself.
         if (strip.width >= 260 || shown.length > 1) expect(need).toBeLessThanOrEqual(strip.width);
       }),
     );
   });
 
-  it("two lines for up to three documents that have 130 px each, one low line for more", () => {
+  // Regression, 28 Dec 2026: from four documents on names were cut, with free room beside them.
+  // Second, the same day: six at 1920 px were cut, with more room for each than five had at 1440.
+  it("whole names while each document has 150 px, however many there are, and low tabs with less", () => {
     fc.assert(
       fc.property(strips, (strip) => {
         const { compact, rest } = fitDocumentTabs(strip);
-        expect(compact).toBe(strip.count > 3 || (strip.count > 1 && (strip.width - 4 * (strip.count - 1)) / strip.count < 130));
+        expect(compact).toBe(strip.count > 1 && (strip.width - 4 * (strip.count - 1)) / strip.count < 150);
         if (!compact) expect(rest).toEqual([]);
       }),
     );
@@ -52,6 +54,6 @@ describe("which documents are tabs", () => {
   });
 
   it("shows all before the strip is measured", () => {
-    expect(fitDocumentTabs({ count: 8, current: 7, width: 0 })).toEqual({ compact: true, shown: [0, 1, 2, 3, 4, 5, 6, 7], rest: [] });
+    expect(fitDocumentTabs({ count: 8, current: 7, width: 0 })).toEqual({ compact: false, shown: [0, 1, 2, 3, 4, 5, 6, 7], rest: [] });
   });
 });

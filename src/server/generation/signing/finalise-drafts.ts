@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/labels/end-sentence";
 import type { Ctx } from "@/lib/ctx/types";
 import { AppError } from "@/lib/errors";
 import { joinNames } from "@/lib/labels/join-names";
@@ -18,7 +19,7 @@ export async function finaliseDrafts(ctx: Ctx, documents: readonly Pick<BatchDoc
     } catch (err) {
       if (!(err instanceof AppError)) logUnexpectedError("finalising a document for its envelope", err);
       const why = err instanceof AppError ? err.message : title + " could not be finalised.";
-      const already = done.length === 0 ? "" : " Already finalised: " + joinNames(done) + ".";
+      const already = done.length === 0 ? "" : endSentence(" Already finalised: " + joinNames(done));
       throw new EnvelopeStop("unfinished", why + already + " There is no envelope yet. Check " + title + ", then try again.", [id]);
     }
     done.push(title);

@@ -77,14 +77,18 @@ describe.skipIf(!existsSync(chromePath()))("The date of an agreement in Generate
     expect(await result()).toContain("with effect from 1 Feb 2027.");
   }, 180_000);
 
-  it("a code typed over the UEN stands in the bar, and its line leads to the box", async () => {
+  it("a code typed over the UEN stands at its box, or in the bar once its group is folded, and the line in the bar leads to the box", async () => {
     await begin();
     // The values of the record stand in a group that is closed.
     await now.page.evaluate((box) => document.querySelector(box)!.closest("details")?.setAttribute("open", ""), kit.box("company.uen"));
     await kit.fill("company.uen", "{{> zz-bank}}");
     await quiet();
-    expect(await stop()).toContain("would print as it stands");
-    await now.page.click(".gen-stop .live-link");
+    expect(await stop()).toBe("Still to settle here: UEN.");
+    expect(await kit.said()).toContain("would print as it stands");
+    await now.page.evaluate((box) => document.querySelector(box)!.closest("details")!.removeAttribute("open"), kit.box("company.uen"));
+    await kit.wait(200);
+    expect(await kit.said()).toContain("would print as it stands");
+    await now.page.click(".gen-nav .gen-stop .live-link");
     await kit.wait(600);
     expect(await now.page.evaluate(() => document.activeElement?.closest("[data-live-key]")?.getAttribute("data-live-key"))).toBe("company.uen");
     await kit.fill("company.uen", "ZZ1");

@@ -13,7 +13,7 @@ export function documentProblems(state: Pick<WizardState, "own" | "masterValues"
   const one = company.documents.find(({ templateId }) => templateId === at.templateId);
   const asked = one ? splitCompanyQuestions(one.specs).shared.filter(({ key }) => documentAsks(one, key)) : [];
   return {
-    ...(one ? codeProblems(one.live.state, company.lists) : {}),
+    ...(one ? codeProblems(one.live, company.lists) : {}),
     ...Object.fromEntries(company.problems.flatMap(({ key, message, gone, templateId }) => (key && !gone && (templateId ?? at.templateId) === at.templateId ? [[key, message]] : []))),
     ...masterValueProblems(asked, { ...state.masterValues, ...ownAnswers(state.own, at).masterValues }),
   };

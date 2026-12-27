@@ -19,8 +19,8 @@ export interface DocumentTabsProps {
   onSelect: (id: string) => void;
 }
 
-// The documents of a batch or an envelope as tabs joined to the panel below: green with a check mark once complete. Up to three have two lines; more, or a narrow strip, are one low line, and what
-// does not fit is behind "+N" (fitDocumentTabs). Names are cut with an ellipsis and whole in the title; the arrow keys, Home and End go through all documents, also those behind "+N".
+// The documents of a batch or an envelope as tabs joined to the panel below: green with a check mark once complete. They share the width there is. While each has the room, they have
+// their whole name, on up to three lines; else they are low, with only the name of the chosen one whole, and what does not fit is behind "+N" (fitDocumentTabs). A name that is cut is whole in the title; the arrow keys, Home and End go through all documents, also those behind "+N".
 export function DocumentTabs({ documents, current, panelId, onSelect }: DocumentTabsProps) {
   const strip = useRef<HTMLDivElement>(null);
   const chosen = useRef<HTMLButtonElement>(null);

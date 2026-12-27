@@ -9,7 +9,8 @@ import { makeGenerateFixture } from "./make-generate-fixture";
 
 // Generate documents in a real Chrome for the tests of one file, with a workspace of its own for each test (makeGenerateFixture) and what a person does there. now: the page, the person (ctx, which a test
 // may change) and the workspace of the running test; failures: what the page threw.
-export function generateBrowserKit(label: string) {
+// isFramed: in the frame of the app.
+export function generateBrowserKit(label: string, isFramed = false) {
   let browser: Browser;
   const now = {} as { page: Page; screen: GenerateScreen; t: Awaited<ReturnType<typeof makeGenerateFixture>>; ctx: Ctx };
   const workspaces: string[] = [];
@@ -19,7 +20,7 @@ export function generateBrowserKit(label: string) {
     page.on("dialog", (dialog) => void dialog.accept());
     page.on("pageerror", (error) => failures.push(String(error)));
     await page.setViewport({ width: 1440, height: 1000 });
-    return { page, screen: await openGenerateScreen(page, () => now.ctx) };
+    return { page, screen: await openGenerateScreen(page, () => now.ctx, isFramed) };
   };
 
   beforeAll(async () => {

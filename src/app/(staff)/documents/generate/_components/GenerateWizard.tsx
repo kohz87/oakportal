@@ -10,13 +10,13 @@ import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import type { GoneTemplate } from "@/lib/templates/gone/gone-templates-text";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { batchCountText } from "../_lib/batch-count-text";
+import { batchStateOf } from "../_lib/batch-state-of";
 import { beforeGenerateText } from "../_lib/before-generate-text";
 import { chooseTemplates } from "../_lib/choose-templates";
 import { companyLimitProblem } from "../_lib/company-limit-problem";
 import { batchAddress } from "../_lib/batch-address";
 import type { DocumentAt } from "../_lib/document-at";
 import type { DocumentPlace, SoughtPlace } from "../_lib/document-place";
-import { documentOpen } from "../_lib/document-open";
 import type { DraftClash } from "../_lib/draft-clash-result";
 import { envelopeHref } from "../_lib/envelope-href";
 import { lostWith } from "../_lib/lost-with";
@@ -48,6 +48,7 @@ import { FillStep } from "./FillStep";
 import { RemoveWordingDialog } from "./RemoveWordingDialog";
 import { WizardCompanyStep } from "./WizardCompanyStep";
 import { SetupNotice } from "./SetupNotice";
+import { StopLine } from "./StopLine";
 import { WizardNav, type WizardNavProps } from "./WizardNav";
 import { WizardStop } from "./WizardStop";
 import { WizardTemplateStep } from "./WizardTemplateStep";
@@ -315,18 +316,18 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         },
       };
     }
-    // All that stands in the way is said in the bar, and nowhere else: first what the last press of Generate was answered with, then what the page knows itself.
-    const { reason, stop, blocks } = whatStops({ told, blockers: setupBlockers(state, documents.companies, { company: companyName, template: templateName }), isClashed: clash !== null, isBusy: busy, companies: state.companyIds.map(companyName) });
+    // All that stands in the way is said in the bar: first what the last press of Generate was answered with, then what the page knows itself.
+    const { reason, stop, blocks } = whatStops({ told, blockers: setupBlockers(state, documents.companies, { company: companyName, template: templateName }), isClashed: clash !== null, isBusy: busy, companies: state.companyIds.map(companyName), at });
     const to = stop?.to;
+    const why = stop && { stop, area: areaRef, onGo: to ? () => goToPlace(to) : undefined };
     const all = state.companyIds.flatMap((companyId) => state.templateIds.map((templateId) => ({ companyId, templateId })));
-    const open = all.flatMap((one) => documentOpen(state, documents.companies[one.companyId], one) ?? []);
     return {
-      main: <FillStep at={at} onAt={show} sought={sought} onGo={goToPlace} onStartAgreement={onStartAgreement} state={state} latest={latest} change={change} documents={documents} templateName={templateName} companyName={companyName} userId={userId} busy={busy} />,
+      main: <FillStep at={at} onAt={show} sought={sought} onGo={goToPlace} onStartAgreement={onStartAgreement} state={state} latest={latest} change={change} documents={documents} templateName={templateName} companyName={companyName} userId={userId} busy={busy} reason={why && <StopLine {...why} />} />,
       nav: {
         onBack: busy ? undefined : back,
         reason,
-        stop: stop && { said: <WizardStop text={stop.text} short={stop.short} more={stop.more} onGo={to ? () => goToPlace(to) : undefined} alert={stop.isTold} />, blocks },
-        info: busy ? "Checking everything once more…" : beforeGenerateText({ documents: count, open, unopened: all.filter((one) => documents.viewOf(one).view === "new").length }),
+        stop: stop && { said: <WizardStop {...why!} />, blocks },
+        info: busy ? "Checking everything once more…" : beforeGenerateText(all.map(batchStateOf(state, documents, at))),
         primary: { label: busy ? "Checking…" : "Generate", shortLabel: busy ? "Checking…" : "Generate", onClick: () => void batch.create(), disabled: busy },
       },
     };
@@ -341,7 +342,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         back={state.step === 1 ? "/documents/generated" : undefined}
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"
-        subtitle={made ? undefined : state.step === 1 ? "Choose the documents" : state.step === 2 ? "Choose who they are for" : (state.companyIds.length === 1 ? companyName(state.companyIds[0]!).replace(/\.?$/, ". ") : "") + "Fill in the documents as they will be, and change any wording."}
+        subtitle={made ? undefined : state.step === 1 ? "Choose the documents" : state.step === 2 ? "Choose who they are for" : state.companyIds.length === 1 ? companyName(state.companyIds[0]!) : undefined}
       />
       <div className="steps-line">
         <Stepper steps={steps} current={state.step} onStep={(step) => goTo(step as WizardState["step"])} />

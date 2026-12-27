@@ -5,7 +5,7 @@ import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { beforeGenerateText } from "./before-generate-text";
-import { documentOpen } from "./document-open";
+import { documentState } from "./document-state";
 import { documentToDo } from "./document-to-do";
 import { nextWithBlanks } from "./next-with-blanks";
 import type { OpenedCompany } from "./setup-types";
@@ -42,19 +42,14 @@ it("the tab, the pill, the next document and the bar say the same of every docum
       const company = { specs: [], problems: made.flatMap(({ problems }) => problems), documents: made.map(({ document }) => document) } as unknown as OpenedCompany;
       const state = { own: {}, masterValues: {}, companyIds: ["c"], templateIds: made.map(({ document }) => document.templateId) };
       const each = state.templateIds.map((templateId) => ({ companyId: "c", templateId }));
-      const open = each.map((at) => documentOpen(state, company, at)!);
       each.forEach((at, i) => {
         const isOpen = Object.values(all[i]!).some(Boolean);
         expect((documentToDo(state, company, at) ?? 0) > 0).toBe(isOpen);
         const others = all.some((one, other) => other !== i && Object.values(one).some(Boolean));
         expect(nextWithBlanks(state, { c: company }, at) !== null).toBe(others);
       });
-      const text = beforeGenerateText({ documents: each.length, open, unopened: 0 });
-      expect(text.includes("complete")).toBe(all.every((one) => !Object.values(one).some(Boolean)));
-      // One count of all that is open: only blanks are filled in, the rest is settled.
-      const count = open.reduce((sum, one) => sum + one.blanks + one.deadRefs + one.needs.length, 0);
-      const isSettled = all.some(({ ref, headline, nobody, told }) => ref || headline || nobody || told);
-      if (count > 0) expect(text).toBe(count + (isSettled ? " to settle" : " to fill in"));
+      const states = each.map((at) => documentState({ state, company, at, view: "seen" }));
+      expect(beforeGenerateText(states).includes("complete")).toBe(all.every((one) => !Object.values(one).some(Boolean)));
     }),
   );
 });

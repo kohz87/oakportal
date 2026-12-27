@@ -567,6 +567,8 @@ src/lib/labels/channel-label.test.ts — Tests for channel-label
 src/lib/labels/channel-label.ts — Readable label for a communication channel key
 src/lib/labels/direction-label.test.ts — Tests for direction-label
 src/lib/labels/direction-label.ts — Readable label for a communication direction key
+src/lib/labels/end-sentence.ts — A text with a full stop at its end, and never two after a name such as "Pte. Ltd."
+src/lib/labels/end-sentence.test.ts — Tests that a sentence ending in a company's name has one full stop
 src/lib/labels/date-text.test.ts — Tests for date-text
 src/lib/labels/date-text.ts — Date as "25 Nov 2026", or "Not set" when missing
 src/lib/labels/envelope-reference.ts — short staff reference from the envelope id
@@ -1713,6 +1715,7 @@ src/lib/live-doc/sections/follow-parts.ts — The document somebody wrote in (mi
 src/lib/live-doc/text-section-attrs.ts — The settings of the sections in a text, in order
 src/lib/live-doc/live-field-names.ts — What a live document calls these fields, by key, as far as it says so itself
 src/lib/live-doc/list-code-answers.ts — The answers and people's details of a document that hold a code, with what they are called
+src/lib/live-doc/asked-code-answers.ts — Those of the answers with a code that a section which is on asks for now
 src/lib/live-doc/live-item-specs.ts — What a live document asks about each person of its lists, by the fields made in its template, as the questions asked once are given
 src/lib/own-value.ts — What a record holds under a name that somebody chose, such as the key of a field; undefined for what every object only inherits ("constructor")
 src/lib/live-doc/chosen-sections.ts — The sections a person ticks: every one but people's copies

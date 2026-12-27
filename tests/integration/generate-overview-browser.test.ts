@@ -29,6 +29,11 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     await makeMembership(user.id, now.t.ws.id, role.id);
     now.ctx = personCtx(user.id, now.t.ws.id, role.id);
   };
+  // What another test left open is remembered in this browser.
+  const untouched = async () => {
+    await now.screen.open();
+    await now.page.evaluate(() => localStorage.clear());
+  };
   const stop = () => now.page.evaluate(() => document.querySelector<HTMLElement>(".gen-nav .gen-stop")?.innerText ?? null);
   const shownAt = () => now.page.evaluate(() => ({ company: document.querySelector<HTMLSelectElement>('select[aria-label="Company"]')?.value, tab: document.querySelector<HTMLElement>(".doc-tabs [aria-selected=true]")?.innerText }));
 
@@ -47,7 +52,7 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     await button("Next: fill in and edit");
     await quiet();
     for (const { id } of [first, second]) {
-      await now.page.click(".gen-stop .live-link");
+      await now.page.click(".gen-nav .gen-stop .live-link");
       await wait(600);
       const at = await shownAt();
       expect([at.company, at.tab]).toEqual([id, expect.stringContaining("corporate secretary")]);
@@ -95,6 +100,7 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     expect(await now.page.$$eval(".check-names .btn", (all) => all.length)).toBe(2);
     await button("Next: fill in and edit");
     await quiet();
+    if ((await now.page.$(".ov-cell")) === null) await now.page.click(".overview-fold");
     await now.page.evaluate((name) => document.querySelector<HTMLElement>('.overview [aria-label*="Services letter"][aria-label*="' + name + '"]')!.click(), second.name);
     await quiet();
     await button("Start an agreement");
@@ -134,13 +140,14 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
   it("at 200% the bar says its line whole, nothing runs over sideways, and the cursor stays above the bar", async () => {
     const paper = await secretary();
     await now.page.setViewport({ width: 720, height: 600 });
+    await untouched();
     await start([now.t.letter, paper], now.t.companies);
     const cut = await now.page.$$eval(".gen-nav :is(.gen-stop span,.floatbar-hint,.live-link)", (all) => all.filter((one) => one.scrollHeight > one.clientHeight + 1 && getComputedStyle(one).display !== "inline").length);
     expect(cut).toBe(0);
     expect(await now.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // It starts folded in a window like this.
     expect(await now.page.$$eval(".ov-cell", (all) => all.length)).toBe(0);
-    await now.page.click(".overview > summary");
+    await now.page.click(".overview-fold");
     await wait();
     // A table or a list, whichever has the room, and one of the two only.
     expect(await now.page.$$eval(".overview :is(.ov-table,.ov-list)", (all) => all.filter((one) => one.getClientRects().length > 0).length)).toBe(1);
@@ -153,7 +160,7 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     await wait(300);
     const [cursor, bar] = await now.page.evaluate(() => [getSelection()!.getRangeAt(0).getBoundingClientRect().bottom, document.querySelector(".gen-nav")!.getBoundingClientRect().top]);
     expect(cursor!).toBeLessThanOrEqual(bar!);
-    await now.page.click(".gen-stop .live-link");
+    await now.page.click(".gen-nav .gen-stop .live-link");
     await wait(700);
     const focus = await now.page.evaluate(() => ({ list: document.activeElement?.closest("[data-live-list]") !== null, bottom: document.activeElement!.getBoundingClientRect().bottom, bar: document.querySelector(".gen-nav")!.getBoundingClientRect().top }));
     expect(focus.list).toBe(true);
@@ -234,12 +241,12 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     const more = [];
     for (let i = 1; i <= 5; i += 1) more.push(await now.t.company("ZZ UX TEST Company " + i + " Pte. Ltd."));
     await start([now.t.letter, now.t.consent], [...now.t.companies, ...more]);
-    const look = () => now.page.evaluate(() => ({ cells: document.querySelectorAll(".ov-cell").length, stops: [...document.querySelectorAll<HTMLElement>(".ov-cell")].filter((one) => one.tabIndex === 0).length, line: document.querySelector<HTMLElement>(".overview > summary")!.innerText.replace(/\s+/g, " "), top: document.querySelector(".tpl-paper")!.getBoundingClientRect().top + scrollY }));
+    const look = () => now.page.evaluate(() => ({ cells: document.querySelectorAll(".ov-cell").length, stops: [...document.querySelectorAll<HTMLElement>(".ov-cell")].filter((one) => one.tabIndex === 0).length, line: document.querySelector<HTMLElement>(".overview-line")!.innerText.replace(/\s+/g, " "), top: document.querySelector(".tpl-paper")!.getBoundingClientRect().top + scrollY }));
     const folded = await look();
     expect(folded.cells).toBe(0);
     expect(folded.line).toContain("14 documents");
     expect(folded.top).toBeLessThan(700);
-    await now.page.click(".overview > summary");
+    await now.page.click(".overview-fold");
     await wait();
     expect(await look()).toMatchObject({ cells: 14, stops: 1 });
     // Its name is the heading's.
@@ -257,7 +264,9 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
   }, 180_000);
 
   it("Back and Next again does not jump once more to a place somebody asked for before", async () => {
+    await untouched();
     await start([now.t.letter, now.t.resolution], now.t.companies);
+    await now.page.click(".overview-fold");
     await now.page.evaluate(() => document.querySelectorAll<HTMLElement>(".ov-cell")[1]!.click());
     await quiet();
     await button("Back");
@@ -270,9 +279,7 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
   it("an overview that would push the paper off the first screen starts folded: from four companies on, and as a long list", async () => {
     const more = [await now.t.company("ZZ UX TEST Third Pte. Ltd."), await now.t.company("ZZ UX TEST Fourth Pte. Ltd.")];
     const look = () => now.page.evaluate(() => ({ cells: document.querySelectorAll(".ov-cell").length, top: document.querySelector(".tpl-paper")!.getBoundingClientRect().top + scrollY }));
-    // What another test left open is remembered in this browser.
-    await now.screen.open();
-    await now.page.evaluate(() => localStorage.clear());
+    await untouched();
     await start([now.t.letter], [...now.t.companies, ...more]);
     const four = await look();
     expect(four.cells).toBe(0);
@@ -280,11 +287,13 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     await now.page.setViewport({ width: 1000, height: 800 });
     await start([now.t.letter, now.t.consent, now.t.resolution, now.t.word], [now.t.companies[0]!, now.t.companies[1]!]);
     expect((await look()).cells).toBe(0);
-    await now.page.setViewport({ width: 1440, height: 900 });
-    await start([now.t.letter, now.t.consent], [...now.t.companies, more[0]!]);
-    const three = await look();
-    expect(three.cells).toBe(6);
-    expect(three.top).toBeLessThan(900);
+    for (const [height, cells] of [[900, 0], [1400, 6]] as const) {
+      await now.page.setViewport({ width: 1440, height });
+      await start([now.t.letter, now.t.consent], [...now.t.companies, more[0]!]);
+      const three = await look();
+      expect(three.cells).toBe(cells);
+      expect(three.top).toBeLessThan(height - 250);
+    }
   }, 180_000);
 
   it("in a low window the bar is one row over the dock, says its reason in few words that are not cut, and leaves the paper more than half of the window", async () => {
@@ -305,9 +314,10 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
         return { rows: new Set(buttons).size, said: texts.map((one) => one.innerText), cut: texts.some((one) => one.scrollWidth > one.clientWidth + 1 || one.scrollHeight > one.clientHeight + 1), over: texts.some((one) => one.getBoundingClientRect().right > at(".gen-nav .floatbar-end").left), foot: innerHeight - at(".gen-nav").bottom - (isLow ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h")) : 0), free: (at(".gen-nav").top - Math.max(0, at(".tpl-toolbar").bottom)) / innerHeight, wide: document.documentElement.scrollWidth <= innerWidth };
       });
       expect(seen.rows).toBe(1);
-      expect(seen.said).toEqual([expect.stringMatching(/: Corporate secretary to be appointed and 1 more$/), expect.stringMatching(/to settle/)]);
+      expect(seen.said).toEqual([expect.stringMatching(/: Corporate secretary to be appointed and 1 more$/), expect.stringMatching(/^Documents: 4 to fill in$/)]);
       expect([seen.cut, seen.over, seen.wide]).toEqual([false, false, true]);
-      expect(seen.foot).toBeLessThanOrEqual(16);
+      // A part of a pixel is the scroll position, which is whole.
+      expect(seen.foot).toBeLessThan(17);
       expect(seen.free).toBeGreaterThan(0.5);
     }
   }, 180_000);

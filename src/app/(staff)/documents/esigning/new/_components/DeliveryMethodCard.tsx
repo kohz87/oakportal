@@ -1,5 +1,6 @@
 "use client";
 
+import { endSentence } from "@/lib/labels/end-sentence";
 import { Card, Field, SegmentedControl, TextArea, TextInput } from "@/components/ui";
 import { linkModeEmails } from "../_lib/link-mode-emails";
 import type { DeliveryChoice, WizardDelivery } from "../_lib/wizard-types";
@@ -60,7 +61,7 @@ export function DeliveryMethodCard({ delivery, signers, copyCount, senderMailed,
           <p className="foot-note">Every signer needs an email address.</p>
           {signersWithoutEmail.length > 0 ? (
             <p className="foot-note esg-amber">
-              {"No email for " + signersWithoutEmail.join(", ") + ". Add it on the signers step before sending."}
+              {endSentence("No email for " + signersWithoutEmail.join(", ")) + " Add it on the signers step before sending."}
             </p>
           ) : null}
           <Field label="Subject">

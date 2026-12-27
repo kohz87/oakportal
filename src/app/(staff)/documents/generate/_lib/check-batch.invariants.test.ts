@@ -71,12 +71,26 @@ it("Generate is never off without a reason in the bar, and names a company short
   const stop = fc.record({ text: fc.constantFrom("ZZ Kopi Pte. Ltd. has no service agreement yet.", "ZZ Kite Pte. Ltd.: choose who."), to: fc.constant(null) });
   fc.assert(
     fc.property(fc.option(stop), fc.array(stop, { maxLength: 4 }), fc.boolean(), fc.boolean(), (told, blockers, isClashed, isBusy) => {
-      const is = whatStops({ told, blockers, isClashed, isBusy, companies: ["ZZ Kopi Pte. Ltd.", "ZZ Kite Pte. Ltd."] });
+      const is = whatStops({ told, blockers, isClashed, isBusy, companies: ["ZZ Kopi Pte. Ltd.", "ZZ Kite Pte. Ltd."], at: { companyId: "a", templateId: "t" } });
       if (is.blocks) expect(is.stop?.text).toBeTruthy();
       if (!isBusy) expect(is.stop === null).toBe(told === null && blockers.length === 0);
       expect(is.stop?.text ?? "").not.toContain("Pte. Ltd.");
     }),
   );
-  const two = whatStops({ told: null, blockers: [{ text: "ZZ Kopi Pte. Ltd.: choose who.", to: null }], isClashed: false, isBusy: false, companies: ["ZZ Kopi Pte. Ltd.", "ZZ Kopi LLP"] });
+  const two = whatStops({ told: null, blockers: [{ text: "ZZ Kopi Pte. Ltd.: choose who.", to: null }], isClashed: false, isBusy: false, companies: ["ZZ Kopi Pte. Ltd.", "ZZ Kopi LLP"], at: { companyId: "a", templateId: "t" } });
   expect(two.stop!.text).toContain(two.stop!.text.includes("Pte. Ltd.") ? "ZZ Kopi Pte. Ltd." : "ZZ Kopi");
+});
+
+// Regression, 28 Dec 2026: "Choose who to list under ..." stood in the bar, in the line over the text and under its list at once. Then the bar had only its few words where the sentence was folded away.
+it("the whole sentence is always there to say, and few words for it only while its document is on the screen", () => {
+  const blocker = { text: "Choose who to list under Contacts for ZZ Kopi.", short: "Contacts", here: "Still to settle here: Contacts", said: "Choose who", to: { companyId: "a", templateId: "t", key: "contacts" } };
+  const at = fc.record({ companyId: fc.constantFrom("a", "b"), templateId: fc.constantFrom("t", "u") });
+  fc.assert(
+    fc.property(at, fc.boolean(), (shown, isTold) => {
+      const stop = whatStops({ told: isTold ? blocker : null, blockers: [blocker], isClashed: false, isBusy: false, companies: ["ZZ Kopi Pte. Ltd."], at: shown }).stop!;
+      expect(stop.text).toBe(blocker.text);
+      const isHere = shown.companyId === "a" && shown.templateId === "t";
+      expect([stop.here, stop.said, stop.short]).toEqual(isHere ? ["Still to settle here: Contacts.", "Choose who", "To settle: Contacts"] : [undefined, undefined, "Contacts"]);
+    }),
+  );
 });

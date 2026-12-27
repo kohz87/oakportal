@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/labels/end-sentence";
 // Flags a person should see before accepting. They are stored in Proposal.changes.flags.
 export function buildBizfileFlags(input: {
   extractedUen: string | null;
@@ -11,7 +12,7 @@ export function buildBizfileFlags(input: {
     );
   }
   if (input.otherCompanyName) {
-    flags.push("This UEN is already on another company in this workspace: " + input.otherCompanyName + ". Possible duplicate.");
+    flags.push(endSentence("This UEN is already on another company in this workspace: " + input.otherCompanyName) + " Possible duplicate.");
   }
   return flags;
 }

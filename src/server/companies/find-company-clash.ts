@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/labels/end-sentence";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 
@@ -7,7 +8,7 @@ export async function findCompanyClash(ctx: Ctx, input: { uen: string; name: str
   const scoped = getScopedDb(ctx);
   const sameUen = await scoped.company.findFirst({ where: { uen: input.uen }, select: { name: true, deletedAt: true } });
   if (sameUen?.deletedAt) return "A company with this UEN is in the recycle bin. A person can restore it.";
-  if (sameUen) return "A company with this UEN already exists: " + sameUen.name + ".";
+  if (sameUen) return endSentence("A company with this UEN already exists: " + sameUen.name);
   const name = input.name.trim();
   const sameName = await scoped.company.findFirst({
     where: { deletedAt: null, name: { equals: name, mode: "insensitive" } },

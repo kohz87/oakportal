@@ -26,6 +26,8 @@ export const wizardStateSchema = z.object({
   // The answers for one document only, the documents somebody wrote in, and the version of each template they were read from.
   own: ownAnswersSchema.default({}),
   wording: keptWordingSchema.default({}),
+  // A few letters for each document that was on the screen, by company then template (document-trace.ts).
+  seen: z.record(z.string().max(64), z.record(z.string().max(64), z.string().max(16))).default({}),
   versions: z.record(z.string().max(64), z.number().int().min(1).max(2_147_483_647)).default({}),
   // Names this batch, so that a copy of its page cannot make its documents and envelopes a second time.
   sendKey: z.string().max(80).optional(),

@@ -50,7 +50,9 @@ describe("GenerateWizard", () => {
     for (const canSend of [true, false]) {
       const html = page({ step: 3, steps: 3, of: [2, 3], canSend });
       expect(html).toContain('class="btn p" aria-label="Generate"');
-      expect(html).toContain("6 not opened");
+      // None is read yet: the bar says so, in the words of the overview.
+      expect(html).toContain("6 documents: 6 being checked");
+      expect(html).toContain(">Documents: 6 being checked<");
       expect(html).not.toMatch(/signing/i);
     }
   });

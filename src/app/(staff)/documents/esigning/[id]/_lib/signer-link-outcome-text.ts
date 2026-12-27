@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/labels/end-sentence";
 import type { SignerLinkDelivery } from "@/server/esigning/deliver-signer-link";
 
 // The line under the fix-email dialog or a row's action, for one delivery. Never says "sent" unless the mail went out, and offers a
@@ -41,7 +42,7 @@ export function signerLinkOutcomeText(result: SignerLinkDelivery & { changed: bo
         };
       }
       return {
-        message: saved + "No email is sent for " + result.name + "." + dead + " Copy the link and send it yourself.",
+        message: saved + endSentence("No email is sent for " + result.name) + dead + " Copy the link and send it yourself.",
         warning: result.oldLinkDead,
         copy,
       };

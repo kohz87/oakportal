@@ -1,5 +1,6 @@
 "use client";
 
+import { endSentence } from "@/lib/labels/end-sentence";
 import { useMenuConfirm } from "../../_shared/use-menu-confirm";
 import { unlinkContactAction } from "../actions/unlink-contact-action";
 
@@ -22,7 +23,7 @@ export function UnlinkCompanyButton({ contactId, companyId, relationship, name }
       onClick={() =>
         ask({
           title: "Unlink this company?",
-          body: <p>{"This contact is no longer linked to " + text + ". Any other roles they hold at the company stay. The change is kept in the audit history."}</p>,
+          body: <p>{endSentence("This contact is no longer linked to " + text) + " Any other roles they hold at the company stay. The change is kept in the audit history."}</p>,
           confirmLabel: "Unlink",
           successToast: "Link ended",
           run: async () => {

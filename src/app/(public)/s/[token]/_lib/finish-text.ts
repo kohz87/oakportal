@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/labels/end-sentence";
 import type { FinishPhase } from "@/server/esigning/public/load-signer-finish";
 
 export interface FinishTextInput {
@@ -23,7 +24,7 @@ export function finishText(input: FinishTextInput): { others: string; next: stri
         others,
         next: input.copyByEmail
           ? "We will email you a copy when everyone has signed."
-          : "To get a copy once everyone has signed, come back to this link or ask " + who + ".",
+          : endSentence("To get a copy once everyone has signed, come back to this link or ask " + who),
       };
     case "preparing":
       return {
