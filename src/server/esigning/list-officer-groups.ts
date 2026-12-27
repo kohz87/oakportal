@@ -17,7 +17,7 @@ export async function listOfficerGroups(ctx: Ctx, companyId: string): Promise<st
   const officers = await db.companyOfficer.findMany({
     where: { companyId, ...inOfficeWhere() },
     orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { id: true, name: true, role: true, contactId: true, idNumberHash: true, idNumberLast4: true },
+    select: { id: true, name: true, role: true, contactId: true, idNumberHash: true, idNumberPrefix: true, idNumberLast4: true },
   });
   const inOrder = [...officers].sort((a, b) => compareOfficerRole(a.role, b.role));
   return groupSamePerson(await withPersonKeys(db, inOrder))

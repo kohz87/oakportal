@@ -28,6 +28,7 @@ describe("loadAgreementEnvelope", () => {
     getScopedDb.mockReturnValueOnce({
       esigningEnvelopeDocument: { findMany: async () => [{ envelopeId: "e1" }] },
       esigningEnvelope: { findMany: async () => [{ id: "e1", title: "Letter", status: "SENT", deliveryMethod: "SHARE_LINK", expiresAt: null, completedAt: null, createdAt: new Date() }] },
+      serviceAgreement: { findFirst: async () => null },
       esigningEnvelopeRecipient: { findMany: async () => [{ ...signer, accessTokenEncrypted: "made-up-cipher" }] },
       esigningEnvelopeEvent: { findMany: async () => [{ action: "EMAIL_FAILED", recipientId: "r1", metadata: null }] },
     } as never);

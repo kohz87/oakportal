@@ -8,7 +8,7 @@ type Known = { numberKey: string | null; contactName: string | null; contactNumb
 // no key goes to the browser.
 export async function withPersonKeys<T extends Stored>(db: Pick<ScopedTx, "contact">, records: readonly T[]): Promise<(Omit<T, keyof StoredNumber> & Known)[]> {
   const ids = [...new Set(records.flatMap(({ contactId }) => contactId ?? []))];
-  const contacts = ids.length === 0 ? [] : await db.contact.findMany({ where: { id: { in: ids } }, select: { id: true, fullName: true, idNumberHash: true, idNumberLast4: true } });
+  const contacts = ids.length === 0 ? [] : await db.contact.findMany({ where: { id: { in: ids } }, select: { id: true, fullName: true, idNumberHash: true, idNumberPrefix: true, idNumberLast4: true } });
   const known = new Map(contacts.map(({ id, fullName, ...stored }) => [id, { contactName: fullName, contactNumberKey: idNumberKey(stored) }]));
-  return records.map(({ idNumberHash, idNumberLast4, ...record }) => ({ ...record, numberKey: idNumberKey({ idNumberHash, idNumberLast4 }), ...(known.get(record.contactId ?? "") ?? { contactName: null, contactNumberKey: null }) }));
+  return records.map(({ idNumberHash, idNumberPrefix, idNumberLast4, ...record }) => ({ ...record, numberKey: idNumberKey({ idNumberHash, idNumberPrefix, idNumberLast4 }), ...(known.get(record.contactId ?? "") ?? { contactName: null, contactNumberKey: null }) }));
 }

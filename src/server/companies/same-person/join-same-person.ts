@@ -19,8 +19,8 @@ const joinSchema = z.object({ companyId: z.string().min(1).max(100), keys: z.tup
 
 const REFUSED: Record<NotOnePerson, string> = {
   name: "These two have different names, so nothing was changed.",
-  number: "Their ID numbers differ, so they are recorded as two people. If one number is wrong, correct it on the company's page first.",
-  nationality: "Their nationalities differ, so they are recorded as two people. If one is wrong, correct it on the company's page first.",
+  number: "Their ID numbers are not the same, so they are two people.",
+  nationality: "Their nationalities differ, so they are recorded as two people.",
   kind: "One of them is recorded as a company and the other as a person, so nothing was changed.",
   contacts: "Each has a contact of their own. Merge the two contacts in Contacts instead.",
 };

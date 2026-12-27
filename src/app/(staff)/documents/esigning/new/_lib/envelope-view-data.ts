@@ -67,4 +67,6 @@ export interface EnvelopeViewData {
   recipients: EnvelopeViewRecipient[];
   fields: EnvelopeViewField[];
   delivery: EnvelopeViewDelivery;
+  /** Signers who are two people now (listPartedSigners). */
+  partedSigners?: string[];
 }

@@ -11,6 +11,8 @@ export type AgreementEnvelopeView = {
   completedAt: string | null;
   deliveryMethod: string;
   signers: { id: string; name: string; status: string; viewedAt: Date | null; linkAvailable: boolean }[];
+  /** The agreement knows an empty envelope instead, left by an earlier press, so signing this one would not activate it: "Prepare for signing" puts that right. */
+  isLost: boolean;
   /** The mail trail, so the card can tell who no email reached. */
   events: ({ action: string; recipientId: string | null } & ReturnType<typeof eventMailOutcome>)[];
 };
@@ -31,6 +33,10 @@ export async function loadAgreementEnvelope(ctx: Ctx, generatedDocumentId: strin
   });
   const envelope = envelopes.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
   if (!envelope) return null;
+  const status = effectiveEnvelopeStatus(envelope, new Date());
+  const agreement = ["DRAFT", "SENT", "IN_PROGRESS"].includes(status) ? await scoped.serviceAgreement.findFirst({ where: { generatedDocumentId, status: "DRAFT" }, select: { signingEnvelopeId: true } }) : null;
+  const known = agreement?.signingEnvelopeId ?? envelope.id;
+  const isLost = known !== envelope.id && (await scoped.esigningEnvelopeDocument.count({ where: { envelopeId: known } })) === 0;
   const signers = await scoped.esigningEnvelopeRecipient.findMany({
     where: { envelopeId: envelope.id, removedAt: null, type: "SIGNER" },
     select: { id: true, name: true, status: true, viewedAt: true, accessTokenEncrypted: true },
@@ -44,7 +50,8 @@ export async function loadAgreementEnvelope(ctx: Ctx, generatedDocumentId: strin
   return {
     id: envelope.id,
     title: envelope.title,
-    status: effectiveEnvelopeStatus(envelope, new Date()),
+    status,
+    isLost,
     completedAt: envelope.completedAt?.toISOString() ?? null,
     deliveryMethod: envelope.deliveryMethod,
     // Only whether a link exists leaves the server, never the stored token.

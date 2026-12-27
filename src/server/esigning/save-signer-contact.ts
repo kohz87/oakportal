@@ -66,7 +66,7 @@ export async function saveSignerContact(ctx: Ctx, input: unknown): Promise<Signe
       const current = await tx.companyOfficer.findMany({
         where: { companyId: found.companyId, ...inOfficeWhere() },
         orderBy: [{ name: "asc" }, { id: "asc" }],
-        select: { id: true, companyId: true, name: true, role: true, contactId: true, idNumberHash: true, idNumberLast4: true },
+        select: { id: true, companyId: true, name: true, role: true, contactId: true, idNumberHash: true, idNumberPrefix: true, idNumberLast4: true },
       });
       const inOrder = current.sort((a, b) => compareOfficerRole(a.role, b.role));
       const person = groupSamePerson(await withPersonKeys(tx, inOrder)).find((group) => group.some((officer) => officer.id === found.id)) ?? [];

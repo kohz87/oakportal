@@ -76,7 +76,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       {view.status === "DRAFT" ? <AgreementDraftEditor view={view} choices={choices} /> : <AgreementItemsCard view={view} />}
       <div className="grid min-340">
         <AgreementLetterCard view={view} documents={documents} />
-        <AgreementSigningCard view={view} envelope={envelope} />
+        <AgreementSigningCard view={view} envelope={envelope} documents={documents} />
       </div>
     </>
   );

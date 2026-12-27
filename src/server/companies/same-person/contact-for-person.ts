@@ -1,23 +1,23 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { isSameName } from "@/lib/contacts/is-same-name";
 import { mapNationalityToCountry } from "@/lib/contacts/map-nationality-to-country";
 import type { PersonEntry } from "@/lib/contacts/same-person/person-entry";
 import type { ScopedTx } from "@/lib/db/scoped-types";
 import { ConflictError, PermissionError } from "@/lib/errors";
-import { canonicalText } from "@/server/contacts/canonical-text";
 import { idNumberKey } from "@/server/contacts/id-number-key";
 import { idTypeApplies } from "@/server/contacts/id-type-applies";
 import { createContactSchema } from "@/server/contacts/schemas";
 import { writeContactRow } from "@/server/contacts/write-contact-row";
 
-// The contact of a person whose posts and holdings have none: the one that has their number and name already, else one made from what the entries hold. Inside the caller's transaction. A number that another contact has under another name is
+// The contact of a person whose posts and holdings have none: the one that has their number and name (isSameName) already, else one made from what the entries hold. Inside the caller's transaction. A number that another contact has under another name is
 // refused, for one number under two names joins nobody. The stored columns of the number are taken over as they are, without decrypting. mayMakeContact is asked before the transaction, which holds the only connection it needs.
 export async function contactForPerson(tx: ScopedTx, ctx: Ctx, entries: readonly PersonEntry[], mayMakeContact: boolean): Promise<{ id: string; fullName: string; isMade: boolean }> {
   const { name } = entries[0]!;
-  const numberKey = entries.find((entry) => entry.numberKey)?.numberKey ?? null;
+  const numberKey = entries.find((entry) => entry.numberKey)?.numberKey;
   if (numberKey) {
-    const named = await tx.contact.findMany({ where: { canonicalName: canonicalText(name), deletedAt: null }, select: { id: true, fullName: true, idNumberHash: true, idNumberLast4: true } });
-    const [same, another] = named.filter((contact) => idNumberKey(contact) === numberKey);
-    if (same && !another) return { id: same.id, fullName: same.fullName, isMade: false };
+    const holders = await tx.contact.findMany({ where: { idNumberHash: numberKey, deletedAt: null }, select: { id: true, fullName: true } });
+    const [same, another] = holders.filter(({ fullName }) => isSameName(fullName, name));
+    if (same && !another) return { ...same, isMade: false };
   }
   if (!mayMakeContact) throw new PermissionError("Neither entry of " + name + " has a contact, and you do not have permission to add one. Ask somebody who may add contacts.");
   const select = { identificationType: true, idNumberEncrypted: true, idNumberPrefix: true, idNumberHash: true, idNumberLast4: true, nationality: true, address: true } as const;

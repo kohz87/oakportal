@@ -281,6 +281,8 @@ src/server/agreements/resolve-agreement-entities.ts — Resolve agreement entiti
 src/server/agreements/resolve-representatives.ts — Resolve representatives (service agreements).
 src/server/agreements/rules-for-variants.ts — Rules for variants (service agreements).
 src/server/agreements/schemas.ts — Zod input schemas for service agreements.
+src/server/agreements/choose-letter.ts — Which document goes for signing as an agreement's letter: chosen, the only one that counts, or its own; else the person is asked
+src/server/agreements/prepare-agreement-envelope.ts — Checks and finalises the letter, and makes its envelope with the letter in it in one transaction
 src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements), keeping the always-CC copies; the letter is finalised for signing without a SharePoint filing (its signed copy is filed instead).
 src/server/agreements/plan-letter-signers.ts — Who is asked to sign an agreement's letter: whoever has a place to sign in it
 src/server/agreements/load-who-signs-agreement.ts — The representatives and signers the agreement page names, from the same source as sending

@@ -12,10 +12,10 @@ const CODE = `
   import { ToastProvider } from "@/components/ui/Toast";
   import { AgreementLetterCard } from "@/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard";
   import { AgreementSigningCard } from "@/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard";
-  const view = { id: "zz", status: "DRAFT", documentTitle: "ZZ letter", documentStatus: "DRAFT", generatedDocumentId: "d", letterReady: false, letterHasText: false, agreementDate: "2026-12-01", effectiveDate: null, termMonths: 12, entities: [], items: [], representatives: [], signerOfficerIds: ["contact:c9"] };
-  const documents = [{ id: "g1", title: "ZZ UX TEST Engagement letter for corporate secretarial and accounting services - ZZ UX TEST Lantern Holdings Pte. Ltd. - 28 Dec 2026", status: "DRAFT" }];
+  const view = { id: "zz", status: "DRAFT", documentTitle: "ZZ letter", documentStatus: "DRAFT", documentMadeAt: "2026-12-26T00:00:00Z", generatedDocumentId: "d", letterReady: false, letterHasText: false, agreementDate: "2026-12-01", effectiveDate: null, termMonths: 12, entities: [], items: [], representatives: [], signerOfficerIds: ["contact:c9"] };
+  const documents = [{ id: "g1", title: "ZZ UX TEST Engagement letter for corporate secretarial and accounting services - ZZ UX TEST Lantern Holdings Pte. Ltd. - 28 Dec 2026", status: "DRAFT", madeAt: "2026-12-28T00:00:00Z", isLetter: false, envelope: null }];
   const root = createRoot(document.getElementById("app"));
-  window.show = (changes) => root.render(<AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {} }}><ToastProvider><div className="grid min-340"><AgreementLetterCard view={{ ...view, ...changes }} documents={documents} /><AgreementSigningCard view={{ ...view, ...changes }} envelope={null} /></div></ToastProvider></AppRouterContext.Provider>);
+  window.show = ({ letters, ...changes }) => root.render(<AppRouterContext.Provider value={{ push() {}, replace() {}, refresh() {} }}><ToastProvider><div className="grid min-340"><AgreementLetterCard view={{ ...view, ...changes }} documents={documents} /><AgreementSigningCard view={{ ...view, ...changes }} envelope={null} documents={letters ?? documents} /></div></ToastProvider></AppRouterContext.Provider>);
   window.show({});
 `;
 const REFUSED = "ZZ UX TEST Leaver is not in the contacts any more. Choose who takes their place under Edit draft. The engagement letter still has blanks. Open the letter and fill them in, then send it again.";
@@ -58,6 +58,13 @@ describe.skipIf(!existsSync(chromePath()))("what the cards of a draft agreement 
     // Changed back, it does not come back by itself; the next press says it again.
     await show({});
     expect(await text()).not.toContain("Missing letter detail");
+    // Several letters: each is named whole, with where it stands, inside the card.
+    const title = "ZZ UX TEST Engagement letter for corporate secretarial services - ZZ UX TEST Lantern Holdings Pte. Ltd.";
+    await show({ letterReady: true, letterHasText: true, letters: [{ id: "g1", title, status: "FINALIZED", madeAt: "2026-12-28T00:00:00Z", isLetter: true, envelope: { id: "e1", where: "Out for signing" } }, { id: "g2", title, status: "DRAFT", madeAt: "2026-12-28T00:00:00Z", isLetter: true, envelope: null }] });
+    expect(await text()).toContain("Made in Generate documents · 28 Dec 2026 · Out for signing");
+    expect(await page.$$eval(".agreement-picks .a > *", (all) => all.map((one) => one.scrollHeight <= one.clientHeight + 1 && one.getBoundingClientRect().right <= one.closest(".card")!.getBoundingClientRect().right - 19))).toEqual(Array(6).fill(true));
+    if (process.env.ZZ_SHOT) await page.screenshot({ path: process.env.ZZ_SHOT + "/letters-" + width + ".png", fullPage: true });
+    await show({});
     await (await page.$$("button[type=submit]"))[1]!.click();
     await page.waitForFunction(() => document.body.innerText.includes("Missing letter detail"));
     await page.close();

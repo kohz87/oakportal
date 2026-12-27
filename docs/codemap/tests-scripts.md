@@ -221,10 +221,13 @@ tests/integration/batch-envelope-seal.test.ts — An envelope holds what was sea
 tests/integration/agreement-date-seal.test.ts — A letter whose effective date is its agreement's goes from the page to a finalised envelope with that date, or not at all
 tests/integration/batch-envelope-stops.test.ts — Each reason a company's envelope is not made, brought about for real, with a way on that succeeds
 tests/integration/batch-envelope-ticked.test.ts — An envelope takes the ticked documents alone; half-made and closed ones, and presses from two windows
+tests/integration/agreement-letter-choice.test.ts — Which letter of an agreement goes for signing: by template, never by name; its wording, one envelope at the same moment, rights
 tests/integration/agreement-letters-listed.test.ts — Property test: which letters of agreements are in the list, counts and search; and what was made for an agreement
 tests/integration/person-once-in-lists.test.ts — Two entries are one person only by contact, or by ID number and name: lists, print, e-mails and signers (property test)
 tests/integration/one-person-by-number.test.ts — One person by number and name in every list: placeholders and one number under two names join nobody
 tests/integration/same-person-question.test.ts — "Same person?" on the server: joined, undone, refused, once at the same moment, by right
+tests/integration/same-person-envelopes.test.ts — Drafts made while two entries were one: named before Undo, sent as they are, and a line at the signers until somebody looked
+tests/integration/helpers/question-read-whole.ts — What is cut, beside or outside in the questions "Same person?" as Chrome draws them
 tests/integration/same-person-browser.test.ts — The whole way of "Same person?" in Chrome: Generate documents, then an envelope whose two signers become one, and Undo
 tests/integration/old-people-keys.test.ts — Drafts, batches and documents from before with a key that stood for two entries
 tests/integration/never-two-drafts.test.ts — A made document is in one draft envelope at most

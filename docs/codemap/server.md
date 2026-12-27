@@ -196,6 +196,7 @@ src/server/companies/same-person/join-same-person.ts — "Yes, one person": link
 src/server/companies/same-person/undo-same-person.ts — Takes a join back from its history entry, with the contact that was made for it
 src/server/companies/same-person/joined-schema.ts — What the history keeps of a join, so that it can be undone
 src/server/companies/same-person/list-people-joined.ts — The joins of the last 30 days that still stand
+src/server/companies/same-person/list-drafts-of-join.ts — The draft envelopes made since a join with that person as a signer
 src/server/companies/same-person/contact-for-person.ts — The contact of a person whose entries have none: found by number and name, else made
 src/server/companies/same-person/is-contact-unused.ts — Whether nothing holds a contact and nobody worked on it since it was made
 src/server/companies/same-person/lock-company-people.ts — The lock everybody takes who links a company's posts and holdings to contacts
@@ -690,6 +691,8 @@ src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the o
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders (the rows and tab counts also follow a Company text)
+src/server/esigning/list-parted-signers.ts — The signers of a draft who were one person when it was made and are two now, until somebody looked
+src/server/esigning/confirm-signers.ts — "The signers are right": notes it in the envelope's history
 src/server/esigning/list-officer-groups.ts — the company's current officer ids grouped by person, in officer order (needs companies:read)
 src/server/esigning/list-pinned-signers.ts — the workspace's pinned signers with their email for the company (needs esigning:create and contacts:read)
 src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder, whether to offer Remind and documents of listed envelopes, names masked, one query per kind of data
@@ -723,6 +726,7 @@ src/server/esigning/person-user-id.ts — Writes that change envelopes need a si
 src/server/esigning/prepare-agent-envelope-schema.ts — Input for prepare_envelope: documents and signer contact ids only, never an address
 src/server/esigning/prepare-agent-envelope.ts — Starts a draft envelope for an agent, keeping its always-CC copies, never sends it, and returns its send problems and warnings
 src/server/esigning/prepare-agent-envelope.test.ts — Tests that an agent gets the print warnings without email addresses
+src/server/esigning/put-envelope-document.ts — Writes a document that was read and checked into a draft envelope, with its boxes, in the caller's transaction
 src/server/esigning/read-page-count.ts — Page count of a PDF
 src/server/esigning/recipient-placement.ts — E-signing: recipient placement
 src/server/esigning/remove-envelope-document.ts — Takes a document out of a draft
@@ -3046,7 +3050,7 @@ src/server/generation/agreement/silent-date-need.test.ts — Test: a Word file i
 src/server/generation/agreement/chosen-agreements.ts — The answers for each document with the agreement it is made for
 src/server/generation/agreement/find-agreement-id.ts — The agreement of a document: the chosen one, else the one its letter belongs to
 src/server/generation/agreement/read-item-agreement.ts — The agreement a batch item was started with
-src/server/generation/agreement/list-agreement-documents.ts — The documents made for an agreement in Generate documents, for its page
+src/server/generation/agreement/list-agreement-documents.ts — The documents made for an agreement in Generate documents: which are its letters, and where each stands
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
 

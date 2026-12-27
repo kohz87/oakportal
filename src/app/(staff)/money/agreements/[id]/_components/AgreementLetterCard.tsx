@@ -31,6 +31,7 @@ export function AgreementLetterCard({ view, documents }: { view: LoadedAgreement
                   <b>
                     <Link href={generatedDocumentHref(one.id)}>{one.title}</Link>
                   </b>
+                  {one.envelope ? <span>{one.envelope.where}</span> : null}
                 </span>
                 <StatusPill status={one.status} />
               </li>

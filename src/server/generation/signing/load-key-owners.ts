@@ -7,7 +7,7 @@ import { withPersonKeys } from "@/server/contacts/with-person-keys";
 export async function loadKeyOwners(db: Pick<ScopedTx, "companyOfficer" | "companyShareholder" | "contact">, keys: readonly string[], companyId?: string): Promise<(PersonRecord & { key: string; hasRecord: boolean })[]> {
   const idsOf = (kind: string) => keys.flatMap((key) => (key.startsWith(kind + ":") ? [key.slice(kind.length + 1)] : []));
   const of = companyId === undefined ? {} : { companyId };
-  const select = { id: true, name: true, contactId: true, idNumberHash: true, idNumberLast4: true } as const;
+  const select = { id: true, name: true, contactId: true, idNumberHash: true, idNumberPrefix: true, idNumberLast4: true } as const;
   const [officers, holders] = await Promise.all([
     db.companyOfficer.findMany({ where: { ...of, id: { in: idsOf("officer") } }, select }),
     db.companyShareholder.findMany({ where: { ...of, id: { in: idsOf("shareholder") } }, select }),
@@ -17,7 +17,7 @@ export async function loadKeyOwners(db: Pick<ScopedTx, "companyOfficer" | "compa
     [...new Set(keys)].map((key) => {
       const id = key.slice(key.indexOf(":") + 1);
       const row = key.startsWith("officer:") ? officers.find((one) => one.id === id) : key.startsWith("shareholder:") ? holders.find((one) => one.id === id) : undefined;
-      return { key, hasRecord: row !== undefined, contactId: key.startsWith("contact:") ? id : (row?.contactId ?? null), name: row?.name ?? "", idNumberHash: row?.idNumberHash ?? null, idNumberLast4: row?.idNumberLast4 ?? null };
+      return { key, hasRecord: row !== undefined, contactId: key.startsWith("contact:") ? id : (row?.contactId ?? null), name: row?.name ?? "", idNumberHash: row?.idNumberHash ?? null, idNumberPrefix: row?.idNumberPrefix ?? null, idNumberLast4: row?.idNumberLast4 ?? null };
     }),
   );
 }

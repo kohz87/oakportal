@@ -5,20 +5,25 @@ import type { PersonEntry } from "./person-entry";
 import { samePersonQuestions } from "./same-person-questions";
 import { whyNotOnePerson } from "./why-not-one-person";
 
-const entry = (key: string, more: Partial<PersonEntry> = {}): PersonEntry => ({ key, what: key.startsWith("officer") ? "Director" : "Shareholder", name: "ZZ Mei Tan", contactId: null, numberKey: null, nationalities: [], kind: null, ...more });
+const entry = (key: string, more: Partial<PersonEntry> = {}): PersonEntry => ({ numbers: more.numberKey ? [{ hash: more.numberKey, said: "ID ending 567D" }] : [], key, what: key.startsWith("officer") ? "Director" : "Shareholder", name: "ZZ Mei Tan", contactId: null, numberKey: null, nationalities: [], kind: null, ...more });
 const asked = (...entries: PersonEntry[]) => samePersonQuestions(entries).map(({ text, mergeOnly }) => text + (mergeOnly ? " MERGE" : ""));
 
 describe("what a company's page asks about two of its people", () => {
-  it("says what each is, and which is recorded by name only", () => {
-    expect(asked(entry("officer:1", { numberKey: "n1" }), entry("shareholder:1", { name: "TAN, Mei ZZ" }))).toEqual(["ZZ Mei Tan is here twice: Director, and Shareholder recorded by name only."]);
-    expect(asked(entry("officer:1"), entry("shareholder:1"))).toEqual(["ZZ Mei Tan is here twice: Director, and Shareholder, both recorded by name only."]);
-    expect(asked(entry("officer:1", { contactId: "c1" }), entry("shareholder:1", { contactId: "c2" }))).toEqual(["ZZ Mei Tan is here twice: Director, and Shareholder. MERGE"]);
+  // Counterexamples found (review): two people with short numbers were "both recorded by name only", and two numbers that end alike "written differently".
+  it("says what each is and holds, and only what is true", () => {
+    expect(asked(entry("officer:1", { numberKey: "n1" }), entry("shareholder:1", { name: "TAN, Mei ZZ" }))).toEqual(["The name ZZ Mei Tan is here twice: Director, ID ending 567D; Shareholder, no ID number."]);
+    expect(asked(entry("officer:1"), entry("shareholder:1"))).toEqual(["The name ZZ Mei Tan is here twice: Director, no ID number; Shareholder, no ID number."]);
+    const short = { numbers: [{ hash: "a", said: "an ID number that can't be compared" }] };
+    expect(asked(entry("officer:1", short), entry("shareholder:1", short))).toEqual(["The name ZZ Mei Tan is here twice: Director; Shareholder, both with the same ID number."]);
+    expect(asked(entry("officer:1", { contactId: "c1" }), entry("shareholder:1", { contactId: "c2" }))).toEqual(["The name ZZ Mei Tan is here twice: Director, no ID number; Shareholder, no ID number. MERGE"]);
   });
 
   it("asks nothing where the record decides: one person already, another name, number, nationality or kind", () => {
     expect(asked(entry("officer:1", { contactId: "c1" }), entry("shareholder:1", { contactId: "c1" }))).toEqual([]);
     expect(asked(entry("officer:1"), entry("shareholder:1", { name: "ZZ Lim" }))).toEqual([]);
     expect(asked(entry("officer:1", { numberKey: "n1" }), entry("shareholder:1", { numberKey: "n2" }))).toEqual([]);
+    expect(asked(entry("officer:1", { numbers: [{ hash: "a", said: "" }] }), entry("shareholder:1", { numbers: [{ hash: "b", said: "" }] }))).toEqual([]);
+    expect(asked(entry("officer:1", { contactId: "c1", numberKey: "n1" }), entry("shareholder:1", { contactId: "c2", numberKey: "n1" }))).toEqual([]);
     expect(asked(entry("officer:1", { nationalities: ["Singaporean"] }), entry("shareholder:1", { nationalities: ["Malaysia"] }))).toEqual([]);
     expect(asked(entry("officer:1", { nationalities: ["Singaporean"] }), entry("shareholder:1", { nationalities: ["Singapore"] }))).toHaveLength(1);
     expect(asked(entry("officer:1", { kind: "person" }), entry("shareholder:1", { kind: "company" }))).toEqual([]);
@@ -38,6 +43,7 @@ describe("what a company's page asks about two of its people", () => {
           if (!question) return;
           const [one, two] = question.keys.map((key) => groupSamePerson(now).find((group) => group.some((each) => each.key === key))!);
           expect(whyNotOnePerson(one!, two!)).toBeNull();
+          expect([one!, two!].some((entries) => entries.every(({ numberKey }) => !numberKey))).toBe(true);
           const joined = [...one!, ...two!];
           const contactId = joined.find((each) => each.contactId)?.contactId ?? "made" + yes;
           now = now.map((each) => (joined.some(({ key }) => key === each.key) ? { ...each, contactId } : each));

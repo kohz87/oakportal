@@ -1,4 +1,6 @@
-import { Button, ButtonLink } from "@/components/ui";
+import { Fragment } from "react";
+import Link from "next/link";
+import { Button, ButtonLink, ConfirmDialog } from "@/components/ui";
 import { isSameName } from "@/lib/contacts/is-same-name";
 import type { SamePersonState } from "./use-same-person";
 
@@ -10,10 +12,10 @@ export interface SamePersonQuestionsProps {
   isWithEarlier?: boolean;
 }
 
-// "Mei Tan is here twice: Director, and Shareholder recorded by name only. Same person?" beside a company's people, with the button that says so for good, and Undo after it. Whoever may not edit the company is told who can. Nothing waits for
+// "The name Mei Tan is here twice: Director, ID ending 567D; Shareholder, no ID number. Same person?" beside a company's people, with the button that says so for good, and Undo after it, which first names the draft envelopes that person signs. Whoever may not edit the company is told who can. Nothing waits for
 // an answer.
 export function SamePersonQuestions({ same, names, isWithEarlier = false }: SamePersonQuestionsProps) {
-  const { known, done, busy, error } = same;
+  const { known, done, asking, busy, error } = same;
   const isHere = ({ name }: { name: string }) => names === undefined || names.some((one) => isSameName(one, name));
   const questions = known?.questions.filter(isHere) ?? [];
   const joined = [...done, ...(isWithEarlier ? (known?.joined ?? []).filter(({ joinId }) => !done.some((one) => one.joinId === joinId)) : [])].filter(isHere);
@@ -59,6 +61,23 @@ export function SamePersonQuestions({ same, names, isWithEarlier = false }: Same
           </Button>
         </div>
       ))}
+      {asking ? (
+        <ConfirmDialog open title={"Make " + asking.name + " two people again?"} confirmLabel="Undo" onCancel={same.cancelUndo} onConfirm={() => void same.undo(asking.joinId, true)}>
+          <p>
+            {asking.drafts.length + (asking.drafts.length === 1 ? " draft envelope was" : " draft envelopes were") + " made while they were one. The signers there stay as they are, so look who signs" + (asking.drafts[0]!.id ? ": " : ".")}
+            {asking.drafts[0]!.id
+              ? asking.drafts.map(({ id, title }, at) => (
+                  <Fragment key={id}>
+                    {at > 0 ? ", " : ""}
+                    <Link href={"/documents/esigning/new?envelope=" + encodeURIComponent(id)} target="_blank" rel="noopener" prefetch={false} title="Opens in a new tab">
+                      {title}
+                    </Link>
+                  </Fragment>
+                ))
+              : null}
+          </p>
+        </ConfirmDialog>
+      ) : null}
       {error ? (
         <p className="form-error" role="alert">
           {error}

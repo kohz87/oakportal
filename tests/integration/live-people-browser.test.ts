@@ -10,6 +10,7 @@ import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { makeLiveExample } from "../helpers/make-live-example";
 import { openLiveScreen, type LiveScreenProps } from "../helpers/open-live-screen";
+import { questionReadWhole } from "./helpers/question-read-whole";
 
 // The people of a made document on its screen, in a real Chrome: skipped when Chrome is not installed. No server and no network.
 const LIST = "repeat.directors";
@@ -56,11 +57,19 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
   });
 
   it("asks whether two entries of one name are one person, reads the company's people again after a yes, and keeps what was typed", async () => {
-    const question = { keys: ["officer:a", "shareholder:s"] as [string, string], name: "ZZ Tan", text: "ZZ Tan is here twice: Director, and Shareholder recorded by name only.", isCompany: false, hasContact: true, mergeOnly: false };
+    const question = { keys: ["officer:a", "shareholder:s"] as [string, string], name: "ZZ Tan", text: "The name ZZ Tan is here twice: Director, ID ending 567D; Shareholder, no ID number.", isCompany: false, hasContact: true, mergeOnly: false };
     const other = { ...question, keys: ["officer:x", "shareholder:x"] as [string, string], name: "ZZ Nobody here", text: "ZZ Nobody here is here twice." };
     await show({ live: LIVE, made: LIVE, source: null, lists: LISTS, companyId: "c", same: { questions: [question, other], joined: [], mayJoin: true, mayMakeContact: true, mayReadContacts: true } });
     await page.waitForSelector(".same-person button");
     expect(await page.$$eval(".same-person b", (all) => all.map((one) => one.textContent))).toEqual([question.text + " Same person?"]);
+    const before = page.viewport()!;
+    for (const width of [1440, 1920, 720, 390]) {
+      await page.setViewport({ width, height: 1000 });
+      if (width < 1000) await page.$$eval("[role=radio], .live-view button", (all) => (all.find((one) => one.textContent === "People and sections") as HTMLElement | undefined)?.click());
+      await new Promise((done) => setTimeout(done, 300));
+      expect([width, await questionReadWhole(page)]).toEqual([width, []]);
+    }
+    await page.setViewport(before);
     await page.click(".tpl-paper .ProseMirror p");
     await page.keyboard.type("ZZ typed ");
     await page.click(".same-person button");
