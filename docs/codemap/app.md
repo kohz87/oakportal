@@ -2179,6 +2179,9 @@ src/app/(staff)/documents/generate/_lib/choose-templates.ts — The batch with t
 src/app/(staff)/documents/generate/_lib/document-asks.ts — Whether a document asks this question now: in its text, to decide a section, or beside its text
 src/app/(staff)/documents/generate/_lib/document-at.ts — One document of the batch: a template for a company
 src/app/(staff)/documents/generate/_lib/document-problems.ts — What is wrong with the values one document asks, by key: what is typed in the wrong form, and what the server refuses. Under a list of people the key is the list's name; for an answer about one of them see SetupProblem
+src/app/(staff)/documents/generate/_lib/code-problems.ts — The values of one document that hold a code which would print as it stands, by their place, whatever box they were typed in
+src/app/(staff)/documents/generate/_lib/code-problems.invariants.test.ts — Property test: whatever box holds a code, the bar, the tab and the overview say it and lead there
+src/app/(staff)/documents/generate/_lib/text-codes.ts — The codes somebody wrote in the text of a document itself
 src/app/(staff)/documents/generate/_lib/keep-picked-person.ts — Changed values, where a detail typed over that of a picked person is marked as this page's own: the person stays picked, with their ID number, and no other document takes the detail over
 src/app/(staff)/documents/generate/_lib/keep-settled.ts — The batch with one company's answers as the server settled them: only what somebody chose, and nobody who is gone
 src/app/(staff)/documents/generate/_lib/keep-settled.invariants.test.ts — Property test: a reading adds no choice to the batch, and its defaults show where nobody chose
@@ -2201,6 +2204,7 @@ src/app/(staff)/documents/generate/_lib/set-own-document.ts — The batch's answ
 src/app/(staff)/documents/generate/_lib/set-resolutions.ts — The batch's answers with another list of resolutions for one document
 src/app/(staff)/documents/generate/_lib/leave-out-resolutions.ts — The batch's answers with no resolutions given for one document, not even the shared text
 src/app/(staff)/documents/generate/_lib/setup-blockers.ts — All that keeps the batch from being made, in words with its place, each once for a company, over the companies whose documents were read. With several companies a line about one of them names it. The server checks everything again
+src/app/(staff)/documents/generate/_lib/is-stuck-template.ts — Whether no document can be made from the text a batch was started with, while Setup has a newer one
 src/app/(staff)/documents/generate/_lib/at-from-address.ts — The document an address of a batch names (?at=)
 src/app/(staff)/documents/generate/_lib/batch-address.ts — The address of a saved batch at one of its documents
 src/app/(staff)/documents/generate/_lib/batch-address.invariants.test.ts — Property tests: that address comes back as it was, and nothing else is a way back

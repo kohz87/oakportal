@@ -7,6 +7,7 @@ import { ValidationError } from "@/lib/errors";
 import { hideContactValues } from "@/lib/live-doc/hide-contact-values";
 import { isTypedIdKey } from "@/lib/live-doc/is-typed-id-key";
 import { listPrintedIds } from "@/lib/live-doc/list-printed-ids";
+import type { AgreedValue } from "@/lib/live-doc/agreed-value";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -30,6 +31,7 @@ import { formatTimeText } from "@/lib/time/format-time-text";
 import { timeKeyProblem } from "@/lib/time/time-key-problem";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { chosenAgreements } from "../agreement/chosen-agreements";
+import { loadAgreedValues } from "../agreement/load-agreed-values";
 import { loadLetterAgreement } from "../agreement/load-letter-agreement";
 import type { AgreementPick } from "../agreement/pick-agreement";
 import { findIdTargets } from "../id-numbers/find-id-targets";
@@ -68,8 +70,9 @@ const inputSchema = startGenerationBatchSchema.omit({ companyIds: true, masterVa
 // specs: what each question of the batch is in this document, by its own template.
 // title, version: the name it will have, and of which version of its template it is. read: the seal of what it was read from (sealReading). seal: of a Word file, whose text is not
 // shown, of all it would be filled with; null when that cannot be told yet.
+// agreed: what its agreement gives for its fields, whatever was typed instead.
 // ids: marks of the ID numbers it would print in full and shows masked (idNumberMarks), so that another number behind the same mask is noticed.
-export type SetupDocument = { templateId: string; title: string; version: number; read: DocumentSeal; seal: DocumentSeal | null; ids: Record<string, string>; word: boolean; specs: FieldSpec[]; live: LiveDocument; record: Record<string, string>; held: string[]; asks: string[]; resolutions: SetupResolutions | null; agreementId: string | null; paper: Paper };
+export type SetupDocument = { templateId: string; title: string; version: number; read: DocumentSeal; seal: DocumentSeal | null; ids: Record<string, string>; word: boolean; specs: FieldSpec[]; live: LiveDocument; record: Record<string, string>; held: string[]; asks: string[]; resolutions: SetupResolutions | null; agreementId: string | null; agreed: Record<string, AgreedValue>; paper: Paper };
 
 // The resolutions of a document as its card lists them, or null when its template has no place for any. problems: why one cannot be printed, by its id. takesSubject: it has a line for
 // their subject. leftOut: headings of the standard clauses that its Word file cannot take in.
@@ -131,11 +134,13 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
     const secret = (key: string) => !mayReadContacts && (key.startsWith("contact.") || picked.has(key));
     const held = source.sections.flatMap(({ attrs }) => (attrs.use !== "required" && secret(wholeRule(attrs)?.field ?? "") ? [attrs.id] : []));
     const record = Object.fromEntries(made.whole.state.fieldOrder.filter((key) => isCompanyDerivedKey(key) && !secret(key)).map((key) => [key, formatTokenValue(lookupPath({ data: made.record, aliases: {} }, key)) ?? ""]));
+    const given = await loadAgreedValues(ctx, one.agreement?.chosen ?? null);
+    const agreed = Object.fromEntries(Object.entries(given).filter(([key]) => made.whole.state.fieldOrder.includes(key)));
     documents.push({
       templateId: source.id,
       title: one.title,
       version: source.version,
-      read: sealReading({ contentJson: one.resolutions.raw, agreement: made.whole.state.agreement, clauses: one.resolutions.clauses, partials, record, labels: made.whole.state.fields, lists: batch.filled?.lists }),
+      read: sealReading({ contentJson: one.resolutions.raw, agreement: made.whole.state.agreement, agreed, clauses: one.resolutions.clauses, partials, record, labels: made.whole.state.fields, lists: batch.filled?.lists }),
       // What keeps it from being filled is told by the checks of the batch; without a seal it is shown before it goes.
       seal: word ? await loadWordFill(ctx, { companyId, documentId: "", master, template: source, specs: parts.specs, answers: parts.answers, configuration }).then(({ seal }) => seal, (err: unknown) => { if (err instanceof ValidationError) return null; throw err; }) : null,
       ids: {},
@@ -147,6 +152,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
       held,
       resolutions: one.resolutions.list && { ...one.resolutions.list, problems: one.resolutions.problems, takesSubject: takesSubject(one.resolutions.raw), leftOut: one.resolutions.leftOut },
       agreementId: one.agreement?.chosen ?? null,
+      agreed,
       paper: { pageSize: source.pageSize, margins, letterhead },
     });
   }

@@ -1,5 +1,6 @@
 import { ownValue } from "@/lib/own-value";
 import { fieldInputValue } from "@/lib/live-doc/field-input-value";
+import type { AgreedValue } from "@/lib/live-doc/agreed-value";
 import { isPageOnlyValue } from "@/lib/live-doc/is-page-only-value";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { copyOwner } from "@/lib/live-doc/people/copy-owner";
@@ -41,6 +42,8 @@ export type ChangeWith = {
   // What the server filled in where nobody chose, and the agreement the document is for.
   defaults?: CompanyDefaults;
   agreementId?: string | null;
+  // What that agreement gives by itself, by field.
+  agreed?: Readonly<Record<string, AgreedValue>>;
 };
 
 // Writes what somebody changed in one document, by box, on the page or with Undo, into the answers of that document, from which it is made. No other document is touched.
@@ -70,6 +73,11 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
     // As this document asks it: another template may have a field of the same name for something else.
     const spec = { ...asked, type: field.type, choices: parseFieldChoices(field.options) };
     const given = ownValue(ownAnswers(state.own, at).masterValues, key) ?? (ownValue(state.masterValues, key)?.trim() || asked.usual) ?? "";
+    // The agreement's own value, back for a blank or with Undo, is nobody's answer: a later one of the agreement prints too.
+    if (field.source === "agreement" && ownValue(known.agreed, key)?.value === field.value) {
+      state = { ...state, own: setOwnAnswer(state.own, at, "masterValues", key, ownValue(state.masterValues, key)?.trim() ? "" : undefined) };
+      continue;
+    }
     // What is kept already and prints this stays as it was typed.
     if (printFieldValue(spec, given).trim() === field.value.trim()) continue;
     state = { ...state, own: setOwnAnswer(state.own, at, "masterValues", key, fieldInputValue(field.value, spec.type)) };

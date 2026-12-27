@@ -1778,6 +1778,7 @@ src/lib/live-doc/with-effective-date.ts — A live document with the effective d
 src/lib/live-doc/with-effective-date.test.ts — Property test: only what a person typed or the agreement says now prints
 src/lib/live-doc/effective-date-change-text.ts — Why a draft shows another effective date than it printed last, in a sentence
 src/lib/live-doc/date-instead-text.ts — Where the effective date comes from that Save puts in the place of a blank, in words
+src/lib/live-doc/agreed-value.ts — Type: what the agreement of a document gives for one of its fields, and where it came from
 src/lib/live-doc/settle-alias-roles.ts — Fills what a signature block inside an {{#each}} signs as when the document is made
 src/lib/live-doc/stamp-live-changes.ts — The edited document with who and when written on each value that changed; the others keep what was stored
 src/lib/live-doc/text-section-ids.ts — The ids of the sections that stand in the text, in order

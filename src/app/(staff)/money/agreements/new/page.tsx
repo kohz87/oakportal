@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <PageHead
-        back="/money/agreements"
+        back={batch ?? "/money/agreements"}
         breadcrumb={<Link href="/money/agreements">Agreements</Link>}
         title="New agreement"
         subtitle={company ? <>For <ClipName name={company.label} /></> : "Choose the client the agreement is for"}

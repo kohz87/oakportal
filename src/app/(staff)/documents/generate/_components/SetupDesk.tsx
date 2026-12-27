@@ -142,7 +142,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
     );
   };
   const onFound = (party: Party) => void change((now) => ({ ...now, pickedContacts: { ...now.pickedContacts, [party.key]: party } }));
-  const asks: DeskAsks = { reader, source: company.source, names: NOBODY, sourceText: setupSourceText, problems, answerOf: (key) => ownValue(documentAnswers(state, at, company.defaults).companyAnswers, key), contacts: state.pickedContacts, onFound };
+  const asks: DeskAsks = { reader, source: company.source, names: NOBODY, sourceText: setupSourceText, problems, agreed: one.agreed, answerOf: (key) => ownValue(documentAnswers(state, at, company.defaults).companyAnswers, key), contacts: state.pickedContacts, onFound };
   const offered = useMemo(() => Object.fromEntries(lists.map((section) => [section.section.replaceAll("-", "_").replaceAll("+", "__"), section.companies.flatMap(offeredTo)])), [lists]);
   const given: ResolutionList | null = one.resolutions && { subject: one.resolutions.subject, items: one.resolutions.items };
   return (

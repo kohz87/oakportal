@@ -5,6 +5,7 @@ import type { DocumentAt } from "./document-at";
 import { documentProblems } from "./document-problems";
 import { documentStops } from "./document-stops";
 import type { OpenedCompany } from "./setup-types";
+import { textCodes } from "./text-codes";
 import type { WizardState } from "./wizard-types";
 
 const counted = new WeakMap<LiveDocument, { told: string; points: OpenPoints }>();
@@ -22,7 +23,7 @@ export function documentOpen(state: Pick<WizardState, "own" | "masterValues">, c
   if (known?.told === key) return known.points;
   // The text of a Word file is not here: only its questions are.
   const inText = one.word ? { blanks: findBlanks(one.live).length, deadRefs: 0, needs: [] } : openPoints(one.live, told);
-  const points = { ...inText, needs: [...new Set([...told, ...inText.needs])] };
+  const points = { ...inText, needs: [...new Set([...told, ...inText.needs, ...(one.word ? [] : textCodes(one.live.doc))])] };
   counted.set(one.live, { told: key, points });
   return points;
 }

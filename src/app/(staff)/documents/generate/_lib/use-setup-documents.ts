@@ -187,7 +187,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       if (before === live.state) return;
       const mine = company.documents.find((one) => one.templateId === at.templateId);
       const { shared, questions } = splitCompanyQuestions(mine?.specs ?? company.specs);
-      change((now) => keepChange(now, at, before, live.state, { shared, questions, lists: company.lists, picks: picks.current[at.companyId] ?? [], defaults: company.defaults, agreementId: mine?.agreementId }));
+      change((now) => keepChange(now, at, before, live.state, { shared, questions, lists: company.lists, picks: picks.current[at.companyId] ?? [], defaults: company.defaults, agreementId: mine?.agreementId, agreed: mine?.agreed }));
     },
     [opened, setOpened, change],
   );

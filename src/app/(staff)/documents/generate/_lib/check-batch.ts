@@ -1,3 +1,4 @@
+import { countNoun } from "@/lib/labels/count-noun";
 import { joinNames } from "@/lib/labels/join-names";
 import type { BatchStop } from "./batch-stop";
 import { changedTemplates } from "./changed-templates";
@@ -49,7 +50,7 @@ export async function checkBatch({ latest, documents, at, companyName, templateN
     const changed = changedTemplates(state, documents.opened()).filter((id) => !seen.includes(id));
     if (changed.length > 0)
       return {
-        stop: { text: joinNames(changed.map(templateName)) + " changed in Setup just now. Read it again above the document, or press Generate once more to use the text you see.", short: changed.length === 1 ? templateName(changed[0]!) + " changed in Setup" : changed.length + " templates changed in Setup", to: null },
+        stop: { text: joinNames(changed.map(templateName)) + " changed in Setup just now. Read it again above the document, or press Generate once more to use the text you see.", short: changed.length === 1 ? templateName(changed[0]!) + " changed in Setup" : countNoun(changed.length, "template") + " changed in Setup", to: null },
         isSettled: () => !changedTemplates(latest(), documents.opened()).some((id) => changed.includes(id)),
       };
     const moved = state.companyIds.flatMap((companyId) => state.templateIds.flatMap((templateId) => {
@@ -65,7 +66,7 @@ export async function checkBatch({ latest, documents, at, companyName, templateN
       documents.drew(one, company.documents.find(({ templateId }) => templateId === one.templateId)!, company.stamp);
     }
     const text = movedMessage([...new Set(moved.flatMap(({ what }) => what))], ...moved.map(({ to: one }) => templateName(one.templateId) + " for " + companyName(one.companyId)));
-    const short = moved.length === 1 ? templateName(to.templateId) + " changed: look again" : moved.length + " documents changed: look again";
+    const short = moved.length === 1 ? templateName(to.templateId) + " changed: look again" : countNoun(moved.length, "document") + " changed: look again";
     // It asks for a look, so it stands until something is changed or Generate is pressed again (useToldStop).
     return { stop: { text, short, to }, isSettled: () => false };
   } catch {

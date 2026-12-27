@@ -10,6 +10,7 @@ import { changedTemplates } from "../_lib/changed-templates";
 import type { DocumentAt } from "../_lib/document-at";
 import { documentStops } from "../_lib/document-stops";
 import { isResolutionSection } from "@/lib/templates/resolutions/is-resolution-section";
+import { isStuckTemplate } from "../_lib/is-stuck-template";
 import { keepAsOwn } from "../_lib/keep-as-own";
 import { leaveOutResolutions } from "../_lib/leave-out-resolutions";
 import { leaveOutSection } from "../_lib/leave-out-section";
@@ -61,8 +62,7 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
   const lost = shown?.lost ?? false;
   const bad = shown?.unprintable ?? [];
   const changed = changedTemplates(state, { [at.companyId]: company });
-  // The text it was started with can't be made: the newer one is the way on, said and offered in one message.
-  const isStuck = (id: string) => id === at.templateId && changed.includes(id) && company.problems.some(({ text, templateId }) => text && templateId === id);
+  const isStuck = (id: string) => id === at.templateId && isStuckTemplate(state, company, id);
   const other = documentStops({ problems: company.problems.filter(({ given, sectionId, text }) => !given && !sectionId && !(text && isStuck(at.templateId))) }, at.templateId);
   const again = (next: (now: WizardState) => WizardState) => {
     change(next);

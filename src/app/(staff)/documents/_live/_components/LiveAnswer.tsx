@@ -42,7 +42,7 @@ export interface LiveAnswerProps {
 export function LiveAnswer({ asks, state, spec, question, name, hint, markOf, onChange }: LiveAnswerProps) {
   const value = state.fields[spec.key]!.value;
   // What was put in here, and the value it gave. Once the document says something else (an undo, the other box of this field) that shows.
-  const [draft, setDraft] = useState<{ text?: string; answer?: CompanyAnswer; value: string } | null>(null);
+  const [draft, setDraft] = useState<{ text?: string; answer?: CompanyAnswer; value: string; isBack?: boolean } | null>(null);
   const [found, setFound] = useState<Record<string, Party>>({});
   const [error, setError] = useState<string | null>(null);
   const latest = useRef(0);
@@ -54,12 +54,21 @@ export function LiveAnswer({ asks, state, spec, question, name, hint, markOf, on
   const isOnSigning = isEffectiveDate && sourceNote === ON_SIGNING;
   // The agreement gives a day, which leaves no room for a blank or the words: Save puts it in (save-live-document.ts).
   const instead = isEffectiveDate && asks.dateInstead && (value === "" || (asks.dateInstead.forWords && isSigningWords(value))) ? asks.dateInstead.text + ". Save puts that in." : null;
-  const says = instead ?? (isOnSigning && value === "" ? "The agreement says: " + ON_SIGNING : null);
+  // Without a Save it is in the document already, while the box may stay blank for another answer.
+  const agreed = ownValue(asks.agreed, spec.key);
+  const back = mine?.isBack && agreed ? agreed.text + ", so the document prints that." : null;
+  const says = back ?? instead ?? (isOnSigning && value === "" ? "The agreement says: " + ON_SIGNING : null);
   const day = isEffectiveDate && (source === "person" || source === "batch") ? isoFromText(value) : null;
 
   if (!question) {
     const type = (text: string) => {
       const printed = printFieldValue(spec, text).trim() === "" ? "" : printFieldValue(spec, text);
+      if (agreed?.value && (printed === "" || (agreed.forWords && isSigningWords(printed)))) {
+        const { value: given, sourceNote: note } = agreed;
+        setDraft({ text: printed === "" ? "" : fieldInputValue(given, spec.type), value: given, isBack: true });
+        if (given !== value || source !== "agreement") onChange({ [spec.key]: { value: given, source: "agreement", sourceNote: note, idKey: null } });
+        return;
+      }
       setDraft({ text, value: printed });
       if (printed !== value) onChange({ [spec.key]: { ...typedValue(printed), sourceNote: isOnSigning ? ON_SIGNING : null } });
     };

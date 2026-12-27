@@ -1,3 +1,4 @@
+import type { AgreedValue } from "@/lib/live-doc/agreed-value";
 import type { DateInstead } from "@/lib/live-doc/date-instead-text";
 import type { CompanyAnswer, CompanySource, PersonOrigin } from "@/lib/templates/company-answers/company-answer-types";
 import type { LiveField, LivePerson } from "@/lib/live-doc/live-state-schema";
@@ -26,6 +27,8 @@ export type DeskAsks = {
   agreementDate?: { given: { day: string; unlocked: string | null } | null; give: ((day: string, unlock: boolean) => Promise<{ error: string } | { asks: string } | null>) | null } | null;
   /** What Save puts in the place of a blank effective date, or of "the date of signing"; null while the agreement gives no day. */
   dateInstead?: DateInstead | null;
+  /** On a page without Save: what the agreement gives by field, which goes in at once for an answer it leaves no room for. */
+  agreed?: Readonly<Record<string, AgreedValue>>;
   /** What is wrong with a typed value, by its key. */
   problems?: Readonly<Record<string, string>>;
   /** The answer behind a person or fee question, where the page keeps it; else it is read from the document. */

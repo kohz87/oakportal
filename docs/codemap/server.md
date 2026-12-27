@@ -3022,6 +3022,7 @@ src/server/generation/agreement/load-agreement-people.ts — The signers and aut
 src/server/generation/agreement/load-letter-agreement.ts — The agreement an Oakportal template prints; refuses a document without one
 src/server/generation/agreement/pick-agreement.ts — Which of the company's agreements a document is for: the chosen one, else the only one, else why there is none
 src/server/generation/agreement/with-chosen-agreement.ts — The typed values of a document with the dates and term of its agreement
+src/server/generation/agreement/load-agreed-values.ts — What an agreement gives a document by itself, by field, whatever was typed instead
 src/server/generation/agreement/silent-date-need.ts — What to look at in a draft without live fields that prints an effective date its agreement does not give
 src/server/generation/agreement/load-effective-dates.ts — What can give each of many documents its effective date, read together
 src/server/generation/agreement/agreement-date-texts.ts — An agreement's own effective date and its day of activation, as they print

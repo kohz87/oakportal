@@ -60,7 +60,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
   return (
     <>
       <PageHead
-        back="/money/agreements"
+        back={batch ?? "/money/agreements"}
         breadcrumb={<Link href={"/companies/" + view.primaryCompanyId + "?tab=billing&more=1#billing-fees"}>{view.primaryCompanyName}</Link>}
         title="Service agreement"
         subtitle={view.documentTitle}

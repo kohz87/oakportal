@@ -15,7 +15,7 @@ const opened = fc.record({ problems: fc.array(problem, { maxLength: 4 }), lost: 
 it("what the overview says of a document and what stands beside Generate never disagree, and each line leads to its document", () => {
   fc.assert(
     fc.property(fc.dictionary(fc.constantFrom("a", "b", "c"), opened), (companies) => {
-      const state = { companyIds: ["a", "b", "c"], templateIds, own: {}, masterValues: {} };
+      const state = { companyIds: ["a", "b", "c"], templateIds, versions: {}, own: {}, masterValues: {} };
       const blockers = setupBlockers(state, companies, names);
       const states = state.companyIds.flatMap((companyId) => templateIds.map((templateId) => ({ at: { companyId, templateId }, is: documentState({ state, company: companies[companyId], at: { companyId, templateId }, view: "seen" }) })));
       for (const { at, is } of states) {
@@ -37,8 +37,8 @@ it("what the overview says of a document and what stands beside Generate never d
 });
 
 it("a line is gone as soon as its cause is, and it names its company", () => {
-  const state = { companyIds: ["a", "b"], templateIds, own: {}, masterValues: {} };
-  const company = (problems: object[]) => ({ problems, specs: [], lists: [{ section: "secretaries", label: "Secretary" }], agreements: {}, documents: [] }) as unknown as OpenedCompany;
+  const state = { companyIds: ["a", "b"], templateIds, versions: {}, own: {}, masterValues: {} };
+  const company = (problems: object[]) => ({ problems, specs: [], lists: [{ section: "secretaries", label: "Secretary" }], agreements: {}, versions: {}, documents: [] }) as unknown as OpenedCompany;
   const waiting = { a: company([]), b: company([{ key: "secretaries", templateId: "t2", message: "Choose who to list under Secretary." }]) };
   const [stop, ...more] = setupBlockers(state, waiting, names);
   expect(stop).toEqual({ text: "ZZ Company b: Choose who to list under Secretary.", short: "ZZ Company b: Secretary", to: { companyId: "b", templateId: "t2", key: "secretaries" } });

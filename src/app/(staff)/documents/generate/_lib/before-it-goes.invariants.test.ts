@@ -19,7 +19,7 @@ const read = ({ clause, address, answer, number = "1" }: From, at: string): Draw
   const made = makeLiveExample({ type: "doc", content: [{ type: "oakSection", attrs: newSectionAttrs("one", "ZZ", "required"), content: [line(clause), line("{{address}}"), line("{{answer}}")] }] }, { address, answer });
   const live: LiveDocument = { ...made, state: { ...made.state, fields: Object.fromEntries(Object.entries(made.state.fields).map(([key, field]) => [key, { ...field, at }])) } };
   const mark = (label: string, value: string) => ({ label, mark: value });
-  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, specs: [], made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, lost: false, aside: [] } };
+  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, specs: [], made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, agreed: {}, lost: false, aside: [] } };
 };
 
 describe("what is made is what the person had on the screen last", () => {
@@ -64,6 +64,23 @@ describe("what is made is what the person had on the screen last", () => {
     const now = { ...before, one: { ...before.one, agreementId: "zz-new", seal: { agreement: { label: "the agreement", mark: "2" } }, read: { ...before.one.read, agreement: { label: "the agreement", mark: "2" } } } };
     expect(documentView(before, now)).toEqual({ view: "moved", what: ["the agreement"] });
     expect(documentView(before, { ...now, stamp: "b" }).view).toBe("own");
+  });
+
+  // Join review, 28 Dec 2026: the effective date follows the agreement, and nothing in the reading said so.
+  it("a value of the agreement that changed elsewhere is named, also beside an answer of one's own, but not when something else was typed for it", () => {
+    fc.assert(
+      fc.property(from, from, fc.constantFrom("", "1 Jan 2027"), fc.constantFrom("", "1 Jan 2027", "3 Feb 2027"), fc.boolean(), fc.boolean(), (before, now, was, is, isTyped, isPrinted) => {
+        const dated = (drawn: DrawnDocument, agreed: string): DrawnDocument => {
+          const { live } = drawn.one;
+          const field = { ...live.state.fields.address!, value: isTyped ? "9 Sep 2027" : agreed, source: isTyped ? ("batch" as const) : ("agreement" as const) };
+          const doc = isPrinted ? { ...live.doc, content: JSON.parse(JSON.stringify(live.doc.content).replaceAll('"key":"address"', '"key":"agreement.effectiveDate"')) as typeof live.doc.content } : live.doc;
+          return { ...drawn, one: { ...drawn.one, live: { doc, state: { ...live.state, fields: { ...live.state.fields, "agreement.effectiveDate": field } } }, read: { wording: drawn.one.read.wording!, "agreed agreement.effectiveDate": { label: "Effective date", mark: agreed } } } };
+        };
+        const { view, what } = documentView(dated(read({ ...before, clause: "one", address: "ZZ 1" }, "2026-12-23T01:00:00Z"), was), dated(read({ ...now, clause: "one", address: "ZZ 1" }, "2026-12-23T02:00:00Z"), is));
+        if (was !== is && isPrinted && !isTyped) expect({ view, what }).toEqual({ view: "moved", what: ["Effective date"] });
+        if (was === is || isTyped) expect(view).toBe(before.answer === now.answer ? "seen" : "own");
+      }),
+    );
   });
 
   it("another list of resolutions, or another agreement, is this person's own doing, and does not hide what somebody else changed", () => {

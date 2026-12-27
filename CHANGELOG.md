@@ -56,10 +56,21 @@
 - E-signing: Enter in the form of a signer while the officer list is still loading is kept, and saved once when the list is here.
 - Generate documents starts its third step with an overview: every company and document with its whole name and what it still needs. Press one to go to the very place. It is one line with the counts when there is little to see, in a big batch and in a small window, and stays as you leave it.
 - What keeps documents from being made is said in one place, the bar beside Generate, in one sentence that is the link to its place. It goes once it is settled or you go back a step.
-- The choice of companies already says which document cannot be made for which company, such as one without a service agreement. "Start an agreement" keeps your documents, and "Back to the documents" on the agreement page opens the same document again.
-- Documents are made from the records as they are when you press Generate. If a document you saw now prints something else, Generate stops once and says what changed.
+- The choice of companies already says which document cannot be made for which company, such as one without a service agreement. "Start an agreement" keeps your documents, and "Go on with your documents" on the agreement page opens the same document again.
+- Documents are made from the records as they are when you press Generate. If a document you saw now prints something else, Generate stops once and says what changed, also when it is the effective date of its agreement.
 - "Preview" beside a template shows its paper with a sample company, its version and its date before you add it.
 - Agreements to choose from show their whole names, and so do the tabs of the documents, on up to three lines. The bar at the foot no longer covers what you type or go to.
+- Generate documents: while the agreement has a date, a blank or "the date of signing" in its place gives way at once, and the field says why.
+- A section of the library that is linked in a text prints its words, in the preview, the PDF and Word, and never its code such as {{> bank}}. A template that names a section in the middle of a sentence, in a heading, a list or a table can't be published: put it on a line of its own.
+- An answer that holds such a code is refused where you type it, in any box. A draft from before that has one can't be finalised, and a button leads to the place.
+- When a template was put right in Setup after you started, "Use the template as it is now" goes on with it. Your answers and the people you picked stay, and it asks before anything you wrote is lost.
+- "Preview PDF" of a template prints made-up people, such as "Sample contact 1", in a list the sample company has nobody in.
+- Template editor: a field never lands in the middle of a word. A blue mark shows where it goes in, or which words it replaces, while you choose it.
+- Point at a field in a template to see where its value comes from, whether it has to be filled in and how often it is used.
+- The pages of a template can be made larger or smaller, or as wide as the window with "Fit width". "Hide sections" gives the paper the whole width. This browser remembers both.
+- Choosing a section in the list shows its first line, clear of the bars at the top and the foot.
+- At 200% zoom the tools of the template editor stay on one row, and the buttons of "New field" no longer cut through a field.
+- A run of an automation and the history of a document say when a newer text of the template was used.
 
 ### Earlier changes
 

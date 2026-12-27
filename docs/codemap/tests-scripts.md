@@ -157,6 +157,7 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
 tests/integration/generate-overview-browser.test.ts — Tests in Chrome: the overview and its links, what stands beside Generate and when it goes, a new agreement and back to the same batch, who may start one, a bar that keeps its place, 200% zoom, the look at a template
 tests/integration/generate-records-browser.test.ts — Tests in Chrome: records that change while a batch is open are what is made, and Generate says why it stops
+tests/integration/generate-agreement-date-browser.test.ts — Tests in Chrome: the agreement's date in Generate documents gives way to no blank, is named when it changed, and a code over the UEN is said
 tests/integration/generate-drafts-browser.test.ts — Tests: the draft of Generate documents in Chrome: two windows, failed saves, a reload
 tests/integration/generate-again-browser.test.ts — Tests: a draft come back to by Back, Forward or the list shows its newest words
 tests/integration/helpers/generate-browser-kit.ts — Generate documents open in Chrome for a test, with the presses and looks its tests share
@@ -214,6 +215,7 @@ tests/integration/batch-envelope-halfway.test.ts — A stop while the documents 
 tests/integration/batch-envelope-not-shown.test.ts — What somebody else changed in a document nobody had on the screen is said first
 tests/integration/batch-envelope-orders.invariants.test.ts — Property test through the database: two tabs, changes by others and lost answers in random order; the envelope holds what the page that made it showed
 tests/integration/batch-envelope-seal.test.ts — An envelope holds what was sealed: renamed and rewritten drafts, files, rights, and the very file it was made with
+tests/integration/agreement-date-seal.test.ts — A letter whose effective date is its agreement's goes from the page to a finalised envelope with that date, or not at all
 tests/integration/batch-envelope-stops.test.ts — Each reason a company's envelope is not made, brought about for real, with a way on that succeeds
 tests/integration/batch-envelope-unseen.test.ts — What the page does not show and still stops an envelope: a contact's detail, the letterhead, an ID number behind its mask
 tests/integration/place-waiting-fields.test.ts — The boxes of an envelope made without signers are placed once somebody signs, once, with the rights, never over a person's

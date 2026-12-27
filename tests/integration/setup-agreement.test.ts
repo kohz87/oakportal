@@ -11,6 +11,7 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
+import { documentView } from "@/app/(staff)/documents/generate/_lib/document-view";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeResolutionFixture } from "./helpers/make-resolution-fixture";
 
@@ -94,6 +95,28 @@ describe("a template that prints a service agreement (integration)", () => {
     await db.serviceAgreement.update({ where: { id: chosen }, data: { status: "CANCELLED" } });
     expect(await late.making()).toMatchObject({ status: "FAILED", message: "The agreement chosen for this document was cancelled. Generate the document again and choose another." });
     expect((await late.stored()).content).not.toContain("ZZ Two years.");
+  }, 60_000);
+
+  // Join review, 28 Dec 2026: "Something changed in ...", or nothing at all when an answer was changed too.
+  it("names its effective date when that changed elsewhere, by an edit or by its activation, also after an answer of one's own", async () => {
+    const id = await template("ZZ UX TEST Dated", { type: "doc", content: [section("open", {}, line("From {{agreement.effectiveDate}} at {{custom.zz_bank}}.")), section("who", {}, COMPANIES)] });
+    const chosen = await agreement(t.company.id, "DRAFT", "ZZ Dated");
+    const seen = async (bank: string) => {
+      const { documents } = await open(id, { own: { [t.company.id]: { [id]: { agreementId: chosen } } }, masterValues: { "custom.zz_bank": bank } });
+      return { stamp: bank, one: { ...documents[0]!, made: documents[0]!.live, lost: false, aside: [] } };
+    };
+    let before = await seen("ZZ One");
+    expect(documentView(before, await seen("ZZ One")).view).toBe("seen");
+    expect(documentView(before, await seen("ZZ Two"))).toEqual({ view: "own", what: [] });
+    for (const data of [{ activatedAt: new Date("2026-12-10T04:00:00Z") }, { effectiveDate: new Date("2027-01-01") }, { effectiveDate: new Date("2027-02-01") }]) {
+      await db.serviceAgreement.update({ where: { id: chosen }, data });
+      for (const bank of ["ZZ One", "ZZ Two"]) expect(documentView(before, await seen(bank))).toEqual({ view: "moved", what: ["Agreement effective date"] });
+      before = await seen("ZZ One");
+      // What goes back in at once for a blank is what the server puts there.
+      const { live, agreed } = before.one;
+      const { value, source, sourceNote } = live.state.fields["agreement.effectiveDate"]!;
+      expect({ value: agreed["agreement.effectiveDate"]!.value, source: "agreement", sourceNote: agreed["agreement.effectiveDate"]!.sourceNote }).toEqual({ value, source, sourceNote });
+    }
   }, 60_000);
 
   it("is said to have no text only when it has none, whatever else keeps its document from being made", async () => {
