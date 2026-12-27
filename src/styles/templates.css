@@ -45,6 +45,8 @@
 .tpl-paper .ProseMirror pre{margin:1em 0;white-space:pre-wrap;font-family:monospace}
 .tpl-paper .ProseMirror hr{border:1px inset;margin:.5em 0}
 .tpl-paper .ProseMirror table{border-collapse:collapse;width:100%;margin:0 0 var(--doc-after,8pt)}
+/* Tables that print as one (cut-table-decorations.ts): each goes over the line of the one above it, by no less than the thinnest line the screen draws on a sheet of this size (run-sheets.ts). */
+.tpl-paper .ProseMirror .oak-goes-on{margin-top:min(-1px,var(--oak-line,0px))}.tpl-paper .ProseMirror .oak-goes-under,.tpl-paper .ProseMirror .oak-goes-under>table{margin-bottom:0}
 /* Read only, on one sheet without pages: a long address takes no room from the other columns, and a line says where a page starts. */
 .tpl-paper:not(.oak-paper) .ProseMirror table{table-layout:fixed}.tpl-paper:not(.oak-paper) .ProseMirror [style*="break-before"]{border-top:1px dashed #bbb;padding-top:10px}
 .tpl-paper .ProseMirror td,.tpl-paper .ProseMirror th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}
@@ -76,7 +78,7 @@
 .tpl-paper .ProseMirror .tpl-clauses{list-style:none;padding-left:0}.tpl-paper .ProseMirror .tpl-clauses>li>:not(.tpl-num){margin-left:36pt}
 /* The ground of a field reaches 2px beyond its words by a shadow, which takes no room: lines break where they do on paper. Only to the right: to the left it would paint over the letter before. */
 /* A made document with live fields: green values, orange blanks, a violet line beside the person's own wording, and the box of one field. */
-.tpl-paper .oak-field,.tpl-paper .tpl-sign>:is(.oak-field-blank,.oak-field-filled){border-radius:4px;padding:1px 0;background:var(--ground);box-shadow:2px 0 0 var(--ground);cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone;white-space:pre-line}.tpl-paper .oak-field-filled{--ground:#DCFCE7}.tpl-paper .oak-field-filled:hover{--ground:#BBF7D0}
+.tpl-paper .oak-field,.tpl-paper .tpl-sign>:is(.oak-field-blank,.oak-field-filled){border-radius:4px;padding:1px 0;background:var(--ground);box-shadow:2px 0 0 var(--ground);cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}.tpl-paper .ProseMirror .oak-field,.tpl-paper .tpl-sign>:is(.oak-field-blank,.oak-field-filled){white-space:pre-line}.tpl-paper .oak-field-filled{--ground:#DCFCE7}.tpl-paper .oak-field-filled:hover{--ground:#BBF7D0}
 .tpl-paper .oak-field-blank{--ground:#FED7AA;color:#7C2D12;border-bottom:2px dashed #C2410C}.tpl-paper .oak-field-blank:hover{--ground:#FDBA74}.tpl-paper .oak-field.ProseMirror-selectednode{outline:2px solid #4338CA}
 /* The marks are for editing only: a page printed from the browser has none. */
 @media print{.tpl-paper :is(.oak-field,.oak-field-blank,.oak-field-filled){background:none!important;box-shadow:none!important;color:inherit!important;border:0!important;outline:0!important;animation:none!important}.live-paper .oak-own::after{display:none!important}}

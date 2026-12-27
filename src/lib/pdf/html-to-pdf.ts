@@ -1,5 +1,6 @@
 import puppeteer from "puppeteer-core";
 import { fontFaceCss } from "@/lib/pdf-fonts/font-face-css";
+import { bandFont } from "@/lib/templates/letter/band-font";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { pageFontOf } from "@/lib/templates/page-font-of";
 import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
@@ -12,6 +13,7 @@ import { holdCellEnds } from "./hold-cell-ends";
 import { htmlBand } from "./html-band";
 import { reportChromeMissing } from "./report-chrome-missing";
 import { runOnLines } from "./run-on-lines";
+import { setHeadings } from "./set-headings";
 import { setJustified } from "./set-justified";
 import { setLongWords } from "./set-long-words";
 import { setTabs } from "./set-tabs";
@@ -45,17 +47,22 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
     const bandMargins = input.oldBands ? null : input.margins;
     const font = pageFontOf(input.html);
     const hasBands = Boolean(input.header || input.footer);
-    const bandFont = hasBands && typeof font !== "string" ? { stack: DOCUMENT_FONTS[font.font].stack, css: fontFaceCss(font.font) } : null;
+    const bandKey = hasBands ? bandFont(font, input.oldBands === true) : null;
+    const bandLook = bandKey ? { stack: DOCUMENT_FONTS[bandKey].stack, css: fontFaceCss(bandKey) } : null;
     // Chrome prints the bands at once and does not wait for a font in them. One the page has loaded, from the very same file, is there already.
-    if (bandFont) await page.evaluate(async () => void (await Promise.all([...document.fonts].map((face) => face.load().catch(() => null)))));
+    if (bandLook)
+      await page.evaluate(async (css) => {
+        if (css) document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
+        await Promise.all([...document.fonts].map((face) => face.load().catch(() => null)));
+      }, typeof font === "string" ? bandLook.css : "");
     const own = marginsInPage(input.html);
     const text = { ...(own ?? input.margins) };
     const width = input.pageSize === "LETTER" ? 215.9 : 210;
     if (own && hasBands) {
       // As in Word, a letterhead that reaches further down than the margin moves the text; it never prints over it.
       const spare = await openPlainPage(browser, RENDER_TIMEOUT_MS);
-      if (input.header) text.top = Math.max(own.top, await bandRoom(spare, [input.header, bandMargins, bandFont], width));
-      if (input.footer) text.bottom = Math.max(own.bottom, await bandRoom(spare, [input.footer, bandMargins, bandFont], width));
+      if (input.header) text.top = Math.max(own.top, await bandRoom(spare, [input.header, bandMargins, bandLook], width));
+      if (input.footer) text.bottom = Math.max(own.bottom, await bandRoom(spare, [input.footer, bandMargins, bandLook], width));
     }
     const textWidth = printedTextWidth(input.pageSize, text, font);
     // Chrome cuts off what stands out into a side margin of its own, such as the first words of a hanging paragraph or the line of a table. A page with margins of its own has them inside the sheet instead,
@@ -63,6 +70,7 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
     if (own) await page.addStyleTag({ content: "main{width:" + textWidth + "mm;padding:0 " + text.right + "mm 0 " + text.left + "mm}" });
     await setLongWords(page, textWidth);
     if (input.html.includes("--oak-over")) await runOnLines(page, holdCellEnds.toString(), true, textWidth);
+    await setHeadings(page, font);
     await setTabs(page, input.html, textWidth);
     await setJustified(page, input.html, textWidth);
     const pdf = await page.pdf({
@@ -70,8 +78,8 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
       printBackground: true,
       timeout: RENDER_TIMEOUT_MS,
       displayHeaderFooter: hasBands,
-      headerTemplate: input.header ? htmlBand(input.header, bandMargins, bandFont) : "<span></span>",
-      footerTemplate: input.footer ? htmlBand(input.footer, bandMargins, bandFont) : "<span></span>",
+      headerTemplate: input.header ? htmlBand(input.header, bandMargins, bandLook) : "<span></span>",
+      footerTemplate: input.footer ? htmlBand(input.footer, bandMargins, bandLook) : "<span></span>",
       margin: {
         top: text.top + "mm",
         right: own ? 0 : text.right + "mm",

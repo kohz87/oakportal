@@ -13,6 +13,6 @@ export function livePieces({ state }: LiveDocument, own: TiptapNode, idNumbers: 
     const { scope, row } = liveScope(state, owner, idNumbers);
     // A section must hold a paragraph; one with nothing else in it was emptied, and prints nothing. Not a line to sign on, nor room that is there on purpose (is-emptied-line.ts).
     const blocks = section && all.length === 1 && isEmptiedLine(all[0]!) ? [] : all;
-    return { section: owner?.pattern.attrs ?? section?.attrs ?? null, row, expanded: blocks.map((node) => ({ node, scope })) };
+    return { section: owner?.pattern.attrs ?? section?.attrs ?? null, copy: owner ? { person: owner.person.key, section: owner.pattern.attrs.id } : null, row, expanded: blocks.map((node) => ({ node, scope })) };
   });
 }

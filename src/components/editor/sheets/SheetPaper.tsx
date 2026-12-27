@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "re
 import { EditorContent, type Editor } from "@tiptap/react";
 import { cx } from "@/components/ui/cx";
 import { htmlBand } from "@/lib/pdf/html-band";
+import { bandFont } from "@/lib/templates/letter/band-font";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { letterVars } from "@/lib/templates/letter/letter-vars";
 import type { PageLetter } from "@/lib/templates/letter/page-letter";
@@ -36,7 +37,8 @@ export interface SheetPaperProps {
 export function SheetPaper({ editor, paper, letter, margins, copy, follows, className, children }: SheetPaperProps) {
   const name = useId().replace(/[^a-z0-9]/gi, "");
   const parts = useRef<{ room: HTMLDivElement | null; paper: HTMLDivElement | null; layer: HTMLDivElement | null; style: HTMLStyleElement | null }>({ room: null, paper: null, layer: null, style: null });
-  const font = letter ? { stack: DOCUMENT_FONTS[letter.font].stack, css: "" } : null;
+  const bandKey = bandFont(letter ?? "gelasio", paper.oldBands === true);
+  const font = bandKey ? { stack: DOCUMENT_FONTS[bandKey].stack, css: "" } : null;
   const band = (html: string | undefined) => (html ? htmlBand(html, paper.oldBands ? null : paper.margins, font) : "");
   const [header, footer] = [band(paper.letterhead?.header), band(paper.letterhead?.footer)];
   const text = { ...(margins ?? paper.margins) };

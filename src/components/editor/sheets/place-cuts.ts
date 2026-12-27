@@ -1,5 +1,6 @@
 import { Decoration, type EditorView } from "@tiptap/pm/view";
 import type { SheetCut } from "@/lib/templates/sheets/sheet-types";
+import { findJoinedTables } from "../find-joined-tables";
 import { findLetter } from "./find-letter";
 import { lettersBefore } from "./letters-before";
 import type { OwnCut } from "./put-own-cut";
@@ -9,6 +10,7 @@ const FIELD = ".oak-field[contenteditable=false]";
 // Where a word too long for its place may break in the editor, so that its lines and its table are those of the PDF: drawn over the text, or (own) put inside what the editor draws as one piece.
 export function placeCuts(view: EditorView, cuts: readonly SheetCut[], name: string): { marks: Decoration[]; own: OwnCut[] } {
   const { doc } = view.state;
+  const joined = cuts.some((cut) => "cell" in cut) ? findJoinedTables(doc) : null;
   const marks: Decoration[] = [];
   const own: OwnCut[] = [];
   const widened = new Set<number>();
@@ -25,11 +27,13 @@ export function placeCuts(view: EditorView, cuts: readonly SheetCut[], name: str
       const $at = doc.resolve(cut.at);
       const depth = Array.from({ length: $at.depth }, (_, up) => $at.depth - up).find((one) => $at.node(one).type.name === "table");
       // The table, its row, its cell. Another table finds its columns by itself.
-      if (depth === undefined || ($at.node(depth).attrs.look as { cut?: number } | null)?.cut === undefined) return;
+      if (depth === undefined) return;
+      const table = $at.before(depth);
+      if (($at.node(depth).attrs.look as { cut?: number } | null)?.cut === undefined && !joined?.above.has(table) && !joined?.below.has(table)) return;
       const wide = (at: number, name: string, px: number) => marks.push(Decoration.node($at.before(at), $at.after(at), { class: name, style: "--" + name + ":" + px + "px" }, { key: name + px }));
       wide(depth + 2, "oak-col", cut.cell);
-      if (!widened.has($at.before(depth))) wide(depth, "oak-cols", cut.wide);
-      widened.add($at.before(depth));
+      if (!widened.has(table)) wide(depth, "oak-cols", cut.wide);
+      widened.add(table);
       return;
     }
     if ("width" in cut) {

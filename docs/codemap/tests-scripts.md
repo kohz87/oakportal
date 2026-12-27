@@ -1240,6 +1240,7 @@ tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen
 tests/sheet-breaks-browser.test.ts — Property test in Chrome: every sheet of a live document has the words of that page of its PDF
 tests/sheet-editors-browser.test.ts — The same for a template, a section of the library and an older made document
 tests/sheet-print-browser.test.ts — The browser's own Print gives the sheets alone, each on a page
+tests/screen-as-print-browser.test.ts — Headings with their words, line breaks in answers, tables for each person and the letterhead's font, on the sheets as in the PDF
 tests/sheet-keys-browser.test.ts — Arrows, selecting, Undo and the cursor's place where a paragraph goes over to the next sheet
 tests/toast-above-bar-browser.test.ts — In Chrome: messages never cover the floating bar or the save bar of a page, whatever their number, length and window
 tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network

@@ -1,5 +1,6 @@
 import { breakLongWords } from "@/lib/pdf/break-long-words";
 import { holdCellEnds } from "@/lib/pdf/hold-cell-ends";
+import { keepHeadings } from "@/lib/pdf/keep-headings";
 import { LOOK_PROPERTY } from "@/lib/templates/block-look/look-style";
 import { layOutJustified } from "@/lib/templates/letter/lay-out-justified";
 import { pageStyles } from "@/lib/templates/page-styles";
@@ -47,6 +48,7 @@ export function makeSheetRuler(): SheetRuler {
       await Promise.all([document.fonts.ready, ...Array.from(main.querySelectorAll("img"), (image) => image.decode().catch(() => undefined))]);
       const cuts = readCuts(main, breakLongWords(main), ownNumbers);
       if (body.includes("--oak-over")) holdCellEnds(main);
+      if (font !== "georgia") keepHeadings(main);
       if (body.includes(LOOK_PROPERTY + ":tab")) layOutTabs(main, true);
       const justify = typeof font === "string" ? undefined : font.justify;
       if (justify) layOutJustified(main, justify === "word2013");
