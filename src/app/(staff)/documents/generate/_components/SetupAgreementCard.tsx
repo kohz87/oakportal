@@ -1,10 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
-import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
-import { SelectInput } from "@/components/ui/SelectInput";
 import { listRepeat } from "@/lib/live-doc/people/list-repeat";
 import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
 import { formatDayKey } from "@/lib/time/format-day-key";
@@ -23,42 +19,35 @@ export interface SetupAgreementCardProps {
   documents: SetupDocuments;
 }
 
-// Which of the company's service agreements this document is for, for a template that prints one. Without any there is a link to start one, in a tab of its own so that this
-// batch stays open.
+// Which of the company's service agreements this document is for, for a template that prints one. Each is named whole. Without any there is nothing to
+// choose, and MissingAgreement says so.
 export function SetupAgreementCard({ at, company, companyName, change, documents }: SetupAgreementCardProps) {
   const pick = Object.hasOwn(company.agreements, at.templateId) ? company.agreements[at.templateId]! : null;
-  if (!pick?.readable) return null;
+  if (!pick?.readable || pick.options.length === 0) return null;
   const read = () => void documents.read(at.companyId);
-  if (pick.options.length === 0)
-    return (
-      <Card title="Service agreement" subtitle={companyName + " has none yet."}>
-        <div className="acts">
-          <ButtonLink href={"/money/agreements/new?companyId=" + at.companyId} target="_blank" rel="noopener">
-            Start an agreement
-          </ButtonLink>
-          <Button onClick={read}>Look again</Button>
-        </div>
-      </Card>
-    );
+  const choose = (agreementId: string) => {
+    change((now) => {
+      const { people, peopleOrder, ...mine } = ownAnswers(now.own, at);
+      // Whom the other agreement's lists were changed to says nothing about this one.
+      const kept = <T,>(lists: Record<string, T> = {}) => Object.fromEntries(Object.entries(lists).filter(([list]) => !isAgreementRepeat(listRepeat(list))));
+      return { ...now, own: setOwnDocument(now.own, at, { ...mine, people: kept(people), peopleOrder: kept(peopleOrder), agreementId }) };
+    });
+    read();
+  };
   return (
     <Card title="Service agreement" subtitle="Its services, fees and companies are what this document prints.">
-      <Field label={"Agreement of " + companyName}>
-        <SelectInput
-          value={pick.chosen ?? ""}
-          options={[...(pick.chosen === null ? [{ value: "", label: "Choose…" }] : []), ...pick.options.map(({ id, title, agreementDate, status }) => ({ value: id, label: title + ", " + formatDayKey(agreementDate) + (status === "DRAFT" ? " (draft)" : "") }))]}
-          onChange={(event) => {
-            const agreementId = event.target.value;
-            if (agreementId === "") return;
-            change((now) => {
-              const { people, peopleOrder, ...mine } = ownAnswers(now.own, at);
-              // Whom the other agreement's lists were changed to says nothing about this one.
-              const kept = <T,>(lists: Record<string, T> = {}) => Object.fromEntries(Object.entries(lists).filter(([list]) => !isAgreementRepeat(listRepeat(list))));
-              return { ...now, own: setOwnDocument(now.own, at, { ...mine, people: kept(people), peopleOrder: kept(peopleOrder), agreementId }) };
-            });
-            read();
-          }}
-        />
-      </Field>
+      <fieldset className="agreement-picks">
+        <legend>Agreement of {companyName}</legend>
+        {pick.options.map(({ id, title, agreementDate, status }) => (
+          <label key={id} className="li wiz-pick">
+            <input type="radio" name={"agreement-" + at.companyId + "-" + at.templateId} value={id} checked={pick.chosen === id} onChange={() => choose(id)} />
+            <span className="a">
+              <b>{title}</b>
+              <span>{formatDayKey(agreementDate) + (status === "DRAFT" ? ", draft" : "")}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
     </Card>
   );
 }

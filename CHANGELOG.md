@@ -48,6 +48,12 @@
 - A signature block for each director prints the post they hold, such as Nominee director. Documents already made stay as they are.
 - "Nothing missing" and "Ready to send" no longer stand beside something worth a look. The list of documents shows whole titles, and its red button is only for Delete.
 - The list of documents: every row can be ticked, also unfinished drafts, which "Discard drafts" throws away together. Each row ends in one button under "Action", as in the e-signing list.
+- Generate documents starts its third step with an overview: every company and document with its whole name and what it still needs. Press one to go to the very place. It is one line with the counts when there is little to see, in a big batch and in a small window, and stays as you leave it.
+- What keeps documents from being made is said in one place, the bar beside Generate, in one sentence that is the link to its place. It goes once it is settled or you go back a step.
+- The choice of companies already says which document cannot be made for which company, such as one without a service agreement. "Start an agreement" keeps your documents, and "Back to the documents" on the agreement page opens the same document again.
+- Documents are made from the records as they are when you press Generate. If a document you saw now prints something else, Generate stops once and says what changed.
+- "Preview" beside a template shows its paper with a sample company, its version and its date before you add it.
+- Agreements to choose from show their whole names, and so do the tabs of the documents, on up to three lines. The bar at the foot no longer covers what you type or go to.
 
 ### Earlier changes
 

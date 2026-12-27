@@ -8,6 +8,7 @@ import type { ActionResult } from "@/app/(staff)/_shared/action-result";
 import { formText } from "@/app/(staff)/_shared/form-text";
 import { mapActionError } from "@/app/(staff)/_shared/map-action-error";
 import { agreementFieldErrors } from "./agreement-field-errors";
+import { batchBackHref } from "@/app/(staff)/money/agreements/_lib/batch-back-href";
 import { formList } from "@/app/(staff)/money/agreements/_lib/form-list";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 
@@ -45,5 +46,6 @@ export async function createAgreementAction(_previous: unknown, formData: FormDa
   }
   revalidatePath("/companies/" + companyId);
   await setFlashMessage("agreement-created");
-  redirect("/money/agreements/" + agreementId);
+  const back = batchBackHref(formText(formData, "back"));
+  redirect("/money/agreements/" + agreementId + (back ? "?back=" + encodeURIComponent(back) : ""));
 }

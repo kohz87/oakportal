@@ -1,7 +1,8 @@
+import { changedName } from "./changed-name";
 import { fewNames } from "./few-names";
 
-// Why a document has to be looked at again: what somebody else changed (documentView) and which document shows it, in one sentence.
-export function movedMessage(what: readonly string[], document: string): string {
-  const cause = what.length > 0 ? fewNames(what) : "something";
-  return cause.charAt(0).toUpperCase() + cause.slice(1) + " changed just now, and " + document + " with it. Look at it again before you generate.";
+// Why documents have to be looked at again: what somebody else changed (documentView) and which documents show it, in two short sentences.
+export function movedMessage(what: readonly string[], ...documents: readonly string[]): string {
+  const cause = what.length > 0 ? fewNames(what.map(changedName)) : "something";
+  return cause.charAt(0).toUpperCase() + cause.slice(1) + " changed in " + fewNames(documents) + ". Look at " + (documents.length === 1 ? "it" : "them") + " again before you generate.";
 }

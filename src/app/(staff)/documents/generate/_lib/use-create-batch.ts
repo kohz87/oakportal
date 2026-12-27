@@ -2,20 +2,21 @@
 
 import { useState } from "react";
 import type { SeenDraft } from "@/server/generation/drafts/claim-wizard-draft";
-import { joinNames } from "@/lib/labels/join-names";
 import { remakeBatchDraftAction } from "../actions/remake-batch-draft-action";
 import type { StartBatchInput } from "../actions/start-generation-batch-action";
-import { changedTemplates } from "./changed-templates";
+import { checkBatch, type BatchAnswer } from "./check-batch";
+import { companiesShown } from "./companies-shown";
 import type { DocumentAt } from "./document-at";
 import { documentAtKey } from "./document-at-key";
 import { masterPayload } from "./master-payload";
 import type { DraftClash } from "./draft-clash-result";
-import { movedMessage } from "./moved-message";
+import { LOST_CONTACT } from "./lost-contact-text";
 import { newSendKey } from "./new-send-key";
 import { readPageSeals, type PageSeals } from "./read-page-seals";
 import { runBatchItem } from "./run-batch-item";
 import { runGenerationBatch } from "./run-generation-batch";
 import { setupBlockers } from "./setup-blockers";
+import type { useToldStop } from "./use-told-stop";
 import type { SetupDocuments } from "./use-setup-documents";
 import type { RunRow, WizardState } from "./wizard-types";
 
@@ -34,6 +35,8 @@ export interface CreateBatchOptions {
   questionLabel: (templateId: string, key: string) => string;
   /** The page goes to the document something is wrong with. */
   onShow: (at: DocumentAt) => void;
+  /** Says beside Generate what it was answered with. */
+  tell: ReturnType<typeof useToldStop>["tell"];
   /** The batch exists now, and its saved draft is gone. */
   onStarted: () => void;
   /** It could not be started: the draft goes on, unless another window was first with it (clash). */
@@ -42,18 +45,20 @@ export interface CreateBatchOptions {
 
 // Generate: reads what may have moved, stops with a message when something needs a look, and then makes the drafts one by one. Every document somebody opened is
 // sent as its page shows it; the server makes each again from the same answers and takes the page only as an edit of that.
-export function useCreateBatch({ latest, documents, at, draft, canSend, templateName, companyName, questionLabel, onShow, onStarted, onStopped }: CreateBatchOptions) {
+export function useCreateBatch({ latest, documents, at, draft, canSend, templateName, companyName, questionLabel, onShow, tell, onStarted, onStopped }: CreateBatchOptions) {
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [batchId, setBatchId] = useState<string | null>(null);
   const [phase, setPhase] = useState<"open" | "checking" | "running" | "finished">("open");
-  const [error, setError] = useState<string | null>(null);
   const [seals, setSeals] = useState<PageSeals>({});
   // The documents made though they were not on the screen as they are, by documentAtKey.
   const [unopened, setUnopened] = useState<string[]>([]);
 
-  // A document as its page shows it. One nobody opened, or of a Word file, has no page to send.
+  // The companies somebody saw something of. The rest was only read to say how it stands.
+  const shown = () => companiesShown(latest(), documents.opened(), documents.drawn());
+
+  // A document as its page shows it. One of a company nobody opened, or of a Word file, has no page to send.
   const shownOf = ({ companyId, templateId }: DocumentAt): string | undefined => {
-    const one = documents.opened()[companyId]?.documents.find((known) => known.templateId === templateId);
+    const one = shown()[companyId]?.documents.find((known) => known.templateId === templateId);
     return one && !one.word ? JSON.stringify(one.live) : undefined;
   };
 
@@ -63,42 +68,22 @@ export function useCreateBatch({ latest, documents, at, draft, canSend, template
     return Object.hasOwn(fields, key) ? fields[key]!.label : questionLabel(templateId, key);
   };
 
-  const nameOf = (at: DocumentAt) => templateName(at.templateId) + " for " + companyName(at.companyId);
-
-  // What has to be looked at first, in words, or null when the batch may start. Blanks do not stop it: the page says how many there are.
-  const check = async (): Promise<string | null> => {
-    const seen = changedTemplates(latest(), documents.opened());
-    const drawn = documents.drawn();
-    // The records may have moved since the page was read. A company nobody opened is made from the answers alone, unless a draft brought wording for it.
-    for (const companyId of latest().companyIds) {
-      const known = documents.opened()[companyId];
-      // One that is current is not read again: the server refuses a page that is behind the records. A Word file has no page to refuse.
-      if (companyId !== at?.companyId && (known ? documents.isCurrent(companyId) && !known.documents.some(({ word }) => word) : !latest().wording[companyId])) continue;
-      const problem = await documents.read(companyId);
-      if (problem) return companyName(companyId) + ": " + problem;
-    }
+  const blockers = () => setupBlockers(latest(), documents.opened(), { company: companyName, template: templateName });
+  // Settled once the server answered again, whatever it was asked.
+  const untilAnswered = (text: string): BatchAnswer => {
+    const since = documents.readings();
+    return { stop: { text, to: null }, isSettled: () => documents.readings() > since };
+  };
+  // What has to be looked at first (checkBatch), or null when the batch may start; then the seals of what the page shows are read for its envelopes.
+  const check = async (): Promise<BatchAnswer | null> => {
+    const answer = await checkBatch({ latest, documents, at, companyName, templateName, onShow });
+    if (answer) return answer;
     const state = latest();
-    for (const companyId of state.companyIds) {
-      const lost = documents.opened()[companyId]?.documents.find((one) => one.lost);
-      if (!lost) continue;
-      onShow({ companyId, templateId: lost.templateId });
-      return "What you wrote in " + nameOf({ companyId, templateId: lost.templateId }) + " does not fit its text any more. Look at it before you generate.";
-    }
-    const changed = changedTemplates(state, documents.opened()).filter((id) => !seen.includes(id));
-    if (changed.length > 0) return joinNames(changed.map(templateName)) + " changed in Setup just now. Read it again above, or press the button once more to use the text you see.";
-    const [first, ...more] = setupBlockers(state, documents.opened(), companyName);
-    if (first) return "Fix this first: " + first + (more.length > 0 ? " And " + more.length + " more." : "");
     const all = state.companyIds.flatMap((companyId) => state.templateIds.map((templateId) => ({ companyId, templateId })));
-    for (const to of all) {
-      const { view, what } = documents.viewOf(to, drawn);
-      if (view !== "moved") continue;
-      onShow(to);
-      return movedMessage(what, nameOf(to));
-    }
     setUnopened(all.filter((to) => documents.viewOf(to).view !== "seen").map(documentAtKey));
     if (!canSend) return null;
-    const read = await readPageSeals(state, documents.opened());
-    if (typeof read === "string") return read;
+    const read = await readPageSeals(state, shown());
+    if (typeof read === "string") return untilAnswered(read);
     setSeals(read);
     return null;
   };
@@ -107,11 +92,11 @@ export function useCreateBatch({ latest, documents, at, draft, canSend, template
   const create = async (): Promise<void> => {
     if (phase !== "open") return;
     setPhase("checking");
-    setError(null);
+    tell(null);
     documents.keepWording();
-    const problem = await check().catch(() => "Oakportal could not be reached. Check your connection and try again.");
-    if (problem) {
-      setError(problem);
+    const answer = await check().catch(() => untilAnswered(LOST_CONTACT));
+    if (answer) {
+      tell(answer.stop, answer.isSettled);
       return setPhase("open");
     }
     const { templateIds, companyIds, masterValues, companyAnswers, personAnswers, people, own, sectionTicks, versions, sendKey } = latest();
@@ -124,7 +109,11 @@ export function useCreateBatch({ latest, documents, at, draft, canSend, template
     if (!outcome.ok) {
       onStopped(outcome.clash);
       // The page has a line of its own for a clash.
-      if (!outcome.clash) setError(outcome.error);
+      if (!outcome.clash) {
+        // Something changed since the check: read again, the page may name it with its place.
+        for (const companyId of latest().companyIds) await documents.read(companyId);
+        if (blockers().length === 0) tell({ text: outcome.error, to: null });
+      }
       return setPhase("open");
     }
     setPhase("finished");
@@ -139,19 +128,19 @@ export function useCreateBatch({ latest, documents, at, draft, canSend, template
       return { ...row, ...next };
     };
     put({ status: "GENERATING", message: "" });
-    const problem = documents.opened()[row.companyId] ? await documents.read(row.companyId) : null;
+    const problem = shown()[row.companyId] ? await documents.read(row.companyId) : null;
     if (problem) return put({ status: "FAILED", message: problem });
-    const shown = shownOf(row);
-    return put(await runBatchItem({ batchId, itemId: row.itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf(row, key)));
+    const page = shownOf(row);
+    return put(await runBatchItem({ batchId, itemId: row.itemId, ...(page === undefined ? {} : { shown: page }) }, (key) => labelOf(row, key)));
   };
 
   // One draft anew, in the place of one that is in the recycle bin or whose file is lost.
   const remake = async (row: RunRow): Promise<RunRow> => {
     const next = await remakeBatchDraftAction({ batchId: batchId ?? "", documentId: row.documentId }).catch(() => null);
-    return next?.ok ? retry({ ...row, documentId: next.documentId }) : { ...row, status: "FAILED", message: next?.error ?? "Oakportal could not be reached. Check your connection and try again." };
+    return next?.ok ? retry({ ...row, documentId: next.documentId }) : { ...row, status: "FAILED", message: next?.error ?? LOST_CONTACT };
   };
 
-  return { rows, batchId, phase, error, seals, unopened, create, retry, remake };
+  return { rows, batchId, phase, seals, unopened, create, retry, remake };
 }
 
 export type CreateBatch = ReturnType<typeof useCreateBatch>;

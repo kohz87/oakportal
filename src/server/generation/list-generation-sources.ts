@@ -15,13 +15,13 @@ import { loadPartials } from "./load-partials";
 import { templateFieldUses } from "./sections/template-field-uses";
 
 // What the Generate wizard offers: active templates with the keys each needs (those inside its standard clauses too), presets and companies.
-// An Oakportal template says which version this is; one with sections also says which section uses each key. lists: the
+// An Oakportal template says which version this is and since when; one with sections also says which section uses each key. lists: the
 // company's lists it goes through ({{#each}}); recordKeys: the company fields a Word template names, for its file is not read here.
 export async function listGenerationSources(ctx: Ctx) {
   await requirePermission(ctx, "templates", "read");
   await requirePermission(ctx, "companies", "read");
   const db = getScopedDb(ctx);
-  const [templates, presets, presetItems, companies, word, clauses] = await Promise.all([
+  const [templates, presets, presetItems, companies, word, clauses, versions] = await Promise.all([
     db.documentTemplate.findMany({
       where: { deletedAt: null, isActive: true },
       orderBy: { name: "asc" },
@@ -39,7 +39,9 @@ export async function listGenerationSources(ctx: Ctx) {
     }),
     findWordTemplateStates(ctx),
     loadPartials(ctx),
+    db.documentTemplateVersion.findMany({ where: { template: { deletedAt: null, isActive: true } }, select: { templateId: true, version: true, createdAt: true } }),
   ]);
+  const versionAt = new Map(versions.map((one) => [one.templateId + " " + one.version, one.createdAt.toISOString()]));
   const partials = partialMap(clauses);
   // What a preset names and this page does not offer: in the recycle bin, or turned off.
   const gone = await findGoneTemplates(ctx, presetItems.map((item) => item.templateId));
@@ -54,7 +56,7 @@ export async function listGenerationSources(ctx: Ctx) {
       const recordKeys = state ? (readOakDocMetadata(template.contentJson)?.fieldTags ?? []).filter((tag) => tag.startsWith("company.")) : [];
       const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map(({ attrs }) => ({ attrs })) : [];
       return {
-      ...(uses ? { version: template.version } : {}),
+      ...(uses ? { version: template.version, versionAt: versionAt.get(template.id + " " + template.version) } : {}),
       ...(uses && sections.length > 0 ? { uses, sections } : {}),
       ...(lists.length > 0 ? { lists } : {}),
       ...(recordKeys.length > 0 ? { recordKeys } : {}),

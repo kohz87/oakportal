@@ -1,7 +1,7 @@
 import type { LiveDocument } from "@/lib/live-doc/live-document";
-import { shownText } from "@/lib/live-doc/shown-text";
+import { printedText } from "./printed-text";
 
-// Whether two readings of a document show the same: its words, values, sections and people.
+// Whether two readings of a document print the same. What a document only holds, such as everybody on record for "Add person", a value no place of its text shows or a section that is off, is no difference anybody can see.
 export function sameShown(a: LiveDocument, b: LiveDocument): boolean {
-  return shownText(a) === shownText(b);
+  return a === b || printedText(a) === printedText(b);
 }

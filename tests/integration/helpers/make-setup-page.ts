@@ -36,13 +36,13 @@ export function makeSetupPage(ctx: Ctx, companyId: string, templateId: string, s
       const opened = await openSetupDocuments(page.ctx, setupInput(state, companyId, keys()));
       const taken = takeReading(state, company, companyId, opened);
       state = taken.state;
-      company = { ...opened, stamp: "", problems: taken.problems, documents: taken.documents };
+      company = { ...opened, stamp: "", problems: taken.problems, defaults: taken.defaults, documents: taken.documents };
     },
     edit(live: LiveDocument) {
       const before = page.live.state;
       company = { ...page.company, documents: [{ ...page.one, live }] };
       const { shared, questions } = splitCompanyQuestions(page.company.specs);
-      state = keepChange(state, at, before, live.state, { shared, questions, lists: page.company.lists, picks: [] });
+      state = keepChange(state, at, before, live.state, { shared, questions, lists: page.company.lists, picks: [], defaults: page.company.defaults, agreementId: page.one.agreementId });
     },
     async add(added: AddedSection[], order: string[]) {
       state = putAdded(state, at, added, order, baseSectionIds(page.live.state));

@@ -123,7 +123,7 @@ function apply(live: LiveDocument, { kind, value, on }: Edit): LiveDocument {
 const known = (state: WizardState, at: DocumentAt, live: LiveDocument, edits: readonly Edit[]) => ({
   shared: SHARED, questions: QUESTIONS, lists: LISTS,
   picks: [
-    ...pickedValues(live.state, QUESTIONS, state, at),
+    ...pickedValues(live.state, QUESTIONS, state, at, {}),
     ...edits.flatMap((one) => (one.kind === "picked nominee" ? [{ key: "nominee.name", answer: { person: one.value, origin: "listed" as const }, values: nominee({ person: one.value }) }] : [])),
   ],
 });
@@ -207,6 +207,17 @@ describe("words somebody wrote in a document", () => {
     expect(kept).toContain("my own words");
     for (const secret of ["1,200", "1 Dec 2026", "ZZ1", "ZZ one", "'s home"]) expect(kept).not.toContain(secret);
   });
+});
+
+it("who changes the order of an agreement's people has chosen that agreement, though it was the only one; nothing else chooses it", () => {
+  const at = EVERY[0]!;
+  const live = make(START, at).state;
+  const signers = [listed("officer:a", ""), listed("officer:b", "")];
+  const before = { ...live, people: { ...live.people, "repeat.signers": signers } };
+  const changed = { ...before, people: { ...before.people, "repeat.signers": signers.slice(0, 1) } };
+  const asks = { shared: SHARED, questions: QUESTIONS, lists: LISTS, picks: [], agreementId: "zz-only" };
+  expect(keepChange(START, at, before, changed, asks).own[at.companyId]?.[at.templateId]?.agreementId).toBe("zz-only");
+  expect(keepChange(START, at, before, before, asks).own).toEqual(START.own);
 });
 
 describe("a batch from the time when its documents shared their answers", () => {

@@ -9,6 +9,7 @@ import { errorToForm } from "@/lib/error-to-form";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
 import { searchPartyContacts } from "@/server/generation/people/search-party-contacts";
+import { mayStartAgreement } from "@/server/agreements/may-start-agreement";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
 import { makeDraftOnce } from "@/server/generation/make-draft-once";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
@@ -129,7 +130,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
   });
   const read = async (props: Partial<GeneratePageProps>) => {
     const { templates, companies, presets } = await listGenerationSources(ctx());
-    return { asked: randomUUID(), draft: props.resume?.id ?? null, templates, companies, presets, userId: ctx().userId, ...props };
+    return { asked: randomUUID(), draft: props.resume?.id ?? null, templates, companies, presets, userId: ctx().userId, canStartAgreement: await mayStartAgreement(ctx()), ...props };
   };
   await page.exposeFunction("readAgain", async (search: string) => {
     const id = new URLSearchParams(search).get("draft");

@@ -53,7 +53,7 @@ export function LivePeople({ state, offered, everyone: known, signs, unreached: 
     const roles = [...new Set([...posts, ...[...(offered[list] ?? []), ...everyone].flatMap((party) => party.roles)])];
     return (
       <Card key={list} title={title} subtitle={subtitle}>
-        <div className="live-switches live-people">
+        <div className="live-switches live-people" data-live-list={list}>
           {rows.length === 0 ? <p className="sub">Nobody yet.</p> : null}
           {rows.length > 0 ? (
             <PeopleRows

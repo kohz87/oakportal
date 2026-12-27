@@ -28,6 +28,7 @@ import { isNewPerson } from "@/lib/templates/party/is-new-person";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { newSignatureId } from "@/lib/templates/signatures/new-signature-id";
+import { clearOfBars } from "./clear-of-bars";
 import type { DeskReader } from "./desk-types";
 import { movedSectionsText } from "./moved-sections-text";
 import { scrollToPlace } from "./scroll-to-place";
@@ -63,7 +64,7 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
   const [options] = useState(() => ({
     extensions: buildEditorExtensions({ live: { made, onField: setPopAt }, follows: letterRule(opened.doc, opened) === "now" }),
     content: { ...opened.doc, attrs: { ...opened.doc.attrs, live: opened.state } },
-    editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Document text" } },
+    editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Document text" }, scrollThreshold: clearOfBars, scrollMargin: clearOfBars },
   }));
   const editor = useEditor({
     ...options,

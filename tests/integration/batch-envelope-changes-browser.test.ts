@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Ctx } from "@/lib/ctx/types";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { db } from "@/lib/db/client";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { removePerson } from "@/lib/live-doc/people/remove-person";
@@ -76,17 +77,17 @@ describe.skipIf(!existsSync(chromePath()))("Create envelope in Chrome, after som
     expect(await drafts()).toHaveLength(count);
   };
 
-  it("a record changed before Generate is shown first, in each document it changed", async () => {
+  it("a record changed before Generate is said once, with each document it changed", async () => {
     await start([t.papers, t.minutes], [t.companies[0]!]);
     await look("ZZ UX TEST Minutes to sign");
     await look("ZZ UX TEST Resolution to sign");
     await rename(0, "ZZ UX TEST Changed Pte. Ltd.");
     await button("Generate");
-    await has("Look at it again before you generate.");
+    const short = shortCompanyName(KOPI);
+    await has("ZZ UX TEST Resolution to sign for " + short + " and ZZ UX TEST Minutes to sign for " + short + ". Look at them again before you generate.");
     expect(await drafts()).toEqual([]);
     expect(await paper()).toContain("ZZ UX TEST Changed Pte. Ltd.");
-    await button("Generate");
-    await has("Minutes to sign for " + KOPI + " with it. Look at it again before you generate.");
+    await look("ZZ UX TEST Minutes to sign");
     expect(await paper()).toMatch(/^Minutes of ZZ UX TEST Changed/);
     await generated(2);
     await button(CREATE);
@@ -102,7 +103,7 @@ describe.skipIf(!existsSync(chromePath()))("Create envelope in Chrome, after som
     // An answer changes, so the documents are read again.
     await answer("return.date", "2027-01-25");
     await button("Generate");
-    await has("Minutes to sign for " + KOPI + " with it. Look at it again before you generate.");
+    await has("Minutes to sign for " + shortCompanyName(KOPI) + ". Look at it again before you generate.");
   }, 180_000);
 
   it("another standard clause is shown before it is made, also when an answer was changed in between", async () => {

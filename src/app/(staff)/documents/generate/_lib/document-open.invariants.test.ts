@@ -51,9 +51,10 @@ it("the tab, the pill, the next document and the bar say the same of every docum
       });
       const text = beforeGenerateText({ documents: each.length, open, unopened: 0 });
       expect(text.includes("complete")).toBe(all.every((one) => !Object.values(one).some(Boolean)));
-      expect(text.includes("orange field")).toBe(all.some(({ blank }) => blank));
-      expect(text.includes("to a section that is off")).toBe(all.some(({ ref }) => ref));
-      expect(text.includes("to settle")).toBe(all.some(({ headline, nobody, told }) => headline || nobody || told));
+      // One count of all that is open: only blanks are filled in, the rest is settled.
+      const count = open.reduce((sum, one) => sum + one.blanks + one.deadRefs + one.needs.length, 0);
+      const isSettled = all.some(({ ref, headline, nobody, told }) => ref || headline || nobody || told);
+      if (count > 0) expect(text).toBe(count + (isSettled ? " to settle" : " to fill in"));
     }),
   );
 });

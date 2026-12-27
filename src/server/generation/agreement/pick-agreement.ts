@@ -14,10 +14,9 @@ export type AgreementPick = { chosen: string | null; options: AgreementOption[];
 export async function pickAgreement(ctx: Ctx, input: { template: Pick<BatchTemplate, "name" | "contentJson">; companyId: string; companyName: string; wanted?: string }): Promise<AgreementPick | null> {
   const { template, companyId, companyName, wanted } = input;
   if (!needsAgreement(template.contentJson)) return null;
-  const about = template.name + " prints a service agreement: its services, fees, companies or signers. ";
-  if (!(await hasPermission(ctx, "billing", "read"))) return { chosen: null, options: [], readable: false, problem: about + "You need access to Money to choose one." };
+  if (!(await hasPermission(ctx, "billing", "read"))) return { chosen: null, options: [], readable: false, problem: "The " + template.name + " needs a service agreement of " + companyName + ". You need access to Money to choose one." };
   const options = (await listCompanyAgreements(ctx, companyId)).flatMap(({ id, title, agreementDate, status }) => (status === "CANCELLED" ? [] : [{ id, title, agreementDate, status }]));
   const chosen = wanted === undefined ? (options.length === 1 ? options[0]!.id : null) : (options.find(({ id }) => id === wanted)?.id ?? null);
-  const problem = chosen !== null ? null : about + (options.length === 0 ? companyName + " has no agreement yet. Start one in Money › Agreements." : "Choose which agreement of " + companyName + " this document is for.");
+  const problem = chosen !== null ? null : options.length === 0 ? companyName + " has no service agreement yet. The " + template.name + " needs one." : "Choose which agreement of " + companyName + " the " + template.name + " is for.";
   return { chosen, options, readable: true, problem };
 }

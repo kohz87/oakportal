@@ -9,11 +9,13 @@ import { NO_CLIENT_CHOSEN } from "./no-client-chosen";
 export interface AgreementCompanyPickerProps {
   options: readonly SelectOption[];
   companyId?: string;
+  /** Kept in the address when another client is chosen (batchBackHref). */
+  back?: string | null;
 }
 
 // Step one of a new agreement: pick the client. A plain GET form puts the company in the address, so the form below it loads that company's officers.
 // The browser's own "Please fill out this field" bubble is off (noValidate); Continue with no client shows the app's message under the field.
-export function AgreementCompanyPicker({ options, companyId }: AgreementCompanyPickerProps) {
+export function AgreementCompanyPicker({ options, companyId, back = null }: AgreementCompanyPickerProps) {
   const [chosen, setChosen] = useState(companyId ?? "");
   const [missing, setMissing] = useState(false);
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -24,6 +26,7 @@ export function AgreementCompanyPicker({ options, companyId }: AgreementCompanyP
   };
   return (
     <form method="get" className="money-form" aria-label="Choose the client" noValidate onSubmit={onSubmit}>
+      {back ? <input type="hidden" name="back" value={back} /> : null}
       <Field label="Client">
         <CompanyPicker
           name="companyId"

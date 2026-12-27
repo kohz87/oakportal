@@ -8,6 +8,8 @@ export interface WizardNavProps {
   onBack?: () => void;
   /** Why the primary button is off; null when there is nothing to say. A reason turns the button off. */
   reason: string | null;
+  /** What keeps the documents from being made, on a row of its own (WizardStop). blocks: it turns the button off. */
+  stop?: { said: ReactNode; blocks: boolean } | null;
   /** A line for when there is no reason: what the primary button will do. */
   info?: string | null;
   /** The quiet "Draft saved" note; null when there is nothing to say. */
@@ -21,12 +23,15 @@ export interface WizardNavProps {
 
 // The batch's floating bar, the same place on every step: Back and why Next is off on the left; Discard draft, Save & Exit and
 // the primary button on the right.
-export function WizardNav({ onBack, reason, info = null, note, noteFailed = false, discard, saveExit, primary }: WizardNavProps) {
+export function WizardNav({ onBack, reason, stop = null, info = null, note, noteFailed = false, discard, saveExit, primary }: WizardNavProps) {
   const reasonId = useId();
+  const stopId = useId();
   return (
     <FloatingBar
       className="gen-nav"
       label="Batch steps controls"
+      notice={stop?.said}
+      noticeId={stopId}
       start={onBack ? <Button onClick={onBack}>Back</Button> : null}
       hint={reason ?? info}
       hintId={reasonId}
@@ -48,9 +53,9 @@ export function WizardNav({ onBack, reason, info = null, note, noteFailed = fals
           <Button
             variant="primary"
             onClick={primary.onClick}
-            disabled={primary.disabled || reason !== null}
+            disabled={primary.disabled || reason !== null || stop?.blocks === true}
             aria-label={primary.label}
-            aria-describedby={reason ? reasonId : undefined}
+            aria-describedby={reason ? reasonId : stop ? stopId : undefined}
           >
             <span className="floatbar-long">{primary.label}</span>
             <span className="floatbar-short">{primary.shortLabel}</span>
