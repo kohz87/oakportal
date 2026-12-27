@@ -3416,6 +3416,9 @@ src/server/generation/sections/load-item-parts.ts — One batch item's sections,
 src/server/generation/sections/read-item-deciders.ts — What decided each section when a batch item was started (configuration.sections)
 
 ## src/server/generation/sources
+src/server/generation/sources/document-specs.ts — What the questions of a batch are for one of its documents: a field made in its own text is as that text has it, with its own usual answer; any other is of the kind the batch settled on
+src/server/generation/live/load-field-names.ts — What a document that was made calls these fields
+src/server/generation/live/load-item-field-names.ts — What the document a batch item made calls these fields
 src/server/generation/sources/load-company-sources.ts — What each chosen company offers for the person and fee questions (for the wizard)
 src/server/generation/sources/load-company-people.ts — A company's current people with the record each heading reads from (server only)
 src/server/generation/sources/list-company-people.ts — The same people as the browser gets them; namesakes carry a masked detail
@@ -3793,6 +3796,7 @@ src/server/templates/word-section/convert-all-word-sections.ts — Converts ever
 src/server/catalog/list-word-scopes.ts — The scopes of work the catalogue uses that are still Word files, with why one cannot be converted
 
 ## src/server/generation/added
+src/server/generation/added/added-clashes.ts — The added sections that can go into a document, and why another can't: it asks for something else under a name the document (here) or a section before it has already
 src/server/generation/added/load-added-sections.ts — The sections added to a document before it is made, with the library's words read here
 src/server/generation/added/arrange-template.ts — A document's template with them, in the document's order
 

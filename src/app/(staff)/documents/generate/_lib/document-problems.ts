@@ -10,7 +10,7 @@ import type { WizardState } from "./wizard-types";
 // list's name; for an answer about one of them see SetupProblem.
 export function documentProblems(state: Pick<WizardState, "own" | "masterValues">, company: OpenedCompany, at: DocumentAt): Record<string, string> {
   const one = company.documents.find(({ templateId }) => templateId === at.templateId);
-  const asked = splitCompanyQuestions(company.specs).shared.filter(({ key }) => one && documentAsks(one, key));
+  const asked = one ? splitCompanyQuestions(one.specs).shared.filter(({ key }) => documentAsks(one, key)) : [];
   return {
     ...Object.fromEntries(company.problems.flatMap(({ key, message, gone, templateId }) => (key && !gone && (templateId ?? at.templateId) === at.templateId ? [[key, message]] : []))),
     ...masterValueProblems(asked, { ...state.masterValues, ...ownAnswers(state.own, at).masterValues }),

@@ -1683,6 +1683,12 @@ src/lib/templates/sections/__snapshots__/sectionless-output.test.ts.snap — Tho
 src/lib/templates/sections/holds-node-type.ts — True when a node of this type sits in the text
 
 ## src/lib/live-doc
+src/lib/live-doc/sections/base-section-attrs.ts — The settings of a document's sections in its order, without each person's copy
+src/lib/live-doc/sections/follow-parts.ts — The document somebody wrote in (mine) with its numbered headings joined to what stands under them as the template has it now (fresh, join-numbered-parts.ts): only those settings change, no word, so a draft from before the two…
+src/lib/live-doc/text-section-attrs.ts — The settings of the sections in a text, in order
+src/lib/live-doc/live-field-names.ts — What a live document calls these fields, by key, as far as it says so itself
+src/lib/live-doc/live-item-specs.ts — What a live document asks about each person of its lists, by the fields made in its template, as the questions asked once are given
+src/lib/own-value.ts — What a record holds under a name that somebody chose, such as the key of a field; undefined for what every object only inherits ("constructor")
 src/lib/live-doc/chosen-sections.ts — The sections a person ticks: every one but people's copies
 src/lib/live-doc/count-dead-refs.ts — How many references point to a section that is not in the text
 src/lib/live-doc/list-field-attrs.ts — Every field some blocks print, also those in what a signature block signs as
@@ -2299,6 +2305,50 @@ src/lib/pdf/set-justified.ts — Lays the justified lines of a printable page ou
 src/lib/pdf/set-tabs.ts — Makes the tabs of a printable page reach their stops, on lines of the width they print with
 
 ## src/lib/templates
+src/lib/templates/fields/field-extras.ts — What an entry of a question list says beside its name and type: the line under its box, the answer it starts with, that it may stay blank, and that it was made in the text (own-fields/)
+src/lib/templates/library/group-share.ts — A numbered section whose words stand under its heading as a part for each person (nodes), as the library keeps it: the heading and the words
+src/lib/templates/library/library-section-nodes.ts — A library section as a template or a document takes it, in the pieces it is stored in: a numbered one with a heading that prints for each person is its heading, which prints once, and a part with the link to its wording
+src/lib/templates/oak-doc/to-tiptap/cut-repeat-heads.ts — The parts of a Word file with a numbered heading in capitals that stands right over a list of people ("1. APPOINTMENT OF SECRETARY") cut from the text above it, so that the heading and what prints for each person become one…
+src/lib/templates/oak-doc/to-tiptap/section-part.ts — A run of blocks of a Word file that becomes one section
+src/lib/templates/own-fields/definition-clashes.ts — The fields that come in under a name that is there already for something else
+src/lib/templates/own-fields/asked-specs.ts — Everything a text asks for, the first that says what a field is first: also what was only typed, in it or in the library’s sections in it
+src/lib/templates/own-fields/item-specs.ts — What a template asks about each person of its lists ("item.shares"), from its question list
+src/lib/templates/own-fields/linked-names.ts — The library’s sections a text takes in, and those inside them, by reference name, in the order they stand
+src/lib/templates/own-fields/definition-spec.ts — A field made in a text as every box and check takes it
+src/lib/templates/own-fields/definitions-problem.ts — Why the fields made in a text cannot be saved, or null
+src/lib/templates/own-fields/field-definition-schema.ts — A field somebody made while writing a template or a section, as its text keeps it (doc.attrs.fields), so that it goes wherever the text goes: drafts, versions, copies, Undo
+src/lib/templates/own-fields/field-definitions.ts — What each field made by somebody is in this text, by key: as the text itself says, else as the first section of the library in it does
+src/lib/templates/own-fields/field-names.ts — What the fields made in a text and in the library's sections are called, by key: the text's own name for one counts
+src/lib/templates/own-fields/incoming-clashes.ts — What the sections of the library that are about to go into a text ask for under a name that is there already, or in one of them before it, for something else
+src/lib/templates/own-fields/item-fields.ts — What a template’s question list says of the fields somebody made that are asked about each person, for a live document to keep: their names, what is asked, and whether they may stay blank
+src/lib/templates/own-fields/keep-definitions.ts — The text without the fields it no longer names
+src/lib/templates/own-fields/linked-clash.ts — Two sections of the library in one text that ask for different things under one name, as "“Amount” as Number, and as Text", or null
+src/lib/templates/own-fields/linked-definitions.ts — The fields of the library's sections a text takes in, and of those inside them, in the order they stand
+src/lib/templates/own-fields/new-field-key.ts — The key of a field somebody names in words, which no other field has: "Bank name" gives bank_name, and the next one bank_name_2. Never one that the records, a list of people or an {{#each}} fill in
+src/lib/templates/own-fields/own-fields.invariants.test.ts — Property tests: keys never shared, one kind of question everywhere, clashes never mixed, usual answers
+src/lib/templates/own-fields/own-kind.ts — What a field made in the text of a template is, from its question list, or null for any other: the Field types card leaves it as it is
+src/lib/templates/own-fields/own-section-with-fields.ts — Words that go into a text where they ask for something else under a name that is there: their fields come along, and the one that clashes gets a name and a key of its own, "Amount (Loan)" or "Amount 2"
+src/lib/templates/own-fields/read-definitions.ts — The fields made in this text; none for a text from before there were any
+src/lib/templates/own-fields/rename-field.ts — The text with another field in the place of this one, in its words, in what a signature says and in the rules of its sections
+src/lib/templates/own-fields/same-kind.ts — Whether one answer can stand for both: they ask for the same thing, and what can be chosen is the same
+src/lib/templates/own-fields/spec-definition.ts — A field that a text asks for without having made it, as if it was made there: with what is known of it (spec), else what its key says
+src/lib/templates/own-fields/specs-now.ts — What is known of a text's fields as it stands in the editor: what is made in it and in the library's sections in it, and for the rest what its published version knew (specs)
+src/lib/templates/own-fields/template-fields.ts — The fields a text asks for, as Insert field lists them: those made in it, the others in it, then those of its library
+src/lib/templates/own-fields/text-field-keys.ts — Every field a text names itself, in its words or in the rule of a section, in order; what the sections of the library in it name is not here
+src/lib/templates/own-fields/with-definitions.ts — The question list of a template with the fields made in its text and in the library's sections in it written in, for whoever asks, checks or prints them
+src/lib/templates/own-fields/with-usual-values.ts — The answers with the usual one of each field where nobody gave any
+src/lib/templates/sections/parts/group-attrs.ts — The settings of a section of the list with its parts (group-parts.ts), as one: the heading's own, and for whom the part under it prints
+src/lib/templates/sections/parts/group-parts.ts — Sections as a list shows them: each with its parts after it (head-ids.ts), in the order of the first of each group, which is the section the others belong to
+src/lib/templates/sections/parts/head-ids.ts — Which section of the list each section belongs to, by id: itself, or the one whose heading stands above it (partOf)
+src/lib/templates/sections/parts/join-numbered-parts.ts — A template in which a numbered section and what stands under its heading are one section of the list, as it should have been stored: the heading prints once, and what is under it for each person
+src/lib/templates/sections/parts/keep-old-switches.ts — A template as an older draft needs it: a heading and the words under it that were switched apart, or stand apart, stay two sections and print what they printed
+src/lib/templates/sections/parts/part-id-of.ts — The id of the part a section gets when it is parted in its heading and what prints for each person, the same each time
+src/lib/templates/sections/parts/keep-parts-together.ts — Ids in this order with each part right after the section it belongs to, whatever stood between them: an order kept from before the two were one section may name them apart
+src/lib/templates/sections/parts/leads-on.ts — Whether a section only leads to what comes after it: it is a heading alone, or ends in words such as "the following person:"
+src/lib/templates/sections/parts/own-rule.ts — The rule by which a part of a numbered section comes and goes by itself while its heading prints, or null when it only follows the heading
+src/lib/templates/sections/parts/section-parts.invariants.test.ts — Property tests: a numbered heading and what stands under it are one section of the list, joined any number of times
+src/lib/templates/sections/parts/set-group-attrs.ts — A section of the list with other settings (now, as group-attrs.ts gives them)
+src/lib/templates/sections/parts/split-repeated.ts — A numbered section that prints for each person as its heading, which prints once, and a part of it for each of them
 src/lib/templates/nested-values.ts — "director.name" and "director.address.full" as nested values, the way a template looks them up
 src/lib/templates/hidden-contact-key.ts — The key that stands for every blank contact detail told to somebody who may not read contacts
 src/lib/templates/tabs/lay-out-tabs.ts — Makes every tab as wide as it takes to reach the next stop of its paragraph; used by the editor and sent to the printing browser as text

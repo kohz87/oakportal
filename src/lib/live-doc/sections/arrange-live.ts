@@ -1,16 +1,20 @@
 import { arrangeIds } from "@/lib/templates/sections/arrange-ids";
 import { listSections } from "@/lib/templates/sections/list-sections";
+import { headIds } from "@/lib/templates/sections/parts/head-ids";
+import { keepPartsTogether } from "@/lib/templates/sections/parts/keep-parts-together";
 import type { LiveDocument } from "../live-document";
 import { liveListName } from "../people/live-list-name";
 import { personCopyId } from "../people/person-copy-id";
+import { textSectionAttrs } from "../text-section-attrs";
 import { textSectionIds } from "../text-section-ids";
+import { baseSectionAttrs } from "./base-section-attrs";
 import { baseSectionIds } from "./base-section-ids";
 
-// The document with its sections in another order; every word goes with its section. Repeated sections of one list that stand together are written out person by person, as they are when a
+// The document with its sections in another order; every word goes with its section, and a part of a numbered section with its heading. Repeated sections of one list that stand together are written out person by person, as they are when a
 // document is made (people/start-people.ts), so the page and the server come to the same order.
 export function arrangeLive({ doc, state }: LiveDocument, wanted: readonly string[]): LiveDocument {
   const runs: { list: string | null; ids: string[] }[] = [];
-  for (const id of arrangeIds(baseSectionIds(state), wanted)) {
+  for (const id of keepPartsTogether(arrangeIds(baseSectionIds(state), wanted), headIds(baseSectionAttrs(state, textSectionAttrs(doc))))) {
     const pattern = state.sections[id]!.pattern;
     const list = pattern && liveListName(pattern.attrs);
     const last = runs.at(-1);

@@ -6,13 +6,14 @@ import type { ResolutionClause } from "@/lib/templates/resolutions/resolution-cl
 import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
 import { SUBJECT_LINE_KEY } from "@/lib/templates/resolutions/subject-line-key";
 import { listSections } from "@/lib/templates/sections/list-sections";
+import { groupParts } from "@/lib/templates/sections/parts/group-parts";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { sectionRuleText } from "@/lib/templates/sections/section-rule-text";
 import { unwrittenSections } from "@/lib/templates/sections/unwritten-sections";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
-// What the page of an older template says about it, in sentences: what became sections, which are off, which have no words any more, and what prints or reads differently from here on. Empty when
+// What the page of an older template says about it, in sentences: what became sections, which two were joined, which are off, which have no words any more, and what prints or reads differently from here on. Empty when
 // nothing was turned. stored: its text before; made: as sections; library: the wording there is.
 export function turnNotes({ stored, made, list, clauses, library, wasHtml }: { stored: TiptapNode; made: TiptapNode; list: ResolutionList | null; clauses: ReadonlyMap<string, ResolutionClause>; library: PartialMap; wasHtml: boolean }): string[] {
   if (made === stored && !wasHtml) return [];
@@ -29,6 +30,9 @@ export function turnNotes({ stored, made, list, clauses, library, wasHtml }: { s
     if (items.length > 0) lines.push(items.length === 1 ? "Its resolution is a section now." : "Its " + items.length + " resolutions are sections now.");
     if (loose.length > 0) lines.push("Its text outside sections is " + (loose.length === 1 ? "a section" : loose.length + " sections") + " of its own now: " + names(loose) + ".");
   }
+  const split = new Set(listSections(stored).flatMap(({ attrs }) => (attrs.partOf ? [] : [attrs.id])));
+  const joined = groupParts(listSections(made), ({ attrs }) => attrs).filter(([, ...parts]) => parts.some(({ attrs }) => split.has(attrs.id))).map(([head]) => head);
+  if (joined.length > 0) lines.push("One section now, no longer two: " + names(joined) + ". " + (joined.length === 1 ? "Its heading prints" : "Their headings print") + " once, and what stands under " + (joined.length === 1 ? "it" : "them") + " for each person. The paper is the same.");
   const off = items.filter(({ item }) => item.on === false).flatMap(({ sections }) => sections.slice(0, 1));
   if (off.length > 0) lines.push("Off, as before: " + names(off) + ".");
   const lost = unwrittenSections(made, library).filter(({ attrs, why }) => !before.has(attrs.id) && (why === "gone" || attrs.title !== "Empty line"));

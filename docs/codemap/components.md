@@ -12,6 +12,32 @@ src/components/auth/PasswordRules.test.tsx — Tests for the password rules chec
 src/components/auth/PasswordRules.tsx — Live password rule checklist
 
 ## src/components/editor
+src/components/editor/fields/FieldDialog.tsx — Makes a field, or changes one: its name, what is asked, and under More what stands under its box and its usual answer
+src/components/editor/fields/FieldList.tsx — What Insert field offers: a new field first, then those of this text, then what the records fill in
+src/components/editor/fields/PersonGroupsField.tsx — Who may be picked for a question that asks for a person
+src/components/editor/fields/add-fields.ts — The same step, with these fields made in the text too
+src/components/editor/fields/date-look-example.ts — How a date prints in a look, by an example
+src/components/editor/fields/FieldClashDialog.tsx — Asks what to do with a section of the library, or with copied words, that have a field of the same name for something else
+src/components/editor/fields/PasteFields.tsx — Lets the fields made in a text go along with its words when they are copied into another template or section, and asks when one clashes
+src/components/editor/fields/copied-fields.ts — The fields that came with copied words, read as strictly as a text that is saved
+src/components/editor/fields/date-in-look.ts — A day as it prints in one of the looks a date can have
+src/components/editor/fields/keep-menu-in-window.ts — For the ref of a menu that opens under its button: moves it up as far as it has to so that all of it is in the window
+src/components/editor/fields/paste-with-fields.ts — Copied words that go in where the cursor is, with what the fields made in their text are, in one step for Undo
+src/components/editor/fields/field-form.ts — What the box for a field holds while somebody fills it in
+src/components/editor/fields/field-places.ts — Where a field is used in a text: in how many places of its words (a signature's line counts as one), the names of the sections they stand in, and the sections it turns on
+src/components/editor/fields/field-tokens.ts — Where a field stands in the words of a text, first to last
+src/components/editor/fields/field-used-text.ts — Where a field is used, in words
+src/components/editor/fields/fields-in-text.test.ts — Tests: fields made, renamed, changed and removed in the editor, each one step for Undo
+src/components/editor/fields/kind-of-words.ts — What somebody most likely means to ask when they make a field of these words, with the words as its usual answer the way its box holds it: "S$1,200" is an amount, "3" a number, "5 January 2027" a date, which keeps the look it is written in
+src/components/editor/fields/remove-field.ts — Takes a field out of a text: what it is, each place of it in the words, and the rules that read it, whose sections then start as they are set
+src/components/editor/fields/selected-words.ts — The selected words when they can become a field: some of one line, without a field or a piece among them
+src/components/editor/fields/write-field.ts — Keeps what a field is with the text, in the place of what it was, and with put puts it where the cursor is (a date in the look that was picked), in the place of the selected words, of which before stays: one step for Undo
+src/components/editor/library-document.ts — The top of a section of the library: plain blocks, and the fields made in it (own-fields/)
+src/components/editor/live-problems.ts — Shows a value that can’t be used as a blank is shown, with why in its tooltip
+src/components/editor/live-problems.test.ts — Test: a value that can’t be used is orange with why, on the paper and beside it
+src/components/editor/piece-rows.ts — The rows of the list of sections: each section with the parts that stand under its heading (group-parts.ts), as they are in the editor
+src/components/editor/row-of-piece.ts — The row of the list a section belongs to, by id: its own, or that of the heading it stands under
+src/components/editor/set-section.ts — Gives a section of the list, with what stands under its heading, other settings (parts, from set-group-attrs.ts)
 src/components/editor/EditorHistoryButtons.tsx — Undo and Redo buttons of the document editor
 src/components/editor/TableEditButtons.tsx — Add or delete rows, columns and the table, shown inside a table
 src/components/editor/editor-document-buttons.test.tsx — Tests the undo, redo and table buttons
@@ -369,7 +395,6 @@ src/components/editor/heading-value.ts — The paragraph style at the cursor, fo
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/rich-editor-updates.test.tsx — tests that the editor reports only changes the person made
 src/components/editor/PartialMenu.tsx — Insert menu for section references ({{> name}}). Each section is inserted as its own paragraph
-src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
 src/components/editor/PointsBox.tsx — A length in points to type, blank for the template's
 src/components/editor/RichEditor.tsx — The editor of a template: the list of its sections at the left, the toolbar and the paper at the right; the page scrolls
 src/components/editor/SectionMenu.tsx — Insert: a signature block, a block of an agreement, or a reference to a section

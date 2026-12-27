@@ -9,10 +9,12 @@ import { SECTION_VIEW } from "./section-view";
 // typed in; it never stays in wording of the library, or in a section that has left the paper.
 export function sectionStep(tr: Transaction, chosen: string | null): Transaction {
   const pieces = pieceRanges(tr.doc);
-  const isShown = (one: (typeof pieces)[number]) => one.attrs?.use !== "off" || one.attrs.id === chosen;
+  const isOf = (one: (typeof pieces)[number] | undefined, id: string) => one?.attrs?.id === id || one?.attrs?.partOf === id;
+  const isShown = (one: (typeof pieces)[number]) => one.attrs?.use !== "off" || (chosen !== null && isOf(one, chosen));
   const at = tr.selection.from;
   const now = pieces.find((one) => at < one.to);
-  const wanted = pieces.find((one) => one.attrs?.id === chosen && chosen !== null);
+  // The cursor stays where it is in the chosen section, also under its heading.
+  const wanted = chosen === null ? undefined : isOf(now, chosen) ? now : pieces.find((one) => one.attrs?.id === chosen);
   const isLost = !now || !isShown(now) || linkLines(tr.doc).some(({ from, to }) => at >= from && at <= to);
   const places = wanted && wanted !== now ? [wanted] : isLost ? pieces.filter(isShown) : [];
   const line = places.map((one) => ownLineIn(tr.doc, one)).find((one) => one !== null);

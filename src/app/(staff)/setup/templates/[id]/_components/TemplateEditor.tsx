@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
+import { SECTION_VIEW } from "@/components/editor/section-view";
 import { linkNodes } from "@/components/editor/link-nodes";
 import { RichEditor } from "@/components/editor/RichEditor";
 import { Button, Dialog, PageHead, UnsavedChangesGuard, useToast } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { incomingClashes } from "@/lib/templates/own-fields/incoming-clashes";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
@@ -64,7 +66,9 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
   const putLibrary = async (name: string) => {
     const problem = await need([name]);
     const one = library.find((section) => section.name === name);
-    if (problem || !one) return say(problem ?? "This section is not in the library any more.");
+    if (problem || !one || !editor) return say(problem ?? "This section is not in the library any more.");
+    const [clash] = incomingClashes(editor.getJSON() as TiptapNode, SECTION_VIEW.getState(editor.state)?.words ?? words, specs, [name]);
+    if (clash) return say("“" + one.label + "” has another field named “" + clash.label + "”. Add it from the list of sections, where you can choose how both are asked.");
     editor?.chain().focus().insertContent(linkNodes(one)).run();
   };
   const publish = async (sure = false) => {
@@ -134,6 +138,7 @@ export function TemplateEditor({ template, doc, turned, notes = [], library, wor
         canEdit={can.update}
         paper={{ pageSize: values.pageSize, margins: workspaceMargins }}
         sections={library.filter((one) => !one.stop)}
+        specs={specs}
         onLibrary={(name) => void putLibrary(name)}
         say={say}
         side={(ready) => <TemplateSections editor={ready} templateId={template.id} library={library} words={words} onNeed={need} onFresh={fresh} onWords={learn} specs={specs} canEdit={can.update} canShare={can.share} />}

@@ -10,7 +10,7 @@ export function keepAskedAnswers(answers: Answers, questions: readonly CompanyQu
   return Object.fromEntries(
     Object.entries(answers).flatMap(([companyId, own]) => {
       const asked = new Set(documents.filter((document) => document.companyId === companyId).flatMap((document) => document.asked));
-      const kept = questionsInUse(questions, asked).flatMap(({ key }) => (own[key] ? [[key, own[key]] as const] : []));
+      const kept = questionsInUse(questions, asked).flatMap(({ key }) => (Object.hasOwn(own, key) ? [[key, own[key]!] as const] : []));
       const changed = Object.entries(own).filter(([key]) => isCompanyDerivedKey(key) && asked.has(key));
       return kept.length + changed.length > 0 ? [[companyId, Object.fromEntries([...kept, ...changed])]] : [];
     }),

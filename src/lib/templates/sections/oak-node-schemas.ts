@@ -54,6 +54,8 @@ export const sectionAttrsSchema = z.strictObject({
   repeat: z.enum(SECTION_REPEATS).nullable(),
   // For a section that repeats for officers: only those who hold one of these posts. The editor writes null for none; it is not stored (drop-empty-looks.ts).
   posts: z.array(z.enum(OFFICER_POSTS)).min(1).refine((posts) => new Set(posts).size === posts.length).nullable().optional(),
+  // The id of the numbered section whose heading stands above it: the two are one section of every list (parts/head-ids.ts). The editor writes null for none; it is not stored (drop-empty-looks.ts).
+  partOf: sectionIdSchema.nullable().optional(),
 });
 
 const listedPersonSchema = z.strictObject({ list: personListSchema, key: personKeySchema });

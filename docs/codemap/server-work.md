@@ -628,6 +628,7 @@ src/server/agreements/put-scope-copy.ts — Puts another copy of the scope of wo
 src/server/agreements/take-current-scope.ts — Puts the current wording on one service of an agreement because a person said so, when the agreed one cannot print: on a draft, or in effect when nothing of the agreed one is kept
 
 ## src/server/templates/library
+src/server/templates/library/assert-fields-fit.ts — Refuses a new text of a section (doc) that asks for something under a name another section in one of its templates has for something else: one answer would stand for both
 src/server/templates/library/create-library-section.ts — Adds a section to the library from the "Add section" dialog
 src/server/templates/library/assert-may-be-scope.ts — Refuses a section with a signature block as a service's scope of work, and holds it until the save ends
 src/server/templates/library/assert-may-be-signed.ts — Refuses a signature block in the wording of a scope of work

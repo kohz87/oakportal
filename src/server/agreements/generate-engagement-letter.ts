@@ -7,6 +7,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
+import { loadFieldNames } from "@/server/generation/live/load-field-names";
 import { refreshLetterValues } from "@/server/generation/live/refresh-letter-values";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { assertAgreementDraft } from "./assert-agreement-draft";
@@ -22,7 +23,7 @@ const letterSchema = agreementRefSchema.extend({ addJoined: z.boolean().default(
 export async function generateEngagementLetter(
   ctx: Ctx,
   input: unknown,
-): Promise<{ status: "GENERATED" | "FAILED"; missing: string[]; blank: string[]; message: string; people: string; left: string[]; joined: string[] }> {
+): Promise<{ status: "GENERATED" | "FAILED"; missing: string[]; blank: string[]; names: Record<string, string>; message: string; people: string; left: string[]; joined: string[] }> {
   const data = parseOrThrow(letterSchema, input);
   await requirePermission(ctx, "billing", "update");
   await requirePermission(ctx, "generation", "update");
@@ -57,5 +58,5 @@ export async function generateEngagementLetter(
       summary: "Generated the engagement letter" + (result.missing.length ? " (" + countNoun(result.missing.length, "placeholder") + " missing)" : ""),
     }),
   );
-  return { status: result.status, missing: result.missing, blank: result.blank, message: result.message, people: refreshed?.people ?? "", left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
+  return { status: result.status, missing: result.missing, blank: result.blank, names: await loadFieldNames(ctx, agreement.generatedDocumentId, result.blank), message: result.message, people: refreshed?.people ?? "", left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
 }

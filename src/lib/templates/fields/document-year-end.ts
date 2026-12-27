@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import { isoFromText } from "@/lib/templates/oak-doc/iso-from-text";
 import type { FieldSpec, FieldType } from "./field-spec";
 
@@ -21,7 +22,7 @@ export function documentYearEnd(specs: readonly Pick<FieldSpec, "key" | "label" 
   const chosen = able.filter((spec) => spec.documentYear);
   const asked = chosen.length > 0 ? chosen : able.filter((spec) => named(spec, YEAR_END) && !named(spec, OTHER_YEAR));
   if (asked.length === 0) return able.some((spec) => named(spec, MAYBE_YEAR) && !named(spec, NOT_A_FINANCIAL_YEAR)) ? null : undefined;
-  const years = new Set(asked.map((spec) => isoFromText(values[spec.key])));
+  const years = new Set(asked.map((spec) => isoFromText(ownValue(values, spec.key))));
   const [only] = years;
   return years.size === 1 && only ? only : null;
 }

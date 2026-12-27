@@ -11,6 +11,8 @@ import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useToast } from "@/components/ui/useToast";
 import { countNoun } from "@/lib/labels/count-noun";
+import { LIVE_PROBLEMS } from "@/components/editor/live-problems";
+import { liveFieldNames } from "@/lib/live-doc/live-field-names";
 import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveQuestions } from "@/lib/live-doc/live-questions";
@@ -92,7 +94,13 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, on
   useSideInSight(side);
   const pressed = useRef(false);
   const page = pageLetterOf(live.doc);
-  const shown = useMemo(() => ({ ...liveQuestions(live), ...openPoints(live), open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live)), noResolution: noResolutionNeed(live) }), [live]);
+  const shown = useMemo(() => ({ ...liveQuestions(live), ...openPoints(live), open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live), liveFieldNames(live.state, leftBlankKeys(live))), noResolution: noResolutionNeed(live) }), [live]);
+  // What is wrong with a value shows on the paper too. As text, for the same problems are a new object each time.
+  const problems = JSON.stringify(asks.problems ?? {});
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || JSON.stringify(LIVE_PROBLEMS.getState(editor.state) ?? {}) === problems) return;
+    editor.view.dispatch(editor.state.tr.setMeta(LIVE_PROBLEMS, JSON.parse(problems)).setMeta("addToHistory", false));
+  }, [editor, problems]);
   // What was chosen in the list is brought into sight.
   const [sought, setSought] = useState(0);
   useEffect(() => {

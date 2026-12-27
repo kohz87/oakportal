@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveFieldSpecs } from "@/lib/live-doc/live-field-specs";
@@ -34,13 +35,14 @@ export function LiveQuestions({ asks, live, questions, made, record, open, onCha
     .map(({ key, places, decides }) => {
       const field = state.fields[key]!;
       const question = picked.find((one) => one.key === key) ?? null;
-      const markOf = (one: string) => answerMark(open, one, state.fields[one]?.value ?? "");
+      const markOf = (one: string) => answerMark(open, one, ownValue(state.fields, one)?.value ?? "", ownValue(asks.problems, one));
       const lacks = question?.type === "person" ? question.details.filter((detail) => open.has(detail.key)).map((detail) => state.fields[detail.key]?.label ?? detail.label) : [];
-      const blank = field.value.trim() === "" ? "No answer yet" : lacks.length > 0 ? "No answer yet: " + lacks.join(", ") : "";
+      const blank = field.value.trim() === "" ? (field.optional ? "Not needed" : "No answer yet") : lacks.length > 0 ? "No answer yet: " + lacks.join(", ") : "";
       const from = field.value.trim() === "" ? "" : asks.sourceText?.(key, field) ?? liveSourceText({ source: field.source, note: field.sourceNote, name: field.byId ? (asks.names[field.byId] ?? null) : null });
       const more = [from, places > 1 ? "used in " + countNoun(places, "place") : "", decides ? "decides a section" : ""].filter(Boolean).join(" · ");
       const hint = (
         <>
+          {field.help ? <span className="live-help">{field.help}</span> : null}
           {blank ? <span className={markOf(key) === "open" || lacks.length > 0 ? "live-open" : undefined}>{blank}</span> : null}
           {blank && more ? " · " : ""}
           {more}

@@ -45,7 +45,7 @@ export function LivePeople({ state, offered, everyone, withoutResolutions = fals
             return (
               <div key={key} className="live-switch" data-person={key}>
                 <ToggleRow label={name} detail={note || undefined} checked={on} disabled={busy !== null} onChange={(next) => onPerson(list, key, name, next)} />
-                {added && entries[0] ? <AddedPersonDetails list={list} person={entries[0]} printed={printed} roles={roles} onDetail={(detail, value) => entries.forEach((one) => onDetail(list, one.key, detail, value))} /> : null}
+                {added && entries[0] ? <AddedPersonDetails list={list} person={entries[0]} printed={printed} roles={roles} made={state.itemFields} onDetail={(detail, value) => entries.forEach((one) => onDetail(list, one.key, detail, value))} /> : null}
                 {on ? asked?.(list, key) : null}
               </div>
             );

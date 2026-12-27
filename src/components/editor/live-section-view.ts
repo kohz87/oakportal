@@ -19,8 +19,9 @@ export function liveSectionView(): Plugin<SectionView> {
         const isMoved = tr.selectionSet || (tr.docChanged && !state.selection.eq(before.selection));
         if (live && isMoved && asked === undefined && !isHistoryTransaction(tr) && !tr.getMeta("appendedTransaction") && tr.getMeta("liveRead") !== true) {
           const { from, to } = state.selection;
-          const id = pieceRanges(state.doc).find((one) => from >= one.from && to <= one.to)?.attrs?.id;
-          next.chosen = id === undefined ? null : rowOfSection(live, id);
+          const pieces = pieceRanges(state.doc);
+          const id = pieces.find((one) => from >= one.from && to <= one.to)?.attrs?.id;
+          next.chosen = id === undefined ? null : rowOfSection(live, pieces.flatMap(({ attrs }) => (attrs ? [attrs] : [])), id);
         }
         if (next.chosen !== null && !(live && Object.hasOwn(live.sections, next.chosen))) next.chosen = null;
         return next.chosen === was.chosen && next.hot === was.hot ? was : next;

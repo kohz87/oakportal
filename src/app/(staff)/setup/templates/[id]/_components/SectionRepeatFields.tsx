@@ -11,6 +11,8 @@ import { SECTION_REPEATS, type SectionAttrs, type SectionRepeat } from "@/lib/te
 
 export interface SectionRepeatFieldsProps {
   attrs: SectionAttrs;
+  /** A numbered one with a heading, which prints once over what prints for each person. */
+  hasHeading?: boolean;
   onChange: (changes: Partial<Pick<SectionAttrs, "repeat" | "rule" | "posts">>) => void;
 }
 
@@ -25,7 +27,7 @@ const NOTES: Record<SectionRepeat, string> = {
 };
 
 // Whether a section prints once, or for each person or resolution of a list, and for which of the people.
-export function SectionRepeatFields({ attrs, onChange }: SectionRepeatFieldsProps) {
+export function SectionRepeatFields({ attrs, hasHeading = false, onChange }: SectionRepeatFieldsProps) {
   const { repeat, posts } = attrs;
   const rule = personRule(attrs);
   const field = (repeat ? REPEAT_ITEM_NAMES[repeat][0] : "") + ".isCorporate";
@@ -44,7 +46,7 @@ export function SectionRepeatFields({ attrs, onChange }: SectionRepeatFieldsProp
           // A rule about one person means nothing in another list.
           onChange={(event) => onChange({ repeat: (event.target.value || null) as SectionRepeat | null, posts: null, ...(rule ? { rule: null } : {}) })}
         />
-        {repeat ? <span className="foot-note">{NOTES[repeat]}</span> : null}
+        {repeat ? <span className="foot-note">{(hasHeading && repeat !== "resolutions" ? "Its heading prints once, its words for each. " : "") + NOTES[repeat]}</span> : null}
       </Field>
       {repeat === "officers" ? (
         <Field label="Post">

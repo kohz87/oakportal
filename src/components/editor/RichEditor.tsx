@@ -4,6 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import { cx } from "@/components/ui/cx";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
 import { letterVars } from "@/lib/templates/letter/letter-vars";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
@@ -13,6 +14,7 @@ import { marginVars } from "@/lib/templates/margins/margin-vars";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import type { PageMargins } from "@/lib/templates/template-page-css";
 import { buildEditorExtensions } from "./editor-extensions";
+import { PasteFields } from "./fields/PasteFields";
 import type { PartialOption } from "./PartialMenu";
 import { pieceRanges } from "./piece-ranges";
 import { TemplateToolbar } from "./TemplateToolbar";
@@ -23,6 +25,8 @@ export interface RichEditorProps {
   onChange: (json: JSONContent) => void;
   /** The sections of the library, to put one among other words. */
   sections: readonly PartialOption[];
+  /** The questions the published template asks, with their types. */
+  specs: readonly FieldSpec[];
   onLibrary: (name: string) => void;
   /** Says something in passing: why a control did nothing, or that wording follows the library. */
   say: (words: string) => void;
@@ -39,7 +43,7 @@ export interface RichEditorProps {
 const LETTER_WIDTH = { "--doc-width": "8.5in" } as CSSProperties;
 
 // The editor of a template: the list of its sections at the left and the paper at the right, with a sticky toolbar above it. The page scrolls; nothing in it scrolls on its own, and the list follows along.
-export function RichEditor({ initialJson, onChange, sections, onLibrary, say, side, paper, canEdit, onReady }: RichEditorProps) {
+export function RichEditor({ initialJson, onChange, sections, specs, onLibrary, say, side, paper, canEdit, onReady }: RichEditorProps) {
   const [opened] = useState(() => (isTiptapNode(initialJson) ? readLetter(initialJson) : undefined));
   const [tell] = useState(() => () => say("Its words follow the library. Make its own copy to change them here."));
   const sideRef = useSideHeight();
@@ -63,11 +67,12 @@ export function RichEditor({ initialJson, onChange, sections, onLibrary, say, si
     <div className="tpl-two tpl-follow" style={paper.pageSize === "LETTER" ? LETTER_WIDTH : undefined}>
       <div className="tpl-side" ref={sideRef}>
         {editor ? side(editor) : null}
+        {editor ? <PasteFields editor={editor} place="template" specs={specs} /> : null}
       </div>
       <div className="tpl-editor">
-        {canEdit ? <TemplateToolbar editor={editor} page={letter ?? DEFAULT_LETTER} sections={sections} onLibrary={onLibrary} say={say} /> : null}
+        {canEdit ? <TemplateToolbar editor={editor} page={letter ?? DEFAULT_LETTER} sections={sections} specs={specs} onLibrary={onLibrary} say={say} /> : null}
         <div className={cx("tpl-paper", isEmpty && "tpl-paper-empty")} style={{ ...letterVars(letter), ...marginVars(ownMarginsOf(editor?.state.doc) ?? paper.margins) }}>
-          {isEmpty ? <p className="tpl-start">Nothing here yet. Add the first section, and it shows here as it prints.</p> : null}
+          {isEmpty ? <p className="tpl-start">Nothing here yet. Add the first section, and it shows here as it prints. For what differs in each document, such as an amount or a name, use Insert field, then New field.</p> : null}
           <EditorContent editor={editor} />
         </div>
       </div>

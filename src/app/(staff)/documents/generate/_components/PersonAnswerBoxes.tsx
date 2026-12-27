@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
 import type { OakDocPersonField, OakDocPersonFieldType } from "@/lib/templates/oak-doc/person-field-types";
 import type { AnswerMark } from "../../_live/_lib/answer-mark";
@@ -20,7 +21,7 @@ export interface PersonAnswerBoxesProps {
 // What one listed person is asked: a box for each question.
 export function PersonAnswerBoxes({ fields, answers, idPrefix, problems = {}, markOf, onAnswer }: PersonAnswerBoxesProps) {
   return fields.map((field) => {
-    const spec: FieldSpec = { key: field.key, label: field.label + (field.required ? "" : " (optional)"), type: FIELD_TYPE[field.type], choices: [], source: "stored" };
-    return <FieldInput key={field.key} spec={spec} problem={problems[field.key]} mark={markOf?.(field.key)} hint={markOf?.(field.key) === "open" ? <span className="live-open">No answer yet</span> : undefined} name={idPrefix + field.key} value={answers[field.key] ?? ""} onChange={(value) => onAnswer(field.key, value)} />;
+    const spec: FieldSpec = { key: field.key, label: field.label + (field.required || field.needed ? "" : " (optional)"), type: FIELD_TYPE[field.type], choices: [], source: "stored" };
+    return <FieldInput key={field.key} spec={spec} problem={ownValue(problems, field.key)} mark={markOf?.(field.key)} hint={markOf?.(field.key) === "open" ? <span className="live-open">No answer yet</span> : undefined} name={idPrefix + field.key} value={ownValue(answers, field.key) ?? ""} onChange={(value) => onAnswer(field.key, value)} />;
   });
 }

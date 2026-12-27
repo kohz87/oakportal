@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { liveFieldNames } from "@/lib/live-doc/live-field-names";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
@@ -49,6 +50,7 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
       wordFile,
       // Details of people that are empty and print nothing.
       leftBlank: blankTags,
+      leftBlankNames: liveFieldNames(doc.liveState, blankTags),
       hasPdf: pdfFileId !== null || (!fromWordTemplate && !isBlankHtml(doc.content)),
       signedPdf: pdfFileId !== null && pdfFileId === signed?.signedFileId,
       // True when no PDF was stored, so the preview is printed from the text each time it is opened.

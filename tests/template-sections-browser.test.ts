@@ -175,7 +175,10 @@ describe.skipIf(!existsSync(chromePath()))("the sections of a template in Chrome
     expect(await page.$eval(".secs-item.on", (one) => one.textContent)).toContain("Mine");
     await page.keyboard.type("ZZ typed");
     await button("Insert field");
-    await press('::-p-xpath(//*[@role="menuitem"][.="UEN"])');
+    await press(".tpl-field-search input");
+    await page.keyboard.type("uen");
+    await settle();
+    await press('::-p-xpath(//*[@role="menuitem"][starts-with(.,"UEN")])');
     expect((await paper()).join("|")).toBe("ZZ opening|ZZ typed{{company.uen}}");
     // Its last words follow the library: it is chosen, and stays as it is.
     await open({ contentJson: { type: "doc", content: DOC.content!.slice(0, 3) } });

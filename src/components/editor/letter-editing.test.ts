@@ -83,7 +83,7 @@ describe("the font and size controls", () => {
     expect(pageLetterOf(editor.getJSON())).toBeNull();
     setPageLetter(editor, PAGE);
     setPageLetter(editor, DEFAULT_LETTER);
-    expect(editor.getJSON().attrs).toEqual({ page: null, margins: null, emptyDetails: null });
+    expect(editor.getJSON().attrs).toEqual({ page: null, margins: null, emptyDetails: null, fields: null });
   });
 
   it("read a size as people type it, and nothing else", () => {

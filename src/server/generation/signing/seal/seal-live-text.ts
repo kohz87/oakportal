@@ -27,7 +27,7 @@ export function sealLiveText({ doc, state }: LiveDocument, { typedIds, ids, hide
     ...Object.entries(state.fields).map(([key, field]) => part("value " + key, field.label || key, field.value, field.idKey)),
     ...Object.entries(state.people).flatMap(([list, people]) => [
       sealPart("listed " + list, "who is listed", people.map(({ key }) => key)),
-      ...people.flatMap(({ key: who, fields }) => Object.entries(fields).map(([key, field]) => part("listed " + list + " " + who + " " + key, (fields.name?.value || "A person") + ": " + personFieldLabel(list, key), field.value, readLiveField(state, { key, person: { list, key: who } })?.idKey ?? null))),
+      ...people.flatMap(({ key: who, fields }) => Object.entries(fields).map(([key, field]) => part("listed " + list + " " + who + " " + key, (fields.name?.value || "A person") + ": " + personFieldLabel(list, key, state.itemFields), field.value, readLiveField(state, { key, person: { list, key: who } })?.idKey ?? null))),
     ]),
   ) as DocumentSeal;
 }

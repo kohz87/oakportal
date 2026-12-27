@@ -19,21 +19,20 @@ import { idKeysInFill } from "./id-keys-in-fill";
 // Nothing is decrypted. A number that only a section left out would print is not counted. A document that cannot be read here is left out; its render records it, or fails.
 export async function listBatchIdNumbers(
   ctx: Ctx,
-  documents: readonly { template: BatchTemplate; decisions: readonly SectionDecision[]; companyId: string; picks: Readonly<Record<string, readonly string[]>> | null; answers: Readonly<Record<string, StoredCompanyAnswer>> }[],
+  documents: readonly { template: BatchTemplate; decisions: readonly SectionDecision[]; companyId: string; picks: Readonly<Record<string, readonly string[]>> | null; answers: Readonly<Record<string, StoredCompanyAnswer>>; questions: readonly CompanyQuestion[] }[],
   partials: PartialMap,
-  questions: readonly CompanyQuestion[],
 ): Promise<{ fields: string[]; count: number }> {
   const fields = new Set<string>();
   const keys = new Set<string>();
   // Each template's Word file is read once, however many companies the batch has.
   const scans = new Map<string, string[]>();
-  const supplied = personIdFields(questions);
   // The same answers are read once, however many templates the batch has.
   const resolved = new Map<string, ResolvedAnswers["idKeys"]>();
   for (const document of documents) {
-    const { template, decisions } = document;
+    const { template, decisions, questions } = document;
+    const supplied = personIdFields(questions);
     try {
-      const id = JSON.stringify([document.companyId, document.answers]);
+      const id = JSON.stringify([document.companyId, document.answers, questions]);
       const answered = resolved.get(id) ?? (await resolveCompanyAnswers(ctx, { companyId: document.companyId, answers: document.answers, questions, since: new Date() })).idKeys;
       resolved.set(id, answered);
       if (isOakDocTemplate(template.contentJson)) {

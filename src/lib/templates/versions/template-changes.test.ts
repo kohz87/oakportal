@@ -34,6 +34,14 @@ describe("templateChanges", () => {
     ]);
   });
 
+  // Regression: a rule was told by the first name of its field for ever.
+  it("calls a field of a rule by the name it has now, and a new name alone is no change of the section", () => {
+    const named = (label: string, value: string) => ({ contentJson: { type: "doc", attrs: { fields: [{ key: "zz_sum", label, type: "text" }] }, content: [section("a", "Loan", { rule: { field: "zz_sum", op: "equals", value } })] } });
+    const about = (before: object, after: object) => changes(before, after).filter(([label]) => label!.startsWith("Section"));
+    expect(about(named("Sum", "Yes"), named("Money lent", "Yes"))).toEqual([]);
+    expect(JSON.stringify(about(named("Sum", "Yes"), named("Money lent", "No")))).toMatch(/when Money lent is.*when Money lent is/);
+  });
+
   it("says what the editor says about a section, and shows no stored code", () => {
     const of = (more: Partial<SectionAttrs>) => changes(doc(), doc(section("a", "ZZ", more)))[0]![2];
     expect(of({ use: "off", rule: { field: "custom.nominee", op: "truthy" } })).toBe("Off at the start · on when Nominee is filled in, and not No");

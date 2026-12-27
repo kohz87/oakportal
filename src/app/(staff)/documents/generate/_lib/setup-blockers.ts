@@ -9,12 +9,13 @@ export function setupBlockers(state: WizardState, companies: Readonly<Record<str
   const lines = state.companyIds.flatMap((companyId) => {
     const company = companies[companyId];
     if (!company) return [];
-    const labels = new Map(company.specs.map((spec) => [spec.key, spec.label]));
-    const shared = new Set(splitCompanyQuestions(company.specs).shared.map((spec) => spec.key));
     const about = (line: string) => (state.companyIds.length > 1 && !line.includes(nameOf(companyId)) ? nameOf(companyId) + ": " + line : line);
-    const typed = state.templateIds.flatMap((templateId) =>
-      Object.entries(documentProblems(state, company, { companyId, templateId })).map(([key, message]) => (shared.has(key) ? labels.get(key) + ": " + message : about(labels.has(key) ? labels.get(key) + ": " + message : message))),
-    );
+    const typed = state.templateIds.flatMap((templateId) => {
+      const specs = company.documents.find((one) => one.templateId === templateId)?.specs ?? company.specs;
+      const labels = new Map(specs.map((spec) => [spec.key, spec.label]));
+      const shared = new Set(splitCompanyQuestions(specs).shared.map((spec) => spec.key));
+      return Object.entries(documentProblems(state, company, { companyId, templateId })).map(([key, message]) => (shared.has(key) ? labels.get(key) + ": " + message : about(labels.has(key) ? labels.get(key) + ": " + message : message)));
+    });
     return [...typed, ...company.problems.flatMap(({ key, message, gone }) => (key || gone ? [] : [about(message)]))];
   });
   return [...new Set(lines)];

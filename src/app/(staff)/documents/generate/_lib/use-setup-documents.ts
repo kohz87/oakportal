@@ -1,5 +1,6 @@
 "use client";
 
+import { ownValue } from "@/lib/own-value";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { baseSectionIds } from "@/lib/live-doc/sections/base-section-ids";
@@ -65,7 +66,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
     asked.current = keys;
   });
   // A template that was read again may ask a question the page did not know when it opened.
-  const keysNow = useCallback(() => [...new Set([...asked.current, ...Object.values(opened()).flatMap(({ specs }) => splitCompanyQuestions(specs).shared.map((spec) => spec.key))])].sort(), [opened]);
+  const keysNow = useCallback(() => [...new Set([...asked.current, ...Object.values(opened()).flatMap((company) => [company, ...company.documents]).flatMap(({ specs }) => splitCompanyQuestions(specs).shared.map((spec) => spec.key))])].sort(), [opened]);
   const stampOf = useCallback((now: WizardState, id: string) => JSON.stringify(setupInput(now, id, keysNow())), [keysNow]);
 
   // The desk has this document on the screen. Only what it says here counts as seen (docs/INVARIANTS.md).
@@ -112,11 +113,10 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       const { state: taken, documents: next, problems } = takeReading(before, was, id, result.opened);
       const after = change(() => taken);
       settled.current(before, after);
-      const { questions } = splitCompanyQuestions(specs);
-      picks.current[id] = [...(picks.current[id] ?? []), ...next.flatMap((one) => pickedValues(one.made.state, questions, after, { companyId: id, templateId: one.templateId }))].slice(-400);
+      picks.current[id] = [...(picks.current[id] ?? []), ...next.flatMap((one) => pickedValues(one.made.state, splitCompanyQuestions(one.specs).questions, after, { companyId: id, templateId: one.templateId }))].slice(-400);
       setOpened((all) => ({ ...all, [id]: { specs, source, lists, everyone, versions, agreements, problems, stamp: "", documents: next } }));
       // An answer the page holds to a question it only learns of now, from a clause, was not sent: it is left out here, so that the documents are read again with it.
-      const told = keysNow().filter((key) => sent.includes(key) || !before.masterValues[key]);
+      const told = keysNow().filter((key) => sent.includes(key) || !ownValue(before.masterValues, key));
       setOpened((all) => ({ ...all, [id]: { ...all[id]!, stamp: JSON.stringify(setupInput(after, id, told)) } }));
       if (screen.current?.at.companyId === id) {
         const shown = next.find((one) => one.templateId === screen.current!.at.templateId);
@@ -171,7 +171,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       if (!company) return;
       setOpened((all) => ({ ...all, [at.companyId]: { ...company, documents: company.documents.map((one) => (one.templateId === at.templateId ? { ...one, live } : one)) } }));
       if (before === live.state) return;
-      const { shared, questions } = splitCompanyQuestions(company.specs);
+      const { shared, questions } = splitCompanyQuestions(company.documents.find((one) => one.templateId === at.templateId)?.specs ?? company.specs);
       change((now) => keepChange(now, at, before, live.state, { shared, questions, lists: company.lists, picks: picks.current[at.companyId] ?? [] }));
     },
     [opened, setOpened, change],

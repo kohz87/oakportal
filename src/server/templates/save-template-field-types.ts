@@ -7,6 +7,7 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { PERSON_GROUPS } from "@/lib/templates/company-answers/company-answer-types";
 import { FIELD_TYPES } from "@/lib/templates/fields/field-spec";
+import { ownKind } from "@/lib/templates/own-fields/own-kind";
 import { mergeFieldSettings } from "@/lib/templates/fields/merge-field-settings";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { lockTemplate } from "./lock-template";
@@ -34,7 +35,7 @@ const INPUT = z.object({
 });
 
 // Saves the field types a template's fields are given on the Field types card. Works for Word and app-made templates; the content is
-// never touched. A choice needs at least one option, a person's options name who may be picked, and a fee names one service at most.
+// never touched. A choice needs at least one option, a person's options name who may be picked, and a fee names one service at most. What a field made in the text is, the text says.
 // Needs templates:update, from a person only; writes one audit entry and keeps the new version.
 export async function saveTemplateFieldTypes(ctx: Ctx, input: unknown): Promise<{ version: number }> {
   requirePersonWriter(ctx);
@@ -58,7 +59,7 @@ export async function saveTemplateFieldTypes(ctx: Ctx, input: unknown): Promise<
     requireVersionUnchanged(seenVersion, template.version, "template");
     const updated = await tx.documentTemplate.update({
       where: { id: template.id },
-      data: { placeholders: mergeFieldSettings(template.placeholders, settings) as Prisma.InputJsonValue, version: { increment: 1 } },
+      data: { placeholders: mergeFieldSettings(template.placeholders, settings.map((field) => ({ ...field, ...(ownKind(template.placeholders, field.key) ?? {}) }))) as Prisma.InputJsonValue, version: { increment: 1 } },
     });
     await writeTemplateVersion(tx, ctx, { before: template, after: updated, reason: "field_types" });
     await writeAudit(tx, ctx, {

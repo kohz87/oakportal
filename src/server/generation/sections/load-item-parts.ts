@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { ValidationError } from "@/lib/errors";
 import type { CompanyQuestion } from "@/lib/templates/company-answers/company-answer-types";
+import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { documentYearEnd } from "@/lib/templates/fields/document-year-end";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
@@ -12,6 +13,7 @@ import { letterFieldValues } from "../agreement/letter-field-values";
 import { itemPeople } from "../person-answers/item-people";
 import { itemPersonAnswers } from "../person-answers/item-person-answers";
 import { loadRepeatPeople, type RepeatPeople } from "../repeats/load-repeat-people";
+import { documentSpecs } from "../sources/document-specs";
 import { batchQuestions } from "../sources/batch-questions";
 import { readItemAnswers } from "../sources/read-item-answers";
 import { readRecordChanges } from "../sources/read-record-changes";
@@ -22,7 +24,7 @@ import type { BatchTemplate } from "./load-batch-templates";
 import { readItemSections } from "./read-item-sections";
 
 export type ItemParts = {
-  // The types and questions of every template in the batch, so one typed value prints the same in each document.
+  // The types and questions of every template in the batch, so one typed value prints the same in each document; a field of this one's own text is as that text has it.
   specs: FieldSpec[];
   questions: CompanyQuestion[];
   // This company's own answers, and every typed value as it prints with them.
@@ -47,7 +49,9 @@ export async function loadItemParts(
   const { configuration, companyId, template } = input;
   const filled = letterFieldValues(ctx, input.master);
   const master = { ...input.master, ...filled };
-  const { specs, questions } = batchQuestions(input.templates);
+  const batch = batchQuestions(input.templates);
+  const specs = documentSpecs(batch.specs, template);
+  const { questions } = splitCompanyQuestions(specs);
   const answers = await resolveCompanyAnswers(ctx, { companyId, answers: readItemAnswers(configuration), questions, since: input.since }).catch((err: unknown): ResolvedAnswers => {
     if (input.skipGone && err instanceof ValidationError) return { values: {}, dates: {}, idKeys: {}, typedIds: {}, record: readRecordChanges(readItemAnswers(configuration)) };
     throw err;

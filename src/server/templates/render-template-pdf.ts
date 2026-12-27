@@ -9,6 +9,7 @@ import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import { previewPeople } from "@/lib/templates/repeats/preview-people";
+import { fieldNames } from "@/lib/templates/own-fields/field-names";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import type { SectionTicks } from "@/lib/templates/sections/decide-sections";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -51,6 +52,6 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
     agreement: SAMPLE_AGREEMENT,
     namesBlanks: true,
   });
-  const bytes = await htmlToPdf({ html: nameMissingFields(html), pageSize: template.pageSize, margins, header: chrome?.header, footer: chrome?.footer });
+  const bytes = await htmlToPdf({ html: nameMissingFields(html, null, fieldNames(doc, partials)), pageSize: template.pageSize, margins, header: chrome?.header, footer: chrome?.footer });
   return { bytes, fileName: sanitizeFileName(template.name) + ".pdf" };
 }

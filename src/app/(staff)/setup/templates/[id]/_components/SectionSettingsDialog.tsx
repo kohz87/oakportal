@@ -8,37 +8,37 @@ import { headingNote } from "@/lib/templates/library/heading-note";
 import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
 import { splitHeading } from "@/lib/templates/library/split-heading";
 import { personRule } from "@/lib/templates/repeats/person-rule";
-import { listSections } from "@/lib/templates/sections/list-sections";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { SectionRepeatFields } from "./SectionRepeatFields";
 import { SectionRuleFields } from "./SectionRuleFields";
 
 export interface SectionSettingsDialogProps {
+  /** Its settings, with those of what stands under its heading. */
   attrs: SectionAttrs;
+  /** Its text, all of it. */
+  blocks: readonly TiptapNode[];
   doc: TiptapNode;
   specs: readonly FieldSpec[];
-  onSave: (changes: Partial<Omit<SectionAttrs, "id">>) => void;
+  onSave: (now: SectionAttrs) => void;
   onClose: () => void;
 }
 
 const KINDS = [SECTION_KINDS.ordinary, SECTION_KINDS.resolution].map(({ category, label }) => ({ value: category as string, label }));
 
 // The settings of one section of a template. What few sections need, a rule and printing it for each person, is under More. Nothing changes until Save, which is one step for Undo.
-export function SectionSettingsDialog({ attrs, doc, specs, onSave, onClose }: SectionSettingsDialogProps) {
+export function SectionSettingsDialog({ attrs, blocks, doc, specs, onSave, onClose }: SectionSettingsDialogProps) {
   const [now, setNow] = useState(attrs);
   const [asked, setAsked] = useState(false);
   const [more, setMore] = useState(attrs.rule !== null || attrs.repeat !== null);
   const set = (changes: Partial<SectionAttrs>) => setNow({ ...now, ...changes });
-  const [heading] = useState(() => splitHeading(listSections(doc).find((one) => one.attrs.id === attrs.id)?.content ?? [], attrs.title).header ?? "");
+  const [heading] = useState(() => splitHeading(blocks, attrs.title).header ?? "");
   const isNameless = now.title.trim() === "";
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setAsked(true);
     if (isNameless) return;
-    const { id: _id, ...changes } = now;
-    void _id;
-    onSave(changes);
+    onSave(now);
   };
   return (
     <Dialog open onClose={onClose} label="Section settings">
@@ -67,7 +67,7 @@ export function SectionSettingsDialog({ attrs, doc, specs, onSave, onClose }: Se
         {more ? (
           <>
             {now.use === "required" || personRule(now) ? null : <SectionRuleFields rule={now.rule} doc={doc} specs={specs} onChange={(rule) => set({ rule })} />}
-            <SectionRepeatFields attrs={now} onChange={set} />
+            <SectionRepeatFields attrs={now} hasHeading={now.numbered && heading !== ""} onChange={set} />
             {now.numbered ? <TogglePill label="Full stop after the number" checked={now.numberStop === true} onChange={(on) => set({ numberStop: on || null })} /> : null}
           </>
         ) : null}

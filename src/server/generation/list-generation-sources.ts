@@ -7,6 +7,7 @@ import { listSections } from "@/lib/templates/sections/list-sections";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { listUses } from "@/lib/templates/record-fields/list-uses";
 import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
+import { withDefinitions } from "@/lib/templates/own-fields/with-definitions";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { findGoneTemplates } from "./find-gone-templates";
 import { askedFieldKeys } from "./asked-field-keys";
@@ -61,7 +62,7 @@ export async function listGenerationSources(ctx: Ctx) {
       name: template.name,
       category: template.category,
       placeholderKeys,
-      fieldSpecs: readFieldSpecs(template.placeholders, placeholderKeys),
+      fieldSpecs: readFieldSpecs(uses && isTiptapNode(template.contentJson) ? withDefinitions(template.placeholders, template.contentJson, partials) : template.placeholders, placeholderKeys),
       wordTemplate: word.has(template.id),
       wordFileMissing: word.has(template.id) && word.get(template.id)?.fileReady === false,
       wordFileState: word.get(template.id)?.fileState ?? null,

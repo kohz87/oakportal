@@ -1,9 +1,12 @@
+import { ownValue } from "@/lib/own-value";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/Card";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { withUsualValues } from "@/lib/templates/own-fields/with-usual-values";
 import { answerMark } from "../../_live/_lib/answer-mark";
 import type { DocumentAt } from "../_lib/document-at";
 import { documentAnswers } from "../_lib/document-answers";
+import { ownAnswers } from "../_lib/own-answers";
 import { setOwnAnswer } from "../_lib/set-own-answer";
 import type { WizardState } from "../_lib/wizard-types";
 import { FieldInput } from "./FieldInput";
@@ -31,11 +34,12 @@ export function SetupMoreQuestions({ specs, at, state, change, problems, first =
       <div className="live-questions">
         {first}
         {specs.map((spec) => {
-          const value = masterValues[spec.key] ?? "";
-          const mark = answerMark(NONE, spec.key, value);
+          // The usual answer until somebody says something else for this document, nothing too.
+          const value = ownValue(withUsualValues(masterValues, [spec], ownAnswers(state.own, at).masterValues), spec.key) ?? "";
+          const mark = answerMark(NONE, spec.key, value, ownValue(problems, spec.key));
           return (
             <div key={spec.key} className="live-box">
-              <FieldInput spec={spec} name={"more-" + spec.key} value={value} problem={problems[spec.key]} mark={mark} hint={mark === "quiet" ? "No answer yet" : undefined} onChange={(next) => void change((now) => ({ ...now, own: setOwnAnswer(now.own, at, "masterValues", spec.key, next) }))} />
+              <FieldInput spec={spec} name={"more-" + spec.key} value={value} problem={ownValue(problems, spec.key)} mark={mark} hint={spec.help ?? (mark === "quiet" ? (spec.optional ? "Not needed" : "No answer yet") : undefined)} onChange={(next) => void change((now) => ({ ...now, own: setOwnAnswer(now.own, at, "masterValues", spec.key, next) }))} />
             </div>
           );
         })}

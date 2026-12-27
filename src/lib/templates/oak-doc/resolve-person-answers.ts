@@ -1,3 +1,5 @@
+import { ownValue } from "@/lib/own-value";
+import { isoFromText } from "./iso-from-text";
 import { formatPersonAnswer } from "./format-person-answer";
 import { parsePersonAmount } from "./parse-person-amount";
 import { personFieldLabel } from "./person-field-label";
@@ -31,7 +33,7 @@ export function resolvePersonAnswers(input: {
       // A question for companies only is never asked of a person, so their answer is dropped.
       const asked = field.corporateOnly ? people.filter((person) => person.corporate === true) : people;
       for (const person of asked) {
-        let value = (input.answers?.[section]?.[person.key]?.[field.key] ?? "").trim();
+        let value = (ownValue(input.answers?.[section]?.[person.key], field.key) ?? "").trim();
         if (value === "" && asked.length === 1 && totalText !== "") value = totalText;
         if (value === "") {
           complete = false;
@@ -39,6 +41,7 @@ export function resolvePersonAnswers(input: {
           continue;
         }
         (target[person.key] ??= {})[field.key] = value;
+        if (field.made && field.type === "date" && !isoFromText(value)) issues.push({ section, key: field.key, personKey: person.key, message: field.label + " for " + person.name + " (" + sectionName + ") must be a date like 1 Dec 2026." });
         if (!numeric) continue;
         const amount = parsePersonAmount(value);
         if (amount === null) {

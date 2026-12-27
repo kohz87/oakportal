@@ -10,7 +10,7 @@ vi.mock("./SetupAgreementCard", () => ({ SetupAgreementCard: () => null }));
 it("a document whose section is missing is not Complete, and neither is its company", () => {
   const page = (problems: object[]) => {
     const live = { doc: { type: "doc", content: [] }, state: { fields: {}, fieldOrder: [], values: {}, sections: {}, sectionOrder: [], people: {}, removedPeople: {} } };
-    const company = { problems, documents: ["a", "b"].map((templateId) => ({ templateId, live })), specs: [], lists: [], source: null, versions: {}, agreements: {}, stamp: "" };
+    const company = { problems, documents: ["a", "b"].map((templateId) => ({ templateId, specs: [], live })), specs: [], lists: [], source: null, versions: {}, agreements: {}, stamp: "" };
     const props = { at: { companyId: "c", templateId: "a" }, onAt: vi.fn(), state: { templateIds: ["a", "b"], companyIds: ["c", "d"], own: {}, masterValues: {} }, latest: { current: null }, change: vi.fn(), documents: { companies: { c: company }, viewOf: () => ({ view: "seen" }), error: null, stale: false, loading: null, retry: vi.fn() }, templateName: (id: string) => "ZZ " + id, companyName: (id: string) => "ZZ Co " + id, userId: "u", busy: false };
     return renderToStaticMarkup(<FillStep {...(props as unknown as ComponentProps<typeof FillStep>)} />);
   };

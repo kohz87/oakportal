@@ -159,7 +159,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             {history}
             {conversion ? <ButtonLink href={"/setup/templates/" + template.id + "/convert"}>Conversion report</ButtonLink> : null}
             {sections.length > 0 ? (
-              <PreviewWithSections href={previewHref} sections={sections} decisions={decisions} />
+              <PreviewWithSections href={previewHref} sections={sections} decisions={decisions} names={Object.fromEntries(fieldSpecs.map(({ key, label }) => [key, label]))} />
             ) : (
               preview
             )}

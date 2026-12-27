@@ -5,7 +5,7 @@ import type { OpenedCompany } from "./setup-types";
 
 // A document of one field, answered or not.
 const live = (value: string) => ({ doc: { type: "doc", content: [{ type: "paragraph", content: [{ type: "oakField", attrs: { key: "zz" } }] }] }, state: { fields: { zz: { value, label: "ZZ" } }, fieldOrder: ["zz"], sections: {}, sectionOrder: [], people: {}, removedPeople: {} } }) as unknown as LiveDocument;
-const company = (...values: string[]) => ({ documents: values.map((value, i) => ({ templateId: "t" + (i + 1), live: live(value) })), specs: [], problems: [] }) as unknown as OpenedCompany;
+const company = (...values: string[]) => ({ documents: values.map((value, i) => ({ templateId: "t" + (i + 1), specs: [], live: live(value) })), specs: [], problems: [] }) as unknown as OpenedCompany;
 const state = { companyIds: ["a", "b"], templateIds: ["t1", "t2", "t3"], own: {}, masterValues: {} };
 
 it("Next blank goes to the company's next document with one, round to its first, and then to the next company", () => {

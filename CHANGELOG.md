@@ -31,6 +31,9 @@
 - A draft you come back to with Back and Forward shows its newest saved words. A window that is behind and has nothing typed in it loads the newer draft by itself; with something typed, it asks as before.
 - When a section in the library loses or gains a question, a saved draft keeps everything you typed. Answers to a question that is gone stay in the text as words, and a notice names them.
 - "Insert field" has dates to ask for: pick Resolution date, Meeting date or Letter date, then how it prints, such as "23 day of December, 2026".
+- "Insert field" starts with "New field": give it a name, say what is asked (text, number, amount, date, yes or no, a choice, a person's name), and it is asked beside each new document. It can have a help line and a usual answer, and may be left blank. Select words and press "Make this a field" to turn them into one. In a section that prints for each person it can be asked for each of them.
+- The fields of a template stand at the top of that menu, to use again, rename everywhere at once, change or remove. A search finds any field. Saved to the library, a section takes its fields along; when a template has one of the same name for something else, you are asked. Copied words take their fields along too.
+- A numbered resolution whose words print for each person is one section in the list, with one switch. Its heading prints once. Older templates show it so when you open them; documents already made never change.
 - The settings of a numbered section say that its name is printed as its heading.
 
 ### Earlier changes

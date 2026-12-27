@@ -8,6 +8,7 @@ import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
+import { assertFieldsFit } from "./library/assert-fields-fit";
 import { assertMayBeSigned } from "./library/assert-may-be-signed";
 import { keptWording } from "./library/kept-wording";
 import { storedSettingsJson } from "./library/stored-settings-json";
@@ -49,6 +50,7 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
       const doc = data.contentJson ?? keptWording(draft, existing);
       await assertMayBeSigned(tx, { id, category: data.category, doc });
       const prepared = prepareTemplateWrite(doc, undefined, kept);
+      await assertFieldsFit(tx, { name: existing.name, doc: prepared.contentJson });
       // Nothing is written yet, so a refusal leaves the version, the wording and the saved draft as they were.
       if (isBlankHtml(prepared.content)) {
         throw new ValidationError("This section is empty. Add wording, or discard the draft to keep the published version.");

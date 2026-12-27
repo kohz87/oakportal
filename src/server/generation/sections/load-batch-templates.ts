@@ -4,11 +4,13 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { collectTextBlocks } from "@/lib/templates/collect-text-blocks";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { withDefinitions } from "@/lib/templates/own-fields/with-definitions";
 import { repairConverted } from "@/server/templates/convert-word/repair-converted";
 import { partialMap } from "@/lib/templates/partial-map";
 import type { PartialMap } from "@/lib/templates/render-types";
 import type { FieldUse } from "@/lib/templates/sections/fields-by-section";
 import { listSections } from "@/lib/templates/sections/list-sections";
+import { joinNumberedParts } from "@/lib/templates/sections/parts/join-numbered-parts";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
 import { loadPartials } from "../load-partials";
 import { templateFieldUses } from "./template-field-uses";
@@ -33,7 +35,7 @@ export type BatchTemplate = {
 };
 
 // The templates of a batch, in the order given, each as it was at the version asked for (null means as it is now), and the standard
-// clauses as they are now, without the mistakes of an old conversion. The template's own row stands in when that version was not kept, when it is a Word template (its file is always
+// clauses as they are now, without the mistakes of an old conversion and with each numbered heading and what stands under it as one section. The template's own row stands in when that version was not kept, when it is a Word template (its file is always
 // the newest one), and when the version has no text to print, so that adding the text and trying again works. A template archived after
 // the batch started still counts, and with evenBinned so do the sections in the recycle bin: a batch that was started finishes.
 export async function loadBatchTemplates(ctx: Ctx, refs: readonly { id: string; version: number | null }[], evenBinned = false): Promise<{ templates: BatchTemplate[]; partials: PartialMap }> {
@@ -48,9 +50,11 @@ export async function loadBatchTemplates(ctx: Ctx, refs: readonly { id: string; 
     if (!live) return [];
     const old = isOakDocTemplate(live.contentJson) ? undefined : kept.find((row) => row.templateId === id);
     const hasText = old && isTiptapNode(old.contentJson) && collectTextBlocks(old.contentJson).some((text) => text.trim() !== "");
-    const { name, category, version, pageSize, content, contentJson: stored, placeholders, resolutionPreset } = hasText ? old : live;
-    const contentJson = await repairConverted(db, id, stored);
+    const { name, category, version, pageSize, content, contentJson: stored, placeholders: listed, resolutionPreset } = hasText ? old : live;
+    const mended = await repairConverted(db, id, stored);
+    const contentJson = isTiptapNode(mended) ? joinNumberedParts(mended) : mended;
     const sections = isTiptapNode(contentJson) ? listSections(contentJson) : [];
+    const placeholders = isTiptapNode(contentJson) ? withDefinitions(listed, contentJson, partials) : listed;
     return [{ id, name, category, version, pageSize, content, contentJson, placeholders, resolutionPreset, uses: templateFieldUses({ category, contentJson, placeholders }, partials), sections }];
   };
   const templates = (await Promise.all(refs.map(read))).flat();

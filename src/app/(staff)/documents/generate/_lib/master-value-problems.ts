@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { timeKeyProblem } from "@/lib/time/time-key-problem";
@@ -9,7 +10,7 @@ import { timeKeyProblem } from "@/lib/time/time-key-problem";
 export function masterValueProblems(specs: readonly FieldSpec[], values: Readonly<Record<string, string>>): Record<string, string> {
   const problems: Record<string, string> = {};
   for (const spec of specs) {
-    const value = values[spec.key] ?? "";
+    const value = ownValue(values, spec.key) ?? "";
     const problem = fieldValueProblem(spec, value) ?? timeKeyProblem(spec.key, value);
     if (problem) problems[spec.key] = problem;
   }

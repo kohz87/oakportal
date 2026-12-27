@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ValidationError } from "@/lib/errors";
 import { missingSectionsText } from "@/lib/templates/gone/missing-sections-text";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { hasResolutionSlot } from "@/lib/templates/resolutions/has-resolution-slot";
 import { resolutionsUnder } from "@/lib/templates/resolutions/resolutions-under";
@@ -12,6 +13,8 @@ import { startResolutions } from "@/lib/templates/resolutions/start-resolutions"
 import { switchedByPlace } from "@/lib/templates/resolutions/switched-by-place";
 import type { SectionTicks } from "@/lib/templates/sections/decide-sections";
 import type { DocumentSections } from "@/lib/templates/sections/document-sections-schema";
+import { listSections } from "@/lib/templates/sections/list-sections";
+import { keepOldSwitches } from "@/lib/templates/sections/parts/keep-old-switches";
 import { arrangeTemplate } from "../added/arrange-template";
 import type { BatchTemplate } from "../sections/load-batch-templates";
 import { findMissingSections } from "../sections/find-missing-sections";
@@ -27,9 +30,12 @@ export type DocumentTemplate = ComposedTemplate & { leftOut: string[]; list: Res
 // evenBinned: the sections in the recycle bin count too, for a batch that was started before.
 // A section it prints that is missing stops the batch by name, or with tell is told: this is the one way to a document's template, so none is ever made with a notice in the place of its words.
 // sections: their order in this document and those added to it.
-// ticks: what somebody chose for the sections of the template itself; a draft from before the list may have its place for resolutions switched off.
+// ticks: what somebody chose for the sections of the template itself; a draft from before the list may have its place for resolutions switched off, and one from before a
+// heading and its words were one section may have switched only one of them (keep-old-switches.ts).
 export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplate; own?: ResolutionList; master: Readonly<Record<string, string>>; preset: unknown; partials: PartialMap; ticks?: SectionTicks; sections?: DocumentSections; evenBinned?: boolean }, tell?: TellProblem): Promise<DocumentTemplate> {
-  const { template, own, preset, partials } = input;
+  const { own, preset, partials } = input;
+  const text = isTiptapNode(input.template.contentJson) ? keepOldSwitches(input.template.contentJson, input.ticks ?? {}, input.sections?.order) : null;
+  const template = text === null || text === input.template.contentJson ? input.template : { ...input.template, contentJson: text, sections: listSections(text) };
   const master = { ...input.master };
   const word = isOakDocTemplate(template.contentJson);
   const whole = async (composed: DocumentTemplate): Promise<DocumentTemplate> => {
@@ -44,8 +50,7 @@ export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplat
     return made;
   };
   if (!(word ? template.uses.some((use) => use.key === RESOLUTIONS_TEXT_KEY) : hasResolutionSlot(template.contentJson))) return whole({ template, partials, off: [], problems: {}, clauses: [], leftOut: [], list: null, master });
-  const text = master[RESOLUTIONS_TEXT_KEY] ?? "";
-  const given = startResolutions({ own, text, preset });
+  const given = startResolutions({ own, text: master[RESOLUTIONS_TEXT_KEY] ?? "", preset });
   const start = own ? given : switchedByPlace(given, template.sections, input.ticks ?? {});
   const clauses = word && !own ? start.items.filter((item) => item.kind === "PARTIAL") : [];
   const list = clauses.length > 0 ? { ...start, items: start.items.filter((item) => item.kind !== "PARTIAL") } : start;

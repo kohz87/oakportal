@@ -31,6 +31,8 @@ scripts/one-function-exceptions.json — Files allowed to hold more than one fun
 scripts/screen-paths.json — Paths visited by check-screens
 
 ## tests/integration
+tests/integration/own-fields.test.ts — Integration test: fields made in a template or section asked, renamed, shared and refused
+tests/integration/section-for-each.test.ts — Integration test: a numbered section that prints for each person is one row and one heading
 tests/integration/actions-company-rename.test.ts — Company rename server action
 tests/integration/actions-ssic.test.ts — SSIC list server actions and the picker search
 tests/integration/advisory-lock.test.ts — Tests for the advisory lock helper
@@ -229,6 +231,7 @@ tests/integration/shared-crm.test.ts — Tests for ACRA, audit history, communic
 tests/integration/store-file.test.ts — File storage tests
 
 ## tests
+tests/own-fields-browser.test.ts — Tests: a field made, renamed, removed and a clash answered in the template editor, in Chrome
 tests/search-box-height-css.test.ts — Checks the shared search box is capped at its own height, so a column parent cannot stretch it
 tests/setup.ts — Sets TZ to Asia/Singapore, a temp storage folder per test file (removed afterwards) and the property-test seed
 tests/contacts-screens-css.test.ts — Checks the layout rules for the duplicate pair row, the purpose ticks and the contact type label.

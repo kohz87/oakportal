@@ -7,8 +7,8 @@ import { printFieldLook } from "./print-field-look";
 const EXAMPLE = "2026-12-25";
 
 // What stands for a field without a value in a template: its plain name in the letters it prints in, and for a date with a look of its own that look by an example,
-// "Resolution date (December)", so that three places of one date are told apart.
-export function fieldPlaceholder(key: string, look: FieldLook | null): string {
+// "Resolution date (December)", so that three places of one date are told apart. name: what somebody called it (own-fields/).
+export function fieldPlaceholder(key: string, look: FieldLook | null, name = ruleFieldLabel(key)): string {
   const example = look?.date ? formatPatternDate(EXAMPLE, look.date) : undefined;
-  return printFieldLook(ruleFieldLabel(key) + (example ? " (" + example + ")" : ""), look && { ...look, date: null });
+  return printFieldLook(name + (example ? " (" + example + ")" : ""), look && { ...look, date: null });
 }

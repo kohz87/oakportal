@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import type { Party } from "@/lib/templates/party/party-types";
 import type { PersonQuestionSection } from "@/server/generation/person-answers/person-question-types";
 import { answerMark } from "../../_live/_lib/answer-mark";
@@ -20,7 +21,7 @@ export function SetupPersonAsks({ section, party, answers, problems, open, onAns
   const fields = personFieldsAsked(section.fields, party);
   const wrong = Object.fromEntries(fields.flatMap(({ key }) => {
     const problem = problems[[section.section, party.key, key].join("\n")];
-    return problem && (answers[key] ?? "").trim() !== "" ? [[key, problem]] : [];
+    return problem && (ownValue(answers, key) ?? "").trim() !== "" ? [[key, problem]] : [];
   }));
-  return <PersonAnswerBoxes fields={fields} answers={answers} idPrefix={"asks-" + (section.section + "-" + party.key).replace(/[^a-z0-9]/gi, "-") + "-"} problems={wrong} markOf={(key) => answerMark(open, "item." + key, answers[key] ?? "")} onAnswer={onAnswer} />;
+  return <PersonAnswerBoxes fields={fields} answers={answers} idPrefix={"asks-" + (section.section + "-" + party.key).replace(/[^a-z0-9]/gi, "-") + "-"} problems={wrong} markOf={(key) => answerMark(open, "item." + key, ownValue(answers, key) ?? "", ownValue(wrong, key))} onAnswer={onAnswer} />;
 }

@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import type { CompanyAnswers, CompanyQuestion, CompanySource } from "./company-answer-types";
 import { defaultCompanyAnswer } from "./default-company-answer";
 
@@ -7,7 +8,7 @@ export function withDefaultAnswers(answers: CompanyAnswers, questions: readonly 
   let next = answers;
   for (const source of sources) {
     for (const question of questions) {
-      if (next[source.companyId]?.[question.key] !== undefined) continue;
+      if (ownValue(next[source.companyId], question.key) !== undefined) continue;
       const answer = defaultCompanyAnswer(question, source);
       if (answer) next = { ...next, [source.companyId]: { ...next[source.companyId], [question.key]: answer } };
     }

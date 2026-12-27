@@ -17,6 +17,7 @@ import { decideSections, type DecideInput } from "./sections/decide-sections";
 import { listPieces } from "./sections/list-pieces";
 import { listSections } from "./sections/list-sections";
 import { sectionRuleValues } from "./sections/section-rule-values";
+import { fieldNames } from "./own-fields/field-names";
 import { placeSignatures } from "./signatures/place-signatures";
 import type { TiptapNode } from "./tiptap-types";
 
@@ -49,7 +50,7 @@ export function renderTemplateBody(
     fields: new Map(),
     signatures: new Map(),
     ...(agreement && !source ? { agreement } : {}),
-    namesBlanks,
+    ...(namesBlanks ? { namesBlanks, names: fieldNames(doc, partials) } : {}),
   };
   const print = (blocks: readonly ExpandedBlock[], numbered: RenderContext) =>
     blocks.map(({ node, scope: own, follows = isNow }) => {

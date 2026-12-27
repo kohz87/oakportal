@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import { z } from "zod";
 import type { Ctx } from "@/lib/ctx/types";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
@@ -62,10 +63,11 @@ const inputSchema = startGenerationBatchSchema.omit({ companyIds: true, masterVa
 // records say for each of their fields, also one changed for this batch. held: the sections decided by a contact this person may not see, which only
 // the server can decide. asks: the shared questions no place of its text shows, because they only decide what is printed (an {{#if}}) or are written out (resolutions).
 // paper: the page it prints on.
+// specs: what each question of the batch is in this document, by its own template.
 // title, version: the name it will have, and of which version of its template it is. read: the seal of what it was read from (sealReading). seal: of a Word file, whose text is not
 // shown, of all it would be filled with; null when that cannot be told yet.
 // ids: marks of the ID numbers it would print in full and shows masked (idNumberMarks), so that another number behind the same mask is noticed.
-export type SetupDocument = { templateId: string; title: string; version: number; read: DocumentSeal; seal: DocumentSeal | null; ids: Record<string, string>; word: boolean; live: LiveDocument; record: Record<string, string>; held: string[]; asks: string[]; resolutions: SetupResolutions | null; agreementId: string | null; paper: Paper };
+export type SetupDocument = { templateId: string; title: string; version: number; read: DocumentSeal; seal: DocumentSeal | null; ids: Record<string, string>; word: boolean; specs: FieldSpec[]; live: LiveDocument; record: Record<string, string>; held: string[]; asks: string[]; resolutions: SetupResolutions | null; agreementId: string | null; paper: Paper };
 
 // The resolutions of a document as its card lists them, or null when its template has no place for any. problems: why one cannot be printed, by its id. takesSubject: it has a line for
 // their subject. leftOut: headings of the standard clauses that its Word file cannot take in.
@@ -98,15 +100,15 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
   const problems: SetupProblem[] = [];
   const tell = (problem: SetupProblem) => void (problems.some(({ message, templateId }) => message === problem.message && templateId === problem.templateId) || problems.push(problem));
   const batch = await prepareBatch(ctx, { ...args, companyIds: [companyId], fillDefaults: true }, tell);
-  const { templates, partials, questions } = batch;
+  const { templates, partials } = batch;
   const margins = await workspaceMargins(ctx);
   const mayReadContacts = await hasPermission(ctx, "contacts", "read");
-  const shared = new Set(splitCompanyQuestions(batch.specs).shared.map((spec) => spec.key));
   const documents: SetupDocument[] = [];
   const agreements: OpenedSetup["agreements"] = {};
   for (const one of batch.documents) {
     if (!open.includes(one.source.id)) continue;
-    const { source, configuration, master } = one;
+    const { source, configuration, master, specs, questions } = one;
+    const shared = new Set(splitCompanyQuestions(specs).shared.map((spec) => spec.key));
     const about = { templateId: source.id };
     const word = isOakDocTemplate(source.contentJson);
     const page = word ? wordQuestionsTemplate(source, (await readWordRecordFields(source.contentJson)).map(({ tag }) => tag), (await loadRecordReader(ctx, companyId, true)).word) : { template: source, values: undefined };
@@ -123,7 +125,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
       continue;
     }
     // Every detail of a picked person may be read from the contacts (their address too), so none of them is told.
-    const picked = new Set(questions.flatMap((question) => (question.type === "person" && "person" in (one.answers[question.key] ?? {}) ? question.details.map((detail) => detail.key) : [])));
+    const picked = new Set(questions.flatMap((question) => (question.type === "person" && "person" in (ownValue(one.answers, question.key) ?? {}) ? question.details.map((detail) => detail.key) : [])));
     const secret = (key: string) => !mayReadContacts && (key.startsWith("contact.") || picked.has(key));
     const held = source.sections.flatMap(({ attrs }) => (attrs.use !== "required" && secret(wholeRule(attrs)?.field ?? "") ? [attrs.id] : []));
     const record = Object.fromEntries(made.whole.state.fieldOrder.filter((key) => isCompanyDerivedKey(key) && !secret(key)).map((key) => [key, formatTokenValue(lookupPath({ data: made.record, aliases: {} }, key)) ?? ""]));
@@ -136,6 +138,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
       seal: word ? await loadWordFill(ctx, { companyId, documentId: "", master, template: source, specs: parts.specs, answers: parts.answers, configuration }).then(({ seal }) => seal, (err: unknown) => { if (err instanceof ValidationError) return null; throw err; }) : null,
       ids: {},
       word,
+      specs,
       live: mayReadContacts ? made.whole : hideContactValues(made.whole, picked, held),
       record,
       asks: fieldsInUse(source.uses, parts.decisions).asked.filter((key) => shared.has(key) && !Object.hasOwn(made.whole.state.fields, key)),
@@ -152,7 +155,7 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
   }
   const { filled } = batch;
   if (!filled) throw new ValidationError("The answers of this batch could not be read.");
-  const needed = new Set(questions.map((question) => question.type));
+  const needed = new Set(batch.documents.flatMap(({ questions }) => questions.map((question) => question.type)));
   return {
     documents,
     specs: batch.specs,

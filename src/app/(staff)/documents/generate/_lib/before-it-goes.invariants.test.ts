@@ -15,7 +15,7 @@ const from = fc.record({ clause: fc.constantFrom("one hundred", "nine thousand")
 const read = ({ clause, address, answer, number = "1" }: From, at: string): DrawnDocument => {
   const live = { doc: { type: "doc", content: [{ type: "text", text: clause }] }, state: { fields: { address: { value: address, at }, answer: { value: answer, at } } } } as unknown as LiveDocument;
   const mark = (label: string, value: string) => ({ label, mark: value });
-  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, lost: false, aside: [] } };
+  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, specs: [], made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, lost: false, aside: [] } };
 };
 
 describe("what is made is what the person had on the screen last", () => {

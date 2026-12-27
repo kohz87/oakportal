@@ -17,7 +17,7 @@ export type LiveFieldReading = {
   idKey: string | null;
   // The name of the listed person it belongs to.
   personName: string | null;
-  // Set for a detail its agreement may not hold about a signer or representative, and for one that is empty in a document whose empty details print nothing: blank, it prints nothing (is-blank-field.ts).
+  // Set for a question that is not needed, for a detail its agreement may not hold about a signer or representative, and for one that is empty in a document whose empty details print nothing: blank, it prints nothing (is-blank-field.ts).
   mayBeBlank?: true;
 };
 
@@ -26,8 +26,8 @@ export type LiveFieldReading = {
 export function readLiveField(state: LiveState, { key, person }: FieldAttrs): LiveFieldReading | null {
   if (!person) {
     if (!Object.hasOwn(state.fields, key)) return null;
-    const { value, label, source, idKey } = state.fields[key]!;
-    return { value, label, source, idKey: value === "" ? null : idKey, personName: null };
+    const { value, label, source, idKey, optional } = state.fields[key]!;
+    return { value, label, source, idKey: value === "" ? null : idKey, personName: null, ...(optional ? { mayBeBlank: optional } : {}) };
   }
   const found = [state.people, state.removedPeople].flatMap((lists) => (Object.hasOwn(lists, person.list) ? lists[person.list]! : [])).find((one) => one.key === person.key);
   if (!found || !Object.hasOwn(found.fields, key)) return null;
@@ -37,6 +37,7 @@ export function readLiveField(state: LiveState, { key, person }: FieldAttrs): Li
   const repeat = listRepeat(person.list);
   const fullName = personFieldKey(person.list, key);
   const isHidden = state.emptyDetails !== undefined && repeat !== null && value.trim() === "" && mayBeEmpty(fullName, (other) => found.fields[personFieldName(other)]?.value ?? "");
-  const mayBeBlank = isHidden || (isAgreementRepeat(repeat) && PERSON_FIELDS[repeat].some((one) => one.key === fullName));
-  return { value, label: personFieldLabel(person.list, key), source, idKey: value === "" ? null : (typedKey ?? (isId ? found.idKey : null)), personName: name || null, ...(mayBeBlank ? { mayBeBlank } : {}) };
+  const made = state.itemFields && Object.hasOwn(state.itemFields, key) ? state.itemFields[key] : undefined;
+  const mayBeBlank = made?.optional || isHidden || (isAgreementRepeat(repeat) && PERSON_FIELDS[repeat].some((one) => one.key === fullName));
+  return { value, label: personFieldLabel(person.list, key, state.itemFields), source, idKey: value === "" ? null : (typedKey ?? (isId ? found.idKey : null)), personName: name || null, ...(mayBeBlank ? { mayBeBlank } : {}) };
 }

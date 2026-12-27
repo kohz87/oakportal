@@ -1,6 +1,7 @@
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveSectionNodes } from "@/lib/live-doc/live-section-nodes";
 import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
+import { partIdOf } from "@/lib/templates/sections/parts/part-id-of";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import type { DocumentAt } from "./document-at";
@@ -15,7 +16,7 @@ const MAX_WORDING = 20_000;
 export function keepAsOwn(state: WizardState, at: DocumentAt, piece: LiveDocument): WizardState | null {
   const [node] = liveSectionNodes(piece);
   const mine = ownAnswers(state.own, at);
-  if (!node || !mine.sections || node.attrs.repeat !== null) return null;
+  if (!node || !mine.sections || node.attrs.repeat !== null || mine.sections.order.includes(partIdOf(node.attrs.id))) return null;
   let isMore = false;
   const text = (one: TiptapNode): string => {
     if (one.type === "text") return one.text ?? "";

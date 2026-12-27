@@ -15,6 +15,13 @@ describe("keepFieldSettings", () => {
     }));
   });
 
+  it("keeps what a list from a Word file asks about each person, which the text says only by key", () => {
+    const person = { fieldKind: "personField", key: "item.zz_part", repeaterTag: "repeat.directors", type: "currency", label: "ZZ part" };
+    expect(keepFieldSettings([{ key: "a" }], keepFieldSettings([{ key: "a" }], [{ key: "a" }, person]))).toEqual([{ key: "a" }, person]);
+    // One that was made in the text goes with it.
+    expect(keepFieldSettings([{ key: "a" }], [{ key: "a" }, { ...person, own: true }])).toEqual([{ key: "a" }]);
+  });
+
   it("stores a choice that reads as its value as plain text", () => {
     expect(keepFieldSettings([{ key: "a" }], [{ key: "a", valueType: "choice", options: ["Hall", { value: "r", label: "Room" }] }])).toEqual([{ key: "a", valueType: "choice", options: ["Hall", { value: "r", label: "Room" }] }]);
   });

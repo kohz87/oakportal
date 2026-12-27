@@ -16,7 +16,7 @@ export async function generateLetterAction(_previous: unknown, formData: FormDat
     const ctx = await requireCtx();
     const result = await generateEngagementLetter(ctx, { agreementId, addJoined: formText(formData, "addJoined") !== undefined });
     revalidateAgreement(agreementId);
-    return { ok: true, missing: result.missing, notes: [result.blank.length > 0 ? "Left blank: " + leftBlankText(result.blank) + "." : "", result.people, result.message].filter(Boolean), joined: result.joined };
+    return { ok: true, missing: result.missing, notes: [result.blank.length > 0 ? "Left blank: " + leftBlankText(result.blank, result.names) + "." : "", result.people, result.message].filter(Boolean), joined: result.joined };
   } catch (err) {
     return mapActionError(err);
   }

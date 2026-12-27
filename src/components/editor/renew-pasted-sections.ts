@@ -5,7 +5,7 @@ import { pieceRanges } from "./piece-ranges";
 
 // Gives a new id to every section whose id is already in the document (a pasted copy), or null when all differ. The section that was there
 // before keeps its id, wherever the copy was put, so references to it still hold. References inside the copies that point to a copied
-// section follow the copy.
+// section follow the copy, and so does what stands under a copied heading; copied without its heading, it stands on its own.
 export function renewPastedSections(transactions: readonly Transaction[], before: EditorState, after: EditorState): Transaction | null {
   if (!transactions.some((tr) => tr.docChanged)) return null;
   const sections = pieceRanges(after.doc).flatMap(({ attrs, from, to }) => (attrs ? [{ id: attrs.id, from, to }] : []));
@@ -26,6 +26,10 @@ export function renewPastedSections(transactions: readonly Transaction[], before
     const id = newSectionId();
     if (!renewed.has(copy.id)) renewed.set(copy.id, id);
     tr.setNodeAttribute(copy.from, "id", id);
+  }
+  for (const { from } of copies) {
+    const head = after.doc.nodeAt(from)!.attrs.partOf as string | null;
+    if (head) tr.setNodeAttribute(from, "partOf", renewed.get(head) ?? null);
   }
   for (const copy of copies) {
     after.doc.nodesBetween(copy.from, copy.to, (node, pos) => {

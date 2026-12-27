@@ -12,5 +12,5 @@ export function renderTextNode(node: TiptapNode, scope: TemplateScope, ctx: Rend
   if (ctx.mode === "source") return applyMarks(escapeHtml(raw), node.marks);
   const look = fieldLookOf(node.marks);
   const body = fillTokens(raw, scope, following, look);
-  return applyMarks(ctx.namesBlanks ? nameMissingFields(body, look) : body, node.marks);
+  return applyMarks(ctx.namesBlanks ? nameMissingFields(body, look, ctx.names) : body, node.marks);
 }

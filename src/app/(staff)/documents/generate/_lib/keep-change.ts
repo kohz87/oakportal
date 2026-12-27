@@ -1,3 +1,4 @@
+import { ownValue } from "@/lib/own-value";
 import { fieldInputValue } from "@/lib/live-doc/field-input-value";
 import { isPageOnlyValue } from "@/lib/live-doc/is-page-only-value";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
@@ -8,6 +9,7 @@ import { baseSectionIds } from "@/lib/live-doc/sections/base-section-ids";
 import { sameJson } from "@/lib/live-doc/same-json";
 import type { CompanyQuestion } from "@/lib/templates/company-answers/company-answer-types";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { parseFieldChoices } from "@/lib/templates/fields/parse-field-choices";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import { formatPersonAnswer } from "@/lib/templates/oak-doc/format-person-answer";
 import { offeredTo } from "@/lib/templates/party/offered-to";
@@ -41,7 +43,7 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
   let state = start;
   const { companyId, templateId } = at;
   const changed = (key: string) => {
-    const [was, now] = [before.fields[key], after.fields[key]];
+    const [was, now] = [ownValue(before.fields, key), ownValue(after.fields, key)];
     return was !== undefined && now !== undefined && (was.value !== now.value || was.source !== now.source || was.idKey !== now.idKey);
   };
   for (const question of known.questions) {
@@ -57,10 +59,13 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
       state = { ...state, own: setOwnAnswer(state.own, at, "companyAnswers", key, typed ? { text: field.value } : undefined) };
       continue;
     }
-    const spec = known.shared.find((one) => one.key === key);
-    if (!spec || isCompanyDerivedKey(key)) continue;
+    const asked = known.shared.find((one) => one.key === key);
+    if (!asked || isCompanyDerivedKey(key)) continue;
+    // As this document asks it: another template may have a field of the same name for something else.
+    const spec = { ...asked, type: field.type, choices: parseFieldChoices(field.options) };
+    const given = ownValue(ownAnswers(state.own, at).masterValues, key) ?? (ownValue(state.masterValues, key)?.trim() || asked.usual) ?? "";
     // What is kept already and prints this stays as it was typed.
-    if (printFieldValue(spec, documentAnswers(state, at).masterValues[key] ?? "").trim() === field.value.trim()) continue;
+    if (printFieldValue(spec, given).trim() === field.value.trim()) continue;
     state = { ...state, own: setOwnAnswer(state.own, at, "masterValues", key, fieldInputValue(field.value, spec.type)) };
   }
 
@@ -94,7 +99,7 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
         const now = person.fields["item." + key];
         if (!was || !now || was.fields["item." + key]?.value === now.value) continue;
         const personKey = personRecordKey(person.key);
-        if (formatPersonAnswer(documentAnswers(state, at).personAnswers[tag]?.[personKey]?.[key] ?? "", type).text === now.value) continue;
+        if (formatPersonAnswer(ownValue(documentAnswers(state, at).personAnswers[tag]?.[personKey], key) ?? "", type).text === now.value) continue;
         state = setPersonAnswer(state, at, { section: tag, personKey, fieldKey: key }, now.value);
       }
     }

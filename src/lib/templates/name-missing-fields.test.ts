@@ -17,6 +17,9 @@ describe("nameMissingFields", () => {
     const preview = renderTemplateBody(doc, {}, new Map(), "preview", {}, undefined, true);
     expect(words(preview)).toBe("Dated this Resolution date (25) day of Resolution date (December), Resolution date (2026)");
     expect(preview).toContain('<strong><span style="background:#DCFCE7');
+    // By the name somebody gave the field.
+    const named = { ...doc, attrs: { fields: [{ key: "resolutionDate", label: "Day of the loan", type: "date" }] } };
+    expect(words(renderTemplateBody(named, {}, new Map(), "preview", {}, undefined, true))).toContain("this Day of the loan (25)");
     expect(words(renderTemplateBody(doc, {}, new Map(), "preview"))).toBe("Dated this {{resolutionDate}} day of {{resolutionDate}}, {{resolutionDate}}");
   });
 });
