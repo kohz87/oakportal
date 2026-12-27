@@ -32,6 +32,7 @@ next.config.ts — Next.js config (defaults)
 package.json — start scripts run `server.mjs`; `@pdf-lib/upng` pinned to 1.0.1.
 prisma.config.ts — See Database
 tsconfig.json — Strict TypeScript, "@" path alias
+tsconfig.build.json — What a build type-checks: the app without its tests
 vitest.config.mts — See Tests
 
 ## docs/codemap

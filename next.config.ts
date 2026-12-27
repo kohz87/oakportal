@@ -30,6 +30,8 @@ export default function config(phase: string): NextConfig {
       return isPublic ? [] : [{ source: "/setup/partials/:path*", destination: "/setup/sections/:path*", permanent: false }];
     },
     distDir: isPublic ? ".next-public" : ".next",
+    // The build checks the types of the app alone. With the tests it needs more than the 4 GB Node gives it; npm run check reads them all.
+    typescript: { tsconfigPath: "tsconfig.build.json" },
     // The build machine is short of disk; OAK_NO_BUILD_CACHE=1 turns off webpack's on-disk cache for a build.
     ...(process.env.OAK_NO_BUILD_CACHE === "1"
       ? {
