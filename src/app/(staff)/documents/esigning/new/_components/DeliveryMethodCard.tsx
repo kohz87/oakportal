@@ -37,7 +37,7 @@ export function DeliveryMethodCard({ delivery, signers, copyCount, senderMailed,
         onChange={(value) => onChange({ method: value as DeliveryChoice })}
         items={[
           { value: "link", label: "Manual link" },
-          { value: "email", label: "Email the signers" },
+          { value: "email", label: mailOff ? "Links you send yourself" : "Email the signers" },
         ]}
       />
       {mailOff ? <MailOffNote /> : null}

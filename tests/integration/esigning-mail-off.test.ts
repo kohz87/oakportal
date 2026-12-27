@@ -5,6 +5,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { activityText } from "@/app/(staff)/documents/esigning/_lib/activity-text";
 import { db } from "@/lib/db/client";
 import { getScopedDb } from "@/lib/db/scoped";
 import { DAY_MS } from "@/lib/time/ms-constants";
@@ -112,6 +113,9 @@ describe("mail off (outbox only)", () => {
     expect(await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId }, select: { status: true } })).toEqual({ status: "DRAFT" });
     await db.esigningEnvelopeRecipient.update({ where: { id: recipientIds[0] }, data: { requiresAccessCode: false, accessMode: "EMAIL_LINK", email: null } });
     expect((await sendEnvelope(staff.ctx, { envelopeId })).links).toHaveLength(1);
+    // The list says the link was made, not sent.
+    const listed = (await listEnvelopes(staff.ctx, {}, { followUp: true })).rows.find((row) => row.id === envelopeId)!;
+    expect(activityText(listed.followUp!.lastActivity!)).toContain("Signing link created");
   });
 
   it("sendEnvelope writes the link to the outbox, reports the signer as not emailed, and records EMAIL_FAILED with mailOff", async () => {

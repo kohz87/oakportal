@@ -10,6 +10,7 @@ import { signerStatusKey } from "./signer-status-key";
 import { signingLinkRowState } from "./signing-link-row-state";
 import { stoppedSignerText } from "./stopped-signer-text";
 import { unavailableLinkNote } from "./unavailable-link-note";
+import { withoutEmailIds } from "./without-email-ids";
 
 export interface SignerRowData {
   id: string;
@@ -37,7 +38,7 @@ export function signerRows(envelope: EnvelopeView, sendsBy: string): SignerRowDa
   const rank = (recipient: (typeof signers)[number]) =>
     envelope.signingOrder === "SEQUENTIAL" ? (recipient.signingOrder ?? 0) : envelope.signingOrder === "MIXED" ? (GROUP_RANK[recipient.signingGroup ?? "A"] ?? 0) : 0;
   const live = envelope.status === "SENT" || envelope.status === "IN_PROGRESS";
-  const notEmailed = notEmailedIds(envelope.events, true);
+  const notEmailed = new Set([...notEmailedIds(envelope.events, true), ...withoutEmailIds(envelope, sendsBy !== envelope.deliveryMethod)]);
   const problems = mailProblemIds(envelope.events);
   const neverSent = notEmailedIds(envelope.events);
   return [...signers]

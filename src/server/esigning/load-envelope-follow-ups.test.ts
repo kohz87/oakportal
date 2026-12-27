@@ -30,6 +30,15 @@ describe("loadEnvelopeFollowUps", () => {
     expect(await latestOf({ mail: "invite", maybeSent: true })).toMatchObject({ mail: "invite", maybeSent: true });
   });
 
+  // Regression (third look, C): the list said "Link sent" where no email could take it.
+  it("says a link was only made where email is not set up or the signer has no address, and else leaves it as it is", async () => {
+    const shared = async (email: string | null, mailOff: boolean) => {
+      const { scoped } = fake([{ id: "s1", envelopeId: "e1", name: "ZZ Tan", status: "NOTIFIED", signingOrder: 1, email }], [{ envelopeId: "e1", action: "SENT", metadata: null, recipientId: "s1", createdAt: NOW }]);
+      return (await loadEnvelopeFollowUps(scoped as never, [envelope("e1")], { ...context, mailOff })).get("e1")!.lastActivity!.shared ?? false;
+    };
+    expect([await shared("zz@example.test", true), await shared(null, false), await shared("zz@example.test", false)]).toEqual([true, true, false]);
+  });
+
   it("carries that an older resend only gave staff the link", async () => {
     expect(await latestOf({ emailed: false }, "LINK_RESENT")).toMatchObject({ handedOver: true });
   });

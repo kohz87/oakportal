@@ -1171,6 +1171,8 @@ src/app/(staff)/documents/esigning/[id]/_lib/copy-signer-link.ts — Fetches and
 src/app/(staff)/documents/esigning/[id]/_lib/copy-signer-link.test.ts — Tests for copying and the refused-clipboard fallback
 src/app/(staff)/documents/esigning/[id]/_lib/fix-email-effect-text.ts — What the fix-email dialog says before confirming
 src/app/(staff)/documents/esigning/[id]/_lib/fix-email-effect-text.test.ts — Tests for that wording
+src/app/(staff)/documents/esigning/[id]/_lib/delivery-text.ts — How an envelope goes out, in words: by email, by manual link, or as links staff send themselves
+src/app/(staff)/documents/esigning/[id]/_lib/without-email-ids.ts — Signers of an envelope set to go by email whom no email could reach, though the trail has no row about it
 src/app/(staff)/documents/esigning/[id]/_lib/shown-delivery-method.ts — Delivery method the page words: a mail that stays in the local outbox is a link to hand over
 src/app/(staff)/documents/esigning/[id]/_lib/shown-delivery-method.test.ts — Tests for the worded delivery method
 src/app/(staff)/documents/esigning/[id]/_lib/signer-link-outcome-text.ts — The line and copy offer after delivering one signer link; says emailed only when it went out
@@ -2637,6 +2639,7 @@ src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.test.ts
 
 ## src/app/(staff)/money/agreements/[id]/_lib
 src/app/(staff)/money/agreements/[id]/_lib/draft-state-from-view.ts — Draft state from view helper for the agreements screen.
+src/app/(staff)/money/agreements/[id]/_lib/signed-letter-text.ts — Which letter from Generate documents was signed for a draft agreement, when, and that it did not activate it
 src/app/(staff)/money/agreements/[id]/_lib/draft-stamp.ts — What an agreement says, as Save draft stores it, in one text: another text means it was changed
 
 ## src/app/(staff)/money/agreements/[id]/actions

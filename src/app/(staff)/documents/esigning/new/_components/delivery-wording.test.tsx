@@ -45,7 +45,9 @@ describe("delivery wording", () => {
     for (const choice of ["link", "email"] as const) {
       const card = renderToStaticMarkup(<DeliveryMethodCard delivery={{ ...delivery, method: choice }} signers={signers} copyCount={0} senderMailed mailOff onChange={() => {}} />);
       expect(card).toContain(said);
-      for (const gone of ["Emails that still go out", "Subject"]) expect(card).not.toContain(gone);
+      // Regression (third look, C): the chosen button said "Email the signers".
+      expect(card).toContain("Links you send yourself");
+      for (const gone of ["Emails that still go out", "Subject", "Email the signers"]) expect(card).not.toContain(gone);
       const summary = renderToStaticMarkup(<ReviewSummaryCard state={{ ...state, delivery: { ...delivery, method: choice, remindersOn: true } }} sharePointOn={false} mailOff />);
       expect(summary).toContain("Links you send yourself");
       expect(summary).toContain("None: email is not set up here");
@@ -54,6 +56,7 @@ describe("delivery wording", () => {
     expect(check).toContain(said);
     expect(check).not.toContain("Ready to send");
     expect(method({ method: "email" })).not.toContain("not set up");
+    expect(method({ method: "email" })).toContain("Email the signers");
   });
 
   // Regression (GJ, M1 and S1): the code could be chosen, an address was asked for, and reminders and copies were promised.
