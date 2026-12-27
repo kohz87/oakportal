@@ -2259,7 +2259,8 @@ src/app/(staff)/documents/generate/_lib/document-at-key.ts — The name one docu
 src/app/(staff)/documents/generate/_lib/document-of-key.ts — The document such a name stands for
 src/app/(staff)/documents/generate/_lib/was-opened.ts — Whether somebody opened a document: on this screen, before its draft was saved, or by words of its own
 src/app/(staff)/documents/generate/_lib/with-seen.ts — The batch with a trace of each document that was on the screen, which its draft remembers
-src/app/(staff)/documents/generate/_lib/document-trace.ts — A short seal of what a document was read from, to tell later whether it changed since it was seen
+src/app/(staff)/documents/generate/_lib/document-trace.ts — A short seal of what a document prints and of what it was read from, to tell later whether it changed since it was seen
+src/app/(staff)/documents/generate/_lib/is-moved-since.ts — Whether somebody else changed what a document prints since its saved trace
 src/app/(staff)/documents/generate/_lib/seen-in-draft.ts — Which documents a saved draft knows as seen, with those that hold answers of their own
 src/app/(staff)/documents/generate/_lib/was-opened.invariants.test.ts — Property tests: what was opened stays so through a saved draft, a shared answer opens nothing, and the trace changes only with what is printed
 src/app/(staff)/documents/generate/_lib/document-view.ts — What the person at the page has seen of a document: nothing yet, all of it, an older one only they changed, or one somebody else changed since
