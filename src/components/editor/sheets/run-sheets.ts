@@ -5,6 +5,7 @@ import type { SheetBox } from "@/lib/templates/sheets/sheet-box";
 import type { PrintedCopy, SheetBreak, SheetCut } from "@/lib/templates/sheets/sheet-types";
 import { sumSheets } from "@/lib/templates/sheets/sum-sheets";
 import { drawSheets } from "./draw-sheets";
+import { hasCutTables } from "./has-cut-tables";
 import { holdPlace } from "./hold-place";
 import { ROOM } from "./make-room";
 import type { SheetRuler } from "./make-sheet-ruler";
@@ -60,6 +61,7 @@ export function runSheets(editor: Editor, { name, room, paper, layer, style }: S
     const zoom = Math.min(1, room.clientWidth / box.width);
     const flow = zoom < LEAST;
     paper.style.zoom = flow || zoom === 1 ? "" : String(zoom);
+    paper.style.setProperty("--oak-line", flow || zoom === 1 ? "0px" : -1 / (zoom * window.devicePixelRatio) + "px");
     paper.toggleAttribute("data-flow", flow);
     const top = flow ? PHONE.top : box.top;
     const width = flow ? room.clientWidth - 2 * PHONE.side : box.textWidth;
@@ -131,7 +133,7 @@ export function runSheets(editor: Editor, { name, room, paper, layer, style }: S
       const [printed, { makeSheetRuler }] = await Promise.all([copy(editor.storage.sheetRooms.follows), import("./make-sheet-ruler")]);
       if (isGone) return;
       ruler ??= makeSheetRuler();
-      const found = await ruler.measure(printed, box, { own: margins, textWidthMm });
+      const found = await ruler.measure(printed, box, { own: margins, textWidthMm, joined: hasCutTables(doc) });
       if (isGone || view.isDestroyed) return;
       if (view.state.doc !== doc || view.composing) isStale = true;
       else put(found);

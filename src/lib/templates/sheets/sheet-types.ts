@@ -17,8 +17,8 @@ export type SheetBreak = {
 };
 
 // What the PDF does to a word too long for its place (break-long-words.ts): the letters from, up to to, of the block at stand in one piece, after which (end) or in which (inside) a line may end. Or the width of the table that block is in. Or bare: the block prints without the space
-// after a paragraph, because its words stand in none.
-export type SheetCut = { at: number; from: number; to: number; inside: boolean; end: boolean } | { at: number; width: string } | { at: number; bare: true };
+// after a paragraph, because its words stand in none. Or cell: how wide the cell that block is in prints, in a table that is wide (pixels), for the pieces of a table that was cut (look.cut): they print as one table, whose columns all its words make.
+export type SheetCut = { at: number; from: number; to: number; inside: boolean; end: boolean } | { at: number; width: string } | { at: number; bare: true } | { at: number; cell: number; wide: number };
 
 // The document as it prints, for the ruler. ownNumbers: the numbers of its clauses are part of its words, as in an older made document; else the editor only draws them.
 export type PrintedCopy = { body: string; font: PageFont; ownNumbers: boolean };

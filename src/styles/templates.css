@@ -57,7 +57,7 @@
 .tpl-sec-names{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .tpl-paper .tpl-sec{border-radius:8px;scroll-margin:calc(var(--top-h,0px) + 80px) 0 calc(var(--dock-h) + 96px)}
 /* What is chosen or under the mouse, in the list and on the paper. One that is off is not on the paper, unless it is chosen; wording of the library stands in the place of its line, to read only. */
-.tpl-paper .tpl-sec-hot{background:#F4F4F6;box-shadow:0 0 0 10px #F4F4F6}.tpl-paper .tpl-sec-on{background:#F1F5FE;box-shadow:0 0 0 10px #F1F5FE}.tpl-paper .tpl-sec-out,.tpl-paper .tpl-link-line{display:none}
+.tpl-paper :is(.tpl-sec-hot,.tpl-sec-on){background:var(--sec-shade);border-radius:0;box-shadow:-10px 0 var(--sec-shade),10px 0 var(--sec-shade)}.tpl-paper .tpl-sec-hot{--sec-shade:#F4F4F6}.tpl-paper .tpl-sec-on{--sec-shade:#F1F5FE}.tpl-paper .tpl-sec-out,.tpl-paper .tpl-link-line{display:none}
 .tpl-paper .tpl-sec-off::before{content:"Off. Shown only while it is chosen.";display:block;margin-bottom:4px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#5F5F66}
 .tpl-paper .tpl-linked{cursor:default}.tpl-paper .tpl-linked .oak-field{cursor:default}.tpl-paper .tpl-linked-gone{background:#fde68a;color:#7c2d12;border-radius:3px;padding:2px 6px}.tpl-paper .tpl-linked-gone p{margin:0}
 .tpl-paper-empty .ProseMirror{display:none}.tpl-paper .tpl-start{margin:0;font:15px/1.5 var(--font-geist),Geist,sans-serif;color:#5F5F66}

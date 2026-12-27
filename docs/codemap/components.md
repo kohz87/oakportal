@@ -425,6 +425,8 @@ src/components/editor/sheets/with-rule.ts — The text of an editor with the mar
 src/components/editor/sheets/print-live.ts — A live document as it prints, for the ruler
 src/components/editor/sheets/print-template.ts — A template as its editor shows it, printed, for the ruler
 src/components/editor/sheets/print-library.ts — A section of the library printed alone, for the ruler
+src/components/editor/sheets/has-cut-tables.ts — Whether the text has a table in pieces that prints as one
+src/components/editor/sheets/read-cells.ts — How wide the cells of a table in pieces print
 src/components/editor/sheets/print-html.ts — An older made document as it prints, for the ruler
 src/components/editor/sheets/printed-copies.invariants.test.ts — Property tests: the ruler's copy is the printed document, and the rooms change nothing that is stored
 src/components/editor/sheets/sheet-rooms.ts — Editor extension: the rooms before the pages, drawn only, and the arrows over them
@@ -583,6 +585,7 @@ src/components/editor/read-typed-margin.ts — A typed page margin in millimetre
 src/components/editor/read-typed-stops.ts — The tab stops somebody typed, in points ("144, 283.5"), from the left to the right and each once; an empty list for an empty box, null when anything in it is no place on the page
 src/components/editor/cut-table-upkeep.ts — Editor extension that keeps a pasted table cut in pieces apart from the one it was copied from
 src/components/editor/cut-table-decorations.ts — Draws the pieces of a cut table as the one table they print as
+src/components/editor/cut-table-decorations.test.ts — A piece that is off leaves the frame to the last one that prints
 src/components/editor/renew-pasted-cuts.ts — What is pasted, with numbers of their own for its tables that were cut in pieces
 src/components/editor/renew-pasted-cuts.test.ts — A copied table that was cut in pieces stays a table of its own, pasted or in a composed template
 src/components/editor/typed-boxes.test.tsx — In a real browser: tab stops, spaces and margins typed in a box are kept when the menu closes, dropped with Escape, and refused with a message

@@ -1191,6 +1191,8 @@ tests/helpers/open-live-screen.ts — Puts the live document screen on a page in
 tests/helpers/read-sheet-pages.ts — The letters on each sheet of an editor, by where they are on the screen
 tests/helpers/read-pdf-pages.ts — The letters on each page of a PDF
 tests/helpers/read-pdf-lines.ts — the letters of each line of each page of a PDF
+tests/helpers/cut-table-sections.ts — the sections a table with a row for each director turns into
+tests/sheet-people-browser.test.ts — tables with a row for each person, and people that move, on the sheets of the editor against the PDF
 tests/helpers/read-margin-ink.ts — how many dark dots each page of a PDF has in its margins, beside the letterhead
 tests/helpers/posted-by-form.ts — What a drawn form posts
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests

@@ -8,19 +8,20 @@ import type { PrintedCopy, SheetBreak, SheetCut } from "@/lib/templates/sheets/s
 import { layOutTabs } from "@/lib/templates/tabs/lay-out-tabs";
 import type { PageMargins } from "@/lib/templates/template-page-css";
 import { readBreaks } from "./read-breaks";
+import { readCells } from "./read-cells";
 import { readCuts } from "./read-cuts";
 
 // Between two columns: wide enough that nothing that stands out of one reaches the next.
 const APART = 1000;
 
 export type SheetRuler = {
-  measure: (copy: PrintedCopy, box: SheetBox, page: { own: PageMargins | null; textWidthMm: number }) => Promise<{ breaks: SheetBreak[]; cuts: SheetCut[]; pages: number }>;
+  measure: (copy: PrintedCopy, box: SheetBox, page: { own: PageMargins | null; textWidthMm: number; joined?: boolean }) => Promise<{ breaks: SheetBreak[]; cuts: SheetCut[]; pages: number }>;
   destroy: () => void;
 };
 
 // Finds where the pages of a printed document start with what the PDF is made with: its own HTML and styles, the same functions for its lines (html-to-pdf.ts), and the browser's own cutting, which is one for columns and
 // pages. The text is laid out unseen, in columns as wide and high as the printed page. In Chrome the pages are those of the PDF. One place is known
-// where they are not: a table row whose words end within a few pixels of the end of the page can have a line more or less on it than in print (1 of 110 made-up documents). Another browser cuts nearly the same.
+// where they are not: a table row whose words end within a few pixels of the end of the page can have a line more or less on it than in print (3 of 90 made-up documents). Another browser cuts nearly the same.
 export function makeSheetRuler(): SheetRuler {
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
@@ -29,7 +30,7 @@ export function makeSheetRuler(): SheetRuler {
   document.body.append(host);
   return {
     destroy: () => host.remove(),
-    measure: async ({ body, font, ownNumbers }, box, { own, textWidthMm }) => {
+    measure: async ({ body, font, ownNumbers }, box, { own, textWidthMm, joined = false }) => {
       const style = document.createElement("style");
       style.textContent = pageStyles(body, font, own) + "body{text-rendering:geometricPrecision}";
       // Real elements of these names, which the printed styles speak of; a browser drops them from HTML in this place.
@@ -52,6 +53,7 @@ export function makeSheetRuler(): SheetRuler {
       for (const block of main.querySelectorAll<HTMLElement>('[style*="break-before"]')) if (block.style.breakBefore === "page") block.style.breakBefore = "column";
       main.style.cssText = "display:block;width:" + box.textWidth + "px;height:" + box.textHeight + "px;column-width:" + box.textWidth + "px;column-gap:" + APART + "px;column-fill:auto";
       const { left, top } = main.getBoundingClientRect();
+      if (joined) cuts.push(...readCells(main));
       const found = readBreaks(main, { left, top, step: box.textWidth + APART, ownNumbers });
       root.replaceChildren();
       return { ...found, cuts };
