@@ -25,7 +25,6 @@ const EXPECTED: Record<string, number> = {
   // The questions that name a response: a list pick.
   "src/app/(staff)/documents/forms/[id]/_components/settings/RespondentSettingsCard.tsx": 1,
   "src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx": 2,
-  "src/app/(staff)/documents/generate/_components/EnvelopeDialog.tsx": 1,
   "src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx": 1,
   "src/app/(staff)/documents/generate/_components/PartySourceList.tsx": 1,
   // The documents that go into one envelope: several picks from a list.
