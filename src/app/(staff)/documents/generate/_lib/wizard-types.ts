@@ -27,6 +27,8 @@ export interface WizardTemplate {
   wordNeeds?: string[];
   /** The version this page shows, which the batch is made from. Absent for a Word template: its file is always the newest. */
   version?: number;
+  /** When that version was published. Absent for one from before the history was kept. */
+  versionAt?: string;
   /** Which section uses each key, and the sections in order. Absent for a template without sections: all of it always prints. */
   uses?: FieldUse[];
   sections?: { attrs: SectionAttrs }[];

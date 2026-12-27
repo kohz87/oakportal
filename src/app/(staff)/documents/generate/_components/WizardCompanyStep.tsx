@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, Card, describeEmpty, EmptyState, SearchField } from "@/components/ui";
 import { Pager } from "@/components/ui/Pager";
 import { paginateRows } from "@/lib/sort/paginate-rows";
@@ -21,11 +21,13 @@ export interface WizardCompanyStepProps {
   templateCount: number;
   onToggle: (id: string) => void;
   onQuery: (query: string) => void;
+  /** Whether the documents can be made for the chosen companies (CompanyChecks). */
+  checks?: ReactNode;
 }
 
 // Step 2: pick one or more companies, 20 to a page. Every chosen template is drafted for each chosen company. The chosen ones stand beside the list, whatever page or search is
-// showing, with what their records fill in.
-export function WizardCompanyStep({ companies, selectedIds, query, templateCount, onToggle, onQuery }: WizardCompanyStepProps) {
+// showing, with what keeps a document from being made and what their records fill in.
+export function WizardCompanyStep({ companies, selectedIds, query, templateCount, onToggle, onQuery, checks = null }: WizardCompanyStepProps) {
   const [page, setPage] = useState(1);
   const limit = companyLimit(templateCount);
   const full = selectedIds.length >= limit;
@@ -76,6 +78,7 @@ export function WizardCompanyStep({ companies, selectedIds, query, templateCount
       </Card>
       <div className="gen-main">
         <SelectedCard noun={["company", "companies"]} items={chosen} empty="Nothing yet. Add a company from the list." onRemove={onToggle} />
+        {checks}
         <CompanySummaryCard companies={chosen} />
       </div>
     </div>

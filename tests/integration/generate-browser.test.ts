@@ -144,7 +144,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await wait(2500);
     // The address of the page is that of its draft, so a refresh reads it again.
     const [kept] = await db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } });
-    expect(await page.evaluate(() => location.search)).toBe("?draft=" + kept!.id);
+    expect(await page.evaluate(() => location.search.split("&at=")[0])).toBe("?draft=" + kept!.id);
     await screen.resume(kept!.id);
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();

@@ -38,7 +38,7 @@ export function SetupMoreQuestions({ specs, at, state, change, problems, first =
           const value = ownValue(withUsualValues(masterValues, [spec], ownAnswers(state.own, at).masterValues), spec.key) ?? "";
           const mark = answerMark(NONE, spec.key, value, ownValue(problems, spec.key));
           return (
-            <div key={spec.key} className="live-box">
+            <div key={spec.key} className="live-box" data-live-key={spec.key}>
               <FieldInput spec={spec} name={"more-" + spec.key} value={value} problem={ownValue(problems, spec.key)} mark={mark} hint={spec.help ?? (mark === "quiet" ? (spec.optional ? "Not needed" : "No answer yet") : undefined)} onChange={(next) => void change((now) => ({ ...now, own: setOwnAnswer(now.own, at, "masterValues", spec.key, next) }))} />
             </div>
           );

@@ -13,9 +13,10 @@ import { batchCountText } from "../_lib/batch-count-text";
 import { beforeGenerateText } from "../_lib/before-generate-text";
 import { chooseTemplates } from "../_lib/choose-templates";
 import { companyLimitProblem } from "../_lib/company-limit-problem";
+import { batchAddress } from "../_lib/batch-address";
 import type { DocumentAt } from "../_lib/document-at";
+import type { DocumentPlace, SoughtPlace } from "../_lib/document-place";
 import { documentOpen } from "../_lib/document-open";
-import { documentStops } from "../_lib/document-stops";
 import type { DraftClash } from "../_lib/draft-clash-result";
 import { envelopeHref } from "../_lib/envelope-href";
 import { lostWith } from "../_lib/lost-with";
@@ -29,13 +30,18 @@ import { useBatchDraft } from "../_lib/use-batch-draft";
 import { useBatchEnvelopes } from "../_lib/use-batch-envelopes";
 import { useCreateBatch } from "../_lib/use-create-batch";
 import { useLatest } from "../_lib/use-latest";
+import { useLookAgain } from "../_lib/use-look-again";
+import { useReadAhead } from "../_lib/use-read-ahead";
+import { useToldStop } from "../_lib/use-told-stop";
 import { useSetupDocuments } from "../_lib/use-setup-documents";
 import { useSlowRun } from "../_lib/use-slow-run";
 import { useDraftAddress } from "../_lib/use-draft-address";
 import { draftLeftOut } from "../_lib/draft-left-out";
+import { whatStops } from "../_lib/what-stops";
 import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
 import type { WizardCompany, WizardPreset, WizardState, WizardTemplate } from "../_lib/wizard-types";
 import { BatchResultCard } from "./BatchResultCard";
+import { CompanyChecks } from "./CompanyChecks";
 import { DraftClashNotice } from "./DraftClashNotice";
 import { DiscardBatchDraftButton } from "./DiscardBatchDraftButton";
 import { FillStep } from "./FillStep";
@@ -43,6 +49,7 @@ import { RemoveWordingDialog } from "./RemoveWordingDialog";
 import { WizardCompanyStep } from "./WizardCompanyStep";
 import { SetupNotice } from "./SetupNotice";
 import { WizardNav, type WizardNavProps } from "./WizardNav";
+import { WizardStop } from "./WizardStop";
 import { WizardTemplateStep } from "./WizardTemplateStep";
 
 export interface GenerateWizardProps {
@@ -60,6 +67,10 @@ export interface GenerateWizardProps {
   canSend?: boolean;
   /** An AI connector places the boxes of a document without signature blocks. */
   aiOn?: boolean;
+  /** This person may start a service agreement. */
+  canStartAgreement?: boolean;
+  /** The document the page opens at (?at=). */
+  initialAt?: DocumentAt;
   /** Told the id of the draft the batch is kept in. */
   onDraft?: (id: string | null) => void;
   /** A draft being gone on with (?draft=): its saved choices, its id, when it was saved, and its templates that cannot be used any more. */
@@ -70,12 +81,13 @@ export interface GenerateWizardProps {
 
 // The batch in steps: choose the documents, choose the companies, and fill in and edit every document as it will be. Generate makes them, and then their envelopes can be made in
 // e-signing. Nothing is made before that.
-export function GenerateWizard({ templates, presets, companies, initialTemplateId, initialCompanyId, barCompanyId, userId = null, canSend = false, aiOn = false, onDraft, resume, kept }: GenerateWizardProps) {
+export function GenerateWizard({ templates, presets, companies, initialTemplateId, initialCompanyId, barCompanyId, userId = null, canSend = false, aiOn = false, canStartAgreement = false, initialAt, onDraft, resume, kept }: GenerateWizardProps) {
   const [opened] = useState(() => openingState({ templateId: initialTemplateId, companyId: initialCompanyId, barCompanyId }, templates));
   const [onServer] = useState<WizardState>(() => (resume ? { sendKey: "draft-" + resume.id, ...wizardStateFromDraft(resume.state, templates, companies) } : opened));
   const { value: state, latest, change } = useLatest<WizardState>(() => (kept ? { ...onServer, ...wizardStateFromDraft(kept.state, templates, companies) } : onServer));
   const [leftOut, setLeftOut] = useState(() => (resume || kept ? draftLeftOut((kept ?? resume)!.state, templates, companies, resume?.gone) : null));
-  const [wanted, setWanted] = useState<DocumentAt | null>(null);
+  const [wanted, setWanted] = useState<DocumentAt | null>(initialAt ?? null);
+  const [sought, setSought] = useState<SoughtPlace | null>(null);
   const [removing, setRemoving] = useState<{ names: string[]; go: () => void } | null>(null);
   const router = useRouter();
   const { toast } = useToast();
@@ -85,7 +97,6 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const [start] = useState({ state: onServer, resumed: resume ? { id: resume.id, savedAt: resume.savedAt } : null });
   const draft = useBatchDraft({ state, latest, newest, opened: start.state, resumed: start.resumed, clashed: kept?.clash, userId, auto: !stopped && state.templateIds.length > 0 && (state.step > 1 || start.resumed !== null), onLeft: () => router.refresh(), onBehind: () => loadNewer() });
   const { draftId, clash } = draft;
-  useDraftAddress(draftId, start.resumed?.id ?? null, onDraft);
 
   const update = (patch: Partial<WizardState>) => void change((now) => ({ ...now, ...patch }));
   const chosenTemplates = state.templateIds.flatMap((id) => templates.filter((template) => template.id === id));
@@ -100,6 +111,17 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const at: DocumentAt | null = ready
     ? { companyId: state.companyIds.find((id) => id === wanted?.companyId) ?? state.companyIds[0]!, templateId: state.templateIds.find((id) => id === wanted?.templateId) ?? state.templateIds[0]! }
     : null;
+  useDraftAddress(draftId, state.step === 3 ? at : null, onDraft);
+  // Somebody chose another document by themselves, or asked for a place in one.
+  const show = (to: DocumentAt) => {
+    setSought(null);
+    setWanted(to);
+  };
+  const goToPlace = (to: DocumentPlace) => {
+    setWanted(to);
+    setSought((last) => ({ ...to, n: (last?.n ?? 0) + 1 }));
+  };
+  const { told, tell } = useToldStop(state, latest);
 
   const [started, setStarted] = useState(false);
   const documents = useSetupDocuments({ state, latest, change, keys: shared.map((spec) => spec.key), companyId: state.step === 3 && !started ? (at?.companyId ?? null) : null, onSettled: draft.absorb });
@@ -117,7 +139,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     templateName,
     companyName,
     questionLabel: (templateId, key) => templates.find((template) => template.id === templateId)?.fieldSpecs.find((spec) => spec.key === key)?.label ?? ruleFieldLabel(key),
-    onShow: setWanted,
+    onShow: show,
+    tell,
     onStarted: () => {
       draft.dropCopy();
       setStarted(true);
@@ -131,6 +154,9 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const finished = batch.phase === "finished";
   const envelopes = useBatchEnvelopes(batch);
   const busy = batch.phase === "checking" || running || envelopes.busy;
+  const isChecked = ready && state.step > 1 && !busy && !started;
+  useReadAhead({ documents, companyIds: state.companyIds, first: state.step === 3 ? (at?.companyId ?? null) : null, active: isChecked });
+  useLookAgain(documents, state.companyIds, isChecked);
   const slow = useSlowRun(running, (batch.rows ?? []).map((row) => row.status).join(","));
 
   useEffect(() => {
@@ -142,6 +168,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   function goTo(step: WizardState["step"]) {
     if (step === latest().step) return;
     documents.keepWording();
+    setSought(null);
     // The batch gets its name before anybody can copy the page at the last step. A saved draft from before this has the draft's.
     change((now) => ({ ...now, step, ...(step !== 3 || now.sendKey ? {} : { sendKey: draftId ? "draft-" + draftId : newSendKey() }) }));
     window.scrollTo({ top: 0 });
@@ -185,6 +212,16 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     router.push("/documents/generated");
   }
 
+  // A new agreement is a page of its own. The batch is kept first, and the way back names it with the document on the screen, which is read again there.
+  async function startAgreement(companyId: string) {
+    if (clash) return void toast("Choose above which draft goes on.");
+    if (!(await draft.save(documents.keepWording()))) return;
+    const back = batchAddress(draft.idNow()!, state.step === 3 && at ? { ...at, companyId } : null);
+    router.push("/money/agreements/new?" + new URLSearchParams({ companyId, back }).toString());
+  }
+
+  const onStartAgreement = canStartAgreement ? (companyId: string) => void startAgreement(companyId) : null;
+
   function discarded() {
     setStopped(true);
     draft.forget();
@@ -213,7 +250,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     { n: 3, label: "Fill in and edit", disabled: !ready || (state.step !== 3 && busy) },
   ];
 
-  const { main, nav }: { main: ReactNode; nav: Pick<WizardNavProps, "onBack" | "reason" | "info" | "primary"> | null } = (() => {
+  const { main, nav }: { main: ReactNode; nav: Pick<WizardNavProps, "onBack" | "reason" | "stop" | "info" | "primary"> | null } = (() => {
     // Afterwards there is no step to go back to or on to: what comes next is in the head of the card.
     if (batch.rows) {
       return {
@@ -253,6 +290,21 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             templateCount={state.templateIds.length}
             onToggle={(id) => choose((now) => toggleCompany(now, id))}
             onQuery={(companyQuery) => update({ companyQuery })}
+            checks={
+              ready ? (
+                <CompanyChecks
+                  state={state}
+                  documents={documents}
+                  companyName={companyName}
+                  templateName={templateName}
+                  onStart={onStartAgreement}
+                  onGo={(to) => {
+                    next();
+                    goToPlace(to);
+                  }}
+                />
+              ) : null
+            }
           />
         ),
         nav: {
@@ -263,18 +315,17 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         },
       };
     }
-    const blockers = setupBlockers(state, documents.companies, companyName);
-    // What stands above the document on the screen (SetupNotices) is not said again down here.
-    const above = documents.companies[at.companyId] ? documentStops(documents.companies[at.companyId]!, at.templateId) : [];
-    const elsewhere = blockers.filter((line) => !above.some((said) => line.endsWith(said)));
-    const blocked = elsewhere.length > 0 ? "Fix this first: " + elsewhere[0] + (elsewhere.length > 1 ? " And " + (elsewhere.length - 1) + " more." : "") : blockers.length > 0 ? "First settle what stands above the document." : null;
+    // All that stands in the way is said in the bar, and nowhere else: first what the last press of Generate was answered with, then what the page knows itself.
+    const { reason, stop, blocks } = whatStops({ told, blockers: setupBlockers(state, documents.companies, { company: companyName, template: templateName }), isClashed: clash !== null, isBusy: busy, companies: state.companyIds.map(companyName) });
+    const to = stop?.to;
     const all = state.companyIds.flatMap((companyId) => state.templateIds.map((templateId) => ({ companyId, templateId })));
     const open = all.flatMap((one) => documentOpen(state, documents.companies[one.companyId], one) ?? []);
     return {
-      main: <FillStep at={at} onAt={setWanted} state={state} latest={latest} change={change} documents={documents} templateName={templateName} companyName={companyName} userId={userId} busy={busy} />,
+      main: <FillStep at={at} onAt={show} sought={sought} onGo={goToPlace} onStartAgreement={onStartAgreement} state={state} latest={latest} change={change} documents={documents} templateName={templateName} companyName={companyName} userId={userId} busy={busy} />,
       nav: {
         onBack: busy ? undefined : back,
-        reason: clash ? "Choose above which draft goes on." : blocked,
+        reason,
+        stop: stop && { said: <WizardStop text={stop.text} short={stop.short} more={stop.more} onGo={to ? () => goToPlace(to) : undefined} alert={stop.isTold} />, blocks },
         info: busy ? "Checking everything once more…" : beforeGenerateText({ documents: count, open, unopened: all.filter((one) => documents.viewOf(one).view === "new").length }),
         primary: { label: busy ? "Checking…" : "Generate", shortLabel: busy ? "Checking…" : "Generate", onClick: () => void batch.create(), disabled: busy },
       },
@@ -301,14 +352,9 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           {leftOut}
         </SetupNotice>
       ) : null}
-      <section aria-label="Batch steps" ref={areaRef}>
+      <section aria-label="Batch steps" ref={areaRef} className="gen-area">
         {main}
       </section>
-      {batch.error ? (
-        <p role="alert" className="form-error full">
-          {batch.error}
-        </p>
-      ) : null}
       <RemoveWordingDialog
         names={removing?.names ?? []}
         onCancel={() => setRemoving(null)}

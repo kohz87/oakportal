@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import { makeLiveExample } from "../../../../../../tests/helpers/make-live-example";
 import { sameShown } from "./same-shown";
 
-const live = (value: string, at: string, text = "ZZ words"): LiveDocument =>
-  ({ doc: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] }, state: { v: 1, fields: { at: { value, type: "text", at, byId: null }, name: { value: "ZZ", at, byId: at } } } }) as unknown as LiveDocument;
+const live = (value: string, at: string, text = "ZZ words") => {
+  const made = makeLiveExample({ type: "doc", content: [{ type: "oakSection", attrs: newSectionAttrs("one", "ZZ", "required"), content: [{ type: "paragraph", content: [{ type: "text", text }] }, { type: "paragraph", content: [{ type: "text", text: "{{at}}" }] }] }] }, { at: value });
+  return { ...made, state: { ...made.state, fields: { at: { ...made.state.fields.at!, at } } } };
+};
 
 describe("sameShown", () => {
   it("does not mind when a value was read, only what it is", () => {

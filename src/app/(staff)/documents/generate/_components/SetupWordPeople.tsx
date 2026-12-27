@@ -25,7 +25,7 @@ export interface SetupWordPeopleProps {
 export function SetupWordPeople({ at, company, state, change, problems }: SetupWordPeopleProps) {
   const { companyId, templateId } = at;
   const sections = company.lists.filter((section) => section.usedBy.some((use) => use.templateId === templateId));
-  const { people, personAnswers } = documentAnswers(state, at);
+  const { people, personAnswers } = documentAnswers(state, at, company.defaults);
   const chosen = (_company: string, tag: string) => {
     const known = [...sections.filter(({ section }) => section === tag).flatMap((section) => section.companies.flatMap(offeredTo)), ...(company.everyone ?? []), ...Object.values(state.pickedContacts)];
     return (people[tag] ?? []).map(pickRecordKey).map((key) => known.find((party) => party.key === key) ?? { key, name: "Someone from the contacts", roles: [], sources: [], corporate: false });
@@ -33,7 +33,7 @@ export function SetupWordPeople({ at, company, state, change, problems }: SetupW
   const toggle = (tag: string, party: Party, pick: string, single: boolean) =>
     void change((now) => ({
       ...now,
-      own: setOwnAnswer(now.own, at, "people", tag, togglePick(documentAnswers(now, at).people[tag] ?? [], pick, single)),
+      own: setOwnAnswer(now.own, at, "people", tag, togglePick(documentAnswers(now, at, company.defaults).people[tag] ?? [], pick, single)),
       pickedContacts: party.sources.includes("contacts") ? { ...now.pickedContacts, [party.key]: party } : now.pickedContacts,
     }));
   return (
@@ -49,7 +49,7 @@ export function SetupWordPeople({ at, company, state, change, problems }: SetupW
       loading={false}
       error={null}
       onToggle={(_company, tag, party, single) => toggle(tag, party, party.key, single)}
-      onAnswer={(_company, section, personKey, fieldKey, value) => void change((now) => setPersonAnswer(now, at, { section, personKey, fieldKey }, value))}
+      onAnswer={(_company, section, personKey, fieldKey, value) => void change((now) => setPersonAnswer(now, at, { section, personKey, fieldKey }, value, company.defaults))}
       under={({ section: tag, label, rule }) => {
         if (rule.single) return null;
         const offered = sections.filter(({ section }) => section === tag).flatMap((section) => section.companies.flatMap(offeredTo));

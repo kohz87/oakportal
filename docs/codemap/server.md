@@ -2909,6 +2909,7 @@ src/server/companies/shareholder-percentage.test.ts — Shareholder percentage m
 src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
 src/server/agreements/agreement-date-messages.test.ts — Agreement date messages: empty says what is missing, an impossible date shows an example
 src/server/agreements/day-of.ts — A day field for agreements: blank says what is missing, an impossible day gives the shared message
+src/server/agreements/may-start-agreement.ts — Whether this person may start a service agreement in Money
 src/server/calendar/holiday-messages.test.ts — Tests: a blank or made-up holiday date gets one plain message
 src/server/client-services/assign-year.test.ts — First year of assessment must be four digits
 src/server/client-services/roster-search-where.ts — The services a search text matches: service name, company name or UEN

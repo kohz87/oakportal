@@ -221,7 +221,8 @@ src/components/ui/EditRowLink.tsx — Small Edit button for the last cell of a t
 src/components/ui/EmptyClear.test.tsx — Tests for the Clear button under an emptied list
 src/components/ui/EmptyClear.tsx — The Clear button under a list that a search or filter emptied
 src/components/ui/FloatingBar.test.tsx — Tests the order of the floating bar parts and the bar without hint or note
-src/components/ui/FloatingBar.tsx — The action bar at the foot of a multi-step screen: Back and hint left, saved note and buttons right; two rows on a phone
+src/components/ui/FloatingBar.tsx — The action bar at the foot of a multi-step screen: a notice above it all, Back and hint left, saved note and buttons right; two rows on a phone
+src/components/ui/FootBarHeight.tsx — Publishes how much of the foot of the window the floating bar takes (--foot-h), so nothing scrolled into view stops under it
 src/components/ui/SearchField.test.tsx — Tests for the search box: clear button and spinner
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
 src/components/ui/TogglePill.test.tsx — Tests the toggle pill
@@ -371,6 +372,7 @@ src/styles/forms-choice-row.css — "Side by side" choices on the public form
 src/styles/forms-choice-row.test.ts — tests of the NF7 and NF11 style rules
 src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card, striped rows with clearer hovered and ticked rows, and the column grip; a card's last child, last list row and last table row add no space under its padding, and the title's line box is trimmed
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
+src/styles/batch-overview.css — Generate documents: the overview, the check at the choice of companies, the line in the bar, agreements to choose from
 src/styles/document-fonts.css — The fonts documents are set in, from the same files the PDF is printed with
 src/styles/document-tabs.css — The document tabs: separate shapes, the chosen one joined to its panel, one low line for many
 src/styles/document-tabs.test.ts — Tests that a name is cut and an equal name's number is not, and the greatest width

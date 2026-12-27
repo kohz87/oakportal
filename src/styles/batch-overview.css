@@ -1,0 +1,18 @@
+/* Generate documents: how every document of the batch stands (BatchOverview, StateMark), what keeps it from being made (WizardStop, CompanyChecks), and what is picked with its whole name. */
+.ov-state{font-size:13px;color:var(--muted)}.ov-state.is-todo{color:var(--orange)}.ov-state.is-done{color:var(--green)}
+.overview>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;cursor:pointer;list-style:none}.overview>summary::-webkit-details-marker{display:none}
+.overview:not([open]){gap:0}#company-summary>.list{margin-bottom:0}.overview>summary>h2{margin:0}.overview>summary>.s{font-size:13px;color:var(--muted)}.overview>summary::after{content:"Show";margin-left:auto;font-size:13px;font-weight:600;color:var(--blue)}.overview[open]>summary::after{content:"Hide"}
+.overview>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:8px}.overview[open]>summary{margin-bottom:12px}
+.ov-table{width:100%;border-collapse:collapse;table-layout:fixed}.ov-table :is(th,td){padding:6px 10px 6px 0;text-align:left;vertical-align:middle;border-bottom:1px solid var(--hair);overflow-wrap:anywhere;white-space:normal}.ov-table tr:last-child>:is(th,td){border-bottom:0}.ov-table tbody tr:last-child>:is(th,td){padding-bottom:0}
+.ov-table thead th{font-size:13px;font-weight:600;color:var(--muted);vertical-align:bottom}.ov-table tbody th{font-size:14px;font-weight:600;color:var(--ink)}.ov-table td{padding-right:8px}
+.ov-cell{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.ov-table .ov-cell{margin-left:-12px;width:calc(100% + 12px)}
+.ov-cell:hover{background:var(--soft)}.ov-cell.on{background:var(--chosenBg)}.ov-cell:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}.ov-cell .ov-state{font-weight:600}
+.ov-name{flex:1 1 200px;font-size:14px;min-width:0;overflow-wrap:anywhere}.ov-list,.ov-list ul{margin:0;padding:0;list-style:none}.ov-list>li+li{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}.ov-list h3{margin:0 0 4px;font-size:14.5px;overflow-wrap:anywhere}.ov-list .ov-cell{margin-inline:-12px;width:calc(100% + 24px)}
+.fill-document{display:flex;flex-direction:column;gap:18px;min-width:0}.fill-document:focus{outline:none}
+.gen-stop{font-size:14px;line-height:1.45;color:var(--orange);overflow-wrap:anywhere}.gen-stop>.live-link{min-height:0;padding:0;color:inherit;font:inherit;text-align:left;white-space:normal;text-decoration:underline;text-underline-offset:3px}
+.check-list{margin:0;padding:0;list-style:none}.check-list>li{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 0;border-bottom:1px solid var(--hair)}.check-list>li:first-child{padding-top:0}.check-list :is(h3,p){margin:0;overflow-wrap:anywhere}.check-list :is(h3,p,.check-names){font-size:14.5px;line-height:1.45}.check-list .sub,.check-list+.sub{font-size:13.5px}
+.check-names{align-self:stretch;margin:0;padding:0;list-style:none}.check-names>li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:6px 0}.check-names>li>span{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.agreement-picks{margin:0;padding:0;border:0;min-width:0}.agreement-picks>legend{padding:0;margin-bottom:4px;font-size:13px;font-weight:600;overflow-wrap:anywhere}.agreement-picks>.li{align-items:flex-start;padding-inline:0}.agreement-picks input{flex:none;margin-top:3px}
+.template-preview .pdf{outline:1px solid var(--hair)}
+/* Preview and Add stand under each other, also where one says Added. */
+.pick-row>.btn:last-child{min-width:88px;justify-content:center}

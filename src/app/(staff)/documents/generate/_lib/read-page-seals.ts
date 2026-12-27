@@ -1,13 +1,12 @@
 import type { CompanySeal, DocumentSeal } from "@/lib/seal/document-seal";
 import { readSetupSealAction } from "../actions/read-setup-seal-action";
 import { documentToDo } from "./document-to-do";
+import { LOST_CONTACT } from "./lost-contact-text";
 import type { OpenedCompany } from "./setup-types";
 import type { WizardState } from "./wizard-types";
 
 /** By company: the seal of each document, by template, and of who signs them. */
 export type PageSeals = Record<string, { documents: CompanySeal["documents"]; signers: DocumentSeal | null }>;
-
-const LOST_CONTACT = "Oakportal could not be reached. Check your connection and try again.";
 
 // The seals of all this page shows, read before the documents are made. A company nobody opened has none: nothing of it was shown. Nor has a document that still needs something, which somebody fills
 // in later, in its draft; who signs is then not settled either. Gives why it could not be read, in words, instead.

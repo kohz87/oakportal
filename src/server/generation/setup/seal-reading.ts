@@ -13,7 +13,8 @@ export function sealReading(input: { contentJson: unknown; agreement?: unknown; 
     ...(input.agreement ? [sealPart("agreement", "the service agreement", input.agreement)] : []),
     // Each by itself, so that a resolution this person adds or takes out changes nothing of the others (document-view.ts).
     ...input.clauses.map((clause) => sealPart("clause " + clause.id, "the wording of “" + clause.name + "”", clause.doc)),
-    ...(input.lists ?? []).map((list) => sealPart("list " + list.section, "the people on record", list.companies)),
+    // The people alone: another name of the company is no other people.
+    ...(input.lists ?? []).map((list) => sealPart("list " + list.section, "the people on record", list.companies.map(({ officers, shareholders }) => ({ officers, shareholders })))),
     ...Object.entries(input.record).map(([key, value]) => sealPart("record " + key, input.labels[key]?.label || fieldLabel(key), value)),
   ) as DocumentSeal;
 }

@@ -155,6 +155,8 @@ tests/integration/mailbox-sync-stop.test.ts — a sync stops when the mailbox is
 tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
+tests/integration/generate-overview-browser.test.ts — Tests in Chrome: the overview and its links, what stands beside Generate and when it goes, a new agreement and back to the same batch, who may start one, a bar that keeps its place, 200% zoom, the look at a template
+tests/integration/generate-records-browser.test.ts — Tests in Chrome: records that change while a batch is open are what is made, and Generate says why it stops
 tests/integration/generate-drafts-browser.test.ts — Tests: the draft of Generate documents in Chrome: two windows, failed saves, a reload
 tests/integration/generate-again-browser.test.ts — Tests: a draft come back to by Back, Forward or the list shows its newest words
 tests/integration/helpers/generate-browser-kit.ts — Generate documents open in Chrome for a test, with the presses and looks its tests share

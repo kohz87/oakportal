@@ -54,7 +54,7 @@ export function PeopleCard({ sections, chosen, answers, problems, answerProblems
           const picked = chosen(company.companyId, section.section);
           const idPrefix = "people-" + company.companyId + "-" + section.section + "-";
           return (
-            <div key={company.companyId + section.section} className="people-block">
+            <div key={company.companyId + section.section} className="people-block" data-live-list={section.section}>
               <h3 className="people-heading">
                 {section.label} · {company.companyName}
               </h3>

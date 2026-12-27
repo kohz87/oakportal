@@ -170,5 +170,5 @@ export function useBatchDraft({ state, latest, opened, resumed, clashed = null, 
   }
 
   const note = clash ? "Not saved" : batchDraftNote({ draftId, savedKey, key, saving, failed, retrying: lost > 0, savedAt });
-  return { draftId, clash, stop, note, failed: failed || clash !== null, saving, save, absorb, forget, toStart, dropCopy: () => keepDraftCopy(userId, known.current, null), isUnsaved: savedKey !== key, isUnsavedNow: () => batchDraftKey(newest.current()) !== savedKey };
+  return { draftId, idNow: () => known.current?.id ?? null, clash, stop, note, failed: failed || clash !== null, saving, save, absorb, forget, toStart, dropCopy: () => keepDraftCopy(userId, known.current, null), isUnsaved: savedKey !== key, isUnsavedNow: () => batchDraftKey(newest.current()) !== savedKey };
 }

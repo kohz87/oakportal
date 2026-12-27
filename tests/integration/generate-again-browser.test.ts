@@ -87,7 +87,8 @@ describe.skipIf(!existsSync(chromePath()))("a draft of Generate documents come b
     await wait(2500);
     await other.page.bringToFront();
     // A step is saved at once, and is no change of the words.
-    const loaded = other.page.waitForNavigation({ timeout: 15_000 });
+    // The page itself is loaded again: the address alone changes with the step too, which is no load.
+    const loaded = new Promise((done) => other.page.once("load", done));
     await other.page.locator("::-p-aria([name='Back'][role='button'])").click();
     await loaded;
     // The page is read again, as a reload does it.

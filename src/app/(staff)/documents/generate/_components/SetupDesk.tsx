@@ -19,6 +19,7 @@ import { typedValue } from "../../_live/_lib/typed-value";
 import { useLiveDesk } from "../../_live/_lib/use-live-desk";
 import { addedOrder } from "../_lib/added-order";
 import type { DocumentAt } from "../_lib/document-at";
+import type { SoughtPlace } from "../_lib/document-place";
 import { documentAnswers } from "../_lib/document-answers";
 import { documentOpen } from "../_lib/document-open";
 import { documentStops } from "../_lib/document-stops";
@@ -52,22 +53,22 @@ export interface SetupDeskProps {
   userId: string | null;
   /** Set when another document has blanks. */
   onNextDocument: (() => void) | null;
-  /** Somebody came here with Next blank, so the first blank opens. */
-  startAtBlank: boolean;
+  /** The place in it somebody asked to be brought to. */
+  sought: SoughtPlace | null;
 }
 
 const NOBODY: Readonly<Record<string, string>> = {};
 
 // The screen of one document that is not made yet: the live editor (LiveDesk), where every answer is this document's own.
-export function SetupDesk({ at, one, company, companyName, state, latest, change, documents, nameOf, userId, onNextDocument, startAtBlank }: SetupDeskProps) {
+export function SetupDesk({ at, one, company, companyName, state, latest, change, documents, nameOf, userId, onNextDocument, sought }: SetupDeskProps) {
   const { companyId, templateId } = at;
   const { lists } = company;
   // As this document asks them: another template of the batch may have another field under the same key.
   const { specs } = one;
   const { shared, questions } = useMemo(() => splitCompanyQuestions(specs), [specs]);
-  const about = documentAnswers(state, at).personAnswers;
+  const about = documentAnswers(state, at, company.defaults).personAnswers;
   const reader = useSetupReader(at, latest, documents.picked);
-  const answerOf = (key: string) => ownValue(documentAnswers(latest(), at).companyAnswers, key);
+  const answerOf = (key: string) => ownValue(documentAnswers(latest(), at, documents.opened()[companyId]?.defaults).companyAnswers, key);
   const problems = documentProblems(state, company, at);
   // Said above the document (SetupNotices), so not a second time in the line over its text.
   const stops = documentStops(company, templateId);
@@ -83,21 +84,15 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
   });
 
   // Once its text is there, the page takes what was read since, and every later reading.
-  const { editor, showLatest, nextBlank } = desk;
+  const { editor, showLatest } = desk;
   const { screen, opened } = documents;
-  const started = useRef<{ live: LiveDocument; blank: boolean }>({ live: one.live, blank: startAtBlank });
-  const next = useRef(nextBlank);
-  useEffect(() => {
-    next.current = nextBlank;
-  });
+  const started = useRef<LiveDocument>(one.live);
   useEffect(() => {
     if (!editor) return;
     const now = opened()[companyId]?.documents.find((known) => known.templateId === templateId)?.live;
-    if (now && now !== started.current.live) showLatest.current(now);
+    if (now && now !== started.current) showLatest.current(now);
     const mine = { at: { companyId, templateId }, show: (live: LiveDocument, step?: boolean) => showLatest.current(live, step) };
     screen.current = mine;
-    if (started.current.blank) next.current(true);
-    started.current.blank = false;
     return () => {
       if (screen.current === mine) screen.current = null;
     };
@@ -110,6 +105,12 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
   useEffect(() => {
     if (there) drew({ companyId, templateId }, one, stamp);
   }, [there, drew, companyId, templateId, one, stamp]);
+
+  // A list of people has another name on the page than in the answers (listTag), and an answer about somebody in it is found with its list.
+  const place = useMemo(() => {
+    const list = sought?.key?.split("\n")[0];
+    return sought && { key: sought.key, list: list && !one.word ? list.replaceAll("-", "_").replaceAll("+", "__") : list, blank: sought.blank };
+  }, [sought, one.word]);
 
   const underList = (list: string): ReactNode => {
     const tag = listTag(lists, list);
@@ -130,7 +131,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
         open={openQuestions(desk.live, { list, key })}
         problems={problems}
         onAnswer={(field, value) => {
-          change((now) => setPersonAnswer(now, at, { section: section.section, personKey: key, fieldKey: field }, value));
+          change((now) => setPersonAnswer(now, at, { section: section.section, personKey: key, fieldKey: field }, value, company.defaults));
           const type = section.fields.find((asked) => asked.key === field)!.type;
           // The page shows it at once, at each entry this person has in the list.
           for (const person of desk.live.state.people[list] ?? []) {
@@ -141,7 +142,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
     );
   };
   const onFound = (party: Party) => void change((now) => ({ ...now, pickedContacts: { ...now.pickedContacts, [party.key]: party } }));
-  const asks: DeskAsks = { reader, source: company.source, names: NOBODY, sourceText: setupSourceText, problems, answerOf: (key) => ownValue(documentAnswers(state, at).companyAnswers, key), contacts: state.pickedContacts, onFound };
+  const asks: DeskAsks = { reader, source: company.source, names: NOBODY, sourceText: setupSourceText, problems, answerOf: (key) => ownValue(documentAnswers(state, at, company.defaults).companyAnswers, key), contacts: state.pickedContacts, onFound };
   const offered = useMemo(() => Object.fromEntries(lists.map((section) => [section.section.replaceAll("-", "_").replaceAll("+", "__"), section.companies.flatMap(offeredTo)])), [lists]);
   const given: ResolutionList | null = one.resolutions && { subject: one.resolutions.subject, items: one.resolutions.items };
   return (
@@ -159,6 +160,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       underPerson={underPerson}
       needs={documentOpen(state, company, at)?.needs.filter((need) => !stops.includes(need))}
       stopped={stops.length > 0}
+      sought={place}
       onNextDocument={onNextDocument}
       instead={
         one.word ? (

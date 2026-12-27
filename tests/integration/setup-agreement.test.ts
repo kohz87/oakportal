@@ -45,8 +45,8 @@ describe("a template that prints a service agreement (integration)", () => {
     const none = await open(templateId);
     expect(none.documents).toEqual([]);
     expect(none.agreements[templateId]).toEqual({ chosen: null, options: [], readable: true });
-    expect(none.problems.map((one) => one.message)).toEqual(["ZZ UX TEST Service letter prints a service agreement: its services, fees, companies or signers. Kopi Lane Holdings Pte. Ltd. has no agreement yet. Start one in Money › Agreements."]);
-    await expect(start(templateId)).rejects.toThrow("has no agreement yet");
+    expect(none.problems.map((one) => one.message)).toEqual(["Kopi Lane Holdings Pte. Ltd. has no service agreement yet. The ZZ UX TEST Service letter needs one."]);
+    await expect(start(templateId)).rejects.toThrow("has no service agreement yet");
 
     const first = await agreement(t.company.id, "DRAFT", "ZZ First");
     const one = await open(templateId);

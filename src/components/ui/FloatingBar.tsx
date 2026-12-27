@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
+import { FootBarHeight } from "./FootBarHeight";
 
 export interface FloatingBarProps {
   /** The name of the nav landmark, e.g. "Wizard steps". */
   label: string;
+  /** A row of its own above the rest, on as many lines as it takes: what stands in the way. */
+  notice?: ReactNode;
+  noticeId?: string;
   /** Left: the Back button. */
   start?: ReactNode;
   /** A short line beside Back, e.g. why Next is off. */
@@ -16,10 +20,16 @@ export interface FloatingBarProps {
   className?: string;
 }
 
-// The action bar that stays at the foot of a multi-step screen: one row, two on a phone. Back and its hint sit left; the note and the buttons sit right.
-export function FloatingBar({ label, start, hint, hintId, status, end, className }: FloatingBarProps) {
+// The action bar that stays at the foot of a multi-step screen: one row, two on a phone. Back and its hint sit left; the note and the buttons sit right. Its height is kept free (FootBarHeight).
+export function FloatingBar({ label, notice, noticeId, start, hint, hintId, status, end, className }: FloatingBarProps) {
   return (
     <nav className={cx("floatbar", className)} aria-label={label}>
+      <FootBarHeight />
+      {notice ? (
+        <div id={noticeId} className="floatbar-notice">
+          {notice}
+        </div>
+      ) : null}
       <div className="floatbar-start">
         {start}
         {hint ? (
