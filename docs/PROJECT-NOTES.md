@@ -33,11 +33,21 @@ Engineering rules
 - Prisma schema is split into prisma/schema/*.prisma (a multi-file schema).
 - Separate databases: oakportal (app), oakportal_test (tests). Tests never write to ./storage.
 
-## Dependency audit (recorded 28 Nov 2026)
+## Dependency audit (recorded 30 Dec 2026)
 
-`npm audit --omit=dev` reports 5 advisories (4 high). They come through next 15.5.29 (a bundled postcss) and prisma 7.10 (@prisma/config, which pulls in effect). Both fixes are major upgrades, so nothing was forced.
+`npm audit` lists 6 vulnerable packages (5 high, 1 moderate), the same with `--omit=dev`; it was 10 before the updates below. Nothing was forced and there are no `overrides`.
 
-Assessment: the postcss advisory concerns CSS parsed at build time from our own style files, not from user input; the effect advisory concerns the Prisma configuration loader, which runs from prisma.config.ts at generate and migrate time on the server, not inside a request. Neither was traced through the code in depth. Plan: move to the Next.js and Prisma releases that patch them when they are available (Next 16 is the planned next major) and re-run the audit then. Until then `npm ci` (not `npm install`) is used for updates so package-lock.json decides the versions.
+Updated: next, @next/env and eslint-config-next 15.5.31, domutils 4.1.2, cross-spawn 7.1.2, hono 4.13.28, and the minimatch of typescript-eslint 11.0.31. Of the packages npm audit named, only domutils was found to be triggerable here: text with marks nested thousands deep, saved by signed-in staff who may edit documents, ran out of stack in src/lib/templates/numbering/find-dead-refs.ts, src/lib/templates/own-sections/html-as-section.ts and src/lib/docx/paragraph-block.ts. Pinned by find-dead-refs.test.ts.
+
+What is left needs a new major version of Next.js or Prisma. No way to trigger it was found in the code:
+
+- postcss 8.4.31 (pinned by next, which is why next itself is listed): works on our own style files when building. sanitize-html, which reads people's HTML, has a newer postcss of its own.
+- effect 3.20.0 (pinned by @prisma/config, which is why that and prisma are listed): loaded with prisma.config.ts by Prisma commands, not in a request.
+- mysql2 3.24.4 (pinned by prisma): the database is PostgreSQL.
+
+Still open: our own code also calls itself for each nested mark (src/lib/docx/inline-runs.ts, src/lib/templates/own-sections/html-to-block-nodes.ts), so text nested deep enough can still fail there. A limit on the depth when a document is saved would end it.
+
+Plan: move to the Next.js and Prisma releases that patch the rest when they are available (Next 16 is the planned next major) and re-run the audit then. Until then `npm ci` (not `npm install`) is used for updates so package-lock.json decides the versions.
 
 ## Where to look next
 
