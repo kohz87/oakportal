@@ -585,3 +585,9 @@ Each test was seen to fail with its fix taken out.
 | A section put into a list was called missing, and "Preview PDF" opened a tab with {"error": …} | tests/library-in-text-browser.test.ts, tests/template-preview-browser.test.ts, src/components/editor/library-links.invariants.test.ts |
 | A main button that is switched off grew darker under the mouse | tests/switched-off-buttons-browser.test.ts |
 | The boxes of a contact search stood beside those of the list above them | tests/integration/agreement-form-browser.test.ts |
+
+## Dependency audit, 30 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A document with marks nested thousands deep could be saved, and then the check for references to missing sections failed on it (domutils 4.0.2) | find-dead-refs.test.ts |
