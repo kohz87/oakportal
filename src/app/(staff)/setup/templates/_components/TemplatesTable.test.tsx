@@ -11,13 +11,12 @@ vi.mock("../../bin/_components/MoveToBinBar", () => ({ MoveToBinBar: () => null 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/setup/templates", useSearchParams: () => new URLSearchParams() }));
 
 describe("TemplatesTable", () => {
-  it("says what clicking a row does, as a Use template | Edit template switch with Use template chosen first", () => {
-    const html = renderToStaticMarkup(<TemplatesTable rows={[]} toolbar={null} />);
-    expect(html).toContain("Click a row to:");
-    expect(html).toMatch(/role="tab" aria-selected="true" class="on">Use template/);
-    expect(html).toMatch(/role="tab" aria-selected="false">Edit template/);
-    expect(html).not.toContain("Switch to editing");
-    expect(html).not.toContain("Rows open the editor");
+  it("opens a template's own page from its row, also when it is off, and offers no way to use it from here", () => {
+    const row = (id: string, isActive: boolean) => ({ id, name: "ZZ UX TEST " + id, category: "LETTER", isActive, version: 1, documents: 0, updatedAt: new Date("2026-12-01T00:00:00Z"), wordTemplate: false, wordNeeds: [] }) as unknown as TemplateListRow;
+    const html = renderToStaticMarkup(<TemplatesTable rows={[row("t1", true), row("t2", false)]} toolbar={null} />);
+    expect(html).toContain('href="/setup/templates/t1"');
+    expect(html).toContain('href="/setup/templates/t2"');
+    expect(html).not.toMatch(/Use template|Click a row to|documents\/generate/);
   });
 
   it("names the category when it leaves the list empty", () => {
