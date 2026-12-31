@@ -37,6 +37,7 @@ model Workspace {
   companyContacts                  CompanyContact[]
   contactDuplicateDecisions        ContactDuplicateDecision[]
   contactMergeOperations           ContactMergeOperation[]
+  contactScreenings                ContactScreening[]
   userCompanyAssignments           UserCompanyAssignment[]
   communications                   Communication[]
   acraEntities                     AcraEntity[]

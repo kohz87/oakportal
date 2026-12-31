@@ -42,6 +42,7 @@ const TONE_ENTRIES: [string, PillTone][] = [
   ["Not run", "grey"],
   ["Failed", "red"],
   ["Declined", "red"],
+  ["Match", "red"],
   ["Overdue", "red"],
   ["overdue", "red"],
 ];

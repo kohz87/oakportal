@@ -70,6 +70,8 @@ Then run these from the install's app folder after new commits land:
 5. Build both surfaces: `npm run build` and `APP_SURFACE=public npm run build`
 6. Restart the staff and public servers.
 
+`20261231000000_contact_screenings` only adds one new table, for the screening results of contacts. No row changes, and the version before it still runs with it. Apply it before the new version starts, because the new code reads the table.
+
 `20261226000000_section_settings` only adds: `settings` on the library sections, their versions and their drafts, and `header` on the drafts. All four may be empty, no row changes, and the version before it still runs with them. Apply it before the new version starts, because the new code reads these columns.
 
 The order matters for `20261224000000_signature_ids`: apply it before the new version starts, because the new code reads its columns. It adds two nullable columns and one unique index over an empty column, and changes no rows, so the lock is short, and the version still running keeps working, also for people who are signing at that moment. Signatures made before the restart have no signature ID, and none is added later.

@@ -11,7 +11,11 @@ import { ContactKycCard } from "../_components/ContactKycCard";
 import { CompanyLinksCard } from "../_components/CompanyLinksCard";
 import { ContactDetailsCard } from "../_components/ContactDetailsCard";
 import { CommunicationLogCard } from "../../communication/_components/CommunicationLogCard";
+import { ContactScreeningCard } from "../_components/ContactScreeningCard";
 import { DuplicatesCard } from "../_components/DuplicatesCard";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { listContactScreenings } from "@/server/contacts/screening/list-contact-screenings";
+import { mayRecordScreening } from "@/server/contacts/screening/may-record-screening";
 import { titleMetadata } from "../../_shared/title-metadata";
 import { loadCompanyOptions } from "../_data/load-company-options";
 import { loadContactOrNotFound } from "../_data/load-contact-or-not-found";
@@ -22,13 +26,15 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const ctx = await requireCtx();
   const { contact, details, detailCompanies, companies } = await loadContactOrNotFound(ctx, id);
-  const [candidates, companyOptions, canMerge, canEdit, roles, kycForms] = await Promise.all([
+  const [candidates, companyOptions, canMerge, canEdit, roles, kycForms, screenings, canRecord] = await Promise.all([
     findDuplicateContacts(ctx, { contactId: id }),
     loadCompanyOptions(ctx),
     hasPermission(ctx, "contacts", "delete"),
     hasPermission(ctx, "contacts", "update"),
     loadIfPermitted(() => listContactRoles(ctx, id)),
     loadIfPermitted(() => listContactFormLinks(ctx, id)),
+    listContactScreenings(ctx, { contactId: id }),
+    mayRecordScreening(ctx),
   ]);
   // The companies this contact is linked to, once each (a person with two roles at a company is one company).
   const linkedCompanies = [...new Map(companies.map((link) => [link.companyId, { value: link.companyId, label: link.name }])).values()];
@@ -72,6 +78,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           logCompanies={linkedCompanies}
           subtitle="Logged against the companies this contact is linked to"
         />
+        <ContactScreeningCard contactId={id} results={screenings} canRecord={canRecord} today={singaporeDayKey(new Date())} />
         {kycForms ? <ContactKycCard forms={kycForms} /> : null}
         {candidates.length > 0 ? <DuplicatesCard contactId={id} fullName={contact.fullName} candidates={candidates} canMerge={canMerge} /> : null}
       </StatRow>

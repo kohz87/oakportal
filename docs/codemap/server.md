@@ -266,6 +266,14 @@ src/server/contacts/load-contact-company-links.ts — Active company links (id, 
 src/server/contacts/merge-contact-details.ts — Moves live details of merged contacts to the master, folding duplicates and keeping one primary per type and company
 src/server/contacts/merge-contact-id-number.ts — Gives the master a source's ID number if it has none and clears every source's ID columns
 src/server/contacts/merge-contact-references-forms.test.ts — Tests that a contact merge moves response links
+src/server/contacts/screening/add-contact-screening.ts — Records what a check of a contact found (Admin only)
+src/server/contacts/screening/decide-contact-screening.ts — Rules out or confirms a possible match, once (Admin only)
+src/server/contacts/screening/list-contact-screenings.ts — Every screening result of a contact, newest first, with names
+src/server/contacts/screening/list-screening-statuses.ts — How each of several contacts stands after their own results
+src/server/contacts/screening/may-record-screening.ts — Whether a person may add results and decide: the Admin role, no agent
+src/server/contacts/screening/screening-schemas.ts — What a result and a decision must have
+src/server/contacts/screening/screening-status.test.ts — Tests that an open possible match is never shown as clear
+src/server/contacts/screening/screening-status.ts — Not run, Clear, Possible match or Match, from all results of a contact
 src/server/contacts/merge-contact-references.ts — Re-points officer, shareholder, charge-holder, note and other references and pinned signers from merged contacts to the master
 src/server/contacts/merge-contacts.ts — Service: merges contacts into a master (needs contacts:delete) and records the merge
 src/server/contacts/move-response-contacts.ts — keeps each response's shown contact across a merge
@@ -2530,6 +2538,7 @@ tests/integration/billing-regenerate.test.ts — Tests for H3, M15, M16 and H4 b
 tests/integration/billing-legacy-duplicates.test.ts — Earlier-run rows adopted not repeated, banner count, and the duplicate repair
 tests/integration/cancel-request.test.ts — CancelRequest service and cancelDocumentRequestAction tests
 tests/integration/contact-id-check-schema.test.ts — Tests for the contact schema ID check
+tests/integration/contact-screening.test.ts — Screening results: Admin only, one decision for a possible match, and kept in a merge
 tests/integration/contact-merge-links.test.ts — Merge keeps the primary and point-of-contact flags and re-points the other references and pinned signers
 tests/integration/deadline-periods-first-period.test.ts — Confirm, remove and list periods; worked-on deadlines kept; validation and permissions
 tests/integration/overview-stored-financial-periods.test.ts — Tests that the overview reads only this company's stored financial periods in this workspace, earliest first

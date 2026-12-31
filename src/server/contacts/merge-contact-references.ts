@@ -3,7 +3,7 @@ import { moveResponseContacts } from "./move-response-contacts";
 
 // Re-points everything else that references a source contact to the master: officer and shareholder positions,
 // charges held (chargeHolder), note tabs, live form links, the contact on form responses
-// (moveResponseContacts), pending intake items, document request recipients, vault
+// (moveResponseContacts), pending intake items, document request recipients, screening results, vault
 // document links and pinned signers. Rows are moved as they are, deleted ones included, because the foreign keys restrict a contact
 // that is still referenced. A vault link the master (or an earlier source) already has for the same document is dropped, not duplicated, and
 // the master is pinned as a signer once if any of them was.
@@ -18,6 +18,8 @@ export async function mergeContactReferences(tx: ScopedTx, masterId: string, sou
   const formLinks = await tx.contactFormLink.updateMany({ where: { ...where, unlinkedAt: null }, data: { contactId: masterId } });
   const proposals = await tx.proposal.updateMany({ where: { ...where, status: "PENDING" }, data: { contactId: masterId } });
   const recipients = await tx.documentRequestRecipient.updateMany({ where, data: { contactId: masterId } });
+  // An open possible match stays open with the master.
+  const screenings = await tx.contactScreening.updateMany({ where, data: { contactId: masterId } });
   // One link per document: drop a source link when the master, or an earlier source, already holds that document.
   const links = await tx.documentContactLink.findMany({
     where: { contactId: { in: [masterId, ...sourceIds] } },
@@ -53,5 +55,6 @@ export async function mergeContactReferences(tx: ScopedTx, masterId: string, sou
     proposals: proposals.count,
     requestRecipients: recipients.count,
     documentLinks: documentLinks.count,
+    screenings: screenings.count,
   };
 }

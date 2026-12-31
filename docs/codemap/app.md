@@ -757,7 +757,9 @@ src/app/(staff)/companies/[id]/_components/ProfileTab.tsx — Profile tab; the r
 src/app/(staff)/companies/[id]/_components/RemoveShareholderButton.tsx — Button that opens the remove-shareholder form
 src/app/(staff)/companies/[id]/_components/RemoveShareholderForm.tsx — Form to remove a shareholder
 src/app/(staff)/companies/[id]/_components/ScreeningTab.test.tsx — Tests for ScreeningTab
-src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: Sentroweb comes after launch; people show Not run unless the company status is not Clear; risk rating row.
+src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: the company, its officers and its shareholders, each with their own result, and the risk rating
+src/app/(staff)/companies/[id]/_components/screening-people.test.ts — Tests that each person is listed once
+src/app/(staff)/companies/[id]/_components/screening-people.ts — Whom the Screening tab lists: officers in office and present shareholders, each once with all they are
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form hosted in the screening card More menu.
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.test.tsx — Tests the share capital card shows Edit only to a person who may update the company
@@ -1034,6 +1036,11 @@ src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Contact details:
 src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
 src/app/(staff)/contacts/_components/ContactForm.test.tsx — Tests the contact type hint wording.
 src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
+src/app/(staff)/contacts/_components/AddScreeningButton.tsx — "Add result" on the Screening card: what a check found, when, and a note
+src/app/(staff)/contacts/_components/ContactScreeningCard.test.tsx — Tests the latest and earlier results, an open match under a later clear one, and who can add
+src/app/(staff)/contacts/_components/ContactScreeningCard.tsx — Screening card of a contact: every result, who checked and what was decided
+src/app/(staff)/contacts/_components/DecideScreeningButton.tsx — "Decide" on a possible match: ruled out or confirmed, with the reason
+src/app/(staff)/contacts/_components/ScreeningDialogForm.tsx — A button of the Screening card with its form in a dialog
 src/app/(staff)/contacts/_components/ContactKycCard.tsx — KYC/CDD forms card, with the shared empty state
 src/app/(staff)/contacts/_components/ContactKycCard.test.tsx — Tests the KYC/CDD forms card, empty and with a form.
 src/app/(staff)/contacts/_components/ContactTiedValue.test.tsx — Tests the company note on a Contacts list value
@@ -1078,6 +1085,8 @@ src/app/(staff)/contacts/_data/load-contact-or-not-found.ts — Loads one contac
 ## src/app/(staff)/contacts/actions
 src/app/(staff)/contacts/actions/add-contact-detail-action.ts — Server action: add a contact detail
 src/app/(staff)/contacts/actions/create-contact-action.ts — Server action: create a contact with its email and phone in one transaction
+src/app/(staff)/contacts/actions/add-contact-screening-action.ts — Server action: adds a screening result to a contact
+src/app/(staff)/contacts/actions/decide-contact-screening-action.ts — Server action: decides on a possible match
 src/app/(staff)/contacts/actions/link-contact-action.ts — Server action: link a contact to a company
 src/app/(staff)/contacts/actions/load-merge-comparison-action.ts — Server action: loads the records of a possible merge for the comparison
 src/app/(staff)/contacts/actions/merge-contacts-action.ts — Server action: merge duplicate contacts

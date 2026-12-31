@@ -1,0 +1,33 @@
+// AML/CFT screening results of a person or company in Contacts. One result counts for every company the contact belongs to.
+
+enum ContactScreeningOutcome {
+  CLEAR
+  POSSIBLE_MATCH
+}
+
+// What an Admin found after looking at a possible match in Sentroweb.
+enum ContactScreeningDecision {
+  RULED_OUT
+  CONFIRMED
+}
+
+// decision, decidedAt, decidedById: only for a possible match, together, once. A possible match without a decision is open. createdById and decidedById are plain ids, as on duplicate decisions.
+model ContactScreening {
+  id           String                    @id @default(cuid())
+  workspaceId  String
+  contactId    String
+  outcome      ContactScreeningOutcome
+  checkedOn    DateTime                  @db.Date
+  note         String?                   @db.VarChar(1000)
+  createdById  String
+  createdAt    DateTime                  @default(now())
+  decision     ContactScreeningDecision?
+  decisionNote String?                   @db.VarChar(1000)
+  decidedAt    DateTime?
+  decidedById  String?
+  workspace    Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  contact      Contact                   @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, contactId, checkedOn])
+}
