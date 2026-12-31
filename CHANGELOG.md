@@ -99,6 +99,7 @@
 ### Companies
 
 - Upload BizFile takes a file you drop on it, and a file chosen before the company is read once you pick the company.
+- The names of officers and shareholders on a company's Profile open their contact. Somebody without a contact stays plain text.
 
 ### Earlier changes
 

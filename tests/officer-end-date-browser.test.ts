@@ -13,7 +13,7 @@ const CODE = `
   const later = new Date(Date.now() + 90 * 86400000);
   const officer = (id, cessationDate) => ({ id, name: "ZZ " + id, role: "DIRECTOR", isCurrent: true, appointmentDate: new Date("2020-01-05"), cessationDate });
   window.sent = [];
-  createRoot(document.getElementById("app")).render(<ToastProvider><OfficersCard companyId="c1" view={{ officers: [officer("leaves", later), officer("stays", null)] }} contactOptions={[]} /></ToastProvider>);
+  createRoot(document.getElementById("app")).render(<ToastProvider><OfficersCard companyId="c1" view={{ officers: [officer("leaves", later), officer("stays", null)], openContactIds: [] }} contactOptions={[]} /></ToastProvider>);
 `;
 const act = (name: string) => "export const " + name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) + " = async (_, data) => { window.sent.push(['" + name + "', Object.fromEntries(data)]); return { ok: true }; };";
 const INSTEAD = { "next/navigation": "const router = { refresh() {}, push() {}, replace() {} }; export const useRouter = () => router; export const usePathname = () => '/'; export const useSearchParams = () => new URLSearchParams(); export const unstable_rethrow = () => {};" };
