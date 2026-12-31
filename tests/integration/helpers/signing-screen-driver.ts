@@ -39,9 +39,9 @@ export function signingScreenDriver(now: () => Now) {
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();
   };
-  // Opens a document by its tab.
+  // Opens a document by the overview, in the row of the company on the screen.
   const look = async (name: string) => {
-    await now().page.$$eval('[role="tab"]', (all, wanted) => (all.find((one) => one.getAttribute("aria-label")!.startsWith(wanted)) as HTMLElement).click(), name);
+    await now().page.evaluate((wanted) => [...document.querySelector(".ov-cell.on")!.closest(".ov-table tr, .ov-list>li")!.querySelectorAll<HTMLElement>(".ov-cell")].find((one) => one.getAttribute("aria-label")!.includes(wanted))!.click(), name);
     await wait(500);
   };
   const envelopes = () => db.esigningEnvelope.findMany({ where: { workspaceId: now().ctx.workspaceId }, include: { recipients: true, documents: true }, orderBy: { createdAt: "asc" } });
