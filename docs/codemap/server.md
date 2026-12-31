@@ -250,6 +250,14 @@ src/server/contacts/decided-candidate-ids.ts — Finds duplicate candidates alre
 src/server/contacts/duplicate-pair-key.ts — Stable key for a pair of contact ids
 src/server/contacts/find-duplicate-contacts.ts — Service: finds contacts that may be the same person or company, minus ruled-out pairs
 src/server/contacts/get-contact-merge-summaries.ts — Service: the records of a possible merge side by side (name, masked ID, emails, phones, companies, created date)
+src/server/contacts/from-response/contact-from-answers.ts — The details of a contact in the answers of a form, by what each question fills in
+src/server/contacts/from-response/contact-from-answers.test.ts — A person, a company, the sender's name, what is not taken, and countries
+src/server/contacts/from-response/country-of-answer.ts — The country a contact stores for "Singapore" or "Singaporean", or null
+src/server/contacts/from-response/create-contact-from-response.ts — Service: makes the contact with the ID number of the response, and links the response to it
+src/server/contacts/from-response/create-contact-from-response.test.ts — What is taken over, and that no second contact is made for a linked response
+src/server/contacts/from-response/list-contact-responses.ts — Service: the newest form responses, or those a search finds, with whether each has its contact
+src/server/contacts/from-response/load-response-contact.ts — Service: what one form response gives for a new contact; the clear ID number is for the server alone
+src/server/contacts/from-response/response-contact.ts — Type: what a form response gives for a new contact, its ID number masked
 src/server/contacts/get-contact.ts — Service: one contact with its details, linked companies and the companies details are tied to (company names need companies:read)
 src/server/contacts/group-contacts-by.ts — Groups contacts by a key
 src/server/contacts/hide-decided-candidates.test.ts — Tests for hideDecidedCandidates
@@ -2529,6 +2537,7 @@ tests/integration/backup-snapshot.test.ts — A row committed mid-backup does no
 tests/integration/billing-regenerate.test.ts — Tests for H3, M15, M16 and H4 billing
 tests/integration/billing-legacy-duplicates.test.ts — Earlier-run rows adopted not repeated, banner count, and the duplicate repair
 tests/integration/cancel-request.test.ts — CancelRequest service and cancelDocumentRequestAction tests
+tests/integration/contact-from-response.test.ts — On the real database: the list of form submissions, the contact made from one, and the link between them
 tests/integration/contact-id-check-schema.test.ts — Tests for the contact schema ID check
 tests/integration/contact-merge-links.test.ts — Merge keeps the primary and point-of-contact flags and re-points the other references and pinned signers
 tests/integration/deadline-periods-first-period.test.ts — Confirm, remove and list periods; worked-on deadlines kept; validation and permissions

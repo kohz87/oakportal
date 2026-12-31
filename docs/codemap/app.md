@@ -1033,6 +1033,10 @@ src/app/(staff)/contacts/_components/ContactDetailRows.test.tsx — Tests the de
 src/app/(staff)/contacts/_components/ContactDetailRows.tsx — the contact detail rows: general ones with Main marked, then a block per company
 src/app/(staff)/contacts/_components/ContactDetailValue.tsx — one detail's value, linked when it is an email or phone
 src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Contact details: general rows and a block per company; Add detail and the Remove… menu in the card header.
+src/app/(staff)/contacts/_components/AddContactHead.tsx — The head of Add contact: "Fill from a form submission", and where the page was filled in from
+src/app/(staff)/contacts/_components/AddContactHead.test.tsx — Who is offered it, what the line says, and that the ID number shows only as its mask
+src/app/(staff)/contacts/_components/ContactResponsePicker.tsx — The form submissions, newest first and searchable, to fill in Add contact from
+src/app/(staff)/contacts/actions/search-contact-responses-action.ts — Server action: the form submissions for that list
 src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
 src/app/(staff)/contacts/_components/ContactForm.test.tsx — Tests the contact type hint wording.
 src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form

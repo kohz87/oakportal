@@ -8,6 +8,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import type { Ctx } from "@/lib/ctx/types";
 import "@/lib/validation/install-zod-messages";
 import { createContact } from "@/server/contacts/create-contact";
+import { createContactFromResponse } from "@/server/contacts/from-response/create-contact-from-response";
 import { findSimilarContacts } from "@/server/contacts/find-similar-contacts";
 import { newContactDetailSchema } from "@/server/contacts/schemas";
 import { mapActionError } from "../../_shared/map-action-error";
@@ -21,7 +22,7 @@ import { toCreateInput } from "./to-create-input";
 import { toDetailInputs } from "./to-detail-inputs";
 
 // Creates the contact with its email and phone in one transaction. A possible duplicate (a matching name, email or phone) is returned first. The details are checked first so the form can
-// show which field is wrong; a failure anywhere leaves nothing behind.
+// show which field is wrong; a failure anywhere leaves nothing behind. A contact filled in from a form submission takes its ID number from there on the server, and the submission is linked to it.
 export async function createContactAction(_state: ActionState, formData: FormData): Promise<ActionResult> {
   let ctx: Ctx;
   try {
@@ -43,17 +44,22 @@ export async function createContactAction(_state: ActionState, formData: FormDat
   if (Object.keys(fieldErrors).length > 0) return { ok: false, error: summariseFieldErrors(fieldErrors), fieldErrors };
 
   let contactId = "";
+  let linked = true;
+  const responseId = String(formData.get("responseId") ?? "").trim();
   try {
     // A name, email or phone already on another contact is a warning, not a block: Create anyway counts only for the same name, email and phone.
     if (!isConfirmedMatch(formData, values)) {
       const matches = await findSimilarContacts(ctx, { fullName: values.fullName, email: values.email, phone: values.phone });
       if (matches.length > 0) return possibleMatchFailure(matches, { fullName: values.fullName, email: values.email, phone: values.phone });
     }
-    contactId = (await createContact(ctx, { ...toCreateInput(values), details })).id;
+    const input = { ...toCreateInput(values), details };
+    if (responseId) ({ id: contactId, linked } = await createContactFromResponse(ctx, responseId, input));
+    else contactId = (await createContact(ctx, input)).id;
   } catch (err) {
     return mapActionError(err);
   }
   revalidatePath("/contacts");
-  await setFlashMessage("contact-created");
+  if (responseId) revalidatePath("/documents/forms", "layout");
+  await setFlashMessage(linked ? "contact-created" : "contact-created-unlinked");
   redirect("/contacts/" + contactId);
 }

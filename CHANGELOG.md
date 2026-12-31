@@ -100,6 +100,9 @@
 
 - Upload BizFile takes a file you drop on it, and a file chosen before the company is read once you pick the company.
 - The names of officers and shareholders on a company's Profile open their contact. Somebody without a contact stays plain text.
+### Contacts
+
+- Add contact has "Fill from a form submission": choose one, and its name, nationality, ID, email and phone fill in the page to check before you create the contact. The submission is then linked to it. Which answer goes where is set in the form, under "Record field". The ID number shows only as its mask.
 
 ### Earlier changes
 

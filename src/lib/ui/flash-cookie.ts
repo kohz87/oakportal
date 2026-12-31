@@ -8,6 +8,7 @@ export const FLASH_TEXT = {
   "company-created": "Company created",
   "company-saved": "Company saved",
   "contact-created": "Contact added",
+  "contact-created-unlinked": "Contact added. The form submission is not linked to it.",
   "contact-saved": "Contact saved",
   "agreement-created": "Agreement created",
   "prospect-added": "Added as a prospect",
