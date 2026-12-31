@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
 import type { Party } from "@/lib/templates/party/party-types";
 import { pickRecordKey } from "@/lib/templates/party/pick-record-key";
+import { listsOfTemplate } from "@/lib/templates/party/lists-of-template";
 import { offeredTo } from "@/lib/templates/party/offered-to";
 import { listsInUse } from "../person-answers/lists-in-use";
 import { personAnswerProblems } from "../person-answers/person-answer-problems";
@@ -20,7 +21,7 @@ export async function setupListProblems(
   const { filled, documents, answersOf } = input;
   const plan = documents.flatMap((document) => {
     const { company, source, decisions } = document;
-    const mine = filled.lists.map((list) => ({ ...list, companies: list.companies.filter(({ companyId }) => companyId === company.id), usedBy: list.usedBy.filter(({ templateId }) => templateId === source.id) }));
+    const mine = listsOfTemplate(filled.lists, source.id).map((list) => ({ ...list, companies: list.companies.filter(({ companyId }) => companyId === company.id) }));
     const lists = listsInUse(mine, [{ companyId: company.id, template: source, decisions }]);
     return lists.length > 0 ? [{ document, lists }] : [];
   });

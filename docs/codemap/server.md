@@ -3713,6 +3713,7 @@ src/server/generation/person-answers/lists-in-use.test.ts — Tests: the lists o
 src/server/generation/person-answers/lists-in-use.ts — The lists of people the documents of this batch really print: a list is asked for a company only when one of its templates has a section for it that is on there. A Word template always prints its lists
 src/server/generation/person-answers/person-answer-problems.ts — What is wrong with the answers about the picked people so far (an answer that is required, a number that is not one, numbers that do not add up), by company, in plain words
 src/server/generation/person-answers/pick-problems.test.ts — Tests: pickProblems
+src/server/generation/person-answers/with-fields.ts — Questions about a person joined with more of them, each key once
 src/server/generation/person-answers/pick-problems.ts — A section the template asks people about, with each chosen company's officers and shareholders
 
 ## src/server/generation/repeats
@@ -3745,6 +3746,7 @@ src/server/generation/setup/pick-setup-people.ts — One person to add to a list
 src/server/generation/setup/prepare-batch.ts — One document of a batch before it is made: its template as the page showed it, its sections, the values typed for it, and what its batch item keeps, from which it is made now or again later
 src/server/generation/setup/seal-reading.ts — The seal of what a document is read from that the person at the page has no hand in: wording, record values, who is on record
 src/server/generation/setup/settle-answers.ts — One company's part of a batch's answers. own: those for one document only, by template
+src/server/generation/setup/setup-list-problems.test.ts — Test: templates that share a list of people do not get each other's questions
 src/server/generation/setup/setup-list-problems.ts — What is still wrong with the lists of people the documents of a batch really print: a list nobody was chosen for, and an answer about a listed person that is missing or no number. In plain words, with the company
 src/server/generation/setup/tell-problem.ts — Something that keeps documents from being made, in words
 src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here

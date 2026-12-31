@@ -1942,6 +1942,7 @@ src/lib/templates/party/party-rule.test.ts — Tests for party-rule
 src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
 src/lib/templates/party/document-list-rule.ts — The same for a list of one document, which may choose anybody as signer or representative of an agreement
 src/lib/templates/party/new-person-mark.ts — How the key of somebody typed for one document starts
+src/lib/templates/party/lists-of-template.ts — The lists of people of a batch with the questions one template asks itself
 src/lib/templates/party/is-new-person.ts — Whether a key is of somebody typed for one document
 src/lib/templates/oak-doc/phone-after-email.ts — A phone number as it stands right after an email
 src/lib/templates/party/party-types.ts — Types: people offered, picking rules and picks

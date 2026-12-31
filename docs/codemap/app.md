@@ -2143,6 +2143,7 @@ src/app/(staff)/documents/generate/_components/SetupNotices.tsx — What happene
 src/app/(staff)/documents/generate/_components/SetupSubject.tsx — The subject line above the resolutions of one document
 src/app/(staff)/documents/generate/_components/SetupWordSections.tsx — The resolutions of a document from a Word template, which has no sections of its own
 src/app/(staff)/documents/generate/_components/SetupPersonAsks.tsx — What one listed person is asked, under their switch. A blank answer is told as wrong only once something was typed there
+src/app/(staff)/documents/generate/_components/SetupWordPeople.test.tsx — Test: a document asks about its people only what its own template asks
 src/app/(staff)/documents/generate/_components/SetupWordPeople.tsx — The lists of people of a Word template, which has no page here to show them in: a picker for each, and what each picked person is asked
 
 ## src/app/(staff)/documents/generate/_lib

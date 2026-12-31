@@ -12,6 +12,7 @@
 - Older templates open as such a list too. Nothing changes until you press Publish.
 - Publishing a section names the templates that get its new words. Documents already made never change.
 - Templates and sections can go to the recycle bin, several at once, with Undo. Owners can use "Remove all but…" in the "…" menu of Setup › Templates to keep a few and move the rest there for 30 days.
+- A document asks about its people only what its own template asks, no longer what another document of the same batch does.
 - Generate documents always starts empty. What you left unfinished stands in the list of documents as a Draft; press it to go on.
 - Each document has its own people, dates, answers and sections. "Add person" takes anybody of the company or your contacts, and that person also signs.
 - The sections of a document are one list, under its people, in the order they print: switch one off, move it, add some from the library or write one yourself. It is the same in Generate documents and in a draft that is made, and changes that document alone. A section switched by its rule says which answer decided it. A finalised document never changes.
