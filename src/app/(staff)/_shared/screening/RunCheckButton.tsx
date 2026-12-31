@@ -36,25 +36,27 @@ export function RunCheckButton({ target, name, candidates, isReady }: RunCheckBu
       {(errors) => (
         <>
           <input type="hidden" name={targetName} value={targetId} />
-          <div className="list">
-            {candidates.map((one) => (
-              <label key={one.key} className="li wiz-pick">
-                <input type="checkbox" name="keys" value={one.key} checked={isOn(one)} disabled={one.blocked !== null} onChange={(event) => setChanged({ ...changed, [one.key]: event.target.checked })} />
+          <fieldset className="fs" aria-label="Whom to check">
+            <div className="list">
+              {candidates.map((one) => (
+                <label key={one.key} className="li wiz-pick">
+                  <input type="checkbox" name="keys" value={one.key} checked={isOn(one)} disabled={one.blocked !== null} onChange={(event) => setChanged({ ...changed, [one.key]: event.target.checked })} />
+                  <span className="a">
+                    <b>{one.name}</b>
+                    <span>{one.about}</span>
+                  </span>
+                </label>
+              ))}
+              <label className="li wiz-pick">
+                <input type="checkbox" name="fuzzy" />
                 <span className="a">
-                  <b>{one.name}</b>
-                  <span>{one.about}</span>
+                  <b>Also find similar spellings</b>
+                  <span>Gives more possible matches to look at.</span>
                 </span>
               </label>
-            ))}
-            <label className="li wiz-pick">
-              <input type="checkbox" name="fuzzy" />
-              <span className="a">
-                <b>Also find similar spellings</b>
-                <span>Gives more possible matches to look at.</span>
-              </span>
-            </label>
-          </div>
-          <FieldMessages name="keys" messages={errors.keys} />
+            </div>
+            <FieldMessages name="keys" messages={errors.keys} />
+          </fieldset>
           <p className="foot-note">Sentroweb also adds each name to its ongoing monitoring, as when you search there yourself.</p>
         </>
       )}
