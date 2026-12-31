@@ -14,6 +14,8 @@ import type { Party } from "@/lib/templates/party/party-types";
 import { holdsNodeType } from "@/lib/templates/sections/holds-node-type";
 import { OAK_SIGNATURE } from "@/lib/templates/sections/oak-node-schemas";
 
+// A line drawn to sign on, in a text without signature blocks.
+const DRAWN_LINE = /_{8,}/;
 const NOBODY: ReadonlySet<string> = new Set();
 // What a list of an agreement's people is for, and whether they are asked to sign.
 const AGREEMENT_SUBTITLES: Partial<Record<string, [signs: string, doesNot: string]>> = {
@@ -23,7 +25,7 @@ const AGREEMENT_SUBTITLES: Partial<Record<string, [signs: string, doesNot: strin
 
 // posts: the posts the list is for, in words; none when it takes any.
 // added: somebody the list does not offer by itself, put in by hand; everybody in a list of an agreement's people.
-// signs: each of them signs in it.
+// signs: each of them signs in it, in a signature block or on a drawn line.
 // joined: whoever came to the list after somebody ordered it, and so stands last.
 export type LivePeopleRow = { key: string; name: string; note: string; on: boolean; added: boolean };
 export type LivePeopleList = { list: string; repeat: string; title: string; subtitle: string; signs: boolean; posts: string[]; rows: LivePeopleRow[]; joined: string[] };
@@ -68,6 +70,6 @@ export function livePeopleLists(state: LiveState, offered: Readonly<Record<strin
     const isAsked = signs && (here.length === 0 || here.some((one) => asked.has(personRecordKey(personSignKey(one)))));
     const order = state.peopleOrder?.[list];
     const joined = order ? rows.filter(({ key, on }) => on && !order.includes(key)).map(({ name }) => name) : [];
-    return [{ list, repeat, title, joined, signs: isAgreement ? isAsked : signs, subtitle: AGREEMENT_SUBTITLES[repeat]?.[isAsked ? 0 : 1] ?? who + (signs ? " Each one gets a signature block." : " It prints once for " + REPEAT_LABELS[repeat] + "."), posts: [...new Set(patterns.flatMap(({ attrs }) => (repeat === "officers" ? (attrs.posts ?? []) : [])))].map(postLabel), rows }];
+    return [{ list, repeat, title, joined, signs: isAgreement ? isAsked : signs || DRAWN_LINE.test(JSON.stringify(patterns)), subtitle: AGREEMENT_SUBTITLES[repeat]?.[isAsked ? 0 : 1] ?? who + (signs ? " Each one gets a signature block." : " It prints once for " + REPEAT_LABELS[repeat] + "."), posts: [...new Set(patterns.flatMap(({ attrs }) => (repeat === "officers" ? (attrs.posts ?? []) : [])))].map(postLabel), rows }];
   });
 }

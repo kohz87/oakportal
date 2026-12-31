@@ -60,12 +60,12 @@ describe("the questions beside a live document", () => {
   // The approved mock-up of step 3 of Generate documents.
   it("with its name it is one card, and the people of a section stand under it with their switches", () => {
     const html = side([
-      { type: "oakSection", attrs: { ...newSectionAttrs("a", "ZZ Each", "on"), repeat: "directors" }, content: [line("{{director.name}} at {{venue}}")] },
+      { type: "oakSection", attrs: { ...newSectionAttrs("a", "ZZ Each", "on"), repeat: "directors" }, content: [line("______________________________"), line("{{director.name}} at {{venue}}")] },
     ], { "repeat.directors": [{ key: "officer:a", idKey: null, fromContacts: false, values: { "director.name": "ZZ Tan" } }] }, undefined, "ZZ Resolution");
     const titles = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((match) => match[1]);
     expect(titles).toEqual(["ZZ Resolution", "Sections", "Questions"]);
     expect(html).toMatch(/class="live-head"><h2>ZZ Resolution<\/h2>.*1 to fill in.*Next blank.*class="tpl-toolbar"/);
-    expect(html).toMatch(/ZZ Each<\/b><span>1 of 1 named<.*class="secs-below">.*data-person="officer:a".*Add person.*<\/ol>/);
+    expect(html).toMatch(/ZZ Each<\/b><span>1 of 1 sign<.*class="secs-below">.*data-person="officer:a".*Add person.*<\/ol>/);
   });
 
   it("asks what a template asks about each signer of an agreement under their name, orange until it is answered unless it may stay blank", () => {
