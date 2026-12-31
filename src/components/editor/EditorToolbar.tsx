@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/react";
 import type { PageLetter } from "@/lib/templates/letter/page-letter";
 import { ToolbarButton } from "./ToolbarButton";
 import { EditorHistoryButtons } from "./EditorHistoryButtons";
+import { IndentButtons } from "./IndentButtons";
 import { InlineStyleButtons } from "./InlineStyleButtons";
 import { ListButtons } from "./ListButtons";
 import { LetterControls } from "./LetterControls";
@@ -43,6 +44,9 @@ export function EditorToolbar({ editor, documentMode = false, page }: EditorTool
         <ToolbarButton label="Justify" active={editor.isActive({ textAlign: "justify" })} onClick={() => editor.chain().focus().setTextAlign("justify").run()}>
           Justify
         </ToolbarButton>
+      </span>
+      <span className="tpl-group">
+        <IndentButtons editor={editor} />
       </span>
       <span className="tpl-group">
         <ToolbarButton label="Insert table" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>

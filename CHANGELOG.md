@@ -40,6 +40,7 @@
 - Step 3 of Generate documents is calmer: the card "All documents" is light blue and is the way from one document to another, so the tabs under it are gone, and the document is one card with its name, what is still to fill in and the toolbar.
 - The editor of a made draft has the same look, also for older drafts without live fields.
 - Who signs is switched in the Sections card, under the section they sign in: "1 of 2 sign". A list of people that several sections print keeps its own card.
+- Every document editor has "Indent more" and "Indent less", also as Ctrl+] and Ctrl+[: they move whole paragraphs, all their lines, in and out by half an inch. In a list they change the level. The PDF and Word files print it.
 - "Preview PDF" of a template prints what is on your screen, also what is not published yet.
 - A field pasted as {{company.name}} becomes the field, never a web link. A link you put on a field stays. Braces that name no field are listed beside what is still needed in a document.
 - After Publish, the line beside the button names a field nobody knows, such as {{Company Name}}. It keeps nobody from publishing.
