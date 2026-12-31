@@ -169,6 +169,8 @@ textarea.input.tpl-lib-name{min-height:0;resize:none}.head:has(~.tpl-lib) h1{dis
 /* What is reached by the keyboard stops clear of the bar at the foot. */
 html:has(.tpl-save-row.stuck){scroll-padding-bottom:88px}@media (max-width:900px){html:has(.tpl-save-row.stuck){scroll-padding-bottom:calc(var(--dock-h) + 84px)}}
 /* At 200% zoom a window of 1440 is 720 wide: the tools still take one row. */
+/* Indent less and more are words, and pictures of the same height where the toolbar has little room. */
+.tpl-indent-picture{display:none}@media (max-width:820px){.tpl-indent-words{display:none}.tpl-indent-picture{display:block}}
 @media (min-width:641px) and (max-width:820px){.tpl-toolbar-wrap{column-gap:9px;padding-inline:8px}.tpl-toolbar-wrap .tpl-group{gap:4px}.tpl-toolbar-wrap .btn.sm,.tpl-save-row.stuck .btn.sm{padding-inline:9px}.tpl-save-row.stuck{column-gap:8px}.tpl-save-row.stuck .tpl-zoom{gap:3px}.tpl-save-row.stuck .tpl-zoom-now{min-width:48px}}
 /* On a low screen, as at 200% zoom, what is under More lies over the paper and does not push it down (ShortToolbar.tsx). */
 @media (max-height:640px) and (min-width:641px){.tpl-toolbar>.tpl-toolbar-more{position:absolute;inset:calc(100% + 6px) 0 auto;padding:10px;border:0;border-radius:16px;background:var(--card);box-shadow:var(--shadow),0 24px 48px -24px rgba(0,0,0,.35)}.tpl-toolbar:has(>.tpl-toolbar-more){z-index:25}}
