@@ -23,9 +23,10 @@ const AGREEMENT_SUBTITLES: Partial<Record<string, [signs: string, doesNot: strin
 
 // posts: the posts the list is for, in words; none when it takes any.
 // added: somebody the list does not offer by itself, put in by hand; everybody in a list of an agreement's people.
+// signs: each of them signs in it.
 // joined: whoever came to the list after somebody ordered it, and so stands last.
 export type LivePeopleRow = { key: string; name: string; note: string; on: boolean; added: boolean };
-export type LivePeopleList = { list: string; repeat: string; title: string; subtitle: string; posts: string[]; rows: LivePeopleRow[]; joined: string[] };
+export type LivePeopleList = { list: string; repeat: string; title: string; subtitle: string; signs: boolean; posts: string[]; rows: LivePeopleRow[]; joined: string[] };
 
 // The lists of people the repeated sections of a document print, each with whoever is in it and whoever could be. offered holds whom the
 // company lists today for each, everyone all of the company's people. The rows stand as the people print (peopleOrder), whoever is switched off in their old place, then whoever else the company offers. A person with two
@@ -67,6 +68,6 @@ export function livePeopleLists(state: LiveState, offered: Readonly<Record<strin
     const isAsked = signs && (here.length === 0 || here.some((one) => asked.has(personRecordKey(personSignKey(one)))));
     const order = state.peopleOrder?.[list];
     const joined = order ? rows.filter(({ key, on }) => on && !order.includes(key)).map(({ name }) => name) : [];
-    return [{ list, repeat, title, joined, subtitle: AGREEMENT_SUBTITLES[repeat]?.[isAsked ? 0 : 1] ?? who + (signs ? " Each one gets a signature block." : " It prints once for " + REPEAT_LABELS[repeat] + "."), posts: [...new Set(patterns.flatMap(({ attrs }) => (repeat === "officers" ? (attrs.posts ?? []) : [])))].map(postLabel), rows }];
+    return [{ list, repeat, title, joined, signs: isAgreement ? isAsked : signs, subtitle: AGREEMENT_SUBTITLES[repeat]?.[isAsked ? 0 : 1] ?? who + (signs ? " Each one gets a signature block." : " It prints once for " + REPEAT_LABELS[repeat] + "."), posts: [...new Set(patterns.flatMap(({ attrs }) => (repeat === "officers" ? (attrs.posts ?? []) : [])))].map(postLabel), rows }];
   });
 }

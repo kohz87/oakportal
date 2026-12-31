@@ -1,5 +1,6 @@
 import { Button, Pill } from "@/components/ui";
 import { countNoun } from "@/lib/labels/count-noun";
+import { ColourLegend } from "./ColourLegend";
 
 export interface BlankStepperProps {
   blanks: number;
@@ -17,11 +18,13 @@ export interface BlankStepperProps {
   nextDocument?: { name: string; onGo: () => void } | null;
   /** The text is on the page and can be typed in. */
   typed?: boolean;
+  /** Says here what the colours mean; false where the toolbar does. */
+  legend?: boolean;
   onNext: () => void;
 }
 
 // The line above the text: how many blanks are left, what else is needed, and a way to walk through them, or on to the next document, what is left blank and prints nothing, and what the colours mean.
-export function BlankStepper({ blanks, needs = [], toCheck = [], stopped = false, leftBlank, deadRefs, nextDocument = null, typed = true, onNext }: BlankStepperProps) {
+export function BlankStepper({ blanks, needs = [], toCheck = [], stopped = false, leftBlank, deadRefs, nextDocument = null, typed = true, legend = true, onNext }: BlankStepperProps) {
   const isOpen = stopped || needs.length > 0 || deadRefs > 0;
   return (
     <div className="live-strip">
@@ -41,11 +44,7 @@ export function BlankStepper({ blanks, needs = [], toCheck = [], stopped = false
       {toCheck.map((line) => <span key={line}>{line}</span>)}
       {leftBlank ? <span>{"Left blank: " + leftBlank}</span> : null}
       {deadRefs > 0 ? <span className="live-warn">{countNoun(deadRefs, "reference") + " to a section that is off"}</span> : null}
-      <span className="live-strip-end">
-        Orange: to fill in. Green: filled in.
-        {/* Only while there is such a line on the page (templates.css). */}
-        {typed ? <span className="live-own-note"> Violet line: your wording.</span> : null}
-      </span>
+      {legend ? <ColourLegend typed={typed} /> : null}
     </div>
   );
 }

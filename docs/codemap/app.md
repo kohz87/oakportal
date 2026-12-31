@@ -2120,7 +2120,7 @@ src/app/(staff)/documents/generate/_components/BatchResultCard.test.tsx — Test
 src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The documents of the batch by company while they are made and after; one that failed can be tried again. Its head has the way on: their envelopes in e-signing
 src/app/(staff)/documents/generate/_components/CompanySwitch.tsx — Whose documents are on the screen: a list of the companies when there are several, each with how its documents stand
 src/app/(staff)/documents/generate/_components/CompanySwitch.test.tsx — Tests that each company says the words and numbers of the overview, and that one company has no list
-src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under an overview of them all with the list of the companies in its line. The company on the screen is read first
+src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 3: every document of the batch before it is made, one at a time in the live editor, under an overview of them all, which leads from one to another and has the list of the companies in its line. The company on the screen is read first
 src/app/(staff)/documents/generate/_components/FillStep.test.tsx — Test: a document whose section is missing is not Complete
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
@@ -2129,7 +2129,8 @@ src/app/(staff)/documents/generate/_components/SetupAgreementCard.tsx — Which 
 src/app/(staff)/documents/generate/_components/SetupAgreementCard.test.tsx — Tests that agreements to choose from have their whole names, and what is said and offered where there is none
 src/app/(staff)/documents/generate/_components/MissingAgreement.tsx — In the place of a document whose company has no service agreement: what is missing, and the way to start one
 src/app/(staff)/documents/generate/_components/AskWhoMayStart.tsx — Who can start an agreement, for somebody who may not
-src/app/(staff)/documents/generate/_components/BatchOverview.tsx — The overview at the top of step 3: a table, or a list where it is narrow, of every company and document with its state in a word and a press to its first open place; one line with the counts and the choice of the company when folded, one stop of Tab when big
+src/app/(staff)/documents/generate/_components/BatchOverview.test.tsx — The way from one document to another is always there, without tabs
+src/app/(staff)/documents/generate/_components/BatchOverview.tsx — The overview at the top of step 3: a table, or a list where it is narrow, of every company and document with its state in a word and a press to its first open place; of several companies the one on the screen alone when folded, one stop of Tab when big
 src/app/(staff)/documents/generate/_components/OverviewCell.tsx — One document in that overview: its state, and the press that goes to it
 src/app/(staff)/documents/generate/_components/StateMark.tsx — How a document stands, in a word and a colour
 src/app/(staff)/documents/generate/_components/CompanyChecks.tsx — Beside the choice of companies: which document cannot be made for which company and why; missing service agreements in one sentence, with a press for each company
@@ -2265,7 +2266,7 @@ src/app/(staff)/documents/generate/_lib/is-said-in.ts — Whether some words sta
 src/app/(staff)/documents/generate/_lib/use-said-in-page.ts — The same, kept up to date while the page changes
 src/app/(staff)/documents/generate/_lib/next-cell.ts — Where an arrow key leads in the overview of a batch
 src/app/(staff)/documents/generate/_lib/next-cell.test.ts — Tests for nextCell
-src/app/(staff)/documents/generate/_lib/use-overview-open.ts — Whether the overview of a batch is open: as it was left last, else where the paper has its room under it, until somebody goes to a document from it
+src/app/(staff)/documents/generate/_lib/use-overview-open.ts — Whether the overview of a batch shows all it has: as it was left last, else always for one company, and for several where the paper has its room under it, until somebody goes to a document from it
 src/app/(staff)/documents/generate/_lib/use-latest.ts — State whose newest value can be read at any moment (latest), also between two renders: an answer typed while a reply of the server comes in must not be lost
 src/app/(staff)/documents/generate/_lib/use-setup-documents.ts — The documents of a batch before they are made
 src/app/(staff)/documents/generate/_lib/use-setup-reader.ts — How the page of a document that is not made yet asks the server about one person or fee. A pick is remembered with the values it gave, so that Undo goes back to the person and not only to their name
@@ -4070,9 +4071,11 @@ src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one qu
 src/app/(staff)/documents/_live/_components/AgreementDateNote.tsx — Beside a typed effective date the agreement does not have: only in this document, with the press that puts it there too
 src/app/(staff)/documents/_live/_components/LiveAnswer.test.tsx — Test: an effective date nobody answered shows what the agreement says, and one typed here that it stands in this document alone
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
+src/app/(staff)/documents/_live/_components/ColourLegend.tsx — What the colours in the text of a document mean, in the line above the text or at the end of the toolbar
 src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the short toolbar at the left, its people, sections and questions at the right; on a phone one of the two
 src/app/(staff)/documents/_live/_components/LiveDetails.tsx — The values Oakportal read from its records, folded away because most are right. It starts open while one of them is missing or wrong, and folded says what is wrong
-src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards of people a repeated section prints for: a switch for each, and Add person
+src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards of people a repeated section prints for, one for each list
+src/app/(staff)/documents/_live/_components/PeopleList.tsx — One list of people: a switch for each and Add person, in a card or under its section
 src/app/(staff)/documents/_live/_components/PeopleRows.tsx — The people of one card, in the order they print: switch, drag, Move up and down, post, and the details of whoever was added
 src/app/(staff)/documents/_live/_components/LiveQuestions.tsx — The questions the sections in the document need, each with where its answer came from and where it is used
 src/app/(staff)/documents/_live/_components/SamePerson.tsx — Asks whether another name for a listed person is a corrected spelling or somebody else
@@ -4094,6 +4097,10 @@ src/app/(staff)/documents/_live/_lib/live-answer-now.test.ts — Tests which lis
 src/app/(staff)/documents/_live/_lib/live-answer-now.ts — The answer a person or fee question shows for the value the document has
 src/app/(staff)/documents/_live/_lib/live-people-lists.test.ts — Tests the rows, order, notes and titles of the people cards
 src/app/(staff)/documents/_live/_lib/live-people-lists.ts — The lists of people a live document prints, each with whoever is in it and whoever could be
+src/app/(staff)/documents/_live/_lib/people-count-text.test.ts — Tests how many of the people are said to sign
+src/app/(staff)/documents/_live/_lib/people-count-text.ts — The quiet line of a section with its people under it: "1 of 2 sign"
+src/app/(staff)/documents/_live/_lib/people-in-sections.test.ts — A list stands under the one section that prints it, and under none of several
+src/app/(staff)/documents/_live/_lib/people-in-sections.ts — The lists of people that one row of the sections prints alone, by that row
 src/app/(staff)/documents/_live/_lib/live-people-names.ts — The names of everybody in a document's lists of people
 src/app/(staff)/documents/_live/_lib/moved-sections-text.ts — Which sections a changed value switched: "“Nominee director” is now on, by its rule."
 src/app/(staff)/documents/_live/_lib/open-questions.ts — The questions the page counts a blank for, so that boxes, page and counts always say the same

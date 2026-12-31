@@ -27,12 +27,14 @@ export interface SectionRowProps {
   /** Its own entries of the menu, before and after Move up and Move down. */
   menuBefore?: (close: () => void) => ReactNode;
   menuAfter?: (close: () => void) => ReactNode;
+  /** What always stands under it. */
+  below?: ReactNode;
   /** What stands under a chosen row. */
   under?: ReactNode;
 }
 
 // One row of the list of sections: its handle, its switch (or a lock), its name with its number, and its menu.
-export function SectionRow({ row, chosen, hot, switchWords = "", canEdit, first, last, dragged, drop, onHandle, onChoose, onHot, onSwitch, onStep, menuBefore, menuAfter, under }: SectionRowProps) {
+export function SectionRow({ row, chosen, hot, switchWords = "", canEdit, first, last, dragged, drop, onHandle, onChoose, onHot, onSwitch, onStep, menuBefore, menuAfter, below, under }: SectionRowProps) {
   return (
     <div className={cx("secs-item", chosen && "on", !chosen && hot && "hot", !row.on && "is-off", dragged && "drag", drop && "drop-" + drop)} onPointerEnter={() => onHot(true)} onPointerLeave={() => onHot(false)}>
       <div className="secs-row">
@@ -66,6 +68,7 @@ export function SectionRow({ row, chosen, hot, switchWords = "", canEdit, first,
           </MoreMenu>
         ) : null}
       </div>
+      {below ? <div className="secs-below">{below}</div> : null}
       {chosen && under ? <div className="secs-under">{under}</div> : null}
     </div>
   );

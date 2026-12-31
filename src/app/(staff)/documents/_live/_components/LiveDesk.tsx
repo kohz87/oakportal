@@ -35,6 +35,8 @@ import { chosenField } from "../_lib/chosen-field";
 import { countFieldPlaces } from "../_lib/count-field-places";
 import type { AddSections, DeskAsks } from "../_lib/desk-types";
 import { focusFirst } from "../_lib/focus-first";
+import { livePeopleLists, type LivePeopleList } from "../_lib/live-people-lists";
+import { peopleInSections } from "../_lib/people-in-sections";
 import { keepBoxClear } from "../_lib/keep-box-clear";
 import { openQuestions } from "../_lib/open-questions";
 import { scrollToPlace } from "../_lib/scroll-to-place";
@@ -43,13 +45,17 @@ import type { LiveDeskState } from "../_lib/use-live-desk";
 import { useSideInSight } from "../_lib/use-side-in-sight";
 import { withCodeProblems } from "../_lib/with-code-problems";
 import { BlankStepper } from "./BlankStepper";
+import { ColourLegend } from "./ColourLegend";
 import { FieldPopover } from "./FieldPopover";
 import { LiveDetails } from "./LiveDetails";
 import { LivePeople } from "./LivePeople";
 import { LiveQuestions } from "./LiveQuestions";
+import { PeopleList } from "./PeopleList";
 import { SectionsCard } from "./SectionsCard";
 
 export interface LiveDeskProps {
+  /** The name of the document. With it the page is one card with the name, how it stands and the toolbar as its head, and people stand under their section. */
+  title?: string;
   desk: LiveDeskState;
   asks: DeskAsks;
   made: LiveDocument | null;
@@ -90,7 +96,7 @@ const NO_MORE: readonly unknown[] = [];
 
 // The screen of a live document: its page with the formatting bar at the left, its people, sections and questions at the right, in that order. The whole scrolls as one page; on a phone one of the two shows at a time, with
 // a switch above them. Escape goes from a box to its place in the text, and a field in the text to its box.
-export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, above, extra, instead, needs, stopped, sought: wanted = null, nextDocument = null }: LiveDeskProps) {
+export function LiveDesk({ title, desk, asks: given, made, paper, lists, everyone = null, onAdd, resolutionsInText = false, record = NOTHING, underList, underPerson, above, extra, instead, needs, stopped, sought: wanted = null, nextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
   const { editor, doc, live, popAt, setPopAt, change } = desk;
   const { state } = live;
@@ -225,35 +231,43 @@ export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = nul
   const asked = resolutionsInText ? shown.questions.filter(({ key }) => key !== RESOLUTIONS_TEXT_KEY) : shown.questions;
   const missing = shown.details.filter(({ key }) => state.fields[key]!.value.trim() === "").length;
   const places = popAttrs ? countFieldPlaces(live, popAttrs) : 0;
+  const stepper = <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} toCheck={shown.toCheck} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} nextDocument={nextDocument} typed={instead === undefined} legend={!title} onNext={nextBlank} />;
+  const peopleLists = livePeopleLists(state, lists, everyone, shown.signs).filter(({ repeat }) => !(resolutionsInText && repeat === "resolutions"));
+  const inSections = title && !instead ? peopleInSections(live, peopleLists) : undefined;
+  const people = {
+    state,
+    offered: lists,
+    everyone,
+    unreached: shown.unreached,
+    busy: desk.picking,
+    onPerson: (...picked: Parameters<typeof desk.setPerson>) => void desk.setPerson(...picked),
+    onOrder: desk.arrange,
+    onAdded: (party: Party) => void (party.sources.includes("contacts") && asks.onFound?.(party)),
+    onDetail: (list: string, key: string, name: string, value: string) => void change({ [name]: typedValue(value) }, { list, key }),
+    asked: underPerson,
+    under: underList,
+  };
   return (
     <div className="live-two" data-paper={paper.pageSize} data-view={view}>
       <div className="live-view">
         <SegmentedControl label="Show" compact items={[{ value: "paper", label: "Paper" }, { value: "side", label: "People and sections" }]} value={view} onChange={(next) => setView(next as typeof view)} />
       </div>
       <div className="live-page">
-        {instead ?? <DocumentToolbar editor={editor} page={page ?? DEFAULT_LETTER} />}
-        <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} toCheck={shown.toCheck} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} nextDocument={nextDocument} typed={instead === undefined} onNext={nextBlank} />
+        {title ? (
+          <div className="live-head">
+            <h2>{title}</h2>
+            {stepper}
+          </div>
+        ) : null}
+        {instead ?? <DocumentToolbar editor={editor} page={page ?? DEFAULT_LETTER} end={title ? <ColourLegend typed /> : null} />}
+        {title ? null : stepper}
         <div className="live-pane" hidden={instead !== undefined}>
           <SheetPaper className="live-paper" editor={editor} paper={paper} letter={page} margins={ownMarginsOf(live.doc)} copy={async (follows) => (await import("@/components/editor/sheets/print-live")).printLive(editor!.state.doc, follows)} follows={NO_MORE} />
         </div>
       </div>
       <div className="live-side" ref={side} role="region" aria-label="People, sections and questions of this document" onKeyDown={onKey}>
         {above}
-        <LivePeople
-          state={state}
-          withoutResolutions={resolutionsInText}
-          offered={lists}
-          everyone={everyone}
-          signs={shown.signs}
-          unreached={shown.unreached}
-          busy={desk.picking}
-          onPerson={(...picked) => void desk.setPerson(...picked)}
-          onOrder={desk.arrange}
-          onAdded={(party) => party.sources.includes("contacts") && asks.onFound?.(party)}
-          onDetail={(list, key, name, value) => void change({ [name]: typedValue(value) }, { list, key })}
-          asked={underPerson}
-          under={underList}
-        />
+        <LivePeople lists={inSections ? peopleLists.filter((one) => ![...inSections.values()].flat().includes(one)) : peopleLists} {...people} />
         {instead ? null : (
           <SectionsCard
             sections={sections}
@@ -268,6 +282,8 @@ export function LiveDesk({ desk, asks: given, made, paper, lists, everyone = nul
             }}
             onChosen={() => setSought((count) => count + 1)}
             need={shown.noResolution}
+            people={inSections}
+            drawPeople={(list: LivePeopleList) => <PeopleList of={list} inSection {...people} />}
           />
         )}
         {extra}

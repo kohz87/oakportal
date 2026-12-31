@@ -3,8 +3,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import type { DocumentTab } from "@/components/ui/document-tab-types";
-import { DocumentTabs } from "@/components/ui/DocumentTabs";
 import { batchStateOf } from "../_lib/batch-state-of";
 import { keepBoxClear } from "../../_live/_lib/keep-box-clear";
 import { companyStanding } from "../_lib/company-standing";
@@ -44,10 +42,9 @@ export interface FillStepProps {
   reason?: ReactNode;
 }
 
-const PANEL = "fill-panel";
 const LOW = 560;
 
-// Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under an overview of them all with the list of the companies in its line. The documents of the
+// Step 3: every document of the batch before it is made, one at a time in the live editor, under an overview of them all, which leads from one to another and has the list of the companies in its line. The documents of the
 // company on the screen are read first.
 export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, latest, change, documents, templateName, companyName, userId, busy, reason }: FillStepProps) {
   const known = documents.companies[at.companyId];
@@ -81,10 +78,6 @@ export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, late
     return () => clearTimeout(timer);
   }, [isRead, at.companyId, at.templateId, staysPut]);
   const stateOf = batchStateOf(state, documents, at);
-  const tabs = state.templateIds.map((id): DocumentTab => {
-    const { kind, word, count } = stateOf({ companyId: at.companyId, templateId: id });
-    return { id, name: templateName(id), note: word, state: kind === "done" ? "done" : kind === "reading" || kind === "new" ? "none" : "todo", ...(count > 0 ? { count } : {}) };
-  });
   return (
     <div className="fill-step" inert={busy}>
       <BatchOverview
@@ -114,8 +107,7 @@ export function FillStep({ at, onAt, sought, onGo, onStartAgreement, state, late
         ) : null}
         {company && one ? <SetupNotices at={at} company={company} state={state} change={change} documents={documents} nameOf={(of) => templateName(of.templateId) + " for " + companyName(of.companyId)} templateName={templateName} /> : null}
         <div className="fill-desk">
-          {tabs.length > 1 ? <DocumentTabs documents={tabs} current={at.templateId} panelId={PANEL} onSelect={(templateId) => onAt({ companyId: at.companyId, templateId })} /> : null}
-          <div id={PANEL} className="fill-panel" {...(tabs.length > 1 ? { role: "tabpanel", "aria-labelledby": "doc-tab-" + at.templateId } : {})}>
+          <div className="fill-panel">
             {company && one ? (
               <SetupDesk
                 key={at.companyId + "/" + at.templateId}

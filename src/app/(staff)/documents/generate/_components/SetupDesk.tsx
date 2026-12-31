@@ -151,6 +151,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
   const given: ResolutionList | null = one.resolutions && { subject: one.resolutions.subject, items: one.resolutions.items };
   return (
     <LiveDesk
+      title={nameOf(templateId)}
       desk={desk}
       asks={asks}
       made={one.word ? null : one.made}
@@ -169,7 +170,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       nextDocument={nextDocument}
       instead={
         one.word ? (
-          <Card title={nameOf(templateId)} subtitle="Made from a Word file">
+          <Card title="Made from a Word file">
             <p>Its text is not shown here yet. Answer its questions, and open the document in the editor after it is made to change the text.</p>
           </Card>
         ) : undefined
