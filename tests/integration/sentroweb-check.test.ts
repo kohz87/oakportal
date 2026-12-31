@@ -20,6 +20,13 @@ import { makeUser } from "./helpers/make-user";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { personCtx } from "./helpers/person-ctx";
 
+// Stands in for a database that fails while a paid result is saved.
+const { failSaving } = vi.hoisted(() => ({ failSaving: { on: false } }));
+vi.mock("@/server/screening/run/update-company-screening", async (load) => {
+  const real = await load<typeof import("@/server/screening/run/update-company-screening")>();
+  return { updateCompanyScreening: (...args: Parameters<typeof real.updateCompanyScreening>) => (failSaving.on ? Promise.reject(new Error("ZZ database is gone")) : real.updateCompanyScreening(...args)) };
+});
+
 const GRANTS: Parameters<typeof makeVaultUser>[1] = [
   ["contacts", "READ"], ["contacts", "UPDATE"], ["contacts", "DELETE"], ["companies", "READ"], ["vault", "READ"], ["connectors", "READ"], ["connectors", "CREATE"], ["connectors", "UPDATE"],
 ];
@@ -174,6 +181,17 @@ describe("a Sentroweb check", { timeout: 120_000 }, () => {
     await runScreeningQueue();
     expect(await runOf(late)).toMatchObject({ status: "FAILED", creditsUsed: 0 });
     expect(site.count("authenticate")).toBe(0);
+  });
+
+  it("a paid search whose result can't be saved is said to have no result, and its credit is counted", async () => {
+    await useSite();
+    const { runId } = await start(["company", people.Clear!]);
+    failSaving.on = true;
+    await runScreeningQueue().finally(() => (failSaving.on = false));
+    expect(site.count("search")).toBe(1);
+    expect(await runOf(runId)).toMatchObject({ status: "FAILED", creditsUsed: 1, checks: [{ status: "ERROR", errorCode: "UNEXPECTED_ERROR" }, { status: "NOT_RUN", submittedAt: null }] });
+    expect((await overview()).company.failure).toMatchObject({ isSearched: true });
+    expect(await db.document.count({ where: { companyId } })).toBe(0);
   });
 
   it("two workers never search the same names twice, and a worker that lost its run saves nothing", async () => {

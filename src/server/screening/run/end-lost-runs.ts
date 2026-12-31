@@ -15,10 +15,7 @@ export async function endLostRuns(ctx: Ctx): Promise<number> {
   });
   for (const { id } of lost) {
     const claimToken = randomUUID();
-    await db.$transaction(async (tx) => {
-      const { count } = await tx.screeningCheck.updateMany({ where: { runId: id, status: "NOT_RUN", submittedAt: { not: null } }, data: { status: "ERROR", errorCode: "INTERRUPTED", checkedAt: new Date() } });
-      await tx.screeningRun.update({ where: { id }, data: { status: "RUNNING", claimToken, creditsUsed: { increment: count } } });
-    });
+    await db.screeningRun.update({ where: { id }, data: { status: "RUNNING", claimToken } });
     await finishRun(ctx, { id, claimToken }, "INTERRUPTED");
   }
   return lost.length;
