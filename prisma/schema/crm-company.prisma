@@ -90,7 +90,7 @@ model Company {
   billingCoverageIssues      BillingCoverageIssue[]
   chartOfAccounts            ChartOfAccount[]
   chartOfAccountsMappings    ChartOfAccountsMapping[]
-  // links to screening runs come in Phase 1
+  screeningChecks            ScreeningCheck[]
   // audit history is looked up by resource and resourceId (no relation)
   documents                  Document[]
   documentTags               DocumentTag[]

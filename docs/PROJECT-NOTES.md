@@ -21,7 +21,7 @@ Product and data
 - Data comes from Oakcloud through its password-protected backup file (Setup > Backup > Import from Oakcloud), never by reading its database. Port 5433 (Oakcloud) is never touched; Oakportal uses 5434.
 
 Features deferred by decision (they show as disabled DeferredControl buttons where the mockup places them)
-- ACRA sync, MAS rate sync, mailbox ingestion, SharePoint filing and Sentroweb. Restore over live data, CSV export and DOCX download were deferred first and built on 27 and 28 Nov.
+- ACRA sync, MAS rate sync, mailbox ingestion and SharePoint filing. The Sentroweb check is built (31 Dec): an Admin runs it from the Screening tab. Restore over live data, CSV export and DOCX download were deferred first and built on 27 and 28 Nov.
 - The code behind these connectors is kept but not wired to a screen yet: src/lib/mail/queue-mail.ts and send-queued-mail.ts and src/server/billing/tiered/* (if still present). On 2026-12-07 the owner decided to remove the unwired SharePoint upload client, the exchange-rate conversion chain and MAS rate sync, and the company write services for charges, notes, former names, officer and shareholder edits and share capital (git history keeps them). The row actions on company pages are a recorded difference from the mockup. npm run check:reachable now fails on code that nothing reaches.
 
 Engineering rules

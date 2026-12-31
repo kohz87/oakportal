@@ -1,0 +1,140 @@
+[
+  {
+    "amlReportId": "132",
+    "monitorEnabled": true,
+    "name": "ZZ UX TEST Match Pte. Ltd.",
+    "country": "",
+    "searchEntity": true,
+    "searchIndividual": false,
+    "fuzzyValue": false,
+    "orderType": "ACURIS",
+    "legacy": false,
+    "fatfCountries": [],
+    "pepPersons": [],
+    "sipPersons": [],
+    "sieEntities": [
+      {
+        "uniqueID": "C0000001",
+        "businessName": "ZZ UX TEST Match Holdings",
+        "description": "ZZ trimmed note",
+        "source": "Regulatory Enforcement List, Current Sanctions",
+        "aliases": [
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 1",
+            "softDelete": null,
+            "id": 200
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 2",
+            "softDelete": null,
+            "id": 201
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 3",
+            "softDelete": null,
+            "id": 202
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 4",
+            "softDelete": null,
+            "id": 203
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 5",
+            "softDelete": null,
+            "id": 204
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 6",
+            "softDelete": null,
+            "id": 205
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 7",
+            "softDelete": null,
+            "id": 206
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 8",
+            "softDelete": null,
+            "id": 207
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "",
+            "middleName": "",
+            "surname": "",
+            "businessName": "ZZ UX TEST Match Alias 9",
+            "softDelete": null,
+            "id": 208
+          }
+        ],
+        "addresses": [
+          {
+            "townCity": "ZZ Sample City",
+            "country": "Malaysia",
+            "telephoneNumber": "+00 0000"
+          }
+        ],
+        "picture": "https://example.invalid/picture.jpg",
+        "notes": [
+          {
+            "sourceOfNotes": "x",
+            "notes": "ZZ trimmed note"
+          }
+        ],
+        "id": 49829
+      }
+    ]
+  }
+]

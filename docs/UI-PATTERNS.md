@@ -143,7 +143,7 @@ A value that is changed from a short list (the client stage and the relationship
 
 ## Deferred features
 
-DECISIONS.md still defers ACRA sync, MAS sync, mailbox ingestion and Sentroweb (SharePoint folders and filing are built: the folder card's Link a folder button says why it is off) (overwrite restore, CSV export and DOCX were built on 27 and 28 Nov). The mockup shows their controls, so keep them where the mockup puts them, disabled, with the note as its tooltip. Use DeferredControl (src/components/ui/DeferredControl.tsx):
+DECISIONS.md still defers ACRA sync, MAS sync and mailbox ingestion (the Sentroweb check is built: Run check on the Screening tab) (SharePoint folders and filing are built: the folder card's Link a folder button says why it is off) (overwrite restore, CSV export and DOCX were built on 27 and 28 Nov). The mockup shows their controls, so keep them where the mockup puts them, disabled, with the note as its tooltip. Use DeferredControl (src/components/ui/DeferredControl.tsx):
 
     <DeferredControl label="Export CSV" icon="docs" />                   // note: "Comes after launch"
     <DeferredControl label="Sync from MAS" connector="MAS" size="sm" />  // note: "Needs the MAS connector"

@@ -1191,6 +1191,34 @@ tests/lint/function-child-in-client.ts — Rule: a file that gives a component a
 tests/lint/function-child-in-client.test.ts — Tests that rule on examples and on all source (the envelope page once failed to open)
 
 ## tests/helpers
+tests/helpers/fake-sentroweb/start-fake-sentroweb.ts — A Sentroweb of our own, made of recorded pages
+tests/helpers/fake-sentroweb/fake-sentroweb-types.ts — Its options and what it writes down
+tests/helpers/fake-sentroweb/fake-defaults.ts — The options of a site where all goes well
+tests/helpers/fake-sentroweb/fake-account.ts — Its made-up sign-in
+tests/helpers/fake-sentroweb/search-page.ts — Its page with the search form
+tests/helpers/fake-sentroweb/read-sent.ts — What a page sent it
+tests/helpers/fake-sentroweb/fixture-text.ts — A recorded page or answer
+tests/helpers/fake-sentroweb/fixture-titles.ts — The headings of a recorded result
+tests/helpers/fake-sentroweb/set-up-sentroweb-tests.ts — What both browser tests share, with the cleaning up
+tests/helpers/fake-sentroweb/test-searches.ts — The made-up searches of the browser tests
+tests/helpers/fake-sentroweb/fixtures/confirm-modal.html — The box that asks to confirm the credits
+tests/helpers/fake-sentroweb/fixtures/export-modal.html — The box to export the report
+tests/helpers/fake-sentroweb/fixtures/login-form.html — The sign-in form
+tests/helpers/fake-sentroweb/fixtures/login-page.html — The sign-in page
+tests/helpers/fake-sentroweb/fixtures/result-entity-clear.html — The result of an entity without hits
+tests/helpers/fake-sentroweb/fixtures/result-entity-match.html — The result of an entity with a hit
+tests/helpers/fake-sentroweb/fixtures/result-individual-clear.html — The result of a person without hits
+tests/helpers/fake-sentroweb/fixtures/result-individual-match.html — The result of a person with hits
+tests/helpers/fake-sentroweb/fixtures/search-entity-clear.json — The answer for an entity without hits
+tests/helpers/fake-sentroweb/fixtures/search-entity-match.json — The answer for an entity with a hit
+tests/helpers/fake-sentroweb/fixtures/search-individual-clear-with-country.json — The answer for a person with a country, without hits
+tests/helpers/fake-sentroweb/fixtures/search-individual-clear.json — The answer for a person without hits
+tests/helpers/fake-sentroweb/fixtures/search-individual-match.json — The answer for a person with hits
+tests/helpers/fake-sentroweb/fixtures/search-page.html — The page with the search form
+tests/run-check-browser.test.ts — The Run check dialog in Chrome: ticks, credits, what is sent, and a phone
+tests/sentroweb-client-browser.test.ts — The Sentroweb check in Chrome against a fake site: searches, details, broken forms, signing in
+tests/sentroweb-credits-browser.test.ts — The same: credits, a failed press on SEARCH, after sending, privacy
+tests/integration/sentroweb-check.test.ts — A whole check with a fake site: results, reports, Admin only, one decision, nothing searched twice, merge
 tests/helpers/fake-control.ts — A made-up form control of the public form, for testing the check that marks every wrong question
 tests/helpers/fake-form.ts — A made-up form of fake rows for the same check
 tests/helpers/fake-row.ts — A made-up question row built from fake controls

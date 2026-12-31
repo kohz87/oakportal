@@ -20,6 +20,8 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/companies/[id]/_components/CheckGroup.tsx": 1,
   "src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx": 2,
   "src/app/(staff)/companies/_components/CompanyTable.tsx": 1,
+  // Whom to check, and in the same list whether to find similar spellings too (the mock-up the owner agreed to).
+  "src/app/(staff)/_shared/screening/RunCheckButton.tsx": 2,
   "src/app/(staff)/documents/forms/[id]/_components/FormResponsesTable.tsx": 1,
   "src/app/(staff)/documents/forms/[id]/_components/settings/ResponseColumnsCard.tsx": 1,
   // The questions that name a response: a list pick.
