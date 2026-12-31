@@ -37,7 +37,7 @@ const OLD_CODE = `
   import { ToastProvider } from "@/components/ui/Toast";
   import { DocumentFontsProvider } from "@/components/editor/DocumentFontsProvider";
   import { DocumentEditor } from "@/app/(staff)/documents/generated/[id]/_components/DocumentEditor";
-  window.openScreen = (props) => createRoot(document.getElementById("app")).render(<AppRouterContext.Provider value={{ push() {}, refresh() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times"]}><DocumentEditor documentId="zz" revision={1} {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
+  window.openScreen = (props) => createRoot(document.getElementById("app")).render(<AppRouterContext.Provider value={{ push() {}, refresh() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times"]}><DocumentEditor title="ZZ UX TEST Letter" documentId="zz" revision={1} {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
 `;
 
 // The sheets of the other editors against the PDF of the same text, in a real Chrome: skipped when Chrome is not installed. No server and no network.

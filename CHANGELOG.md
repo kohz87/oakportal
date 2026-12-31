@@ -38,6 +38,7 @@
 - The settings of a numbered section say that its name is printed as its heading.
 - Add section asks for whom a section prints: once, or for each director, shareholder, signer of an agreement and so on, also for a numbered resolution. Signatures can be for the signers or representatives of an agreement. The settings of a section show it at once, no longer under More.
 - Step 3 of Generate documents is calmer: the card "All documents" is light blue and is the way from one document to another, so the tabs under it are gone, and the document is one card with its name, what is still to fill in and the toolbar.
+- The editor of a made draft has the same look, also for older drafts without live fields.
 - Who signs is switched in the Sections card, under the section they sign in: "1 of 2 sign". A list of people that several sections print keeps its own card.
 - "Preview PDF" of a template prints what is on your screen, also what is not published yet.
 - A field pasted as {{company.name}} becomes the field, never a web link. A link you put on a field stays. Braces that name no field are listed beside what is still needed in a document.

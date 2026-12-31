@@ -1,6 +1,5 @@
 import { Button, Pill } from "@/components/ui";
 import { countNoun } from "@/lib/labels/count-noun";
-import { ColourLegend } from "./ColourLegend";
 
 export interface BlankStepperProps {
   blanks: number;
@@ -16,15 +15,11 @@ export interface BlankStepperProps {
   deadRefs: number;
   /** Another document that still needs something, by name: the way there once this one has no blank left. */
   nextDocument?: { name: string; onGo: () => void } | null;
-  /** The text is on the page and can be typed in. */
-  typed?: boolean;
-  /** Says here what the colours mean; false where the toolbar does. */
-  legend?: boolean;
   onNext: () => void;
 }
 
-// The line above the text: how many blanks are left, what else is needed, and a way to walk through them, or on to the next document, what is left blank and prints nothing, and what the colours mean.
-export function BlankStepper({ blanks, needs = [], toCheck = [], stopped = false, leftBlank, deadRefs, nextDocument = null, typed = true, legend = true, onNext }: BlankStepperProps) {
+// How a document stands, in the head of its page: how many blanks are left, what else is needed, and a way to walk through them, or on to the next document, and what is left blank and prints nothing.
+export function BlankStepper({ blanks, needs = [], toCheck = [], stopped = false, leftBlank, deadRefs, nextDocument = null, onNext }: BlankStepperProps) {
   const isOpen = stopped || needs.length > 0 || deadRefs > 0;
   return (
     <div className="live-strip">
@@ -44,7 +39,6 @@ export function BlankStepper({ blanks, needs = [], toCheck = [], stopped = false
       {toCheck.map((line) => <span key={line}>{line}</span>)}
       {leftBlank ? <span>{"Left blank: " + leftBlank}</span> : null}
       {deadRefs > 0 ? <span className="live-warn">{countNoun(deadRefs, "reference") + " to a section that is off"}</span> : null}
-      {legend ? <ColourLegend typed={typed} /> : null}
     </div>
   );
 }

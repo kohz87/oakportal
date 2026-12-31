@@ -405,6 +405,7 @@ tests/library-in-text-browser.test.ts — Tests in Chrome: a section of the libr
 tests/field-keys-browser.test.ts — Tests in Chrome: the arrow keys, an input method and typing beside a field of a template
 tests/switched-off-buttons-browser.test.ts — Test in Chrome: no kind of button changes under the mouse while it is switched off
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
+tests/made-editor-look-browser.test.ts — The editor of a made draft in Chrome: one card under the tabs of its batch at every width, clear of the switch on a narrow screen, and signers switched under their section
 tests/generate-look-browser.test.ts — Step 3 of Generate documents in Chrome: one card for the document, signers switched under their section, and the overview as the way to another document
 tests/envelope-dialog-browser.test.ts — The dialog before an envelope is made, in Chrome: ticks, what is sent, retries, and four window sizes
 tests/envelope-names-browser.test.ts — The envelopes card of a document in Chrome: whole names, clear of the pill

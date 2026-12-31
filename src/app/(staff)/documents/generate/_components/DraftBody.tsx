@@ -21,7 +21,7 @@ export async function DraftBody({ ctx, doc }: { ctx: Ctx; doc: Awaited<ReturnTyp
     return (
       <>
         {stops}
-        <LiveEditor key={doc.id} documentId={doc.id} companyId={doc.companyId} revision={doc.revision} live={doc.live} mended={doc.mended} dateNotice={doc.dateNotice} stops={doc.stops} userId={ctx.userId} {...beside} />
+        <LiveEditor key={doc.id} documentId={doc.id} title={doc.title} companyId={doc.companyId} revision={doc.revision} live={doc.live} mended={doc.mended} dateNotice={doc.dateNotice} stops={doc.stops} userId={ctx.userId} {...beside} />
       </>
     );
   }
@@ -47,7 +47,7 @@ export async function DraftBody({ ctx, doc }: { ctx: Ctx; doc: Awaited<ReturnTyp
   return (
     <>
       {stops}
-      <DocumentEditor key={doc.id} documentId={doc.id} revision={doc.revision} initialHtml={doc.html} letter={doc.letter} margins={doc.margins} paper={await loadDocumentPaper(ctx, doc)} plainFont={doc.plainFont} follows={doc.follows} />
+      <DocumentEditor key={doc.id} documentId={doc.id} title={doc.title} revision={doc.revision} initialHtml={doc.html} letter={doc.letter} margins={doc.margins} paper={await loadDocumentPaper(ctx, doc)} plainFont={doc.plainFont} follows={doc.follows} />
     </>
   );
 }

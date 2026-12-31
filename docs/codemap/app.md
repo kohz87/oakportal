@@ -4064,14 +4064,14 @@ src/app/(staff)/documents/generated/[id]/history/actions/restore-document-versio
 
 ## src/app/(staff)/documents/_live/_components
 src/app/(staff)/documents/_live/_components/BlankStepper.test.tsx — What is left blank is told beside the blanks and counts as none
-src/app/(staff)/documents/_live/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them or on to the next document by name, what is left blank and prints nothing, and what the colours mean
+src/app/(staff)/documents/_live/_components/BlankStepper.tsx — How a document stands, in the head of its page: how many blanks are left and a way to walk through them or on to the next document by name, and what is left blank and prints nothing
 src/app/(staff)/documents/_live/_components/FieldPopover.tsx — What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only here as the person's own words
 src/app/(staff)/documents/_live/_components/PersonDateBox.tsx — A date, a number or an amount of a listed person, in the box of its kind
 src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
 src/app/(staff)/documents/_live/_components/AgreementDateNote.tsx — Beside a typed effective date the agreement does not have: only in this document, with the press that puts it there too
 src/app/(staff)/documents/_live/_components/LiveAnswer.test.tsx — Test: an effective date nobody answered shows what the agreement says, and one typed here that it stands in this document alone
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
-src/app/(staff)/documents/_live/_components/ColourLegend.tsx — What the colours in the text of a document mean, in the line above the text or at the end of the toolbar
+src/app/(staff)/documents/_live/_components/ColourLegend.tsx — What the colours in the text of a document mean, at the end of the toolbar
 src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the short toolbar at the left, its people, sections and questions at the right; on a phone one of the two
 src/app/(staff)/documents/_live/_components/LiveDetails.tsx — The values Oakportal read from its records, folded away because most are right. It starts open while one of them is missing or wrong, and folded says what is wrong
 src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards of people a repeated section prints for, one for each list

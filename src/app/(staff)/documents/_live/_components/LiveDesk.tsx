@@ -54,8 +54,8 @@ import { PeopleList } from "./PeopleList";
 import { SectionsCard } from "./SectionsCard";
 
 export interface LiveDeskProps {
-  /** The name of the document. With it the page is one card with the name, how it stands and the toolbar as its head, and people stand under their section. */
-  title?: string;
+  /** The name of the document, in the head of its page. */
+  title: string;
   desk: LiveDeskState;
   asks: DeskAsks;
   made: LiveDocument | null;
@@ -231,9 +231,8 @@ export function LiveDesk({ title, desk, asks: given, made, paper, lists, everyon
   const asked = resolutionsInText ? shown.questions.filter(({ key }) => key !== RESOLUTIONS_TEXT_KEY) : shown.questions;
   const missing = shown.details.filter(({ key }) => state.fields[key]!.value.trim() === "").length;
   const places = popAttrs ? countFieldPlaces(live, popAttrs) : 0;
-  const stepper = <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} toCheck={shown.toCheck} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} nextDocument={nextDocument} typed={instead === undefined} legend={!title} onNext={nextBlank} />;
   const peopleLists = livePeopleLists(state, lists, everyone, shown.signs).filter(({ repeat }) => !(resolutionsInText && repeat === "resolutions"));
-  const inSections = title && !instead ? peopleInSections(live, peopleLists) : undefined;
+  const inSections = !instead ? peopleInSections(live, peopleLists) : undefined;
   const people = {
     state,
     offered: lists,
@@ -253,14 +252,11 @@ export function LiveDesk({ title, desk, asks: given, made, paper, lists, everyon
         <SegmentedControl label="Show" compact items={[{ value: "paper", label: "Paper" }, { value: "side", label: "People and sections" }]} value={view} onChange={(next) => setView(next as typeof view)} />
       </div>
       <div className="live-page">
-        {title ? (
-          <div className="live-head">
-            <h2>{title}</h2>
-            {stepper}
-          </div>
-        ) : null}
-        {instead ?? <DocumentToolbar editor={editor} page={page ?? DEFAULT_LETTER} end={title ? <ColourLegend typed /> : null} />}
-        {title ? null : stepper}
+        <div className="live-head">
+          <h2>{title}</h2>
+          <BlankStepper blanks={shown.blanks} needs={(needs ?? shown.needs).filter((need) => need !== shown.noResolution)} toCheck={shown.toCheck} stopped={stopped || shown.noResolution !== null} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} nextDocument={nextDocument} onNext={nextBlank} />
+        </div>
+        {instead ?? <DocumentToolbar editor={editor} page={page ?? DEFAULT_LETTER} end={<ColourLegend />} />}
         <div className="live-pane" hidden={instead !== undefined}>
           <SheetPaper className="live-paper" editor={editor} paper={paper} letter={page} margins={ownMarginsOf(live.doc)} copy={async (follows) => (await import("@/components/editor/sheets/print-live")).printLive(editor!.state.doc, follows)} follows={NO_MORE} />
         </div>
