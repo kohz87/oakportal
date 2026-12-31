@@ -90,6 +90,10 @@
 - At 200% zoom the bar of an envelope sits at the foot in one row, and no count covers a name in the foot menu.
 - Long company and envelope names wrap instead of being cut.
 
+### Companies
+
+- The names of officers and shareholders on a company's Profile open their contact. Somebody without a contact stays plain text.
+
 ### Earlier changes
 
 - Generate documents has three steps: Documents, Companies, and Fill in and edit. What you picked stands beside the list under "Selected", in order, with × to take it out. Each template and company is one line. The company in the top bar starts picked.

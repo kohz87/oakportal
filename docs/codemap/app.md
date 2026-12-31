@@ -748,6 +748,8 @@ src/app/(staff)/companies/[id]/_components/IdentityCard.tsx — Card with UEN, e
 src/app/(staff)/companies/[id]/_components/KindFilterChips.tsx — Filter chips for the audit history kinds
 src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card: the Link contact button (dialog).
 src/app/(staff)/companies/[id]/_components/LinkContactForm.tsx — Form to search and link a contact to the company
+src/app/(staff)/companies/[id]/_components/PersonNameLink.tsx — The name of an officer or shareholder, which opens their contact where there is one to open
+src/app/(staff)/companies/[id]/_components/PersonNameLink.test.tsx — Tests that names lead to the contact in both cards, and stay plain text without one
 src/app/(staff)/companies/[id]/_components/OfficersCard.tsx — Card listing officers
 src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Overview figures; the first tile is the next filing, or the overdue one in red, with the short filing label and period. Open tasks opens the Tasks tab; Open envelopes counts those out for signing, with the completed count under it.
 src/app/(staff)/companies/[id]/_components/OverviewStats.test.tsx — Tests the overdue filing tile, the Open envelope label and counts, the Tasks tab link and the open billing total
