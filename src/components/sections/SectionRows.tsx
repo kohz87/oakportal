@@ -22,6 +22,8 @@ export interface SectionRowsProps {
   onAdd?: (index: number) => void;
   menuBefore?: (row: SectionRowData, close: () => void) => ReactNode;
   menuAfter?: (row: SectionRowData, close: () => void) => ReactNode;
+  /** What always stands under a row, and what does while it is chosen. */
+  below?: (row: SectionRowData) => ReactNode;
   under?: (row: SectionRowData) => ReactNode;
   /** Said to a screen reader after a change that is not made in the list itself, such as an undo. */
   said?: string;
@@ -29,7 +31,7 @@ export interface SectionRowsProps {
 
 // The sections of a template or of a document in the order they print. Each can be chosen, switched, moved (by its handle, the arrow keys on it, or its menu) and has more in its menu; a "+" between
 // two adds there. It holds no sections itself: whoever draws it keeps them.
-export function SectionRows({ rows, chosen, hot, canEdit, switchWords, onChoose, onHot, onSwitch, onMove, onAdd, menuBefore, menuAfter, under, said = "" }: SectionRowsProps) {
+export function SectionRows({ rows, chosen, hot, canEdit, switchWords, onChoose, onHot, onSwitch, onMove, onAdd, menuBefore, menuAfter, below, under, said = "" }: SectionRowsProps) {
   const list = useRef<HTMLOListElement>(null);
   const [news, setNews] = useState({ words: "", said });
   const move = (from: number, index: number) => {
@@ -88,6 +90,7 @@ export function SectionRows({ rows, chosen, hot, canEdit, switchWords, onChoose,
                 }}
                 menuBefore={menuBefore && ((close) => menuBefore(row, close))}
                 menuAfter={menuAfter && ((close) => menuAfter(row, close))}
+                below={below?.(row)}
                 under={under?.(row)}
               />
               {canEdit && onAdd && at < rows.length - 1 ? (

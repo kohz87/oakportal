@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AddSectionDialog } from "@/components/sections/AddSectionDialog";
 import type { LibraryPick } from "@/components/sections/LibraryPicks";
 import { SectionRows } from "@/components/sections/SectionRows";
@@ -14,6 +14,8 @@ import type { AddedSection } from "@/lib/templates/sections/document-sections-sc
 import { newAddedId } from "@/lib/templates/sections/new-added-id";
 import { loadSectionPicksAction } from "../actions/load-section-picks-action";
 import type { AddSections } from "../_lib/desk-types";
+import type { LivePeopleList } from "../_lib/live-people-lists";
+import { peopleCountText } from "../_lib/people-count-text";
 import type { DeskSections } from "../_lib/use-desk-sections";
 
 export interface SectionsCardProps {
@@ -29,13 +31,21 @@ export interface SectionsCardProps {
   onChosen: () => void;
   /** What its sections still need, in words. */
   need: string | null;
+  /** The lists of people that stand under their section, by the id of its row, and how one is drawn. */
+  people?: ReadonlyMap<string, readonly LivePeopleList[]>;
+  drawPeople?: (list: LivePeopleList) => ReactNode;
 }
 
+const NO_PEOPLE: ReadonlyMap<string, readonly LivePeopleList[]> = new Map();
+
 // The sections of one document in the order they print, with everything that can be done with one. All of it is for this document alone.
-export function SectionsCard({ sections, live, canEdit, onAdd, onWords, onChosen, need }: SectionsCardProps) {
+export function SectionsCard({ sections, live, canEdit, onAdd, onWords, onChosen, need, people = NO_PEOPLE, drawPeople }: SectionsCardProps) {
   const { toast } = useToast();
   const [adding, setAdding] = useState<{ index: number; picks: readonly LibraryPick[] } | null>(null);
-  const { rows } = sections;
+  const rows = sections.rows.map((row) => {
+    const [list, ...others] = people.get(row.id) ?? [];
+    return list && others.length === 0 ? { ...row, about: peopleCountText(list, row.about) } : row;
+  });
   const open = async (index: number) => {
     const read = await loadSectionPicksAction().catch(() => null);
     if (!read?.ok) toast((read?.error ?? "Oakportal could not be reached.") + " You can still write your own section.", { key: "live-document" });
@@ -67,6 +77,15 @@ export function SectionsCard({ sections, live, canEdit, onAdd, onWords, onChosen
         onSwitch={sections.switchSection}
         onMove={sections.move}
         onAdd={(index) => void open(index)}
+        below={({ id }) => {
+          const lists = people.get(id);
+          return lists?.map((one) => (
+            <div key={one.list} role="group" aria-label={one.title}>
+              {lists.length > 1 ? <h3>{one.title}</h3> : null}
+              {drawPeople?.(one)}
+            </div>
+          ));
+        }}
         menuAfter={({ id, name, on }, close) => {
           const entry = (words: string, run: () => void, className?: string) => (
             <button

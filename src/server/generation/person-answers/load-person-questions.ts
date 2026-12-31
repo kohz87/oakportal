@@ -10,6 +10,7 @@ import { loadCompanyParties } from "../people/load-company-parties";
 import { MAX_BATCH_ITEMS } from "../schemas";
 import { loadTemplatePersonFields, type PeopleTemplate } from "./load-template-person-fields";
 import type { PersonQuestionSection } from "./person-question-types";
+import { withFields } from "./with-fields";
 
 // What the Generate wizard asks about people: every list and single picker in the chosen templates, its questions, and who can be
 // picked in each chosen company. A single picker with no one to offer (and no contact search) is left out
@@ -25,12 +26,16 @@ export async function loadPersonQuestions(ctx: Ctx, input: { templateIds: readon
       const rule = partyRule(tag);
       if (!rule) continue;
       const section = sections.get(tag) ?? { section: tag, label: list.labels[tag] ?? SINGLE_PICKER_LABELS[tag] ?? personSectionLabel(tag), rule, fields: [], companies: [], usedBy: [] };
-      for (const field of list.fields[tag] ?? []) if (!section.fields.some((known) => known.key === field.key)) section.fields.push(field);
+      const asked = list.fields[tag] ?? [];
+      section.fields = withFields(section.fields, asked);
       const used = list.sectionsOf[tag] ?? null;
       const known = section.usedBy.findIndex((use) => use.templateId === list.id);
-      if (known < 0) section.usedBy.push({ templateId: list.id, sections: used });
-      // Another company's document of the same template has other resolutions, so its list may stand in other sections.
-      else if (used && section.usedBy[known]!.sections) section.usedBy[known] = { templateId: list.id, sections: [...new Set([...section.usedBy[known]!.sections!, ...used])] };
+      if (known < 0) section.usedBy.push({ templateId: list.id, sections: used, fields: asked });
+      // Another company's document of the same template has other resolutions, so its list may stand in other sections and ask more.
+      else {
+        const { sections: before, fields } = section.usedBy[known]!;
+        section.usedBy[known] = { templateId: list.id, sections: used && before ? [...new Set([...before, ...used])] : before, fields: withFields(fields, asked) };
+      }
       sections.set(tag, section);
     }
   }

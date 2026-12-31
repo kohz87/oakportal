@@ -12,6 +12,7 @@
 - Older templates open as such a list too. Nothing changes until you press Publish.
 - Publishing a section names the templates that get its new words. Documents already made never change.
 - Templates and sections can go to the recycle bin, several at once, with Undo. Owners can use "Remove all but…" in the "…" menu of Setup › Templates to keep a few and move the rest there for 30 days.
+- A document asks about its people only what its own template asks, no longer what another document of the same batch does.
 - Generate documents always starts empty. What you left unfinished stands in the list of documents as a Draft; press it to go on.
 - Each document has its own people, dates, answers and sections. "Add person" takes anybody of the company or your contacts, and that person also signs.
 - The sections of a document are one list, under its people, in the order they print: switch one off, move it, add some from the library or write one yourself. It is the same in Generate documents and in a draft that is made, and changes that document alone. A section switched by its rule says which answer decided it. A finalised document never changes.
@@ -36,6 +37,9 @@
 - A numbered resolution whose words print for each person is one section in the list, with one switch. Its heading prints once. Older templates show it so when you open them; documents already made never change.
 - The settings of a numbered section say that its name is printed as its heading.
 - Add section asks for whom a section prints: once, or for each director, shareholder, signer of an agreement and so on, also for a numbered resolution. Signatures can be for the signers or representatives of an agreement. The settings of a section show it at once, no longer under More.
+- Step 3 of Generate documents is calmer: the card "All documents" is light blue and is the way from one document to another, so the tabs under it are gone, and the document is one card with its name, what is still to fill in and the toolbar.
+- The editor of a made draft has the same look, also for older drafts without live fields.
+- Who signs is switched in the Sections card, under the section they sign in: "1 of 2 sign". A list of people that several sections print keeps its own card.
 - "Preview PDF" of a template prints what is on your screen, also what is not published yet.
 - A field pasted as {{company.name}} becomes the field, never a web link. A link you put on a field stays. Braces that name no field are listed beside what is still needed in a document.
 - After Publish, the line beside the button names a field nobody knows, such as {{Company Name}}. It keeps nobody from publishing.

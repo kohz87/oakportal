@@ -14,7 +14,7 @@ it("a document whose section is missing is not Complete, and neither is its comp
     const props = { at: { companyId: "c", templateId: "a" }, onAt: vi.fn(), state: { templateIds: ["a", "b"], companyIds: ["c", "d"], own: {}, masterValues: {} }, latest: { current: null }, change: vi.fn(), documents: { companies: { c: company }, viewOf: () => ({ view: "seen" }), hasFailed: () => false, error: null, stale: false, loading: null, retry: vi.fn() }, templateName: (id: string) => "ZZ " + id, companyName: (id: string) => "ZZ Co " + id, userId: "u", busy: false };
     return renderToStaticMarkup(<FillStep {...(props as unknown as ComponentProps<typeof FillStep>)} />);
   };
-  // Each tab says its state twice (for the eye and for a screen reader), the company twice (its line and its title). The table of the overview is folded.
+  // Each document of the company on the screen says its state twice (for the eye and for a screen reader), the company twice (its line and its title). The other company is folded.
   expect(page([]).match(/Complete/g)).toHaveLength(6);
   expect(page([])).not.toContain("Cannot be made yet");
   const html = page([{ templateId: "b", message: "ZZ b cannot be made: its section “ZZ Foot” is in the recycle bin." }]);

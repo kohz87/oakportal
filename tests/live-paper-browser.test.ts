@@ -114,7 +114,8 @@ describe.skipIf(!existsSync(chromePath()))("the page of a live document in Chrom
         return [one!.width, two!.width, one!.right];
       });
       expect(side).toBeCloseTo(300, 0);
-      expect(paper).toBeCloseTo(width - 328, 0);
+      // 28 px between the two, and 16 px of ground at each side of the paper.
+      expect(paper).toBeCloseTo(width - 360, 0);
       expect(right).toBeLessThanOrEqual(width + 0.5);
     }
   });

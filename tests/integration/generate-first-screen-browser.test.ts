@@ -123,14 +123,14 @@ describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in C
         expect(way.bottom).toBeLessThanOrEqual(bar.top);
       };
       await seen();
-      if ((await cells()) === 0) await now.page.evaluate(() => document.querySelector<HTMLElement>(".overview-fold")!.click());
+      await now.page.evaluate(() => document.querySelector<HTMLElement>(".overview-fold[aria-expanded=false]")?.click());
       await wait();
       await now.page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ov-cell[aria-label*="Services letter"]')].at(-1)!.click());
       await seen();
     }
   }, 240_000);
 
-  it("the table that was open by itself is folded once somebody goes to a document from it, and stays open when it was opened by hand", async () => {
+  it("the table that showed all companies by itself shows one once somebody goes to a document from it, and stays when it was opened by hand", async () => {
     await now.page.setViewport({ width: 1440, height: 1400 });
     await now.screen.open();
     await now.page.evaluate(() => localStorage.clear());
@@ -140,7 +140,7 @@ describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in C
     expect(await free()).toBeGreaterThanOrEqual(250);
     await press();
     await quiet();
-    expect(await cells()).toBe(0);
+    expect(await cells()).toBe(2);
     await now.page.click(".overview-fold");
     await wait();
     await press();

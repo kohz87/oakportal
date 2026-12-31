@@ -35,7 +35,7 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     await now.page.evaluate(() => localStorage.clear());
   };
   const stop = () => now.page.evaluate(() => document.querySelector<HTMLElement>(".gen-nav .gen-stop")?.innerText ?? null);
-  const shownAt = () => now.page.evaluate(() => ({ company: document.querySelector<HTMLSelectElement>('select[aria-label="Company"]')?.value, tab: document.querySelector<HTMLElement>(".doc-tabs [aria-selected=true]")?.innerText }));
+  const shownAt = () => now.page.evaluate(() => ({ company: document.querySelector<HTMLSelectElement>('select[aria-label="Company"]')?.value, tab: document.querySelector(".ov-cell.on")?.getAttribute("aria-label") }));
 
   it("a company nobody opened says in the bar what it waits for, the link goes to its list, and the line is gone on step 1 and once it is settled", async () => {
     const paper = await secretary();
@@ -100,7 +100,7 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     expect(await now.page.$$eval(".check-names .btn", (all) => all.length)).toBe(2);
     await button("Next: fill in and edit");
     await quiet();
-    if ((await now.page.$(".ov-cell")) === null) await now.page.click(".overview-fold");
+    if ((await now.page.$(".overview-fold[aria-expanded=false]")) !== null) await now.page.click(".overview-fold");
     await now.page.evaluate((name) => document.querySelector<HTMLElement>('.overview [aria-label*="Services letter"][aria-label*="' + name + '"]')!.click(), second.name);
     await quiet();
     await button("Start an agreement");
@@ -145,8 +145,8 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     const cut = await now.page.$$eval(".gen-nav :is(.gen-stop span,.floatbar-hint,.live-link)", (all) => all.filter((one) => one.scrollHeight > one.clientHeight + 1 && getComputedStyle(one).display !== "inline").length);
     expect(cut).toBe(0);
     expect(await now.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    // It starts folded in a window like this.
-    expect(await now.page.$$eval(".ov-cell", (all) => all.length)).toBe(0);
+    // It starts with the documents of one company in a window like this.
+    expect(await now.page.$$eval(".ov-cell", (all) => all.length)).toBe(2);
     await now.page.click(".overview-fold");
     await wait();
     // A table or a list, whichever has the room, and one of the two only.
@@ -237,13 +237,13 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     }
   }, 120_000);
 
-  it("a big overview is folded to one line with its counts, is one stop of Tab when open, and stays as it was left; the document is on the first screen", async () => {
+  it("a big overview has its counts and the documents of the company on the screen alone, is one stop of Tab when open, and stays as it was left; the document is on the first screen", async () => {
     const more = [];
     for (let i = 1; i <= 5; i += 1) more.push(await now.t.company("ZZ UX TEST Company " + i + " Pte. Ltd."));
     await start([now.t.letter, now.t.consent], [...now.t.companies, ...more]);
     const look = () => now.page.evaluate(() => ({ cells: document.querySelectorAll(".ov-cell").length, stops: [...document.querySelectorAll<HTMLElement>(".ov-cell")].filter((one) => one.tabIndex === 0).length, line: document.querySelector<HTMLElement>(".overview-line")!.innerText.replace(/\s+/g, " "), top: document.querySelector(".tpl-paper")!.getBoundingClientRect().top + scrollY }));
     const folded = await look();
-    expect(folded.cells).toBe(0);
+    expect(folded).toMatchObject({ cells: 2, stops: 1 });
     expect(folded.line).toContain("14 documents");
     expect(folded.top).toBeLessThan(700);
     await now.page.click(".overview-fold");
@@ -276,18 +276,18 @@ describe.skipIf(!existsSync(chromePath()))("How every document of a batch stands
     expect(where).toEqual({ y: 0, inside: false });
   }, 120_000);
 
-  it("an overview that would push the paper off the first screen starts folded: from four companies on, and as a long list", async () => {
+  it("an overview that would push the paper off the first screen starts with one company: from four companies on, and as a long list", async () => {
     const more = [await now.t.company("ZZ UX TEST Third Pte. Ltd."), await now.t.company("ZZ UX TEST Fourth Pte. Ltd.")];
     const look = () => now.page.evaluate(() => ({ cells: document.querySelectorAll(".ov-cell").length, top: document.querySelector(".tpl-paper")!.getBoundingClientRect().top + scrollY }));
     await untouched();
     await start([now.t.letter], [...now.t.companies, ...more]);
     const four = await look();
-    expect(four.cells).toBe(0);
+    expect(four.cells).toBe(1);
     expect(four.top).toBeLessThan(700);
     await now.page.setViewport({ width: 1000, height: 800 });
     await start([now.t.letter, now.t.consent, now.t.resolution, now.t.word], [now.t.companies[0]!, now.t.companies[1]!]);
-    expect((await look()).cells).toBe(0);
-    for (const [height, cells] of [[900, 0], [1400, 6]] as const) {
+    expect((await look()).cells).toBe(4);
+    for (const [height, cells] of [[900, 2], [1400, 6]] as const) {
       await now.page.setViewport({ width: 1440, height });
       await start([now.t.letter, now.t.consent], [...now.t.companies, more[0]!]);
       const three = await look();

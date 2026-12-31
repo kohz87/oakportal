@@ -74,7 +74,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     const records = async () => JSON.stringify([await db.companyOfficer.findMany({ where: { workspaceId: t.ws.id }, orderBy: { id: "asc" } }), await db.contact.findMany({ where: { workspaceId: t.ws.id }, orderBy: { id: "asc" } })]);
     const before = await records();
     await start([value]);
-    expect(await page.$eval(".doc-tabs, .live-strip", (el) => el.textContent)).not.toMatch(/Nothing missing|Complete/);
+    expect(await page.$eval(".live-strip", (el) => el.textContent)).not.toMatch(/Nothing missing|Complete/);
     await button("Add person");
     await page.locator("::-p-aria([name='Add to Secretary from the company’s record']) ::-p-text(ZZ Tan Siti)").click();
     await quiet();
@@ -253,8 +253,8 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
 
   it("Next blank goes round in its document while it has one, then a button that names the next document leads there", async () => {
     await start([t.letter, t.consent]);
-    expect(await page.$$eval(".doc-tabs [role=tab]", (all) => all.map((one) => one.getAttribute("aria-label")))).toEqual([expect.stringMatching(/Cover letter, 2 to fill in$/), expect.stringMatching(/Consent to act, \d to fill in$/)]);
-    const shown = () => page.$eval(".doc-tabs .on", (el) => el.textContent!);
+    expect(await page.$$eval(".ov-cell", (all) => all.map((one) => one.getAttribute("aria-label")))).toEqual([expect.stringMatching(/Cover letter for .*: 2 to fill in$/), expect.stringMatching(/Consent to act for .*: \d to fill in$/)]);
+    const shown = () => page.$eval(".ov-cell.on", (el) => el.getAttribute("aria-label")!);
     for (let press = 0; press < 3; press += 1) {
       // The line above the text is under the toolbar while the page is scrolled.
       await page.evaluate(() => scrollTo(0, 0));

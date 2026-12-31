@@ -560,6 +560,14 @@ Each test was seen to fail with its fix taken out.
 | An install that was built before could not build an update that takes a page away: the older build of the public program still named it | tests/scripts/clear-old-build-types.test.ts |
 | A build checked the types of the tests too and could run out of the 4 GB Node gives it | tests/scripts/build-types.test.ts |
 
+## Generate documents, feedback of 31 Dec 2026
+
+Each test was seen to fail with its fix taken out.
+
+| Bug | Pinned by |
+|---|---|
+| A document asked about its directors what another template of the batch asks about them, and counted as not complete until that was answered | setup-list-problems.test.ts, SetupWordPeople.test.tsx |
+
 ## Fields and templates looked at together, 27 Dec 2026
 
 | Bug | Pinned by |

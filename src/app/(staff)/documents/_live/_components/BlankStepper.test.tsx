@@ -1,10 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BlankStepper } from "./BlankStepper";
+import { ColourLegend } from "./ColourLegend";
 
 const show = (blanks: number, leftBlank: string) => renderToStaticMarkup(<BlankStepper blanks={blanks} leftBlank={leftBlank} deadRefs={0} onNext={() => {}} />);
 
-describe("the line above the text of a made document", () => {
+describe("how a document stands, in the head of its page", () => {
   it("tells what is left blank beside the blanks that have to be filled, and counts it as none", () => {
     expect(show(0, "Director address")).toMatch(/Nothing missing.*Left blank: Director address/);
     expect(show(2, "Director address")).toMatch(/2 to fill in.*Next blank.*Left blank: Director address/);
@@ -41,7 +42,8 @@ describe("the line above the text of a made document", () => {
     expect(page(1, other)).not.toContain("Go to");
   });
 
-  it("says in one line what the colours and the violet line mean", () => {
-    expect(show(1, "")).toMatch(/Orange: to fill in\. Green: filled in\.<span class="live-own-note"> Violet line: your wording\./);
+  it("the colours are said once, at the end of the toolbar, not beside the blanks", () => {
+    expect(show(1, "")).not.toContain("Orange");
+    expect(renderToStaticMarkup(<ColourLegend />)).toMatch(/Orange: to fill in\. Green: filled in\.<span class="live-own-note"> Violet line: your wording\./);
   });
 });

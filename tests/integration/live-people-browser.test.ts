@@ -21,6 +21,11 @@ const LIVE = makeLiveExample({ type: "doc", content: [
   { type: "oakSection", attrs: newSectionAttrs("open", "Opening", "on"), content: [line("ZZ opening")] },
   { type: "oakSection", attrs: { ...newSectionAttrs("sign", "Signatures", "on"), repeat: "directors" }, content: [line("I agree, {{director.name}}."), { type: "oakSignature", attrs: { role: "{{director.role}}", fields: ["signature", "name"] } }] },
 ] }, { [LIST]: [row("officer:a", "ZZ Tan"), row("officer:b", "ZZ Lim", "")] });
+// A second section prints them too, so they have a card of their own, with handles.
+const TWICE = makeLiveExample({ type: "doc", content: [
+  { type: "oakSection", attrs: { ...newSectionAttrs("open", "Opening", "on"), repeat: "directors" }, content: [line("ZZ present: {{director.name}}")] },
+  { type: "oakSection", attrs: { ...newSectionAttrs("sign", "Signatures", "on"), repeat: "directors" }, content: [line("I agree, {{director.name}}."), { type: "oakSignature", attrs: { role: "{{director.role}}", fields: ["signature", "name"] } }] },
+] }, { [LIST]: [row("officer:a", "ZZ Tan"), row("officer:b", "ZZ Lim", "")] });
 const ONG = [toLivePerson(row("officer:c", "ZZ Ong"), "company")];
 const LISTS = { [LIST]: [party("officer:a", "ZZ Tan"), party("officer:b", "ZZ Lim"), party("officer:c", "ZZ Ong"), party("officer:d", "ZZ Gone")] };
 
@@ -47,8 +52,7 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
   const ticked = () => page.$$eval(".live-people input[type=checkbox]", (all) => all.map((one) => (one as HTMLInputElement).checked));
 
   it("lists who signs, each with a signature block of their own that shows their name and what they sign as", async () => {
-    expect(await side()).toContain("Directors who sign");
-    expect(await side()).toContain("The current directors on the company record. Each one gets a signature block.");
+    expect(await side()).toMatch(/Signatures\s+2 of 4 sign/);
     expect(await ticked()).toEqual([true, true, false, false]);
     const blocks = await page.$$eval(".tpl-paper .tpl-sign", (all) => all.map((one) => (one as HTMLElement).innerText.split("\n").filter((one) => one.trim() !== "")));
     expect(blocks[0]).toEqual(["_".repeat(30), "ZZ Tan", "Director"]);
@@ -101,6 +105,7 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
   });
 
   it("is put in another order by dragging, the arrow keys or the menu; words and signature blocks go along, one Undo takes it back, and whoever is off comes back to their place", async () => {
+    await show({ live: TWICE, made: TWICE, source: null, lists: LISTS });
     const names = () => page.$$eval(".tpl-paper .tpl-sign", (all) => all.map((one) => (one as HTMLElement).innerText.split("\n").filter((one) => one.trim() !== "")[1]));
     const listed = () => page.$$eval(".live-people [data-person] .tpill-label", (all) => all.map((one) => (one as HTMLElement).innerText));
     expect(await listed()).toEqual(["ZZ Tan", "ZZ Lim", "ZZ Ong", "ZZ Gone"]);
@@ -132,7 +137,7 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
     await page.locator('::-p-aria([name="Save"][role="button"])').click();
     await page.waitForFunction(() => document.querySelector(".tpl-status")?.textContent?.startsWith("Saved as version"));
     const { doc, state } = JSON.parse(await page.evaluate(() => (window as unknown as { saves: { json: string }[] }).saves.at(-1)!.json));
-    expect(findLiveChangeProblem(LIVE, checkLiveJson({ contentJson: doc, liveState: state }))).toBeNull();
+    expect(findLiveChangeProblem(TWICE, checkLiveJson({ contentJson: doc, liveState: state }))).toBeNull();
     for (let i = 0; i < 3; i += 1) await page.locator('::-p-aria([name="Undo"][role="button"])').click();
     await settle();
     expect(await names()).toEqual(["ZZ Tan", "ZZ Lim"]);
