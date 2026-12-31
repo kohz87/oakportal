@@ -9,6 +9,7 @@ import { CutTableUpkeep } from "./cut-table-upkeep";
 import { FieldLookMark } from "./field-look-mark";
 import { FieldTokenHighlight } from "./field-token-highlight";
 import { FieldNode } from "./field-node";
+import { IndentKeys } from "./indent-keys";
 import { InsertMarker } from "./fields/insert-marker";
 import { KeptLayout } from "./kept-layout";
 import { LibraryDocument } from "./library-document";
@@ -39,6 +40,7 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     TextStyle,
     TextLetter.configure({ follows }),
     BlockLookAttribute,
+    IndentKeys,
     CutTableUpkeep,
     TabNode,
     ...(documentMode ? [KeptLayout, NumberMark] : [FieldLookMark]),

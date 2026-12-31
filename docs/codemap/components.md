@@ -621,6 +621,10 @@ src/components/editor/selected-paragraphs.ts — The paragraphs and headings the
 src/components/editor/selection-look.ts — The spacing, lines and tab stops the selected paragraphs share, for the Spacing menu
 src/components/editor/set-field-look.ts — Changes how the selected fields print
 src/components/editor/set-page-margins.ts — Gives the whole template page margins of its own, or with null the workspace's again, as one step for Undo
+src/components/editor/indent-paragraphs.ts — Moves the whole of every selected paragraph one step further in or out; in a list, the level of the item
+src/components/editor/indent-paragraphs.test.ts — Every selected paragraph moves in one step for Undo, a list item keeps its list, a numbered heading stays, and the keys work in every editor
+src/components/editor/indent-keys.ts — Editor extension: Ctrl+] and Ctrl+[ move the selected paragraphs in and out
+src/components/editor/next-indent.ts — Where a paragraph stands after one step further in or out: at the next half inch
 src/components/editor/set-paragraph-look.ts — Changes the spacing, lines or tab stops of the selected paragraphs; undefined gives one back to the template, and null everything a person can set here
 src/components/editor/tab-node.ts — A tab in a line, one piece that can be typed around, copied and removed, in every editor
 src/components/ui/register-overlay.test.ts — Its test
