@@ -3316,7 +3316,7 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/TemplatesHeadMenu.tsx — The "…" menu of the list's head, for owners: Remove all but…
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — New template: name and category, then its page with an empty list
-src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
+src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns right; a row opens its template, with a "…" menu per row
 src/app/(staff)/setup/templates/_components/OlderConversionChip.tsx — The filter "Older conversion" of the template list with its number, a link; not there without any
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words, the category pill and the row menu
 src/app/(staff)/setup/templates/_components/TemplateMoreMenu.tsx — The "…" menu of a template, in its list row (Edit, Duplicate, History, Turn on or off) and on its page (Duplicate, and turning on or off by the name of what it does); opens the copy through a link, so unsaved work is asked about first
@@ -3329,8 +3329,6 @@ src/app/(staff)/setup/templates/_components/SwitchReport.tsx — What the conver
 
 ## src/app/(staff)/setup/templates/_lib
 src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
-src/app/(staff)/setup/templates/_lib/template-row-href.ts — Where a template row opens, by the Use template | Edit template switch; one that is off opens its own page
-src/app/(staff)/setup/templates/_lib/template-row-href.test.ts — Tests for it
 src/app/(staff)/setup/templates/_lib/switch-words.ts — The title, explanation and toast of the switch dialog
 
 ## src/app/(staff)/setup/templates/actions
