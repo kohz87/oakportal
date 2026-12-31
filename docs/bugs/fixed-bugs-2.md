@@ -568,6 +568,15 @@ Each test was seen to fail with its fix taken out.
 |---|---|
 | A document asked about its directors what another template of the batch asks about them, and counted as not complete until that was answered | setup-list-problems.test.ts, SetupWordPeople.test.tsx |
 
+## Upload BizFile, feedback of 31 Dec 2026
+
+Each test was seen to fail on the code before the fix.
+
+| Bug | Pinned by |
+|---|---|
+| A BizFile dropped on its drop area was not taken, and the browser opened the file instead | tests/bizfile-upload-browser.test.ts |
+| A BizFile chosen before the company was sent without it once the company was picked, and refused with "Choose the company this BizFile is for." | tests/bizfile-upload-browser.test.ts |
+
 ## Fields and templates looked at together, 27 Dec 2026
 
 | Bug | Pinned by |
