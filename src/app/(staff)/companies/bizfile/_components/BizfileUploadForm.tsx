@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, type RefObject } from "react";
+import { useActionState, useRef, type DragEvent, type RefObject } from "react";
 import { Icon } from "@/components/ui";
 import { AI_NEEDS_DEFAULT_TEXT } from "@/lib/ai/ai-needs-default-text";
 import { BizfileExistsNotice } from "./BizfileExistsNotice";
@@ -10,7 +10,7 @@ import { shouldSubmitBizfile } from "../_lib/should-submit-bizfile";
 import { formSummaryText } from "../../../_shared/form-summary-text";
 import { IDLE_BIZFILE_STATE } from "../_lib/bizfile-upload-state";
 
-// The drop zone (mockup): choosing a file uploads and reads it straight away, for the company picked in the Extraction
+// The drop zone (mockup): dropping or choosing a file uploads and reads it straight away, for the company picked in the Extraction
 // settings card (a field of this form through its form attribute). With no company yet the file waits, and choosing the
 // company sends it (see BizfileUploadScreen). The result shows here only when the file cannot be
 // read; a read opens the intake item.
@@ -30,30 +30,42 @@ export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting,
   const fieldErrors = state.status === "error" ? state.fieldErrors : {};
   // The company line is shown above; the form message adds only what that line does not already say.
   const errorText = state.status === "error" ? formSummaryText({ ok: false, error: state.error, fieldErrors }, ["companyId"]) : "";
+  const input = useRef<HTMLInputElement>(null);
+  const take = (picked: File | undefined) => {
+    if (!picked) return onWaiting(null);
+    if (shouldSubmitBizfile(hasCompany ? "yes" : "", true)) formRef.current?.requestSubmit();
+    else onWaiting(picked.name);
+  };
+  // A dropped file goes into the file field, so that it is sent as a chosen one is. Of several, the first: a BizFile is one file.
+  const onDrop = (event: DragEvent<HTMLLabelElement>) => {
+    event.preventDefault();
+    const [file] = event.dataTransfer.files;
+    if (!file || pending || !input.current) return;
+    const one = new DataTransfer();
+    one.items.add(file);
+    input.current.files = one.files;
+    take(file);
+  };
   return (
     <form id="bizfile-form" ref={formRef} action={formAction} className="co-form" noValidate>
-      <label className="drop">
+      <label className="drop" onDragOver={(event) => event.preventDefault()} onDrop={onDrop}>
         <Icon name="upload" size={26} />
         <b>{pending ? "Reading the file" : "Drop a BizFile here, or choose a file"}</b>
         <span className="foot-note">PDF or image, up to 25 MB</span>
         <input
+          ref={input}
           type="file"
           name="file"
           accept="application/pdf,image/png,image/jpeg"
           required
           disabled={pending}
           className="intake-file-input"
-          onChange={(event) => {
-            const picked = event.currentTarget.files?.[0];
-            if (!picked) return onWaiting(null);
-            if (shouldSubmitBizfile(hasCompany ? "yes" : "", true)) event.currentTarget.form?.requestSubmit();
-            else onWaiting(picked.name);
-          }}
+          onChange={(event) => take(event.currentTarget.files?.[0])}
         />
       </label>
       {waitingFile && !hasCompany ? (
         <span role="status" className="foot-note">
-          {waitingFile} is ready. Choose the company in Extraction settings and the file will be read.
+          {waitingFile} is ready. Choose the company above and the file will be read.
         </span>
       ) : null}
       {fieldErrors.companyId ? <span role="alert" className="foot-note">{fieldErrors.companyId.join(" ")}</span> : null}

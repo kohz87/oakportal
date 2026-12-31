@@ -413,6 +413,7 @@ tests/intake-asked-browser.test.ts — An intake link shows its item at once at 
 tests/intake-link-browser.test.ts — Links an intake item to a company and contact found by search, by id, in Chrome
 tests/long-words-on-screen-browser.test.ts — Long company names in Billing and the publishing card, measured in Chrome at three widths
 tests/officers-in-office-rule.test.ts — Static check: no reader filters officers on the stored isCurrent flag by itself
+tests/bizfile-upload-browser.test.ts — Upload BizFile in Chrome: a file dropped or chosen, before or after the company, is sent once and with its company
 tests/select-after-save-browser.test.ts — A select shows the saved choice after saving twice, in Chrome, for every way a staff form saves
 tests/section-library-browser.test.ts — The list and the page of the section library in Chrome: long names, Used in on a small screen, and a section kept only as HTML
 tests/officer-end-date-browser.test.ts — Remove end date on the Officers card, in Chrome

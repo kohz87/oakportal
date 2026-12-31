@@ -560,6 +560,15 @@ Each test was seen to fail with its fix taken out.
 | An install that was built before could not build an update that takes a page away: the older build of the public program still named it | tests/scripts/clear-old-build-types.test.ts |
 | A build checked the types of the tests too and could run out of the 4 GB Node gives it | tests/scripts/build-types.test.ts |
 
+## Upload BizFile, feedback of 31 Dec 2026
+
+Each test was seen to fail on the code before the fix.
+
+| Bug | Pinned by |
+|---|---|
+| A BizFile dropped on its drop area was not taken, and the browser opened the file instead | tests/bizfile-upload-browser.test.ts |
+| A BizFile chosen before the company was sent without it once the company was picked, and refused with "Choose the company this BizFile is for." | tests/bizfile-upload-browser.test.ts |
+
 ## Fields and templates looked at together, 27 Dec 2026
 
 | Bug | Pinned by |
