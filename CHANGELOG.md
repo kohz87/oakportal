@@ -36,7 +36,7 @@
 - A numbered resolution whose words print for each person is one section in the list, with one switch. Its heading prints once. Older templates show it so when you open them; documents already made never change.
 - The settings of a numbered section say that its name is printed as its heading.
 - Add section asks for whom a section prints: once, or for each director, shareholder, signer of an agreement and so on, also for a numbered resolution. Signatures can be for the signers or representatives of an agreement. The settings of a section show it at once, no longer under More.
-- In every document editor Ctrl+] moves whole paragraphs in by half an inch, all their lines, and Ctrl+[ moves them out again. In a list they change the level. The PDF and Word files print it.
+- Every document editor has "Indent more" and "Indent less", also as Ctrl+] and Ctrl+[: they move whole paragraphs, all their lines, in and out by half an inch. In a list they change the level. The PDF and Word files print it.
 - "Preview PDF" of a template prints what is on your screen, also what is not published yet.
 - A field pasted as {{company.name}} becomes the field, never a web link. A link you put on a field stays. Braces that name no field are listed beside what is still needed in a document.
 - After Publish, the line beside the button names a field nobody knows, such as {{Company Name}}. It keeps nobody from publishing.

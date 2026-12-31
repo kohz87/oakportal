@@ -5,6 +5,7 @@ import type { Editor } from "@tiptap/react";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 import { EditorHistoryButtons } from "./EditorHistoryButtons";
+import { IndentButtons } from "./IndentButtons";
 import { InlineStyleButtons } from "./InlineStyleButtons";
 import { InsertFieldMenu } from "./InsertFieldMenu";
 import { ToolbarButton } from "./ToolbarButton";
@@ -60,6 +61,9 @@ export function ShortToolbar({ editor, fields = true, repeat, specs, mayChange, 
             {text}
           </ToolbarButton>
         ))}
+      </span>
+      <span className="tpl-group" {...ask}>
+        <IndentButtons editor={editor} />
       </span>
       {fields ? (
         <span className="tpl-group">
