@@ -1,0 +1,312 @@
+[
+  {
+    "amlReportId": "131",
+    "monitorEnabled": true,
+    "name": "ZZ UX TEST Match",
+    "country": "",
+    "searchEntity": false,
+    "searchIndividual": true,
+    "fuzzyValue": false,
+    "orderType": "ACURIS",
+    "legacy": false,
+    "fatfCountries": [],
+    "pepPersons": [
+      {
+        "uniqueID": "I0000001",
+        "title": "",
+        "forename": "ZZ UX TEST",
+        "middlename": "First",
+        "surname": "Match",
+        "dateOfBirth": "1911",
+        "yearOfBirth": 1911,
+        "gender": "Male",
+        "nationality": "Malaysia",
+        "source": "PEP",
+        "category": "",
+        "aliases": [
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 1",
+            "businessName": null,
+            "softDelete": null,
+            "id": 100
+          }
+        ],
+        "id": 191953,
+        "addresses": [
+          {
+            "townCity": "ZZ Sample City",
+            "country": "Malaysia",
+            "isoCountry": "MY"
+          }
+        ],
+        "homeTelephone": "+00 0000",
+        "picture": "https://example.invalid/picture.jpg",
+        "notes": [
+          {
+            "sourceOfNotes": "x",
+            "notes": "ZZ trimmed note"
+          }
+        ],
+        "articles": [
+          {
+            "originalURL": "https://example.invalid/article"
+          }
+        ],
+        "individualAssociations": [],
+        "businessAssociations": [],
+        "email": "trimmed@example.invalid"
+      },
+      {
+        "uniqueID": "I0000002",
+        "title": "",
+        "forename": "ZZ UX TEST",
+        "middlename": "Second",
+        "surname": "Match",
+        "dateOfBirth": "1952-10-07",
+        "yearOfBirth": 1952,
+        "gender": "Male",
+        "nationality": "Malaysia",
+        "source": "PEP, Current Sanctions",
+        "category": "",
+        "aliases": [
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 1",
+            "businessName": null,
+            "softDelete": null,
+            "id": 100
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 2",
+            "businessName": null,
+            "softDelete": null,
+            "id": 101
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 3",
+            "businessName": null,
+            "softDelete": null,
+            "id": 102
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 4",
+            "businessName": null,
+            "softDelete": null,
+            "id": 103
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 5",
+            "businessName": null,
+            "softDelete": null,
+            "id": 104
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 6",
+            "businessName": null,
+            "softDelete": null,
+            "id": 105
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 7",
+            "businessName": null,
+            "softDelete": null,
+            "id": 106
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 8",
+            "businessName": null,
+            "softDelete": null,
+            "id": 107
+          }
+        ],
+        "id": 191953,
+        "addresses": [
+          {
+            "townCity": "ZZ Sample City",
+            "country": "Malaysia",
+            "isoCountry": "MY"
+          }
+        ],
+        "homeTelephone": "+00 0000",
+        "picture": "https://example.invalid/picture.jpg",
+        "notes": [
+          {
+            "sourceOfNotes": "x",
+            "notes": "ZZ trimmed note"
+          }
+        ],
+        "articles": [
+          {
+            "originalURL": "https://example.invalid/article"
+          }
+        ],
+        "individualAssociations": [],
+        "businessAssociations": [],
+        "email": "trimmed@example.invalid"
+      }
+    ],
+    "sipPersons": [
+      {
+        "uniqueID": "I0000003",
+        "title": "",
+        "forename": "ZZ UX TEST",
+        "middlename": "Third",
+        "surname": "Match",
+        "dateOfBirth": "1952-10-07",
+        "yearOfBirth": 1952,
+        "gender": "Male",
+        "nationality": "Malaysia",
+        "source": "Current Sanctions",
+        "category": "None",
+        "aliases": [
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 1",
+            "businessName": null,
+            "softDelete": null,
+            "id": 100
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 2",
+            "businessName": null,
+            "softDelete": null,
+            "id": 101
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 3",
+            "businessName": null,
+            "softDelete": null,
+            "id": 102
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 4",
+            "businessName": null,
+            "softDelete": null,
+            "id": 103
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 5",
+            "businessName": null,
+            "softDelete": null,
+            "id": 104
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 6",
+            "businessName": null,
+            "softDelete": null,
+            "id": 105
+          },
+          {
+            "aliasID": null,
+            "title": null,
+            "alternateTitle": null,
+            "forename": "ZZ UX TEST",
+            "middleName": "",
+            "surname": "Alias 7",
+            "businessName": null,
+            "softDelete": null,
+            "id": 106
+          }
+        ],
+        "id": 191953,
+        "addresses": [
+          {
+            "townCity": "ZZ Sample City",
+            "country": "Malaysia",
+            "isoCountry": "MY"
+          }
+        ],
+        "homeTelephone": "+00 0000",
+        "picture": "https://example.invalid/picture.jpg",
+        "notes": [
+          {
+            "sourceOfNotes": "x",
+            "notes": "ZZ trimmed note"
+          }
+        ],
+        "articles": [
+          {
+            "originalURL": "https://example.invalid/article"
+          }
+        ],
+        "individualAssociations": [],
+        "businessAssociations": [],
+        "email": "trimmed@example.invalid"
+      }
+    ],
+    "sieEntities": []
+  }
+]

@@ -1,0 +1,167 @@
+<!doctype html><html><head><title>Fake Sentroweb</title><style>
+  body { font-family: sans-serif; }
+  .modal { border: 1px solid #888; padding: 12px; margin: 12px; width: 420px; background: #fff; }
+  .checkbox label { cursor: pointer; padding: 4px; display: inline-block; }
+  .checkbox.checked label { font-weight: bold; }
+  i.icon { display: inline-block; width: 24px; height: 24px; background: #ccc; }
+  button { padding: 6px 12px; }
+  .menu .item { display: block; padding: 4px; }
+  .searchCountry { position: relative; border: 1px solid #888; padding: 4px; width: 320px; }
+  .searchCountry .menu.transition { display: none; max-height: 160px; overflow: auto; background: #fff; }
+  .searchCountry.visible .menu.transition { display: block; }
+  .searchCountry .menu .item.filtered { display: none; }
+</style></head><body>
+<div id="header">
+  <i class="bars icon" id="burger"></i>
+  <span id="balance">Balance: 0</span>
+  <div class="ui menu" id="menu" style="display:none">
+    <a class="item" id="menu-cdd">CDD Dashboard</a>
+    <a class="item" id="menu-manage">Manage Ongoing Monitoring</a>
+    <a class="item" id="menu-logout">Logout</a>
+  </div>
+</div>
+<form class="ui large error form" onsubmit="return false">
+  <div class="required field"><label>Search name</label><div class="ui input"><input placeholder="Search name" type="text" value=""></div></div>
+  <div class="field"><label>Country/ Region</label><div role="combobox" aria-expanded="false" class="ui fluid search selection dropdown searchCountry"><input aria-autocomplete="list" autocomplete="off" class="search" tabindex="0" type="text" value=""><div aria-atomic="true" aria-live="polite" role="alert" class="divider default text">Country/ Region</div><i aria-hidden="true" class="dropdown icon"></i><div role="listbox" class="menu transition"><div role="option" class="active selected item"><span class="text"></span></div><!--COUNTRIES--></div></div></div>
+  <div class="fields" id="types"></div>
+  <div class="fields" id="stale-gender"></div>
+  <div id="individual-fields"></div>
+  <div class="fields"><span id="fuzzy"></span><button class="ui large disabled button search-button" disabled="" type="submit" tabindex="-1">SEARCH</button></div>
+  <div class="fields"><button class="ui large button right-export-button" type="button">EXPORT</button></div>
+</form>
+<div class="twelve wide column"><div id="result"></div></div>
+<div id="modal-host"></div>
+<script>
+  const OPTIONS = /*OPTIONS*/ {};
+  const boxHtml = (label, isOn = false) =>
+    '<div class="field"><div class="ui ' + (isOn ? "checked " : "") + 'checkbox cdd-checkbox pink-checkbox"><input class="hidden" readonly="" tabindex="0" type="checkbox" value=""><label>' + label + "</label></div></div>";
+  const form = document.querySelector("form");
+  const isStale = OPTIONS.staleGender !== "none";
+  document.getElementById("types").innerHTML = boxHtml("Individual") + boxHtml("Entity");
+  document.getElementById("fuzzy").innerHTML = boxHtml("Fuzzy Search");
+  if (isStale) document.getElementById("stale-gender").innerHTML = boxHtml("Male", true) + boxHtml("Female");
+
+  // Like the real form, Male, Female and Date of birth are only there while Individual is ticked.
+  const individualHtml =
+    (isStale || OPTIONS.omitIndividualFields === "gender" ? "" : '<div class="fields">' + boxHtml("Male") + boxHtml("Female") + "</div>") +
+    (OPTIONS.omitIndividualFields === "date" ? "" : '<div class="field"><label>Date of birth</label><input name="birthDate" placeholder="YYYY-MM-DD" type="text" value=""></div>');
+  const individualFields = document.getElementById("individual-fields");
+  const nameInput = form.querySelector('input[placeholder="Search name"]');
+  const submit = form.querySelector("button.search-button");
+  const allBoxes = () => Array.from(form.querySelectorAll(".checkbox"));
+  const labelOf = (box) => box.querySelector("label").textContent.trim();
+  const boxOf = (label) => allBoxes().find((box) => labelOf(box) === label);
+  const isChecked = (label) => !!boxOf(label)?.classList.contains("checked");
+  const dobInput = () => form.querySelector('input[name="birthDate"]');
+  let isArmed = false;
+  const wire = (box) => box.addEventListener("click", () => {
+    const label = labelOf(box);
+    if (OPTIONS.staleGender === "stuck" && label === "Male") return;
+    box.classList.toggle("checked");
+    if (box.classList.contains("checked") && label === "Individual") boxOf("Entity").classList.remove("checked");
+    if (box.classList.contains("checked") && label === "Entity") boxOf("Individual").classList.remove("checked");
+    drawIndividualFields();
+    refresh();
+  });
+  function drawIndividualFields() {
+    if (!isChecked("Individual")) { individualFields.innerHTML = ""; return; }
+    if (individualFields.firstChild) return;
+    individualFields.innerHTML = individualHtml;
+    individualFields.querySelectorAll(".checkbox").forEach((box) => { if (isArmed) wire(box); });
+    dobInput()?.addEventListener("input", () => {
+      if (OPTIONS.rewriteDateOfBirth) dobInput().value = dobInput().value.replace(/-/g, "/");
+    });
+  }
+
+  let enableTimer = null;
+  function setEnabled(isOn) {
+    submit.disabled = !isOn;
+    submit.classList.toggle("disabled", !isOn);
+  }
+  function refresh() {
+    const isReady = nameInput.value.trim() !== "" && (isChecked("Individual") || isChecked("Entity"));
+    if (!isReady) { clearTimeout(enableTimer); enableTimer = null; setEnabled(false); return; }
+    if (OPTIONS.enableDelayMs === 0 && OPTIONS.lateFilterChange === "none") { setEnabled(true); return; }
+    if (enableTimer) return;
+    enableTimer = setTimeout(() => {
+      enableTimer = null;
+      if (OPTIONS.lateFilterChange === "gender") individualFields.insertAdjacentHTML("beforeend", boxHtml("Male", true));
+      if (OPTIONS.lateFilterChange === "country") { shown.className = "text"; shown.textContent = "Malaysia"; }
+      setEnabled(true);
+    }, OPTIONS.enableDelayMs);
+  }
+  nameInput.addEventListener("input", refresh);
+
+  // The country list: a press opens it, typing filters, a press on an option shows its text.
+  const dropdown = form.querySelector(".searchCountry");
+  const filter = dropdown.querySelector("input.search");
+  const shown = dropdown.querySelector(":scope > .text");
+  const items = Array.from(dropdown.querySelectorAll(".menu .item"));
+  dropdown.addEventListener("click", () => { dropdown.classList.add("visible"); filter.focus(); });
+  filter.addEventListener("input", () => {
+    const term = filter.value.toLowerCase();
+    items.forEach((item) => item.classList.toggle("filtered", term !== "" && !item.textContent.toLowerCase().includes(term)));
+  });
+  const choose = (item) => {
+    dropdown.classList.remove("visible");
+    if (OPTIONS.countrySelection === "ignored") return;
+    const chosen = OPTIONS.countrySelection === "wrong-option" ? items[(items.indexOf(item) + 1) % items.length] : item;
+    shown.className = "text";
+    shown.textContent = chosen.textContent.trim();
+    filter.value = "";
+    if (OPTIONS.submitsWhenCountryChosen) onSubmit();
+  };
+  items.forEach((item) => item.addEventListener("click", (event) => { event.stopPropagation(); choose(item); }));
+  // Enter takes the first option still listed, like the real list.
+  if (OPTIONS.dropdownEnterHandler) filter.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const first = items.find((item) => item.textContent.trim() !== "" && !item.classList.contains("filtered"));
+    if (first) choose(first);
+  });
+  const chosenCountry = () => (shown.classList.contains("default") ? "" : shown.textContent.trim());
+
+  // Like the real page, the balance is 0 and the boxes ignore a press until this first call is answered.
+  fetch("/sentroweb-service/account/private/initializeApp", { method: "POST" }).then(async (response) => {
+    if (!response.ok) return;
+    document.getElementById("balance").textContent = "Balance: " + (await response.json()).balance;
+    isArmed = true;
+    allBoxes().forEach(wire);
+  });
+
+  const menu = document.getElementById("menu");
+  document.getElementById("burger").addEventListener("click", () => { menu.style.display = menu.style.display === "none" ? "block" : "none"; });
+  document.getElementById("menu-manage").addEventListener("click", () => fetch("/__forbidden?what=manage-ongoing-monitoring"));
+  document.getElementById("menu-logout").addEventListener("click", async () => {
+    await fetch("/sentroweb-service/auth/private/logout", { method: "POST" });
+    window.location.href = "/SentroWeb/login";
+  });
+
+  const host = document.getElementById("modal-host");
+  // What the real page sends for a ticked gender is not known; this one sends the box.
+  const post = (path) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ queries: [{
+    country: chosenCountry(), fuzzy: isChecked("Fuzzy Search"), name: nameInput.value, dateOfBirth: dobInput()?.value ?? "",
+    searchEntity: isChecked("Entity"), searchIndividual: isChecked("Individual"),
+    gender: isChecked("Male") ? "MALE" : isChecked("Female") ? "FEMALE" : null }] }) });
+  const runSearch = async () => {
+    host.innerHTML = "";
+    const search = await post("/sentroweb-service/screening/private/search");
+    if (!search.ok) return;
+    await search.json();
+    const asked = new URLSearchParams({ name: nameInput.value, entity: isChecked("Entity"), country: chosenCountry() });
+    document.getElementById("result").innerHTML = await (await fetch("/__result-html?" + asked)).text();
+    for (const [selector, what] of [[".screening-result-save-button", "save"], [".screening-result-cancel-button", "result-cancel"], [".cdd-checkbox label", "false-match"]])
+      document.querySelectorAll("#result " + selector).forEach((one) => one.addEventListener("click", () => fetch("/__forbidden?what=" + what)));
+  };
+  async function onSubmit() {
+    if (OPTIONS.diagnosticFetchPath) fetch(OPTIONS.diagnosticFetchPath).catch(() => {});
+    const quota = await (await post("/sentroweb-service/account/private/checkquota")).json();
+    if (quota.deductCredit === false) return runSearch();
+    if (OPTIONS.suppressModal) return;
+    host.innerHTML = quota.modalHtml;
+    host.querySelector("button.negative").addEventListener("click", () => { fetch("/__event?type=cancel-clicked"); host.innerHTML = ""; });
+    host.querySelector("button.positive").addEventListener("click", runSearch);
+  }
+  submit.addEventListener("click", (event) => { event.preventDefault(); onSubmit(); });
+  form.querySelector(".right-export-button").addEventListener("click", async () => { host.innerHTML = await (await fetch("/__export-modal")).text(); });
+</script></body></html>

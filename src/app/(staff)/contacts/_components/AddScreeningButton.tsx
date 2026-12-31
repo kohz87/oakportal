@@ -3,7 +3,7 @@
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { DateInput, Field, SelectInput, TextArea } from "@/components/ui";
 import { addContactScreeningAction } from "../actions/add-contact-screening-action";
-import { ScreeningDialogForm } from "./ScreeningDialogForm";
+import { ScreeningDialogForm } from "@/app/(staff)/_shared/screening/ScreeningDialogForm";
 
 const OUTCOMES = [{ value: "", label: "Choose one" }, { value: "CLEAR", label: "Clear" }, { value: "POSSIBLE_MATCH", label: "Possible match" }];
 

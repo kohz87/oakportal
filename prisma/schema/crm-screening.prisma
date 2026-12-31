@@ -31,3 +31,80 @@ model ContactScreening {
   @@index([workspaceId])
   @@index([workspaceId, contactId, checkedOn])
 }
+
+enum ScreeningRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+// ERROR: the search was tried and gave no result that can be trusted, which is never clear. NOT_RUN: not searched yet, or the run stopped before it.
+enum ScreeningCheckStatus {
+  NOT_RUN
+  CLEAR
+  POSSIBLE_MATCH
+  ERROR
+}
+
+// One check in Sentroweb, of up to ten names one after another. companyId is a plain id: the company it was started from, where the reports are filed. activeKey names what it was started from
+// until it ends, so that only one is under way for it. claimToken: whoever works on it; nobody else writes to it.
+model ScreeningRun {
+  id            String             @id @default(cuid())
+  workspaceId   String
+  companyId     String?
+  activeKey     String?
+  requestedById String
+  status        ScreeningRunStatus @default(QUEUED)
+  fuzzy         Boolean            @default(false)
+  creditsUsed   Int                @default(0)
+  errorCode     String?
+  claimToken    String?
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  createdAt     DateTime           @default(now())
+  workspace     Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  checks        ScreeningCheck[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, activeKey])
+  @@index([workspaceId, status, createdAt])
+}
+
+// One name of a run, with what was searched as it was then. companyId is set for a check of the company itself, contactId for one of a contact. submittedAt: the search was sent, or may have been, so a
+// credit may be spent and it is never sent again. documentId (the filed report) and screeningId (the ContactScreening it made) are plain ids. The decision is only for a company's own possible match; a contact's is on their ContactScreening.
+model ScreeningCheck {
+  id           String                    @id @default(cuid())
+  workspaceId  String
+  runId        String
+  position     Int
+  companyId    String?
+  contactId    String?
+  name         String
+  isEntity     Boolean
+  country      String?
+  dateOfBirth  String?                   @db.VarChar(10)
+  gender       String?                   @db.VarChar(10)
+  status       ScreeningCheckStatus      @default(NOT_RUN)
+  matchCount   Int                       @default(0)
+  matches      Json                      @default("[]")
+  submittedAt  DateTime?
+  errorCode    String?
+  documentId   String?
+  screeningId  String?
+  checkedAt    DateTime?
+  createdAt    DateTime                  @default(now())
+  decision     ContactScreeningDecision?
+  decisionNote String?                   @db.VarChar(1000)
+  decidedAt    DateTime?
+  decidedById  String?
+  workspace    Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  run          ScreeningRun              @relation(fields: [workspaceId, runId], references: [workspaceId, id], onDelete: Cascade)
+  company      Company?                  @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  contact      Contact?                  @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId, runId, position])
+  @@index([workspaceId, companyId, createdAt])
+  @@index([workspaceId, contactId, createdAt])
+  @@index([workspaceId, screeningId])
+}

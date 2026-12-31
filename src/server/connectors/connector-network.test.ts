@@ -131,9 +131,12 @@ describe("rate and screening tests", () => {
   });
 
   it("counts the screening service as reachable on any HTTP answer below 500", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("login page", { status: 200 })));
-    const outcome = await runConnectorTest("SCREENING", { baseUrl: "https://screening.example", apiKey: "k" });
+    const fetchMock = vi.fn(async () => new Response("login page", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const outcome = await runConnectorTest("SCREENING", { baseUrl: "https://screening.example", accountId: "ZZ-1", username: "zz", password: "zz-secret" });
     expect(outcome.ok).toBe(true);
+    // Only that it answers: the sign-in stays here.
+    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain("zz-secret");
   });
 
   it("reports a network failure with no detail", async () => {
@@ -145,7 +148,7 @@ describe("rate and screening tests", () => {
   it("says incomplete settings before any network call", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    const outcome = await runConnectorTest("SCREENING", { baseUrl: "http://screening.example", apiKey: "k" });
+    const outcome = await runConnectorTest("SCREENING", { baseUrl: "http://screening.example", accountId: "ZZ-1", username: "zz", password: "k" });
     expect(outcome.message).toBe("The settings are incomplete. Save them first.");
     expect(fetchMock).not.toHaveBeenCalled();
   });

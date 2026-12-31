@@ -52,6 +52,8 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261226000000_section_settings",
   // A new table (screening results of contacts): older backups have none, so restoring them leaves it empty.
   "20261231000000_contact_screenings",
+  // Two new tables (checks in Sentroweb): older backups have none, so restoring them leaves both empty.
+  "20261231100000_sentroweb_checks",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

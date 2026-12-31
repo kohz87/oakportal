@@ -24,6 +24,7 @@ export async function isContactUnused(tx: ScopedTx, contactId: string): Promise<
     proposals: () => tx.proposal.count({ where }),
     esigningRecipients: () => tx.esigningEnvelopeRecipient.count({ where }),
     screenings: () => tx.contactScreening.count({ where }),
+    screeningChecks: () => tx.screeningCheck.count({ where }),
     workedOn: () => tx.auditLog.count({ where: { resource: "contacts", resourceId: contactId, action: { notIn: OWN_ACTIONS } } }),
   } satisfies Record<keyof Prisma.ContactCountOutputType | "workedOn", () => Promise<number>>;
   for (const count of Object.values(holds)) if ((await count()) > 0) return false;

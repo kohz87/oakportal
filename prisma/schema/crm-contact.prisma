@@ -46,6 +46,7 @@ model Contact {
   proposals                 Proposal[]
   esigningRecipients        EsigningEnvelopeRecipient[]
   screenings                ContactScreening[]
+  screeningChecks           ScreeningCheck[]
 
   @@unique([workspaceId, identificationType, idNumberHash])
   @@unique([workspaceId, id])

@@ -1,0 +1,17 @@
+<!doctype html><html><head><title>Fake Sentroweb login</title></head><body>
+<!--FORM-->
+<p id="message"></p>
+<script>
+  document.querySelector("button").addEventListener("click", async (event) => {
+    event.preventDefault();
+    const value = (name) => document.querySelector("input[name=" + name + "]").value;
+    const say = (text) => { document.getElementById("message").textContent = text; };
+    const response = await fetch("/sentroweb-service/auth/private/authenticate", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ accountId: value("accountId"), username: value("username"), password: value("password") }),
+    });
+    if (!response.ok) return say("Login failed");
+    if ((await response.json()).otp) return say("Enter the verification code we sent you");
+    window.location.href = "/SentroWeb/main?tab=search";
+  });
+</script></body></html>

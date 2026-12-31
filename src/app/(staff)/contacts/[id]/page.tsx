@@ -15,7 +15,8 @@ import { ContactScreeningCard } from "../_components/ContactScreeningCard";
 import { DuplicatesCard } from "../_components/DuplicatesCard";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { listContactScreenings } from "@/server/contacts/screening/list-contact-screenings";
-import { mayRecordScreening } from "@/server/contacts/screening/may-record-screening";
+import { getContactCheckState } from "@/server/screening/get-contact-check-state";
+import { loadScreeningControls } from "@/server/screening/load-screening-controls";
 import { titleMetadata } from "../../_shared/title-metadata";
 import { loadCompanyOptions } from "../_data/load-company-options";
 import { loadContactOrNotFound } from "../_data/load-contact-or-not-found";
@@ -26,7 +27,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const ctx = await requireCtx();
   const { contact, details, detailCompanies, companies } = await loadContactOrNotFound(ctx, id);
-  const [candidates, companyOptions, canMerge, canEdit, roles, kycForms, screenings, canRecord] = await Promise.all([
+  const [candidates, companyOptions, canMerge, canEdit, roles, kycForms, screenings, controls] = await Promise.all([
     findDuplicateContacts(ctx, { contactId: id }),
     loadCompanyOptions(ctx),
     hasPermission(ctx, "contacts", "delete"),
@@ -34,8 +35,9 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     loadIfPermitted(() => listContactRoles(ctx, id)),
     loadIfPermitted(() => listContactFormLinks(ctx, id)),
     listContactScreenings(ctx, { contactId: id }),
-    mayRecordScreening(ctx),
+    loadScreeningControls(ctx, { contactId: id }),
   ]);
+  const checkState = await getContactCheckState(ctx, id, screenings.map(({ createdAt }) => createdAt).sort().at(-1) ?? null);
   // The companies this contact is linked to, once each (a person with two roles at a company is one company).
   const linkedCompanies = [...new Map(companies.map((link) => [link.companyId, { value: link.companyId, label: link.name }])).values()];
   // Add detail offers the linked companies first, then the others; no list without companies read.
@@ -78,7 +80,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           logCompanies={linkedCompanies}
           subtitle="Logged against the companies this contact is linked to"
         />
-        <ContactScreeningCard contactId={id} results={screenings} canRecord={canRecord} today={singaporeDayKey(new Date())} />
+        <ContactScreeningCard contactId={id} name={contact.fullName} results={screenings} state={checkState} controls={controls} today={singaporeDayKey(new Date())} />
         {kycForms ? <ContactKycCard forms={kycForms} /> : null}
         {candidates.length > 0 ? <DuplicatesCard contactId={id} fullName={contact.fullName} candidates={candidates} canMerge={canMerge} /> : null}
       </StatRow>

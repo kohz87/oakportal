@@ -4,7 +4,7 @@
 
 ### Templates, sections and drafts
 
-**Before you update:** back up the database and the storage folder first (docs/INSTALL.md, "If the server is lost"). There are two migrations. `20261226000000_section_settings` only adds four empty columns, and `20261231000000_contact_screenings` one new table; no row changes. The steps are in docs/DEPLOY.md, "Updating an install".
+**Before you update:** back up the database and the storage folder first (docs/INSTALL.md, "If the server is lost"). There are three migrations. `20261226000000_section_settings` only adds four empty columns, `20261231000000_contact_screenings` one new table and `20261231100000_sentroweb_checks` two; no row changes. The steps are in docs/DEPLOY.md, "Updating an install".
 
 - Partials, standard clauses and standard resolutions are now one thing: a **section**, a part of a document you can use in any template. Setup › Templates has two tabs, Templates and Sections. Old links and the history still work.
 - The page of a template is a list of its sections beside the paper. Switch one off and it leaves the paper; drag one to move it. A section is always on, or starts on or off.
@@ -94,7 +94,11 @@
 
 - Each contact has a Screening card with their own results: an Admin adds what a check found, and decides on a possible match after looking at it in Sentroweb. The result counts for every company they belong to.
 - The Screening tab of a company shows each officer and shareholder with their own result instead of the company's, and leads to their contact. A possible match that is still open is never shown as clear.
-- Running the check from Oakportal is not there yet.
+- An Admin can run the check in Sentroweb from Oakportal: "Run check" on the Screening tab of a company covers the company, its directors and its shareholders, up to ten names at a time, and on a contact that contact. It says what each search uses and how many credits it can cost. Sentroweb adds each name to its ongoing monitoring.
+- A name is clear only when Sentroweb's answer and page both say so and its report is saved. Anything else shows "No result" with the reason. A search that may have been paid is never repeated by itself.
+- Sentroweb's own PDF report is filed in the documents of the company, in the Screening folder.
+- A possible match shows what was found. Look at it in Sentroweb with your own sign-in, then say in Oakportal what you found; the check never decides.
+- Setup › Connectors, Sentroweb screening now asks for the sign-in (company registration no., username, password) instead of an API key. One saved before must be filled in again.
 
 ### Earlier changes
 

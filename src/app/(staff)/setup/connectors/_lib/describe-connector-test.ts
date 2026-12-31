@@ -74,7 +74,7 @@ export function describeConnectorTest(type: ConnectorType, values: Record<string
     case "SCREENING":
       return {
         short: "Read-only check",
-        full: "Read-only: sends one request to " + hostOf("baseUrl") + " to see that it answers. No search is run, so no credits are used.",
+        full: "Read-only: sends one request to " + hostOf("baseUrl") + " to see that it answers. It does not sign in. No search is run, so no credits are used.",
       };
     default:
       return { short: "Nothing is contacted", full: "There is no test for this connector yet, so nothing is contacted." };

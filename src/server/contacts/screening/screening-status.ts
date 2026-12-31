@@ -1,3 +1,5 @@
+import { standingResult } from "./standing-result";
+
 export type ScreeningStatus = "Not run" | "Clear" | "Possible match" | "Match";
 
 export interface ScreeningFacts {
@@ -8,11 +10,10 @@ export interface ScreeningFacts {
   createdAt: string;
 }
 
-// How a contact stands after all their results, in any order. A possible match nobody has decided on outweighs every other result, also a later clear one; else the newest check counts.
+// How a contact stands after all their results, in any order (standingResult).
 export function screeningStatus(results: readonly ScreeningFacts[]): ScreeningStatus {
-  if (results.length === 0) return "Not run";
-  if (results.some(({ outcome, decision }) => outcome === "POSSIBLE_MATCH" && decision === null)) return "Possible match";
-  const keyOf = (one: ScreeningFacts) => one.checkedOn + " " + one.createdAt;
-  const newest = results.reduce((best, one) => (keyOf(one) > keyOf(best) ? one : best));
-  return newest.decision === "CONFIRMED" ? "Match" : "Clear";
+  const one = standingResult(results);
+  if (!one) return "Not run";
+  if (one.outcome === "POSSIBLE_MATCH" && one.decision === null) return "Possible match";
+  return one.decision === "CONFIRMED" ? "Match" : "Clear";
 }

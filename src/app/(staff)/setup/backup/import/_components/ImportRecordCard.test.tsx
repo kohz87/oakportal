@@ -6,7 +6,7 @@ vi.mock("./ImportProgressPanel", () => ({ ImportProgressPanel: () => null }));
 vi.mock("./ImportNowForm", () => ({ ImportNowForm: () => null }));
 vi.mock("./PreviewForm", () => ({ PreviewForm: () => null }));
 vi.mock("./RestoreTemplateFilesForm", () => ({ RestoreTemplateFilesForm: () => null }));
-vi.mock("./RefreshWhileRunning", () => ({ RefreshWhileRunning: () => null }));
+vi.mock("@/app/(staff)/_shared/RefreshWhileRunning", () => ({ RefreshWhileRunning: () => null }));
 vi.mock("./RemoveFileButton", () => ({ RemoveFileButton: () => null }));
 vi.mock("./DeleteEntryButton", () => ({ DeleteEntryButton: () => null }));
 

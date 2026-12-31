@@ -1,0 +1,17 @@
+[
+  {
+    "amlReportId": "129",
+    "monitorEnabled": true,
+    "name": "ZZ UX TEST Pte. Ltd.",
+    "country": "",
+    "searchEntity": true,
+    "searchIndividual": false,
+    "fuzzyValue": false,
+    "orderType": "ACURIS",
+    "legacy": false,
+    "fatfCountries": [],
+    "pepPersons": [],
+    "sipPersons": [],
+    "sieEntities": []
+  }
+]

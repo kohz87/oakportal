@@ -34,10 +34,12 @@ describe("connector settings", () => {
   });
 
   it("keeps only the origin of a screening address and refuses plain http", () => {
-    const parsed = screeningValuesSchema.parse({ baseUrl: "https://screening.example/some/page", apiKey: "k" });
-    expect(parsed.baseUrl).toBe("https://screening.example");
-    expect(screeningValuesSchema.safeParse({ baseUrl: "http://screening.example", apiKey: "k" }).success).toBe(false);
-    expect(screeningValuesSchema.safeParse({ baseUrl: "http://localhost:8080", apiKey: "k" }).success).toBe(true);
+    const signIn = { accountId: "ZZ-1", username: "zz", password: "k" };
+    expect(screeningValuesSchema.parse({ ...signIn, baseUrl: "https://screening.example/some/page" }).baseUrl).toBe("https://screening.example");
+    expect(screeningValuesSchema.safeParse({ ...signIn, baseUrl: "http://screening.example" }).success).toBe(false);
+    expect(screeningValuesSchema.safeParse({ ...signIn, baseUrl: "http://localhost:8080" }).success).toBe(true);
+    // The settings of before, with an API key, are not a sign-in.
+    expect(screeningValuesSchema.safeParse({ baseUrl: "https://screening.example", apiKey: "k" }).success).toBe(false);
   });
 
   it("takes only an optional key for ACRA and still accepts an old saved config with a datasetId", () => {

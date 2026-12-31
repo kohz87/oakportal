@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 345 invariants. PROPERTY-TESTED 121; TESTED or BY EXAMPLE 36; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 129; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 346 invariants. PROPERTY-TESTED 121; TESTED or BY EXAMPLE 37; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 129; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -375,6 +375,7 @@ Counts: 345 invariants. PROPERTY-TESTED 121; TESTED or BY EXAMPLE 36; COUNTEREXA
 | 343 | The open "…" menu of a table row lies over every other row and is never cut off, at every width | src/styles/data.css | TESTED | tests/integration/row-menu-browser.test.ts |
 | 344 | Where email is not set up, no step of a new envelope promises an email or asks for an address, and no envelope is sent that needs one: a one-time code can't be chosen, and an older draft with one is refused | src/lib/mail/is-mail-off.ts, src/server/esigning/find-email-problems.ts, src/server/esigning/build-outbound-plan.ts | TESTED | src/app/(staff)/documents/esigning/new/_components/delivery-wording.test.tsx, tests/integration/esigning-mail-off.test.ts |
 | 345 | A contact with a possible screening match nobody has decided on is never shown as clear, whatever was checked after it, on their own page and on every company they belong to, also after a merge. Only an Admin adds results and decides, once for each match | src/server/contacts/screening/screening-status.ts, decide-contact-screening.ts, may-record-screening.ts | TESTED | src/server/contacts/screening/screening-status.test.ts, tests/integration/contact-screening.test.ts |
+| 346 | A check in Sentroweb is clear only when its answer and its page both say so for exactly that search and the report is filed; a search that may have been sent is never sent again, and a worker that lost its run saves nothing | src/server/screening/sentroweb/read-sentroweb-answer.ts, src/server/screening/run/check-one-name.ts, save-result.ts, end-lost-runs.ts | TESTED | src/server/screening/sentroweb/read-sentroweb-answer.test.ts, tests/sentroweb-credits-browser.test.ts, tests/integration/sentroweb-check.test.ts |
 
 Held by example tests only (not proof):
 

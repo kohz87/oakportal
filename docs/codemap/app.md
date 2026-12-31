@@ -692,7 +692,7 @@ src/app/(staff)/companies/[id]/_components/CompanyFact.tsx — One labelled fact
 src/app/(staff)/companies/[id]/_components/CompanyFacts.test.tsx — Tests a fact's label, value and hover text, and the group of facts
 src/app/(staff)/companies/[id]/_components/CompanyFacts.tsx — The group of facts under the client head's title
 src/app/(staff)/companies/[id]/_components/CompanyHeadMenuItems.test.tsx — Tests the "…" menu items: Sentroweb check says it comes after launch
-src/app/(staff)/companies/[id]/_components/CompanyHeadMenuItems.tsx — Items of the client head's "…" menu: Hand to Score and the Sentroweb check
+src/app/(staff)/companies/[id]/_components/CompanyHeadMenuItems.tsx — The items of the "…" menu: Hand to Score and the way to the Sentroweb check
 src/app/(staff)/companies/[id]/_components/CompanyMoreMenu.test.tsx — Tests the "…" button is closed and hides its items
 src/app/(staff)/companies/[id]/_components/CompanyMoreMenu.tsx — The client head's "…" menu button around its items
 src/app/(staff)/companies/[id]/_components/OwnerFact.test.tsx — Tests the owner fact: name or Unassigned, plain text without the right to change, menu with it
@@ -757,9 +757,7 @@ src/app/(staff)/companies/[id]/_components/ProfileTab.tsx — Profile tab; the r
 src/app/(staff)/companies/[id]/_components/RemoveShareholderButton.tsx — Button that opens the remove-shareholder form
 src/app/(staff)/companies/[id]/_components/RemoveShareholderForm.tsx — Form to remove a shareholder
 src/app/(staff)/companies/[id]/_components/ScreeningTab.test.tsx — Tests for ScreeningTab
-src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: the company, its officers and its shareholders, each with their own result, and the risk rating
-src/app/(staff)/companies/[id]/_components/screening-people.test.ts — Tests that each person is listed once
-src/app/(staff)/companies/[id]/_components/screening-people.ts — Whom the Screening tab lists: officers in office and present shareholders, each once with all they are
+src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: the company, its officers and its shareholders with their own results and reports, Run check, and the risk rating
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form hosted in the screening card More menu.
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.test.tsx — Tests the share capital card shows Edit only to a person who may update the company
@@ -860,6 +858,7 @@ src/app/(staff)/companies/[id]/actions/remove-fee-line-action.ts — server acti
 src/app/(staff)/companies/[id]/actions/remove-shareholder-action.ts — Server action: removes a shareholder
 src/app/(staff)/companies/[id]/actions/revalidate-company.ts — Refreshes the client page after a change
 src/app/(staff)/companies/[id]/actions/send-document-request-action.ts — send a draft
+src/app/(staff)/companies/[id]/actions/decide-company-screening-action.ts — Server action: decides on the possible match of a company
 src/app/(staff)/companies/[id]/actions/set-company-risk-action.ts — Server action: sets the risk rating
 src/app/(staff)/companies/[id]/actions/set-company-stage-action.ts — Server action: moves the company to another stage
 src/app/(staff)/companies/[id]/actions/unlink-contact-action.ts — Server action: unlinks a contact
@@ -938,6 +937,17 @@ src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, r
 src/app/(staff)/companies/_lib/dollars-to-cents.test.ts — Tests for dollars-to-cents
 src/app/(staff)/companies/_lib/dollars-to-cents.ts — Turns a typed dollar amount into a digit string of cents
 src/app/(staff)/_shared/CompanyPicker.select.test.tsx — Tests the picker selects the shown name on focus when asked to, and only then
+src/app/(staff)/_shared/RefreshWhileRunning.tsx — Reloads the page data every few seconds while something runs in the background
+src/app/(staff)/_shared/screening/DecideScreeningButton.tsx — "Decide" on a possible match of a contact or a company: ruled out or confirmed, with the reason
+src/app/(staff)/_shared/screening/OpenMatch.tsx — Under an open possible match: what was found, Open Sentroweb and Decide
+src/app/(staff)/_shared/screening/RunCheckButton.tsx — "Run check": whom to search, with what each search uses and the credits
+src/app/(staff)/_shared/screening/ScreeningDialogForm.tsx — A button of the Screening card with its form in a dialog
+src/app/(staff)/_shared/screening/ScreeningRow.tsx — One name on the Screening tab with its report and status, or how far its check is
+src/app/(staff)/_shared/screening/actions/start-screening-run-action.ts — Server action: queues a check, which runs after the reply
+src/app/(staff)/_shared/screening/match-about.ts — A hit in one line of plain words
+src/app/(staff)/_shared/screening/match-about.test.ts — Tests for it
+src/app/(staff)/_shared/screening/standing-text.ts — The pill and line of a name; a failed search reads "No result"
+src/app/(staff)/_shared/screening/standing-text.test.ts — Tests that it never reads clear and never hides a match
 src/app/(staff)/_shared/echo-form-values.test.ts — Tests for echo-form-values
 src/app/(staff)/_shared/echo-form-values.ts — Copies submitted text fields so a form can redisplay them
 src/app/(staff)/_shared/breakable-email.tsx — An email address that wraps only after @ or before a dot, never inside a word
@@ -1038,9 +1048,7 @@ src/app/(staff)/contacts/_components/ContactForm.test.tsx — Tests the contact 
 src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
 src/app/(staff)/contacts/_components/AddScreeningButton.tsx — "Add result" on the Screening card: what a check found, when, and a note
 src/app/(staff)/contacts/_components/ContactScreeningCard.test.tsx — Tests the latest and earlier results, an open match under a later clear one, and who can add
-src/app/(staff)/contacts/_components/ContactScreeningCard.tsx — Screening card of a contact: every result, who checked and what was decided
-src/app/(staff)/contacts/_components/DecideScreeningButton.tsx — "Decide" on a possible match: ruled out or confirmed, with the reason
-src/app/(staff)/contacts/_components/ScreeningDialogForm.tsx — A button of the Screening card with its form in a dialog
+src/app/(staff)/contacts/_components/ContactScreeningCard.tsx — Screening card of a contact: every result, who checked, what Sentroweb found and what was decided; Run check
 src/app/(staff)/contacts/_components/ContactKycCard.tsx — KYC/CDD forms card, with the shared empty state
 src/app/(staff)/contacts/_components/ContactKycCard.test.tsx — Tests the KYC/CDD forms card, empty and with a form.
 src/app/(staff)/contacts/_components/ContactTiedValue.test.tsx — Tests the company note on a Contacts list value
@@ -2989,7 +2997,6 @@ src/app/(staff)/setup/backup/import/_components/ImportStatusPill.tsx — status 
 src/app/(staff)/setup/backup/import/_components/ImportUploadForm.tsx — upload form.
 src/app/(staff)/setup/backup/import/_components/PickStagedFileButton.tsx — "Use this file" button.
 src/app/(staff)/setup/backup/import/_components/PreviewForm.tsx — password and preview form.
-src/app/(staff)/setup/backup/import/_components/RefreshWhileRunning.tsx — refreshes while a run is going.
 src/app/(staff)/setup/backup/import/_components/RemoveFileButton.tsx — remove-file button.
 src/app/(staff)/setup/backup/import/_components/StagedFilesList.tsx — table of copied-in files.
 
@@ -3087,7 +3094,7 @@ src/app/(staff)/setup/connectors/_components/SwitchField.tsx — one on/off togg
 src/app/(staff)/setup/connectors/_components/SharedMailboxFields.test.tsx — Test: the mailbox switches sit between fields with the field spacing
 src/app/(staff)/setup/connectors/_components/MasRatesFields.tsx — MAS endpoint and key
 src/app/(staff)/setup/connectors/_components/PlannedConnectorRow.tsx — planned accounting row
-src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — screening base address and key
+src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — The address and sign-in of Sentroweb
 src/app/(staff)/setup/connectors/_components/SecretField.tsx — secret input showing "set"
 src/app/(staff)/setup/connectors/_components/SmtpFields.tsx — SMTP fields
 src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props for provider fields

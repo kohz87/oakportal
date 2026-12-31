@@ -72,6 +72,11 @@ describe("safe migrations", () => {
     expect(firstUnsafeMigration(applied, "20261226000000_section_settings", "20261231000000_contact_screenings")).toBeNull();
   });
 
+  it("lists the Sentroweb checks migration (new tables only), so older backups still restore", () => {
+    const applied = ["20261231000000_contact_screenings", "20261231100000_sentroweb_checks"];
+    expect(firstUnsafeMigration(applied, "20261231000000_contact_screenings", "20261231100000_sentroweb_checks")).toBeNull();
+  });
+
   // Regression: two ACRA migrations in a row were added without listing them, and every older backup was refused as a gap (the full test run caught it late).
   // Every migration after the first restorable one must be listed here or named in the unsafe list in the test, so a new one cannot be forgotten.
   it("lists every migration on disk after the oldest restorable one, so a new additive migration is not forgotten", () => {

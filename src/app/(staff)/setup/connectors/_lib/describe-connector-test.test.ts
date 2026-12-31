@@ -85,7 +85,7 @@ describe("describeConnectorTest", () => {
   it("says the screening test runs no search", () => {
     const { full } = describeConnectorTest("SCREENING", { baseUrl: "https://screen.example" });
     expect(full).toContain("screen.example");
-    expect(full).toContain("No search is run");
+    expect(full).toContain("does not sign in. No search is run");
   });
 
   it("says nothing is contacted for accounting", () => {

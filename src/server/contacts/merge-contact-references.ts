@@ -20,6 +20,7 @@ export async function mergeContactReferences(tx: ScopedTx, masterId: string, sou
   const recipients = await tx.documentRequestRecipient.updateMany({ where, data: { contactId: masterId } });
   // An open possible match stays open with the master.
   const screenings = await tx.contactScreening.updateMany({ where, data: { contactId: masterId } });
+  await tx.screeningCheck.updateMany({ where, data: { contactId: masterId } });
   // One link per document: drop a source link when the master, or an earlier source, already holds that document.
   const links = await tx.documentContactLink.findMany({
     where: { contactId: { in: [masterId, ...sourceIds] } },

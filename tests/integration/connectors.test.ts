@@ -144,10 +144,10 @@ describe("connectors in the database", () => {
     expect(JSON.stringify(row)).not.toContain("secret prompt");
   });
 
-  it("refuses a second AI key that is blank when none is saved, and refuses Accounting", async () => {
+  it("refuses a blank password when none is saved, and refuses Accounting", async () => {
     await expect(
-      svc.upsertConnector(ctx, { type: "SCREENING", values: { baseUrl: "https://screening.example", apiKey: "" } }),
-    ).rejects.toThrow();
+      svc.upsertConnector(ctx, { type: "SCREENING", values: { baseUrl: "https://screening.example", accountId: "ZZ-1", username: "zz", password: "" } }),
+    ).rejects.toThrow("Enter the password.");
     await expect(svc.upsertConnector(ctx, { type: "ACCOUNTING", values: {} })).rejects.toThrow("planned");
   });
 

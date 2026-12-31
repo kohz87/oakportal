@@ -4,7 +4,7 @@
 export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile", "OutboxEmail", "Role",
   "Company", "CompanyFormerName", "CompanyAddress", "CompanySharePointFolder", "NoteTab", "CompanyOfficer",
   "ShareCapital", "CompanyShareholder", "CompanyAuditor", "CompanyCharge", "Contact", "ContactDetail", "EsigningPinnedSigner",
-  "CompanyContact", "ContactDuplicateDecision", "ContactMergeOperation", "ContactScreening", "UserCompanyAssignment",
+  "CompanyContact", "ContactDuplicateDecision", "ContactMergeOperation", "ContactScreening", "ScreeningRun", "ScreeningCheck", "UserCompanyAssignment",
   "Communication", "AcraEntity", "AcraSyncState", "SsicCode",
   "ServiceFamily", "ServiceVariant", "BusinessCalendar", "BusinessHoliday", "DeadlineRule", "DeadlineRuleVersion",
   "DeadlineRuleParameterDefinition", "DeadlineMilestoneTemplate", "ServiceVariantDeadlineRule",

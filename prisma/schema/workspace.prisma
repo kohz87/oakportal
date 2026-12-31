@@ -38,6 +38,8 @@ model Workspace {
   contactDuplicateDecisions        ContactDuplicateDecision[]
   contactMergeOperations           ContactMergeOperation[]
   contactScreenings                ContactScreening[]
+  screeningRuns                    ScreeningRun[]
+  screeningChecks                  ScreeningCheck[]
   userCompanyAssignments           UserCompanyAssignment[]
   communications                   Communication[]
   acraEntities                     AcraEntity[]

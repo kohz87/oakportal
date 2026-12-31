@@ -7,7 +7,7 @@ prisma/schema/audit.prisma — Models AuditLog and Proposal (audit trail and pro
 prisma/schema/base.prisma — Shared enums: workspace and user status, permission action, actor type, audit channel, proposal source and status
 prisma/schema/crm-company.prisma — Models for companies, former names, addresses, SharePoint folders and note tabs
 prisma/schema/crm-contact.prisma — Models for contacts, contact details, company links, duplicate decisions and merges
-prisma/schema/crm-screening.prisma — Screening results of contacts and what was decided about a possible match
+prisma/schema/crm-screening.prisma — Screening results of contacts, what was decided about a possible match, and the checks in Sentroweb
 prisma/schema/crm-enums.prisma — CRM enums such as entity type, company status and stage, risk rating, address and contact type
 prisma/schema/crm-other.prisma — Models for communications, the ACRA register mirror and its sync state
 prisma/schema/crm-structure.prisma — Models for officers, share capital, shareholders, auditor, charges and directors' fees by financial year

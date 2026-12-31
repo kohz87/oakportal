@@ -274,6 +274,7 @@ src/server/contacts/screening/may-record-screening.ts — Whether a person may a
 src/server/contacts/screening/screening-schemas.ts — What a result and a decision must have
 src/server/contacts/screening/screening-status.test.ts — Tests that an open possible match is never shown as clear
 src/server/contacts/screening/screening-status.ts — Not run, Clear, Possible match or Match, from all results of a contact
+src/server/contacts/screening/standing-result.ts — The result that counts among all: an open possible match, else the newest
 src/server/contacts/merge-contact-references.ts — Re-points officer, shareholder, charge-holder, note and other references and pinned signers from merged contacts to the master
 src/server/contacts/merge-contacts.ts — Service: merges contacts into a master (needs contacts:delete) and records the merge
 src/server/contacts/move-response-contacts.ts — keeps each response's shown contact across a merge
@@ -293,6 +294,94 @@ src/server/contacts/unlink-contact-from-company.ts — Service: ends a contact's
 src/server/contacts/update-contact-detail.ts — edits a detail's value and purpose; contacts update, audited
 src/server/contacts/update-contact.ts — Service: updates a contact, re-encrypting a changed ID number; an optional guard runs first in the write's transaction
 src/server/contacts/write-contact-row.ts — Writes one contact, its details and the audit entry inside the caller's transaction
+
+## src/server/screening
+src/server/screening/check-state.test.ts — Tests for it
+src/server/screening/check-state.ts — How far the newest check of a name is, or why it gave no result
+src/server/screening/contact-search-details.test.ts — Tests for it and the words for it
+src/server/screening/contact-search-details.ts — What Sentroweb is asked for a contact; what is unclear is left out
+src/server/screening/decide-company-screening.ts — Rules out or confirms the company's own possible match, once (Admin only)
+src/server/screening/get-contact-check-state.ts — The same as check-state for the page of one contact
+src/server/screening/get-screening-overview.ts — All the Screening tab shows: statuses, reports, a check under way
+src/server/screening/list-live-report-ids.ts — Which filed reports this person can open
+src/server/screening/list-screening-candidates.ts — Whom the Run check dialog offers, with what each search uses
+src/server/screening/load-screening-controls.ts — What an Admin needs to run a check and look at a match, null for others
+src/server/screening/load-screening-subjects.ts — Whom a check from a page can search, with why somebody can't be
+src/server/screening/load-sentroweb-settings.ts — The address and sign-in from Setup, Connectors, for the server only
+src/server/screening/run/check-one-name.ts — Searches one name and saves what was found or why not; sent searches are marked first
+src/server/screening/run/end-lost-runs.ts — Ends runs whose worker is gone; a search that may be paid is never repeated
+src/server/screening/run/file-report.ts — Files a report as a document in the Screening folder, linked to its contact
+src/server/screening/run/finish-run.ts — Ends a run, with why it stopped early
+src/server/screening/run/hold-run.ts — Locks a run for a write, and fails when it is no longer ours
+src/server/screening/run/keep-result.ts — Saves a result with its report, or without it when it can't be filed
+src/server/screening/run/run-screening-queue.ts — Works through waiting checks, one process at a time
+src/server/screening/run/run-taken-error.ts — The error of a worker that lost its run
+src/server/screening/run/save-result.ts — Saves one result, all or nothing; clear only with its report
+src/server/screening/run/store-report.ts — Keeps the PDF in the storage
+src/server/screening/run/update-company-screening.ts — Sets how the company itself stands after all its checks
+src/server/screening/run/work-on-run.ts — One run: signs in once and searches its names; the first failure ends it
+src/server/screening/screened-people.test.ts — Tests that each person is listed once
+src/server/screening/screened-people.ts — Officers in office and present shareholders, each once, and whom a check covers
+src/server/screening/screening-run-schemas.ts — What a check and a decision on a company must have
+src/server/screening/searched-by-text.ts — "Searched by name and country (Malaysia).", never the date of birth itself
+src/server/screening/sentroweb/asks-extra-step.ts — Whether the page asks for a code or captcha
+src/server/screening/sentroweb/assert-nothing-sent.ts — Fails when the page asked or searched before our press
+src/server/screening/sentroweb/at-most.ts — Waits a limited time for closing down
+src/server/screening/sentroweb/call-label.ts — The name of a call for the log, unknown ones are "other"
+src/server/screening/sentroweb/count-titles.ts — The hits the headings say
+src/server/screening/sentroweb/describe-form.ts — How the form is built, for that log
+src/server/screening/sentroweb/does-answer-fit.ts — Whether the answer is for exactly this search
+src/server/screening/sentroweb/export-report.ts — Sentroweb's own PDF of the result, or null
+src/server/screening/sentroweb/fill-form.ts — Fills in the form and reads it all back before SEARCH
+src/server/screening/sentroweb/go-to.ts — Opens a page of Sentroweb
+src/server/screening/sentroweb/is-at.ts — Whether the browser stands on a page
+src/server/screening/sentroweb/is-record.ts — Whether a value is an object with fields
+src/server/screening/sentroweb/is-search-on.ts — Whether SEARCH can be pressed
+src/server/screening/sentroweb/launch-browser.ts — Starts Chrome with only a few harmless server settings
+src/server/screening/sentroweb/note-response.ts — Notes what Sentroweb answered
+src/server/screening/sentroweb/open-search-form.ts — Opens an empty form that is ready, signing in again at most once
+src/server/screening/sentroweb/open-sentroweb-session.ts — Starts a browser, signs in, checks the credits and gives the session
+src/server/screening/sentroweb/plain-text-of.ts — A value as short plain text, or null
+src/server/screening/sentroweb/press-box.ts — Presses the label of a box
+src/server/screening/sentroweb/press-country.ts — Presses the one option with exactly this name
+src/server/screening/sentroweb/press-in-dialog.ts — Presses CANCEL or CONFIRM in the cost box
+src/server/screening/sentroweb/press-search.ts — Presses SEARCH and confirms a cost of exactly 1 credit
+src/server/screening/sentroweb/quiet-page.ts — Loads the page afresh so that it can't search later
+src/server/screening/sentroweb/read-balance.ts — The credits, once the page's number is real
+src/server/screening/sentroweb/read-box.ts — Whether a box is ticked, or not there
+src/server/screening/sentroweb/read-download.ts — The downloaded file, if it is a PDF
+src/server/screening/sentroweb/read-sentroweb-answer.test.ts — Tests that nothing doubtful reads as clear
+src/server/screening/sentroweb/read-sentroweb-answer.ts — Clear, possible match or error, never clear by default
+src/server/screening/sentroweb/run-search.ts — One search, from an empty form to the report
+src/server/screening/sentroweb/run-step.ts — Runs a step and logs which one failed, without private words
+src/server/screening/sentroweb/selectors.test.ts — Tests the selectors on the recorded pages
+src/server/screening/sentroweb/selectors.ts — Every address, selector and text of Sentroweb's pages: the one file to mend when they change
+src/server/screening/sentroweb/sendable-search.ts — What of a search goes into the form
+src/server/screening/sentroweb/sentroweb-error.ts — The error of a check: its code, whether the search was sent, and its cost if known
+src/server/screening/sentroweb/session-types.ts — The signed-in browser window every step works on, and what its page asked and was told
+src/server/screening/sentroweb/set-boxes.ts — Ticks and unticks the boxes and reads them back
+src/server/screening/sentroweb/set-country.ts — Chooses the country and reads it back
+src/server/screening/sentroweb/set-date-of-birth.ts — Types the date of birth and reads it back
+src/server/screening/sentroweb/shut-down-browser.ts — Ends the browser, by force if needed, and removes its folder
+src/server/screening/sentroweb/sign-in.ts — Signs in once and gives the balance
+src/server/screening/sentroweb/sign-out.ts — Signs out through the menu
+src/server/screening/sentroweb/throw-if-stopped.ts — Ends the step when the check was stopped
+src/server/screening/sentroweb/to-sentroweb-match.ts — One hit with only the fields that are kept
+src/server/screening/sentroweb/types.ts — Settings, search, answer and session of a check
+src/server/screening/sentroweb/unexpected-error-kind.test.ts — Tests that no words of a page get into the log
+src/server/screening/sentroweb/unexpected-error-kind.ts — A browser error in fixed words for the log
+src/server/screening/sentroweb/verify-boxes.ts — Fails when a box does not stand as wanted
+src/server/screening/sentroweb/verify-details.ts — Fails when country or date of birth differ
+src/server/screening/sentroweb/verify-name.ts — Fails when the name differs
+src/server/screening/sentroweb/wait-for-cost.ts — Waits for the cost box, or a search that is free
+src/server/screening/sentroweb/wait-for-titles.ts — Waits for the answer and the headings of the result
+src/server/screening/sentroweb/wait-for.ts — Looks again until there is something, time is up or it is stopped
+src/server/screening/sentroweb/wanted-boxes.ts — How every box must stand for a search
+src/server/screening/sentroweb/was-maybe-sent.ts — After a failure: whether the search may have been sent
+src/server/screening/sentroweb/watch-traffic.ts — Notes what the page asks Sentroweb
+src/server/screening/start-screening-run.ts — Queues a check of up to ten names (Admin only, one at a time for each page)
+src/server/screening/subject-types.ts — A name with what is searched, and what the page is told of it
+src/server/screening/with-runs.ts — Checks with the state of their run
 
 ## src/server/relationships
 src/server/contacts/values-by-contact.ts — Email and phone values grouped by contact

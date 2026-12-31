@@ -53,10 +53,12 @@ export const acraValuesSchema = z.object({
   apiKey: secretText,
 });
 
-// Only the origin is kept, as in the Sentroweb client.
+// The sign-in to Sentroweb that a check uses. Only the origin of the address is kept.
 export const screeningValuesSchema = z.object({
   baseUrl: httpsUrl.transform((value) => new URL(value).origin),
-  apiKey: secretText,
+  accountId: trimmedText(100).min(1, { error: "Enter the company registration no." }),
+  username: trimmedText(255).min(1, { error: "Enter the username." }),
+  password: secretText,
 });
 
 export const emptyValuesSchema = z.object({});

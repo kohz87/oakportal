@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 const INTERVAL_MS = 3000;
 
-// While a preview or import runs, reload the page data every few seconds so the progress and the final report appear.
+// While something runs in the background (an import, a check in Sentroweb), reload the page data every few seconds so the progress and the result appear.
 export function RefreshWhileRunning({ active }: { active: boolean }) {
   const router = useRouter();
   useEffect(() => {
