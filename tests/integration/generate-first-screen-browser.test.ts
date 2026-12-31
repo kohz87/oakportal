@@ -37,6 +37,10 @@ describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in C
         await start(list, now.t.companies);
         expect(await free()).toBeGreaterThanOrEqual(least);
         expect(await now.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        // Regression: "and 3 more" fell on a line of its own under the link, and the bar took that line from the paper.
+        const [link, more] = [await at(".gen-nav .gen-stop > .live-link"), await at(".gen-nav .gen-more")];
+        if (height > 560) expect(more.left).toBeGreaterThanOrEqual(link.right);
+        if (height > 560) expect(more.bottom).toBeLessThanOrEqual(link.bottom + 1);
         // One line has the counts and the choice of the company.
         expect(await now.page.$$eval(".overview-line select[aria-label=Company]", (all) => all.length)).toBe(1);
         expect(await now.page.$eval(".overview-line", (one) => (one as HTMLElement).innerText)).toContain("8 documents: ");

@@ -9,6 +9,9 @@
 /* Generate documents: what stands in the way stands between Back with its count and the buttons, so that the bar is one row where it has the room. */
 .gen-nav:has(.floatbar-notice) .floatbar-start { order: -1; flex: 0 1 auto; }
 .gen-nav .floatbar-notice { flex: 1 1 320px; padding: 0; border: 0; }
+/* "and 3 more" stands beside the link, which is a box of its own, and not on a line under it: two lines are no higher than the buttons. */
+.gen-nav .gen-stop { display: flex; align-items: flex-end; column-gap: .3em; line-height: 1.35; }
+.gen-nav .gen-more { flex: 0 0 auto; }
 /* Generate documents: no line of the bar is cut, and no text shows in the gap under it. */
 .gen-nav .floatbar-hint { display: block; overflow-wrap: anywhere; }
 .gen-nav::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 16px; background: var(--bg); pointer-events: none; }
@@ -31,7 +34,7 @@
   .floatbar-start { display: contents; }
   .floatbar-start > .btn { grid-area: 1 / 1 / 3 / 2; }
   .floatbar-notice { grid-area: 1 / 2; align-self: end; padding: 0; border: 0; }
-  .floatbar-notice .gen-stop { font-size: 13px; line-height: 1.35; }
+  .floatbar-notice .gen-stop { display: block; font-size: 13px; line-height: 1.35; }
   .floatbar-hint { grid-area: 2 / 2; font-size: 12.5px; line-height: 1.35; }
   .floatbar:not(:has(.floatbar-notice)) .floatbar-hint { grid-area: 1 / 2 / 3 / 3; align-self: center; }
   .floatbar-end { grid-area: 1 / 3 / 3 / 4; gap: 6px; }
@@ -61,6 +64,6 @@
   .gen-nav:has(.floatbar-notice) .floatbar-start { flex: 0 0 auto; }
   .gen-nav:has(.floatbar-notice):not(.is-held) .floatbar-hint { display: none; }
   .gen-nav .floatbar-notice { flex: 1 1 0; }
-  .gen-nav .gen-stop { display: flex; align-items: center; min-height: 44px; white-space: pre; }
+  .gen-nav .gen-stop { align-items: center; column-gap: 0; min-height: 44px; white-space: pre; }
   .gen-nav .gen-stop > .live-link { flex: 0 1 auto; min-width: 0; min-height: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

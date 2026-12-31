@@ -38,6 +38,7 @@
 - The settings of a numbered section say that its name is printed as its heading.
 - Add section asks for whom a section prints: once, or for each director, shareholder, signer of an agreement and so on, also for a numbered resolution. Signatures can be for the signers or representatives of an agreement. The settings of a section show it at once, no longer under More.
 - Step 3 of Generate documents is calmer: the card "All documents" is light blue and is the way from one document to another, so the tabs under it are gone, and the document is one card with its name, what is still to fill in and the toolbar.
+- Step 3 of Generate documents has less empty space above the paper, and "and 3 more" in the bar no longer takes a line of its own.
 - The editor of a made draft has the same look, also for older drafts without live fields.
 - Who signs is switched in the Sections card, under the section they sign in: "1 of 2 sign". A list of people that several sections print keeps its own card.
 - Every document editor has "Indent more" and "Indent less", also as Ctrl+] and Ctrl+[: they move whole paragraphs, all their lines, in and out by half an inch. In a list they change the level. The PDF and Word files print it.
