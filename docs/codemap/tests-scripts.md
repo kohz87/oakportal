@@ -84,6 +84,7 @@ tests/integration/list-company-scope.test.ts — Integration: e-signing, service
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
+tests/contact-from-form-browser.test.ts — Fill from a form submission in a real Chrome: the list, its search, and where its buttons lead
 tests/integration/live-people-browser.test.ts — The people cards and signature blocks of a live document in a real Chrome
 tests/integration/agreement-lists.test.ts — The two lists of an agreement's letter from setup to e-signing, and that one never changes the other
 tests/integration/agreement-signers.test.ts — Who is asked to sign a service agreement: with and without specimens, somebody who left, somebody twice, a representative without an email

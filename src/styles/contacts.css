@@ -5,6 +5,11 @@
 .contact-link-ink { color: inherit; }
 .contact-type-card { align-self: flex-start; }
 .contact-type-hint { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
+/* The line that says what form submission Add contact was filled in from. */
+.contact-filled { display: flex; align-items: center; gap: 8px 14px; margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--chosenBg); font-size: 14px; line-height: 1.5; }
+.contact-filled > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.contact-filled-more { display: block; color: var(--muted); }
+.contact-response-search { max-width: 360px; }
 .contact-fields { --min: 200px; gap: 12px; }
 .contact-chip-check { gap: 6px; cursor: pointer; }
 .contact-chip-check input { accent-color: var(--ink); }

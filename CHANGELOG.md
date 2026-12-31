@@ -90,6 +90,10 @@
 - At 200% zoom the bar of an envelope sits at the foot in one row, and no count covers a name in the foot menu.
 - Long company and envelope names wrap instead of being cut.
 
+### Contacts
+
+- Add contact has "Fill from a form submission": choose one, and its name, nationality, ID, email and phone fill in the page to check before you create the contact. The submission is then linked to it. Which answer goes where is set in the form, under "Record field". The ID number shows only as its mask.
+
 ### Earlier changes
 
 - Generate documents has three steps: Documents, Companies, and Fill in and edit. What you picked stands beside the list under "Selected", in order, with × to take it out. Each template and company is one line. The company in the top bar starts picked.
