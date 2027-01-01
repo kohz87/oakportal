@@ -154,6 +154,8 @@ describe("deadlines", () => {
 
   it("counts overdue open deadlines and marks them OVERDUE", async () => {
     const { ctx, deadline } = await fixture();
+    // Not late yet, whatever year it is.
+    await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { operativeDueDate: new Date("2999-01-01T00:00:00.000Z") } });
     const before = await countOverdueDeadlines(ctx);
     await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { operativeDueDate: new Date("2020-01-01T00:00:00.000Z") } });
     expect(await countOverdueDeadlines(ctx)).toBe(before + 1);

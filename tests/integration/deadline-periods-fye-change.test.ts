@@ -1,5 +1,5 @@
 import "./load-test-env";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import { reconcileServiceDeadlines } from "@/server/client-services/reconcile-service-deadlines";
 import { updateCompany } from "@/server/companies/update-company";
@@ -30,6 +30,14 @@ async function fixture(label: string, uen: string) {
 }
 
 describe("changing the financial year end", () => {
+  // The year 2025 has ended and 2026 has not: from 1 January 2027 a real clock made the periods of these tests others.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-11T04:00:00.000Z") });
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   it("keeps the deadlines of a period that ended before the change", async () => {
     const { ctx, company, service, ws } = await fixture("fye-keep", "202699201M");
     const before = await deadlineOfPeriod(service.id, "FY2025-12-31");
