@@ -4,7 +4,7 @@
 
 Runs these seven checks side by side on a machine with 8 or more cores, and one after another (all of them, reporting every failure) on a smaller one such as the CI runner or with CHECK_SERIAL=1 (scripts/check.mjs; each has its own log in tests/output/check/, and the last lines of a failed one are printed). The old one-after-another chain is `npm run check:serial`, which stops at the first failure. See docs/PERFORMANCE.md.
 
-- npm run typecheck: tsc --noEmit with strict TypeScript.
+- npm run typecheck: tsc --noEmit with strict TypeScript. It needs about 4.7 GB from nothing, more than Node allows itself (4 GB), so the script gives it up to 8 GB.
 - npm run lint: ESLint on src.
 - npm run test: Vitest unit and integration tests (src and tests), with TZ set to Asia/Singapore.
 - npm run check:lines: fails if any source file in src, prisma, scripts or tests has more than 450 lines of code. Blank and comment-only lines do not count.

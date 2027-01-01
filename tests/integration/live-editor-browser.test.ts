@@ -71,6 +71,14 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     await settle();
   };
   const field = async (index: number) => {
+    // Once the page stands still: after typing it glides to the changed place, and on a slow computer the click came down beside the field.
+    await page.evaluate(async (at) => {
+      const top = () => document.querySelectorAll(".tpl-paper .oak-field")[at]!.getBoundingClientRect().top;
+      for (let still = 0, last = top(); still < 8; last = top()) {
+        await new Promise((done) => requestAnimationFrame(done));
+        still = top() === last ? still + 1 : 0;
+      }
+    }, index);
     await (await page.$$(".tpl-paper .oak-field"))[index]!.click();
     await page.waitForSelector(".live-pop");
   };
