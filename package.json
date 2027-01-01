@@ -12,7 +12,7 @@
     "start": "TZ=Asia/Singapore node server.mjs",
     "start:public": "TZ=Asia/Singapore APP_SURFACE=public PORT=${PUBLIC_PORT:-3443} node server.mjs",
     "lint": "eslint --cache --cache-strategy content --cache-location tests/output/eslint-cache src",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit",
     "test": "TZ=Asia/Singapore vitest run",
     "test:coverage": "TZ=Asia/Singapore vitest run --coverage",
     "check:lines": "node scripts/check-lines.mjs",
