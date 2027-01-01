@@ -56,7 +56,8 @@ export function generateBrowserKit(label: string, isFramed = false) {
     await wait();
   };
   const doc = async (name: string) => {
-    await now.page.evaluate((text) => ([...document.querySelectorAll<HTMLElement>(".doc-tabs [role=tab]")].find((one) => one.innerText.includes(text))!).click(), name);
+    // By the overview, in the row of the company on the screen.
+    await now.page.evaluate((text) => ([...document.querySelector(".ov-cell.on")!.closest(".ov-table tr, .ov-list>li")!.querySelectorAll<HTMLElement>(".ov-cell")].find((one) => one.getAttribute("aria-label")!.includes(text))!).click(), name);
     await wait(150);
   };
   const company = async (id: string) => {

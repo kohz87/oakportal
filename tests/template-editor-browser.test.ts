@@ -134,7 +134,7 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
             groups: [...bar.querySelectorAll(".tpl-group")].map((group) => ({ wide: [...group.children].reduce((sum, one) => sum + one.getBoundingClientRect().width + 6, -6), rows: new Set([...group.children].map((one) => Math.round((one.getBoundingClientRect().top + one.getBoundingClientRect().bottom) / 2))).size })),
           }));
           expect(seen.lines).toBe(0);
-          expect(seen.groups).toHaveLength(9);
+          expect(seen.groups).toHaveLength(10);
           for (const { wide, rows } of seen.groups) if (wide <= seen.room - 1) expect(rows).toBe(1);
         }),
         { numRuns: 25 },

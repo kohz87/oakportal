@@ -16,16 +16,16 @@ vi.mock("../../generate/actions/search-party-contacts-action", () => ({ searchPa
 
 describe("the questions beside a live document", () => {
   const line = (text: string): TiptapNode => ({ type: "paragraph", content: [{ type: "text", text }] });
-  const side = (content: TiptapNode[], data: Record<string, unknown> = {}, itemFields?: LiveItemFields) => {
+  const side = (content: TiptapNode[], data: Record<string, unknown> = {}, itemFields?: LiveItemFields, isWhole = false) => {
     const example = makeLiveExample({ type: "doc", content }, data);
     const live = itemFields ? { ...example, state: { ...example.state, itemFields } } : example;
     const desk = { editor: null, doc: null, live, popAt: null, picking: null, sections: { rows: liveSectionRows(live), chosen: null, hot: null } } as unknown as LiveDeskState;
     const html = renderToStaticMarkup(
       <ToastProvider>
-        <LiveDesk desk={desk} made={live} paper={{ pageSize: "A4", margins: DEFAULT_MARGINS }} lists={{}} onAdd={vi.fn()} asks={{ source: null, names: {}, reader: { answer: vi.fn(), person: vi.fn() } }} />
+        <LiveDesk title="ZZ Resolution" desk={desk} made={live} paper={{ pageSize: "A4", margins: DEFAULT_MARGINS }} lists={{}} onAdd={vi.fn()} asks={{ source: null, names: {}, reader: { answer: vi.fn(), person: vi.fn() } }} />
       </ToastProvider>,
     );
-    return html.slice(html.indexOf('aria-label="People, sections and questions of this document">'));
+    return isWhole ? html : html.slice(html.indexOf('aria-label="People, sections and questions of this document">'));
   };
 
   it("speaks of sections only when there are sections to switch", () => {
@@ -48,13 +48,25 @@ describe("the questions beside a live document", () => {
     expect(html).not.toMatch(/Required|Template default|[Uu]ntick|ticked|Also in|Only here/);
   });
 
-  // The approved mock-up: who it is for, then what it says, then what it asks.
-  it("has its people above its sections, and its questions under them", () => {
+  // A switch takes somebody out of all of them.
+  it("people whom two sections print have a card above the sections, and the questions stand under them", () => {
     const html = side([
       { type: "oakSection", attrs: { ...newSectionAttrs("a", "ZZ Each", "on"), repeat: "directors" }, content: [line("{{director.name}} at {{venue}}")] },
+      { type: "oakSection", attrs: { ...newSectionAttrs("b", "ZZ Again", "on"), repeat: "directors" }, content: [line("{{director.name}}")] },
     ], { "repeat.directors": [{ key: "officer:a", idKey: null, fromContacts: false, values: { "director.name": "ZZ Tan" } }] });
     const titles = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((match) => match[1]);
     expect(titles).toEqual(["Directors", "Sections", "Questions"]);
+  });
+
+  // The approved mock-up.
+  it("its page is one card with its name, and the people of a section stand under it with their switches", () => {
+    const html = side([
+      { type: "oakSection", attrs: { ...newSectionAttrs("a", "ZZ Each", "on"), repeat: "directors" }, content: [line("______________________________"), line("{{director.name}} at {{venue}}")] },
+    ], { "repeat.directors": [{ key: "officer:a", idKey: null, fromContacts: false, values: { "director.name": "ZZ Tan" } }] }, undefined, true);
+    const titles = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((match) => match[1]);
+    expect(titles).toEqual(["ZZ Resolution", "Sections", "Questions"]);
+    expect(html).toMatch(/class="live-head"><h2>ZZ Resolution<\/h2>.*1 to fill in.*Next blank.*class="tpl-toolbar"/);
+    expect(html).toMatch(/ZZ Each<\/b><span>1 of 1 sign<.*class="secs-below">.*data-person="officer:a".*Add person.*<\/ol>/);
   });
 
   it("asks what a template asks about each signer of an agreement under their name, orange until it is answered unless it may stay blank", () => {

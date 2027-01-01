@@ -5,6 +5,7 @@ import type { Editor } from "@tiptap/react";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 import { EditorHistoryButtons } from "./EditorHistoryButtons";
+import { IndentButtons } from "./IndentButtons";
 import { InlineStyleButtons } from "./InlineStyleButtons";
 import { InsertFieldMenu } from "./InsertFieldMenu";
 import { ToolbarButton } from "./ToolbarButton";
@@ -24,12 +25,14 @@ export interface ShortToolbarProps {
   specs?: readonly FieldSpec[];
   /** Asked before a control that changes the text: false when there is no text to change, which it then says itself. field: it is the menu that puts in a field. */
   mayChange?: (field: boolean) => boolean;
+  /** Said at the end of its row. */
+  end?: ReactNode;
   /** What few changes need, under More. */
   children: ReactNode;
 }
 
 // The toolbar of a section of the library, of a template and of a document: what most changes need, in one row, and the rest under More.
-export function ShortToolbar({ editor, fields = true, repeat, specs, mayChange, children }: ShortToolbarProps) {
+export function ShortToolbar({ editor, fields = true, repeat, specs, mayChange, end, children }: ShortToolbarProps) {
   const [more, setMore] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   // On a low screen the rest lies over the paper (tpl-toolbar-more), so a press in the text puts it away.
@@ -61,6 +64,9 @@ export function ShortToolbar({ editor, fields = true, repeat, specs, mayChange, 
           </ToolbarButton>
         ))}
       </span>
+      <span className="tpl-group" {...ask}>
+        <IndentButtons editor={editor} />
+      </span>
       {fields ? (
         <span className="tpl-group">
           <InsertFieldMenu editor={editor} repeat={repeat} specs={specs} mayInsert={mayChange && (() => mayChange(true))} />
@@ -69,6 +75,7 @@ export function ShortToolbar({ editor, fields = true, repeat, specs, mayChange, 
       <button type="button" className="btn sm" aria-expanded={more} onClick={() => setMore(!more)}>
         {more ? "Less" : "More"}
       </button>
+      {end}
       {more ? (
         <div className="tpl-toolbar-more" {...ask}>
           {children}

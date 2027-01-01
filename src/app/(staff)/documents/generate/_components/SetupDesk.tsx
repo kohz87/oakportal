@@ -9,6 +9,7 @@ import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { formatPersonAnswer } from "@/lib/templates/oak-doc/format-person-answer";
+import { listsOfTemplate } from "@/lib/templates/party/lists-of-template";
 import { offeredTo } from "@/lib/templates/party/offered-to";
 import type { Party } from "@/lib/templates/party/party-types";
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
@@ -64,7 +65,8 @@ const NOBODY: Readonly<Record<string, string>> = {};
 // The screen of one document that is not made yet: the live editor (LiveDesk), where every answer is this document's own.
 export function SetupDesk({ at, one, company, companyName, state, latest, change, documents, nameOf, userId, nextDocument, sought }: SetupDeskProps) {
   const { companyId, templateId } = at;
-  const { lists } = company;
+  // Every document lists its people itself, and asks about them what its own template asks.
+  const lists = useMemo(() => listsOfTemplate(company.lists, templateId), [company.lists, templateId]);
   // As this document asks them: another template of the batch may have another field under the same key.
   const { specs } = one;
   const { shared, questions } = useMemo(() => splitCompanyQuestions(specs), [specs]);
@@ -149,6 +151,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
   const given: ResolutionList | null = one.resolutions && { subject: one.resolutions.subject, items: one.resolutions.items };
   return (
     <LiveDesk
+      title={nameOf(templateId)}
       desk={desk}
       asks={asks}
       made={one.word ? null : one.made}
@@ -167,7 +170,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       nextDocument={nextDocument}
       instead={
         one.word ? (
-          <Card title={nameOf(templateId)} subtitle="Made from a Word file">
+          <Card title="Made from a Word file">
             <p>Its text is not shown here yet. Answer its questions, and open the document in the editor after it is made to change the text.</p>
           </Card>
         ) : undefined

@@ -31,6 +31,8 @@ import { saveLiveDocumentAction } from "../actions/save-live-document-action";
 
 export interface LiveEditorProps {
   documentId: string;
+  /** The name of the document. */
+  title: string;
   /** The company it is about. */
   companyId?: string | null;
   revision: number;
@@ -63,7 +65,7 @@ export interface LiveEditorProps {
 }
 
 // The screen of a draft whose fields and sections still work: the document at the left, its questions at the right (LiveDesk), and Save. Nothing is stored before Save.
-export function LiveEditor({ documentId, companyId = null, revision, number, live: opened, mended = false, dateNotice = null, stops = [], made, paper, source, lists = {}, everyone, names, userId, added = [], agreementDate = null, dateInstead = null }: LiveEditorProps) {
+export function LiveEditor({ documentId, title, companyId = null, revision, number, live: opened, mended = false, dateNotice = null, stops = [], made, paper, source, lists = {}, everyone, names, userId, added = [], agreementDate = null, dateInstead = null }: LiveEditorProps) {
   const { toast } = useToast();
   const router = useRouter();
   const [saved, setSaved] = useState<{ doc: ProseNode | null; revision: number; number: number }>({ doc: null, revision, number });
@@ -193,7 +195,7 @@ export function LiveEditor({ documentId, companyId = null, revision, number, liv
           </Button>
         </div>
       ) : null}
-      <LiveDesk desk={desk} asks={asks} made={made} paper={paper} lists={lists} everyone={everyone} onAdd={addSections} above={companyId ? <SamePersonAsk companyId={companyId} names={livePeopleNames(desk.live.state)} onChanged={router.refresh} /> : null} stopped={unseen || stops.length > 0} />
+      <LiveDesk title={title} desk={desk} asks={asks} made={made} paper={paper} lists={lists} everyone={everyone} onAdd={addSections} above={companyId ? <SamePersonAsk companyId={companyId} names={livePeopleNames(desk.live.state)} onChanged={router.refresh} /> : null} stopped={unseen || stops.length > 0} />
       <EditorSaveBar
         error={
           error ? (

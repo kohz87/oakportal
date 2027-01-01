@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Card, Field, SelectInput, TextArea } from "@/components/ui";
 import { BIZFILE_MODEL_CHOICES, BIZFILE_MODEL_LABELS } from "@/server/intake/extraction/bizfile-model-choice";
@@ -33,7 +34,8 @@ export function BizfileUploadScreen({ companies, scopeCompanyId, canChooseModel,
   const [waitingFile, setWaitingFile] = useState<string | null>(null);
 
   function pickCompany(value: string) {
-    setCompanyId(value);
+    // Before the form is sent: it reads the company from its hidden field.
+    flushSync(() => setCompanyId(value));
     if (shouldSubmitBizfile(value, waitingFile !== null)) {
       setWaitingFile(null);
       formRef.current?.requestSubmit();

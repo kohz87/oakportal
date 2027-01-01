@@ -56,10 +56,10 @@ describe.skipIf(!existsSync(chromePath()))("the two lists of an agreement in Chr
 
   const settle = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 60))));
   const paper = () => page.$eval(".tpl-paper", (el) => (el as HTMLElement).innerText.replace(/\s+/g, " "));
-  const cards = () => page.$$eval(".live-people", (all) => all.map((one) => { const card = one.closest(".card") as HTMLElement; return [card.querySelector("h2, h3")!.textContent, [...one.querySelectorAll<HTMLElement>("[data-person] .tpill-label")].map((name) => name.innerText)]; }));
+  const cards = () => page.$$eval(".live-people", (all) => all.map((one) => { return [one.closest("[role=group]")!.getAttribute("aria-label"), [...one.querySelectorAll<HTMLElement>("[data-person] .tpill-label")].map((name) => name.innerText)]; }));
   const card = async () => (await page.$$(".live-people"))[(await cards()).findIndex(([title]) => title === "Authorised representatives")]!;
 
-  it("are two cards, and somebody new is typed into one alone, with a phone number where the orange mark asks for one", async () => {
+  it("stand each under its section, and somebody new is typed into one alone, with a phone number where the orange mark asks for one", async () => {
     expect((await cards()).sort()).toEqual([["Authorised representatives", ["ZZ Tan", "ZZ Lim"]], ["Signs for the client", ["ZZ Tan", "ZZ Lim"]]]);
     // ZZ Lim has neither an email nor a phone number.
     expect(await page.$$(".tpl-paper .oak-field-blank")).toHaveLength(1);

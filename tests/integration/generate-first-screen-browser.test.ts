@@ -37,6 +37,10 @@ describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in C
         await start(list, now.t.companies);
         expect(await free()).toBeGreaterThanOrEqual(least);
         expect(await now.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        // Regression: "and 3 more" fell on a line of its own under the link, and the bar took that line from the paper.
+        const [link, more] = [await at(".gen-nav .gen-stop > .live-link"), await at(".gen-nav .gen-more")];
+        if (height > 560) expect(more.left).toBeGreaterThanOrEqual(link.right);
+        if (height > 560) expect(more.bottom).toBeLessThanOrEqual(link.bottom + 1);
         // One line has the counts and the choice of the company.
         expect(await now.page.$$eval(".overview-line select[aria-label=Company]", (all) => all.length)).toBe(1);
         expect(await now.page.$eval(".overview-line", (one) => (one as HTMLElement).innerText)).toContain("8 documents: ");
@@ -123,14 +127,14 @@ describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in C
         expect(way.bottom).toBeLessThanOrEqual(bar.top);
       };
       await seen();
-      if ((await cells()) === 0) await now.page.evaluate(() => document.querySelector<HTMLElement>(".overview-fold")!.click());
+      await now.page.evaluate(() => document.querySelector<HTMLElement>(".overview-fold[aria-expanded=false]")?.click());
       await wait();
       await now.page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ov-cell[aria-label*="Services letter"]')].at(-1)!.click());
       await seen();
     }
   }, 240_000);
 
-  it("the table that was open by itself is folded once somebody goes to a document from it, and stays open when it was opened by hand", async () => {
+  it("the table that showed all companies by itself shows one once somebody goes to a document from it, and stays when it was opened by hand", async () => {
     await now.page.setViewport({ width: 1440, height: 1400 });
     await now.screen.open();
     await now.page.evaluate(() => localStorage.clear());
@@ -140,7 +144,7 @@ describe.skipIf(!existsSync(chromePath()))("The first screen of filling in, in C
     expect(await free()).toBeGreaterThanOrEqual(250);
     await press();
     await quiet();
-    expect(await cells()).toBe(0);
+    expect(await cells()).toBe(2);
     await now.page.click(".overview-fold");
     await wait();
     await press();

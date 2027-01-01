@@ -46,11 +46,11 @@ describe("HTTP connector tests", () => {
     const outcome = await runConnectorTest("MAS_RATES", { endpoint: "https://rates.example/api", apiKey: "" });
     expect(fetchMock).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ redirect: "manual" }));
     expect(outcome).toEqual({ ok: false, message: "The MAS rate endpoint did not answer." });
-    const screening = await runConnectorTest("SCREENING", { baseUrl: "https://screening.example", apiKey: "k" });
+    const screening = await runConnectorTest("SCREENING", { baseUrl: "https://screening.example", accountId: "ZZ-1", username: "zz", password: "k" });
     vi.stubGlobal("fetch", vi.fn(async () => new Response("x", { status: 503 })));
-    const failed = await runConnectorTest("SCREENING", { baseUrl: "https://screening.example", apiKey: "k" });
+    const failed = await runConnectorTest("SCREENING", { baseUrl: "https://screening.example", accountId: "ZZ-1", username: "zz", password: "k" });
     expect(screening.message).not.toMatch(/HTTP/);
-    expect(failed).toEqual({ ok: false, message: "The screening service could not be reached." });
+    expect(failed).toEqual({ ok: false, message: "Sentroweb could not be reached." });
   });
 });
 

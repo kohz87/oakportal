@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Editor } from "@tiptap/react";
 import { EditorHistoryButtons } from "./EditorHistoryButtons";
+import { ShortToolbar } from "./ShortToolbar";
 import { TableEditButtons } from "./TableEditButtons";
 
 // Stand-ins for the editor: only the calls the buttons make while they draw.
@@ -19,6 +20,14 @@ describe("EditorHistoryButtons", () => {
     const html = renderToStaticMarkup(<EditorHistoryButtons editor={canUndo} />);
     expect(html.match(/<button[^>]*aria-label="Undo"[^>]*>/)?.[0]).not.toContain("disabled");
     expect(html).toContain('aria-label="Redo"');
+  });
+});
+
+describe("IndentButtons", () => {
+  it("stand in the first row of the toolbar, with their keys in the tooltip", () => {
+    const html = renderToStaticMarkup(<ShortToolbar editor={noHistory} fields={false}>ZZ rest</ShortToolbar>);
+    expect(html).toMatch(/aria-label="Indent less" title="Indent less \(Ctrl\+\[\)".*aria-label="Indent more" title="Indent more \(Ctrl\+\]\)".*>More</);
+    expect(html).not.toContain("ZZ rest");
   });
 });
 

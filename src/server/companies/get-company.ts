@@ -43,7 +43,8 @@ export async function getCompany(ctx: Ctx, input: unknown) {
   // Contact names, emails and phones are contacts data: without contacts:read the page gets a count only.
   const canReadContacts = await hasPermission(ctx, "contacts", "read");
   const contactIds = canReadContacts ? links.map((link) => link.contactId) : [];
-  const [contacts, details, owners, verification] = await Promise.all([
+  const peopleIds = canReadContacts ? [...new Set([...officers, ...shareholders].flatMap(({ contactId }) => (contactId ? [contactId] : [])))] : [];
+  const [contacts, details, owners, verification, openContacts] = await Promise.all([
     contactIds.length === 0
       ? Promise.resolve([])
       : db.contact.findMany({
@@ -59,6 +60,7 @@ export async function getCompany(ctx: Ctx, input: unknown) {
         }),
     loadUserNames(ctx, company.ownerUserId ? [company.ownerUserId] : []),
     loadCompanyVerification(ctx, company),
+    peopleIds.length === 0 ? Promise.resolve([]) : db.contact.findMany({ where: { id: { in: peopleIds }, deletedAt: null }, select: { id: true } }),
   ]);
   const contactById = new Map(contacts.map((contact) => [contact.id, contact]));
   // This company's own email and phone come first; one kept for another company is shown, with that company, only when there is nothing else.
@@ -87,6 +89,8 @@ export async function getCompany(ctx: Ctx, input: unknown) {
     charges,
     auditor,
     canReadContacts,
+    // The contacts of officers and shareholders this person can open.
+    openContactIds: openContacts.map((contact) => contact.id),
     contactCount: links.length,
     contacts: (canReadContacts ? links : []).map((link) => {
       const [emailOf, phoneOf] = [otherOf(link.contactId, "EMAIL"), otherOf(link.contactId, "PHONE")];

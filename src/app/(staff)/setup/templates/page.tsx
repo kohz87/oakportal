@@ -72,7 +72,6 @@ export default async function Page({ searchParams }: PageProps) {
             </>
           }
         />
-        {rows.length > 0 ? <span className="foot-note">Choose Use template, then open a template to generate a document from it.</span> : null}
       </section>
     </>
   );

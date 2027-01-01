@@ -692,7 +692,7 @@ src/app/(staff)/companies/[id]/_components/CompanyFact.tsx — One labelled fact
 src/app/(staff)/companies/[id]/_components/CompanyFacts.test.tsx — Tests a fact's label, value and hover text, and the group of facts
 src/app/(staff)/companies/[id]/_components/CompanyFacts.tsx — The group of facts under the client head's title
 src/app/(staff)/companies/[id]/_components/CompanyHeadMenuItems.test.tsx — Tests the "…" menu items: Sentroweb check says it comes after launch
-src/app/(staff)/companies/[id]/_components/CompanyHeadMenuItems.tsx — Items of the client head's "…" menu: Hand to Score and the Sentroweb check
+src/app/(staff)/companies/[id]/_components/CompanyHeadMenuItems.tsx — The items of the "…" menu: Hand to Score and the way to the Sentroweb check
 src/app/(staff)/companies/[id]/_components/CompanyMoreMenu.test.tsx — Tests the "…" button is closed and hides its items
 src/app/(staff)/companies/[id]/_components/CompanyMoreMenu.tsx — The client head's "…" menu button around its items
 src/app/(staff)/companies/[id]/_components/OwnerFact.test.tsx — Tests the owner fact: name or Unassigned, plain text without the right to change, menu with it
@@ -748,6 +748,8 @@ src/app/(staff)/companies/[id]/_components/IdentityCard.tsx — Card with UEN, e
 src/app/(staff)/companies/[id]/_components/KindFilterChips.tsx — Filter chips for the audit history kinds
 src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card: the Link contact button (dialog).
 src/app/(staff)/companies/[id]/_components/LinkContactForm.tsx — Form to search and link a contact to the company
+src/app/(staff)/companies/[id]/_components/PersonNameLink.tsx — The name of an officer or shareholder, which opens their contact where there is one to open
+src/app/(staff)/companies/[id]/_components/PersonNameLink.test.tsx — Tests that names lead to the contact in both cards, and stay plain text without one
 src/app/(staff)/companies/[id]/_components/OfficersCard.tsx — Card listing officers
 src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Overview figures; the first tile is the next filing, or the overdue one in red, with the short filing label and period. Open tasks opens the Tasks tab; Open envelopes counts those out for signing, with the completed count under it.
 src/app/(staff)/companies/[id]/_components/OverviewStats.test.tsx — Tests the overdue filing tile, the Open envelope label and counts, the Tasks tab link and the open billing total
@@ -757,7 +759,7 @@ src/app/(staff)/companies/[id]/_components/ProfileTab.tsx — Profile tab; the r
 src/app/(staff)/companies/[id]/_components/RemoveShareholderButton.tsx — Button that opens the remove-shareholder form
 src/app/(staff)/companies/[id]/_components/RemoveShareholderForm.tsx — Form to remove a shareholder
 src/app/(staff)/companies/[id]/_components/ScreeningTab.test.tsx — Tests for ScreeningTab
-src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: Sentroweb comes after launch; people show Not run unless the company status is not Clear; risk rating row.
+src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: the company, its officers and its shareholders with their own results and reports, Run check, and the risk rating
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form hosted in the screening card More menu.
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.test.tsx — Tests the share capital card shows Edit only to a person who may update the company
@@ -858,6 +860,7 @@ src/app/(staff)/companies/[id]/actions/remove-fee-line-action.ts — server acti
 src/app/(staff)/companies/[id]/actions/remove-shareholder-action.ts — Server action: removes a shareholder
 src/app/(staff)/companies/[id]/actions/revalidate-company.ts — Refreshes the client page after a change
 src/app/(staff)/companies/[id]/actions/send-document-request-action.ts — send a draft
+src/app/(staff)/companies/[id]/actions/decide-company-screening-action.ts — Server action: decides on the possible match of a company
 src/app/(staff)/companies/[id]/actions/set-company-risk-action.ts — Server action: sets the risk rating
 src/app/(staff)/companies/[id]/actions/set-company-stage-action.ts — Server action: moves the company to another stage
 src/app/(staff)/companies/[id]/actions/unlink-contact-action.ts — Server action: unlinks a contact
@@ -936,6 +939,17 @@ src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, r
 src/app/(staff)/companies/_lib/dollars-to-cents.test.ts — Tests for dollars-to-cents
 src/app/(staff)/companies/_lib/dollars-to-cents.ts — Turns a typed dollar amount into a digit string of cents
 src/app/(staff)/_shared/CompanyPicker.select.test.tsx — Tests the picker selects the shown name on focus when asked to, and only then
+src/app/(staff)/_shared/RefreshWhileRunning.tsx — Reloads the page data every few seconds while something runs in the background
+src/app/(staff)/_shared/screening/DecideScreeningButton.tsx — "Decide" on a possible match of a contact or a company: ruled out or confirmed, with the reason
+src/app/(staff)/_shared/screening/OpenMatch.tsx — Under an open possible match: what was found, Open Sentroweb and Decide
+src/app/(staff)/_shared/screening/RunCheckButton.tsx — "Run check": whom to search, with what each search uses and the credits
+src/app/(staff)/_shared/screening/ScreeningDialogForm.tsx — A button of the Screening card with its form in a dialog
+src/app/(staff)/_shared/screening/ScreeningRow.tsx — One name on the Screening tab with its report and status, or how far its check is
+src/app/(staff)/_shared/screening/actions/start-screening-run-action.ts — Server action: queues a check, which runs after the reply
+src/app/(staff)/_shared/screening/match-about.ts — A hit in one line of plain words
+src/app/(staff)/_shared/screening/match-about.test.ts — Tests for it
+src/app/(staff)/_shared/screening/standing-text.ts — The pill and line of a name; a failed search reads "No result"
+src/app/(staff)/_shared/screening/standing-text.test.ts — Tests that it never reads clear and never hides a match
 src/app/(staff)/_shared/echo-form-values.test.ts — Tests for echo-form-values
 src/app/(staff)/_shared/echo-form-values.ts — Copies submitted text fields so a form can redisplay them
 src/app/(staff)/_shared/breakable-email.tsx — An email address that wraps only after @ or before a dot, never inside a word
@@ -1031,9 +1045,16 @@ src/app/(staff)/contacts/_components/ContactDetailRows.test.tsx — Tests the de
 src/app/(staff)/contacts/_components/ContactDetailRows.tsx — the contact detail rows: general ones with Main marked, then a block per company
 src/app/(staff)/contacts/_components/ContactDetailValue.tsx — one detail's value, linked when it is an email or phone
 src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Contact details: general rows and a block per company; Add detail and the Remove… menu in the card header.
+src/app/(staff)/contacts/_components/AddContactHead.tsx — The head of Add contact: "Fill from a form submission", and where the page was filled in from
+src/app/(staff)/contacts/_components/AddContactHead.test.tsx — Who is offered it, what the line says, and that the ID number shows only as its mask
+src/app/(staff)/contacts/_components/ContactResponsePicker.tsx — The form submissions, newest first and searchable, to fill in Add contact from
+src/app/(staff)/contacts/actions/search-contact-responses-action.ts — Server action: the form submissions for that list
 src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
 src/app/(staff)/contacts/_components/ContactForm.test.tsx — Tests the contact type hint wording.
 src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
+src/app/(staff)/contacts/_components/AddScreeningButton.tsx — "Add result" on the Screening card: what a check found, when, and a note
+src/app/(staff)/contacts/_components/ContactScreeningCard.test.tsx — Tests the latest and earlier results, an open match under a later clear one, and who can add
+src/app/(staff)/contacts/_components/ContactScreeningCard.tsx — Screening card of a contact: every result, who checked, what Sentroweb found and what was decided; Run check
 src/app/(staff)/contacts/_components/ContactKycCard.tsx — KYC/CDD forms card, with the shared empty state
 src/app/(staff)/contacts/_components/ContactKycCard.test.tsx — Tests the KYC/CDD forms card, empty and with a form.
 src/app/(staff)/contacts/_components/ContactTiedValue.test.tsx — Tests the company note on a Contacts list value
@@ -1078,6 +1099,8 @@ src/app/(staff)/contacts/_data/load-contact-or-not-found.ts — Loads one contac
 ## src/app/(staff)/contacts/actions
 src/app/(staff)/contacts/actions/add-contact-detail-action.ts — Server action: add a contact detail
 src/app/(staff)/contacts/actions/create-contact-action.ts — Server action: create a contact with its email and phone in one transaction
+src/app/(staff)/contacts/actions/add-contact-screening-action.ts — Server action: adds a screening result to a contact
+src/app/(staff)/contacts/actions/decide-contact-screening-action.ts — Server action: decides on a possible match
 src/app/(staff)/contacts/actions/link-contact-action.ts — Server action: link a contact to a company
 src/app/(staff)/contacts/actions/load-merge-comparison-action.ts — Server action: loads the records of a possible merge for the comparison
 src/app/(staff)/contacts/actions/merge-contacts-action.ts — Server action: merge duplicate contacts
@@ -2120,7 +2143,7 @@ src/app/(staff)/documents/generate/_components/BatchResultCard.test.tsx — Test
 src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The documents of the batch by company while they are made and after; one that failed can be tried again. Its head has the way on: their envelopes in e-signing
 src/app/(staff)/documents/generate/_components/CompanySwitch.tsx — Whose documents are on the screen: a list of the companies when there are several, each with how its documents stand
 src/app/(staff)/documents/generate/_components/CompanySwitch.test.tsx — Tests that each company says the words and numbers of the overview, and that one company has no list
-src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under an overview of them all with the list of the companies in its line. The company on the screen is read first
+src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 3: every document of the batch before it is made, one at a time in the live editor, under an overview of them all, which leads from one to another and has the list of the companies in its line. The company on the screen is read first
 src/app/(staff)/documents/generate/_components/FillStep.test.tsx — Test: a document whose section is missing is not Complete
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
@@ -2129,7 +2152,8 @@ src/app/(staff)/documents/generate/_components/SetupAgreementCard.tsx — Which 
 src/app/(staff)/documents/generate/_components/SetupAgreementCard.test.tsx — Tests that agreements to choose from have their whole names, and what is said and offered where there is none
 src/app/(staff)/documents/generate/_components/MissingAgreement.tsx — In the place of a document whose company has no service agreement: what is missing, and the way to start one
 src/app/(staff)/documents/generate/_components/AskWhoMayStart.tsx — Who can start an agreement, for somebody who may not
-src/app/(staff)/documents/generate/_components/BatchOverview.tsx — The overview at the top of step 3: a table, or a list where it is narrow, of every company and document with its state in a word and a press to its first open place; one line with the counts and the choice of the company when folded, one stop of Tab when big
+src/app/(staff)/documents/generate/_components/BatchOverview.test.tsx — The way from one document to another is always there, without tabs
+src/app/(staff)/documents/generate/_components/BatchOverview.tsx — The overview at the top of step 3: a table, or a list where it is narrow, of every company and document with its state in a word and a press to its first open place; of several companies the one on the screen alone when folded, one stop of Tab when big
 src/app/(staff)/documents/generate/_components/OverviewCell.tsx — One document in that overview: its state, and the press that goes to it
 src/app/(staff)/documents/generate/_components/StateMark.tsx — How a document stands, in a word and a colour
 src/app/(staff)/documents/generate/_components/CompanyChecks.tsx — Beside the choice of companies: which document cannot be made for which company and why; missing service agreements in one sentence, with a press for each company
@@ -2143,6 +2167,7 @@ src/app/(staff)/documents/generate/_components/SetupNotices.tsx — What happene
 src/app/(staff)/documents/generate/_components/SetupSubject.tsx — The subject line above the resolutions of one document
 src/app/(staff)/documents/generate/_components/SetupWordSections.tsx — The resolutions of a document from a Word template, which has no sections of its own
 src/app/(staff)/documents/generate/_components/SetupPersonAsks.tsx — What one listed person is asked, under their switch. A blank answer is told as wrong only once something was typed there
+src/app/(staff)/documents/generate/_components/SetupWordPeople.test.tsx — Test: a document asks about its people only what its own template asks
 src/app/(staff)/documents/generate/_components/SetupWordPeople.tsx — The lists of people of a Word template, which has no page here to show them in: a picker for each, and what each picked person is asked
 
 ## src/app/(staff)/documents/generate/_lib
@@ -2264,7 +2289,7 @@ src/app/(staff)/documents/generate/_lib/is-said-in.ts — Whether some words sta
 src/app/(staff)/documents/generate/_lib/use-said-in-page.ts — The same, kept up to date while the page changes
 src/app/(staff)/documents/generate/_lib/next-cell.ts — Where an arrow key leads in the overview of a batch
 src/app/(staff)/documents/generate/_lib/next-cell.test.ts — Tests for nextCell
-src/app/(staff)/documents/generate/_lib/use-overview-open.ts — Whether the overview of a batch is open: as it was left last, else where the paper has its room under it, until somebody goes to a document from it
+src/app/(staff)/documents/generate/_lib/use-overview-open.ts — Whether the overview of a batch shows all it has: as it was left last, else always for one company, and for several where the paper has its room under it, until somebody goes to a document from it
 src/app/(staff)/documents/generate/_lib/use-latest.ts — State whose newest value can be read at any moment (latest), also between two renders: an answer typed while a reply of the server comes in must not be lost
 src/app/(staff)/documents/generate/_lib/use-setup-documents.ts — The documents of a batch before they are made
 src/app/(staff)/documents/generate/_lib/use-setup-reader.ts — How the page of a document that is not made yet asks the server about one person or fee. A pick is remembered with the values it gave, so that Undo goes back to the person and not only to their name
@@ -2980,7 +3005,6 @@ src/app/(staff)/setup/backup/import/_components/ImportStatusPill.tsx — status 
 src/app/(staff)/setup/backup/import/_components/ImportUploadForm.tsx — upload form.
 src/app/(staff)/setup/backup/import/_components/PickStagedFileButton.tsx — "Use this file" button.
 src/app/(staff)/setup/backup/import/_components/PreviewForm.tsx — password and preview form.
-src/app/(staff)/setup/backup/import/_components/RefreshWhileRunning.tsx — refreshes while a run is going.
 src/app/(staff)/setup/backup/import/_components/RemoveFileButton.tsx — remove-file button.
 src/app/(staff)/setup/backup/import/_components/StagedFilesList.tsx — table of copied-in files.
 
@@ -3078,7 +3102,7 @@ src/app/(staff)/setup/connectors/_components/SwitchField.tsx — one on/off togg
 src/app/(staff)/setup/connectors/_components/SharedMailboxFields.test.tsx — Test: the mailbox switches sit between fields with the field spacing
 src/app/(staff)/setup/connectors/_components/MasRatesFields.tsx — MAS endpoint and key
 src/app/(staff)/setup/connectors/_components/PlannedConnectorRow.tsx — planned accounting row
-src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — screening base address and key
+src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — The address and sign-in of Sentroweb
 src/app/(staff)/setup/connectors/_components/SecretField.tsx — secret input showing "set"
 src/app/(staff)/setup/connectors/_components/SmtpFields.tsx — SMTP fields
 src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props for provider fields
@@ -3314,7 +3338,7 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/TemplatesHeadMenu.tsx — The "…" menu of the list's head, for owners: Remove all but…
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — New template: name and category, then its page with an empty list
-src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
+src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns right; a row opens its template, with a "…" menu per row
 src/app/(staff)/setup/templates/_components/OlderConversionChip.tsx — The filter "Older conversion" of the template list with its number, a link; not there without any
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words, the category pill and the row menu
 src/app/(staff)/setup/templates/_components/TemplateMoreMenu.tsx — The "…" menu of a template, in its list row (Edit, Duplicate, History, Turn on or off) and on its page (Duplicate, and turning on or off by the name of what it does); opens the copy through a link, so unsaved work is asked about first
@@ -3327,8 +3351,6 @@ src/app/(staff)/setup/templates/_components/SwitchReport.tsx — What the conver
 
 ## src/app/(staff)/setup/templates/_lib
 src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
-src/app/(staff)/setup/templates/_lib/template-row-href.ts — Where a template row opens, by the Use template | Edit template switch; one that is off opens its own page
-src/app/(staff)/setup/templates/_lib/template-row-href.test.ts — Tests for it
 src/app/(staff)/setup/templates/_lib/switch-words.ts — The title, explanation and toast of the switch dialog
 
 ## src/app/(staff)/setup/templates/actions
@@ -4062,16 +4084,18 @@ src/app/(staff)/documents/generated/[id]/history/actions/restore-document-versio
 
 ## src/app/(staff)/documents/_live/_components
 src/app/(staff)/documents/_live/_components/BlankStepper.test.tsx — What is left blank is told beside the blanks and counts as none
-src/app/(staff)/documents/_live/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them or on to the next document by name, what is left blank and prints nothing, and what the colours mean
+src/app/(staff)/documents/_live/_components/BlankStepper.tsx — How a document stands, in the head of its page: how many blanks are left and a way to walk through them or on to the next document by name, and what is left blank and prints nothing
 src/app/(staff)/documents/_live/_components/FieldPopover.tsx — What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only here as the person's own words
 src/app/(staff)/documents/_live/_components/PersonDateBox.tsx — A date, a number or an amount of a listed person, in the box of its kind
 src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
 src/app/(staff)/documents/_live/_components/AgreementDateNote.tsx — Beside a typed effective date the agreement does not have: only in this document, with the press that puts it there too
 src/app/(staff)/documents/_live/_components/LiveAnswer.test.tsx — Test: an effective date nobody answered shows what the agreement says, and one typed here that it stands in this document alone
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
+src/app/(staff)/documents/_live/_components/ColourLegend.tsx — What the colours in the text of a document mean, at the end of the toolbar
 src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the short toolbar at the left, its people, sections and questions at the right; on a phone one of the two
 src/app/(staff)/documents/_live/_components/LiveDetails.tsx — The values Oakportal read from its records, folded away because most are right. It starts open while one of them is missing or wrong, and folded says what is wrong
-src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards of people a repeated section prints for: a switch for each, and Add person
+src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards of people a repeated section prints for, one for each list
+src/app/(staff)/documents/_live/_components/PeopleList.tsx — One list of people: a switch for each and Add person, in a card or under its section
 src/app/(staff)/documents/_live/_components/PeopleRows.tsx — The people of one card, in the order they print: switch, drag, Move up and down, post, and the details of whoever was added
 src/app/(staff)/documents/_live/_components/LiveQuestions.tsx — The questions the sections in the document need, each with where its answer came from and where it is used
 src/app/(staff)/documents/_live/_components/SamePerson.tsx — Asks whether another name for a listed person is a corrected spelling or somebody else
@@ -4093,6 +4117,10 @@ src/app/(staff)/documents/_live/_lib/live-answer-now.test.ts — Tests which lis
 src/app/(staff)/documents/_live/_lib/live-answer-now.ts — The answer a person or fee question shows for the value the document has
 src/app/(staff)/documents/_live/_lib/live-people-lists.test.ts — Tests the rows, order, notes and titles of the people cards
 src/app/(staff)/documents/_live/_lib/live-people-lists.ts — The lists of people a live document prints, each with whoever is in it and whoever could be
+src/app/(staff)/documents/_live/_lib/people-count-text.test.ts — Tests how many of the people are said to sign
+src/app/(staff)/documents/_live/_lib/people-count-text.ts — The quiet line of a section with its people under it: "1 of 2 sign"
+src/app/(staff)/documents/_live/_lib/people-in-sections.test.ts — A list stands under the one section that prints it, and under none of several
+src/app/(staff)/documents/_live/_lib/people-in-sections.ts — The lists of people that one row of the sections prints alone, by that row
 src/app/(staff)/documents/_live/_lib/live-people-names.ts — The names of everybody in a document's lists of people
 src/app/(staff)/documents/_live/_lib/moved-sections-text.ts — Which sections a changed value switched: "“Nominee director” is now on, by its rule."
 src/app/(staff)/documents/_live/_lib/open-questions.ts — The questions the page counts a blank for, so that boxes, page and counts always say the same

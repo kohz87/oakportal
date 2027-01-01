@@ -390,6 +390,18 @@ src/lib/seal/document-seal-schema.ts — A seal as a page hands it back
 src/lib/seal/seal-differences.ts — The one comparison of what somebody saw with what is there now: the labels of the parts that are different
 src/lib/seal/print-marks.ts — What a stored PDF was printed with that its document does not hold: marks of the letterhead and of each full ID number
 
+## src/lib/screening
+src/lib/screening/sentroweb-error-codes.ts — Every reason a Sentroweb check can have no result
+src/lib/screening/sentroweb-error-text.ts — The sentence a person reads for such a reason
+src/lib/screening/sentroweb-error-text.test.ts — Tests that each code has a sentence
+src/lib/screening/sentroweb-match.ts — The type of one hit that is kept
+src/lib/screening/countries/sentroweb-countries.ts — The 250 options of Sentroweb's country list
+src/lib/screening/countries/country-aliases.ts — Nationalities and other names for those options
+src/lib/screening/countries/country-codes.ts — Country codes of three letters for those options
+src/lib/screening/countries/plain-country-text.ts — A country's name in plain form, to compare
+src/lib/screening/countries/to-sentroweb-country.ts — The option for a typed nationality, or null; never a guess
+src/lib/screening/countries/to-sentroweb-country.test.ts — Tests for it
+
 ## src/lib/sharepoint
 src/lib/sharepoint/search-drive-items.ts — Graph search by name in a folder and below it, with a page limit
 
@@ -866,6 +878,7 @@ src/lib/templates/numbering/number-styles.ts — The indent step and the style o
 src/lib/templates/numbering/number-text.ts — The number as text before a block's words
 src/lib/templates/numbering/hangs-number.ts — Whether a number stands in its own column (not in centred or right-aligned text)
 src/lib/templates/numbering/dead-ref-text.ts — What stands in the text for a reference to a section the document does not have
+src/lib/templates/numbering/find-dead-refs.test.ts — Unit test: also reads marks nested thousands deep.
 src/lib/templates/numbering/find-dead-refs.ts — Finds those references in a document's printed HTML
 src/lib/templates/numbering/dead-refs-text.ts — Says how many references point to a missing section, for a made document and a refused finalise
 src/lib/templates/numbering/numbering.invariants.test.ts — Property tests: no gaps, references show their target's number, dead ones are found, a save keeps it all
@@ -1613,6 +1626,7 @@ src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryptio
 
 ## SharePoint (Phase 9.3)
 src/lib/sharepoint/migrated-filing-note.ts — the note Oakcloud-migrated unfinished filings carry; such rows are history, not listed and not retried
+src/lib/jobs/jobs/screening-runs.ts — every minute: Sentroweb checks that wait, and those whose worker is gone
 src/lib/jobs/jobs/sharepoint-filing.ts — every 2 minutes: files queued signed copies and finalised generated documents into SharePoint (leased, never overwrites, safe to run twice)
 src/lib/sharepoint/avoid-blocked-name.ts — avoidBlockedName(): CON, NUL, COM1, desktop.ini, _vti_ and ~$ names changed so SharePoint accepts them
 src/lib/sharepoint/cut-to-length.ts — cutToLength(): text cut to a length without splitting a two-part character
@@ -1942,6 +1956,7 @@ src/lib/templates/party/party-rule.test.ts — Tests for party-rule
 src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
 src/lib/templates/party/document-list-rule.ts — The same for a list of one document, which may choose anybody as signer or representative of an agreement
 src/lib/templates/party/new-person-mark.ts — How the key of somebody typed for one document starts
+src/lib/templates/party/lists-of-template.ts — The lists of people of a batch with the questions one template asks itself
 src/lib/templates/party/is-new-person.ts — Whether a key is of somebody typed for one document
 src/lib/templates/oak-doc/phone-after-email.ts — A phone number as it stands right after an email
 src/lib/templates/party/party-types.ts — Types: people offered, picking rules and picks

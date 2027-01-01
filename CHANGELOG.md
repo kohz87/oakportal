@@ -4,7 +4,7 @@
 
 ### Templates, sections and drafts
 
-**Before you update:** back up the database and the storage folder first (docs/INSTALL.md, "If the server is lost"). There is one migration, `20261226000000_section_settings`. It only adds four empty columns and changes no row. The steps are in docs/DEPLOY.md, "Updating an install".
+**Before you update:** back up the database and the storage folder first (docs/INSTALL.md, "If the server is lost"). There are three migrations. `20261226000000_section_settings` only adds four empty columns, `20261231000000_contact_screenings` one new table and `20261231100000_sentroweb_checks` two; no row changes. The steps are in docs/DEPLOY.md, "Updating an install".
 
 - Partials, standard clauses and standard resolutions are now one thing: a **section**, a part of a document you can use in any template. Setup › Templates has two tabs, Templates and Sections. Old links and the history still work.
 - The page of a template is a list of its sections beside the paper. Switch one off and it leaves the paper; drag one to move it. A section is always on, or starts on or off.
@@ -12,6 +12,7 @@
 - Older templates open as such a list too. Nothing changes until you press Publish.
 - Publishing a section names the templates that get its new words. Documents already made never change.
 - Templates and sections can go to the recycle bin, several at once, with Undo. Owners can use "Remove all but…" in the "…" menu of Setup › Templates to keep a few and move the rest there for 30 days.
+- A document asks about its people only what its own template asks, no longer what another document of the same batch does.
 - Generate documents always starts empty. What you left unfinished stands in the list of documents as a Draft; press it to go on.
 - Each document has its own people, dates, answers and sections. "Add person" takes anybody of the company or your contacts, and that person also signs.
 - The sections of a document are one list, under its people, in the order they print: switch one off, move it, add some from the library or write one yourself. It is the same in Generate documents and in a draft that is made, and changes that document alone. A section switched by its rule says which answer decided it. A finalised document never changes.
@@ -36,6 +37,12 @@
 - A numbered resolution whose words print for each person is one section in the list, with one switch. Its heading prints once. Older templates show it so when you open them; documents already made never change.
 - The settings of a numbered section say that its name is printed as its heading.
 - Add section asks for whom a section prints: once, or for each director, shareholder, signer of an agreement and so on, also for a numbered resolution. Signatures can be for the signers or representatives of an agreement. The settings of a section show it at once, no longer under More.
+- Step 3 of Generate documents is calmer: the card "All documents" is light blue and is the way from one document to another, so the tabs under it are gone, and the document is one card with its name, what is still to fill in and the toolbar.
+- Step 3 of Generate documents has less empty space above the paper, and "and 3 more" in the bar no longer takes a line of its own.
+- The editor of a made draft has the same look, also for older drafts without live fields.
+- Who signs is switched in the Sections card, under the section they sign in: "1 of 2 sign". A list of people that several sections print keeps its own card.
+- Every document editor has "Indent more" and "Indent less", also as Ctrl+] and Ctrl+[: they move whole paragraphs, all their lines, in and out by half an inch. In a list they change the level. The PDF and Word files print it.
+- Setup › Templates no longer has "Use template": pressing a template opens it. Documents are made from Generate documents.
 - "Preview PDF" of a template prints what is on your screen, also what is not published yet.
 - A field pasted as {{company.name}} becomes the field, never a web link. A link you put on a field stays. Braces that name no field are listed beside what is still needed in a document.
 - After Publish, the line beside the button names a field nobody knows, such as {{Company Name}}. It keeps nobody from publishing.
@@ -89,6 +96,25 @@
 - When a company has one name twice and the record does not say whether that is one person, Oakportal asks: on the company's page, beside a document and at the signers of an envelope. "Yes, one person" links both to one contact for every later document and envelope, and can be undone. You can go on without answering. The question is always shown whole, with its button under it, and after a yes the signer has both posts. It needs the right to edit the company.
 - At 200% zoom the bar of an envelope sits at the foot in one row, and no count covers a name in the foot menu.
 - Long company and envelope names wrap instead of being cut.
+
+### Companies
+
+- Upload BizFile takes a file you drop on it, and a file chosen before the company is read once you pick the company.
+- The names of officers and shareholders on a company's Profile open their contact. Somebody without a contact stays plain text.
+
+### Contacts
+
+- Add contact has "Fill from a form submission": choose one, and its name, nationality, ID, email and phone fill in the page to check before you create the contact. The submission is then linked to it. Which answer goes where is set in the form, under "Record field". The ID number shows only as its mask.
+
+### Screening
+
+- Each contact has a Screening card with their own results: an Admin adds what a check found, and decides on a possible match after looking at it in Sentroweb. The result counts for every company they belong to.
+- The Screening tab of a company shows each officer and shareholder with their own result instead of the company's, and leads to their contact. A possible match that is still open is never shown as clear.
+- An Admin can run the check in Sentroweb from Oakportal: "Run check" on the Screening tab of a company covers the company, its directors and its shareholders, up to ten names at a time, and on a contact that contact. It says what each search uses and how many credits it can cost. Sentroweb adds each name to its ongoing monitoring.
+- A name is clear only when Sentroweb's answer and page both say so and its report is saved. Anything else shows "No result" with the reason. A search that may have been paid is never repeated by itself.
+- Sentroweb's own PDF report is filed in the documents of the company, in the Screening folder.
+- A possible match shows what was found. Look at it in Sentroweb with your own sign-in, then say in Oakportal what you found; the check never decides.
+- Setup › Connectors, Sentroweb screening now asks for the sign-in (company registration no., username, password) instead of an API key. One saved before must be filled in again.
 
 ### Earlier changes
 

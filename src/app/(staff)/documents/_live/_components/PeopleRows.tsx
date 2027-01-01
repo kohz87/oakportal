@@ -11,6 +11,8 @@ import type { LivePeopleRow } from "../_lib/live-people-lists";
 
 export interface PeopleRowsProps {
   rows: readonly LivePeopleRow[];
+  /** They stand under their section (PeopleList). */
+  inSection?: boolean;
   disabled: boolean;
   onSwitch: (row: LivePeopleRow, on: boolean) => void;
   /** keys: everybody in the list in the order after the move. Left out for a list whose order is not set here. */
@@ -20,7 +22,7 @@ export interface PeopleRowsProps {
 }
 
 // The people of one list in the order they print, each with a switch, moved as the sections of a document are: by the handle, the arrow keys on it, or the menu. Whoever is switched off has a place too.
-export function PeopleRows({ rows, disabled, onSwitch, onOrder, under }: PeopleRowsProps) {
+export function PeopleRows({ rows, inSection = false, disabled, onSwitch, onOrder, under }: PeopleRowsProps) {
   const list = useRef<HTMLOListElement>(null);
   const [news, setNews] = useState("");
   const [stepped, setStepped] = useState<{ key: string } | null>(null);
@@ -47,9 +49,9 @@ export function PeopleRows({ rows, disabled, onSwitch, onOrder, under }: PeopleR
           };
           return (
             <li key={row.key} className={cx("live-switch", isMovable && "is-movable")} data-person={row.key}>
-              <div className={cx("live-person secs-item", drag?.from === at && "drag", drag && drag.index !== drag.from && drag.row === at && "drop-" + drag.edge)}>
+              <div className={cx("live-person", !inSection && "secs-item", drag?.from === at && "drag", drag && drag.index !== drag.from && drag.row === at && "drop-" + drag.edge)}>
                 <div className="live-person-row secs-row">
-                  {isMovable ? <MoveGrip id={row.key} name={row.name} onHandle={handle(at)} onStep={step} /> : null}
+                  {isMovable && !inSection ? <MoveGrip id={row.key} name={row.name} onHandle={handle(at)} onStep={step} /> : null}
                   <ToggleRow label={row.name} detail={row.note || undefined} checked={row.on} disabled={disabled} onChange={(on) => onSwitch(row, on)} />
                   {isMovable ? <MoreMenu label={"More for " + row.name}>{(close) => <MoveItems first={at === 0} last={at === rows.length - 1} close={close} onStep={step} />}</MoreMenu> : null}
                 </div>

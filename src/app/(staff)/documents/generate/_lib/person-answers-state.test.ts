@@ -17,7 +17,7 @@ const sections: PersonQuestionSection[] = [
     rule: partyRule("repeat.directors")!,
     fields: [{ key: "shares", label: "Shares transferred", type: "number", required: true, totalOf: null }],
     companies: [{ companyId: "c1", companyName: "Kopi Lane Holdings Pte Ltd", officers: [], shareholders: [] }],
-    usedBy: [{ templateId: "t1", sections: null }],
+    usedBy: [{ templateId: "t1", sections: null, fields: [] }],
   },
 ];
 

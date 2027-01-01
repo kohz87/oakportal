@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { ButtonLink, Card, ChipGroup, StatRow, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
+import type { ResponseContact } from "@/server/contacts/from-response/response-contact";
 import type { FormAction, ActionState } from "../../_shared/action-result";
 import { FormSummary } from "../../_shared/FormSummary";
 import { useKeptForm } from "../../_shared/use-kept-form";
@@ -15,6 +16,8 @@ export interface ContactFormProps {
   mode: "create" | "edit";
   action: FormAction;
   initial?: ContactFormInitial;
+  /** A new contact starts with what this form submission gives. */
+  filled?: ResponseContact;
   cancelHref: string;
 }
 
@@ -27,9 +30,9 @@ const TYPE_OPTIONS = [
 const SHOWN_KEYS = ["fullName", "nationality", "identificationType", "idNumber", "email", "phone"];
 
 // Shared form for adding and editing a contact. The action redirects on success; errors show inline.
-export function ContactForm({ mode, action, initial, cancelHref }: ContactFormProps) {
+export function ContactForm({ mode, action, initial, filled, cancelHref }: ContactFormProps) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(action, null);
-  const [contactType, setContactType] = useState<string>(initial?.contactType ?? "INDIVIDUAL");
+  const [contactType, setContactType] = useState<string>(initial?.contactType ?? filled?.contactType ?? "INDIVIDUAL");
   const dirty = useDirtyForm(formProps.ref);
   const hintId = useId();
   const errors = state && !state.ok ? state.fieldErrors : {};
@@ -61,6 +64,7 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
         </>
       ) : null}
       {initial ? <input type="hidden" name="contactId" value={initial.contactId} /> : null}
+      {filled ? <input type="hidden" name="responseId" value={filled.responseId} /> : null}
       <input type="hidden" name="contactType" value={contactType} />
       <StatRow min={340}>
         <Card title="Contact type" className="contact-type-card">
@@ -73,13 +77,13 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
           </p>
         </Card>
         <Card title={corporate ? "Organisation" : "Personal information"}>
-          <ContactIdentityFields contactType={contactType} initial={initial} errors={errors} />
+          <ContactIdentityFields contactType={contactType} initial={initial} filled={filled} errors={errors} />
         </Card>
         <Card title="Contact details">
           <ContactContactFields
             errors={errors}
-            initialEmail={initial?.email}
-            initialPhone={initial?.phone}
+            initialEmail={initial?.email ?? filled?.email}
+            initialPhone={initial?.phone ?? filled?.phone}
             emailDetailId={initial?.emailDetailId}
             phoneDetailId={initial?.phoneDetailId}
             initialPurposes={initial?.purposes}

@@ -84,6 +84,7 @@ tests/integration/list-company-scope.test.ts — Integration: e-signing, service
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
+tests/contact-from-form-browser.test.ts — Fill from a form submission in a real Chrome: the list, its search, and where its buttons lead
 tests/integration/live-people-browser.test.ts — The people cards and signature blocks of a live document in a real Chrome
 tests/integration/agreement-lists.test.ts — The two lists of an agreement's letter from setup to e-signing, and that one never changes the other
 tests/integration/agreement-signers.test.ts — Who is asked to sign a service agreement: with and without specimens, somebody who left, somebody twice, a representative without an email
@@ -405,6 +406,8 @@ tests/library-in-text-browser.test.ts — Tests in Chrome: a section of the libr
 tests/field-keys-browser.test.ts — Tests in Chrome: the arrow keys, an input method and typing beside a field of a template
 tests/switched-off-buttons-browser.test.ts — Test in Chrome: no kind of button changes under the mouse while it is switched off
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
+tests/made-editor-look-browser.test.ts — The editor of a made draft in Chrome: one card under the tabs of its batch at every width, clear of the switch on a narrow screen, and signers switched under their section
+tests/generate-look-browser.test.ts — Step 3 of Generate documents in Chrome: one card for the document, signers switched under their section, and the overview as the way to another document
 tests/envelope-dialog-browser.test.ts — The dialog before an envelope is made, in Chrome: ticks, what is sent, retries, and four window sizes
 tests/envelope-names-browser.test.ts — The envelopes card of a document in Chrome: whole names, clear of the pill
 tests/foot-bars-browser.test.ts — The foot menu and every bar over it in Chrome, at 200% zoom, on phones and tablets
@@ -413,6 +416,7 @@ tests/intake-asked-browser.test.ts — An intake link shows its item at once at 
 tests/intake-link-browser.test.ts — Links an intake item to a company and contact found by search, by id, in Chrome
 tests/long-words-on-screen-browser.test.ts — Long company names in Billing and the publishing card, measured in Chrome at three widths
 tests/officers-in-office-rule.test.ts — Static check: no reader filters officers on the stored isCurrent flag by itself
+tests/bizfile-upload-browser.test.ts — Upload BizFile in Chrome: a file dropped or chosen, before or after the company, is sent once and with its company
 tests/select-after-save-browser.test.ts — A select shows the saved choice after saving twice, in Chrome, for every way a staff form saves
 tests/section-library-browser.test.ts — The list and the page of the section library in Chrome: long names, Used in on a small screen, and a section kept only as HTML
 tests/officer-end-date-browser.test.ts — Remove end date on the Officers card, in Chrome
@@ -1187,6 +1191,34 @@ tests/lint/function-child-in-client.ts — Rule: a file that gives a component a
 tests/lint/function-child-in-client.test.ts — Tests that rule on examples and on all source (the envelope page once failed to open)
 
 ## tests/helpers
+tests/helpers/fake-sentroweb/start-fake-sentroweb.ts — A Sentroweb of our own, made of recorded pages
+tests/helpers/fake-sentroweb/fake-sentroweb-types.ts — Its options and what it writes down
+tests/helpers/fake-sentroweb/fake-defaults.ts — The options of a site where all goes well
+tests/helpers/fake-sentroweb/fake-account.ts — Its made-up sign-in
+tests/helpers/fake-sentroweb/search-page.ts — Its page with the search form
+tests/helpers/fake-sentroweb/read-sent.ts — What a page sent it
+tests/helpers/fake-sentroweb/fixture-text.ts — A recorded page or answer
+tests/helpers/fake-sentroweb/fixture-titles.ts — The headings of a recorded result
+tests/helpers/fake-sentroweb/set-up-sentroweb-tests.ts — What both browser tests share, with the cleaning up
+tests/helpers/fake-sentroweb/test-searches.ts — The made-up searches of the browser tests
+tests/helpers/fake-sentroweb/fixtures/confirm-modal.html — The box that asks to confirm the credits
+tests/helpers/fake-sentroweb/fixtures/export-modal.html — The box to export the report
+tests/helpers/fake-sentroweb/fixtures/login-form.html — The sign-in form
+tests/helpers/fake-sentroweb/fixtures/login-page.html — The sign-in page
+tests/helpers/fake-sentroweb/fixtures/result-entity-clear.html — The result of an entity without hits
+tests/helpers/fake-sentroweb/fixtures/result-entity-match.html — The result of an entity with a hit
+tests/helpers/fake-sentroweb/fixtures/result-individual-clear.html — The result of a person without hits
+tests/helpers/fake-sentroweb/fixtures/result-individual-match.html — The result of a person with hits
+tests/helpers/fake-sentroweb/fixtures/search-entity-clear.json — The answer for an entity without hits
+tests/helpers/fake-sentroweb/fixtures/search-entity-match.json — The answer for an entity with a hit
+tests/helpers/fake-sentroweb/fixtures/search-individual-clear-with-country.json — The answer for a person with a country, without hits
+tests/helpers/fake-sentroweb/fixtures/search-individual-clear.json — The answer for a person without hits
+tests/helpers/fake-sentroweb/fixtures/search-individual-match.json — The answer for a person with hits
+tests/helpers/fake-sentroweb/fixtures/search-page.html — The page with the search form
+tests/run-check-browser.test.ts — The Run check dialog in Chrome: ticks, credits, what is sent, and a phone
+tests/sentroweb-client-browser.test.ts — The Sentroweb check in Chrome against a fake site: searches, details, broken forms, signing in
+tests/sentroweb-credits-browser.test.ts — The same: credits, a failed press on SEARCH, after sending, privacy
+tests/integration/sentroweb-check.test.ts — A whole check with a fake site: results, reports, Admin only, one decision, nothing searched twice, merge
 tests/helpers/fake-control.ts — A made-up form control of the public form, for testing the check that marks every wrong question
 tests/helpers/fake-form.ts — A made-up form of fake rows for the same check
 tests/helpers/fake-row.ts — A made-up question row built from fake controls

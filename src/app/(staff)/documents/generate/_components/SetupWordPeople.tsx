@@ -1,4 +1,5 @@
 import { addedPick } from "@/lib/templates/party/added-pick";
+import { listsOfTemplate } from "@/lib/templates/party/lists-of-template";
 import { offeredTo } from "@/lib/templates/party/offered-to";
 import type { Party } from "@/lib/templates/party/party-types";
 import { pickRecordKey } from "@/lib/templates/party/pick-record-key";
@@ -24,7 +25,7 @@ export interface SetupWordPeopleProps {
 // person is asked.
 export function SetupWordPeople({ at, company, state, change, problems }: SetupWordPeopleProps) {
   const { companyId, templateId } = at;
-  const sections = company.lists.filter((section) => section.usedBy.some((use) => use.templateId === templateId));
+  const sections = listsOfTemplate(company.lists, templateId).filter((section) => section.usedBy.length > 0);
   const { people, personAnswers } = documentAnswers(state, at, company.defaults);
   const chosen = (_company: string, tag: string) => {
     const known = [...sections.filter(({ section }) => section === tag).flatMap((section) => section.companies.flatMap(offeredTo)), ...(company.everyone ?? []), ...Object.values(state.pickedContacts)];

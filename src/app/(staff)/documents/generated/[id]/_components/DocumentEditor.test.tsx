@@ -43,7 +43,7 @@ describe("DocumentEditor", () => {
   const draw = () => {
     hooks.s = 0;
     hooks.r = 0;
-    return elements(DocumentEditor({ documentId: "d1", revision: 1, initialHtml: "<p>ZZ</p>" }));
+    return elements(DocumentEditor({ title: "ZZ Letter", documentId: "d1", revision: 1, initialHtml: "<p>ZZ</p>" }));
   };
   const type = (html: string) => (hooks.type as (event: object) => void)({ editor: { getHTML: () => html } });
   const guard = () => draw().find((element) => "saveFirst" in element.props)!;

@@ -8,7 +8,7 @@ export const SECRET_KEYS: Record<ConnectorType, readonly string[]> = {
   SHAREPOINT: ["clientSecret"],
   MAS_RATES: ["apiKey"],
   ACRA: ["apiKey"],
-  SCREENING: ["apiKey"],
+  SCREENING: ["password"],
   ACCOUNTING: [],
   STORAGE: [],
 };
@@ -20,7 +20,7 @@ export const REQUIRED_SECRET_KEYS: Record<ConnectorType, readonly string[]> = {
   SHAREPOINT: ["clientSecret"],
   MAS_RATES: [],
   ACRA: [],
-  SCREENING: ["apiKey"],
+  SCREENING: ["password"],
   ACCOUNTING: [],
   STORAGE: [],
 };
@@ -29,4 +29,5 @@ export const REQUIRED_SECRET_KEYS: Record<ConnectorType, readonly string[]> = {
 export const REQUIRED_SECRET_MESSAGES: Record<string, string> = {
   apiKey: "Enter the API key.",
   clientSecret: "Enter the client secret.",
+  password: "Enter the password.",
 };

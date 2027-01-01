@@ -10,7 +10,7 @@ import { ImportStatusPill } from "./ImportStatusPill";
 import { ImportNowForm } from "./ImportNowForm";
 import { PreviewForm } from "./PreviewForm";
 import { RestoreTemplateFilesForm } from "./RestoreTemplateFilesForm";
-import { RefreshWhileRunning } from "./RefreshWhileRunning";
+import { RefreshWhileRunning } from "@/app/(staff)/_shared/RefreshWhileRunning";
 import { RemoveFileButton } from "./RemoveFileButton";
 import { DeleteEntryButton } from "./DeleteEntryButton";
 

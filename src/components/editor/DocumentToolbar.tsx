@@ -1,6 +1,7 @@
 "use client";
 
 import type { Editor } from "@tiptap/react";
+import type { ReactNode } from "react";
 import type { PageLetter } from "@/lib/templates/letter/page-letter";
 import { LetterControls } from "./LetterControls";
 import { ListButtons } from "./ListButtons";
@@ -13,13 +14,15 @@ export interface DocumentToolbarProps {
   editor: Editor | null;
   /** The font and spacing of the page, which text without its own has. */
   page: PageLetter;
+  /** Said at the end of its row. */
+  end?: ReactNode;
 }
 
 // The toolbar of a document with its values in it. Under More: headings, font and spacing, lists and tables.
-export function DocumentToolbar({ editor, page }: DocumentToolbarProps) {
+export function DocumentToolbar({ editor, page, end }: DocumentToolbarProps) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
   return (
-    <ShortToolbar editor={editor} fields={false}>
+    <ShortToolbar editor={editor} fields={false} end={end}>
       <span className="tpl-group">
         <ParagraphStyleSelect editor={editor} />
         <LetterControls editor={editor} page={page} />

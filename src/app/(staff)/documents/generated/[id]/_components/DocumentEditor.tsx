@@ -17,6 +17,8 @@ import { saveDocumentContentAction } from "../actions/save-document-content-acti
 
 export interface DocumentEditorProps {
   documentId: string;
+  /** The name of the document, in the head of its page. */
+  title: string;
   revision: number;
   initialHtml: string;
   /** The font and spacing the document was made with; null for the default. */
@@ -35,7 +37,7 @@ const A4: Paper = { pageSize: "A4", margins: DEFAULT_MARGINS };
 
 // The template editor in document mode: formatting only, no placeholder menus. The page scrolls; nothing inside does.
 // The edited HTML is posted in a hidden field and cleaned again on the server. Ctrl+S or Cmd+S saves.
-export function DocumentEditor({ documentId, revision, initialHtml, letter = null, margins = null, paper = A4, plainFont = "gelasio", follows = true }: DocumentEditorProps) {
+export function DocumentEditor({ documentId, title, revision, initialHtml, letter = null, margins = null, paper = A4, plainFont = "gelasio", follows = true }: DocumentEditorProps) {
   // The text as last saved (or as opened): leaving with anything different asks first.
   const [saved, setSaved] = useState(initialHtml);
   const { toast } = useToast();
@@ -93,16 +95,21 @@ export function DocumentEditor({ documentId, revision, initialHtml, letter = nul
       <input type="hidden" name="documentId" value={documentId} />
       <input type="hidden" name="revision" value={currentRevision} />
       <input type="hidden" name="html" value={html} />
-      <div className="tpl-editor">
+      <div className="live-page">
+        <div className="live-head">
+          <h2>{title}</h2>
+        </div>
         <EditorToolbar editor={editor} documentMode page={letter ?? DEFAULT_LETTER} />
-        <SheetPaper
-          editor={editor}
-          paper={paper}
-          letter={letter}
-          margins={margins}
-          copy={async () => (await import("@/components/editor/sheets/print-html")).printHtml(editor!.state.doc, { html: latest.current, drawn: editor!.getHTML() }, letter ?? plainFont, follows)}
-          follows={[follows]}
-        />
+        <div className="live-pane">
+          <SheetPaper
+            editor={editor}
+            paper={paper}
+            letter={letter}
+            margins={margins}
+            copy={async () => (await import("@/components/editor/sheets/print-html")).printHtml(editor!.state.doc, { html: latest.current, drawn: editor!.getHTML() }, letter ?? plainFont, follows)}
+            follows={[follows]}
+          />
+        </div>
       </div>
       <EditorSaveBar dirty={html !== saved} pending={pending} error={<FormError state={state} />} saveFirst={saveFirst} />
     </form>

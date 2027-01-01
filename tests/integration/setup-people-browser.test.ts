@@ -127,8 +127,8 @@ describe.skipIf(!existsSync(chromePath()))("the people of a document before it i
     expect(failures).toEqual([]);
   }, 170_000);
 
-  it("stand on the lines of the sections under them: handle, switch, name and menu, on a wide screen, a laptop and a phone", async () => {
-    // A company with one director has a list of one, without a handle.
+  it("stand under their section on its lines: switch, name and menu, on a wide screen, a laptop and a phone", async () => {
+    // No handle: the menu moves a person. A company with one director has a list of one, without a menu.
     for (const company of t.companies) {
       await start([await template()], [company]);
       for (const width of [1920, 1440, 390]) {
@@ -145,7 +145,7 @@ describe.skipIf(!existsSync(chromePath()))("the people of a document before it i
         expect(lines.section.switch).toBeGreaterThan(0);
         expect(lines.section.handle === null).toBe(width === 390);
         const alone = company === t.companies[1];
-        expect(lines.person).toEqual(alone ? { ...lines.section, handle: null, menu: null } : lines.section);
+        expect(lines.person).toEqual({ ...lines.section, handle: null, ...(alone ? { menu: null } : {}) });
         expect(lines.wide).toBeLessThanOrEqual(0);
         if (process.env.ZZ_SHOTS) await page.screenshot({ path: process.env.ZZ_SHOTS + (alone ? "/lines-one-" : "/lines-") + width + ".png" });
       }
